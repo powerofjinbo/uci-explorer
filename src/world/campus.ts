@@ -1,0 +1,277 @@
+export type Point = { x: number; z: number }
+export type Path = { k: string; w: number; p: number[]; n?: string; bridge?: boolean; id?: number }
+export type Area = { k: string; p: number[]; r?: number[]; id?: number }
+export type Building = Point & {
+  id: number
+  n: string
+  c: string
+  p: number[]
+  holes: number[][]
+  levels: number
+  base: number
+  h: number
+  style: 'academic' | 'residence' | 'utility' | 'store' | 'parking'
+  source: string
+}
+export type Tree = [number, number, number, 'gum' | 'oak' | 'bloom' | 'pine' | 'palm']
+export type Data = {
+  origin: [number, number]
+  extent: [number, number, number, number]
+  buildings: Building[]
+  paths: Path[]
+  areas: Area[]
+  trees: Tree[]
+  benches: [number, number][]
+  shuttle?: { stops: [number, number, number][]; loop: number[]; path: number[] }
+}
+
+export const TAU = Math.PI * 2
+export const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(v, max))
+export const lerp = (a: number, b: number, f: number) => a + (b - a) * f
+export const approach = (a: number, b: number, rate: number, dt: number) =>
+  lerp(a, b, 1 - Math.exp(-rate * dt))
+export const deltaAngle = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
+export const fromAngle = (a: number) => ({ x: Math.sin(a), z: -Math.cos(a) })
+export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
+export const bearing = (a: Point, b: Point) => Math.atan2(b.x - a.x, a.z - b.z)
+export function random(seed: number) {
+  return () => {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+}
+export const pick = <T>(rng: () => number, list: T[]) => list[Math.floor(rng() * list.length)]
+export const pathPoints = (p: number[]) =>
+  Array.from({ length: p.length / 2 }, (_, i) => ({ x: p[i * 2], z: p[i * 2 + 1] }))
+export const coord = (p: number[], i: number): Point => ({ x: p[i], z: p[i + 1] })
+export function inside(x: number, z: number, p: number[]) {
+  let odd = false
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+    if (p[i + 1] > z !== p[j + 1] > z && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i])
+      odd = !odd
+  }
+  return odd
+}
+export function nearestOnLine(x: number, z: number, p: number[], close = false) {
+  let dist2 = Infinity,
+    nx = 0,
+    nz = 0,
+    along = 0,
+    len = 0,
+    edge = 0
+  const end = close ? p.length : p.length - 2
+  for (let i = 0; i < end; i += 2) {
+    const j = (i + 2) % p.length,
+      dx = p[j] - p[i],
+      dz = p[j + 1] - p[i + 1]
+    const d = dx * dx + dz * dz
+    if (!d) continue
+    const t = clamp(((x - p[i]) * dx + (z - p[i + 1]) * dz) / d)
+    const a = p[i] + dx * t,
+      b = p[i + 1] + dz * t
+    const q = (x - a) ** 2 + (z - b) ** 2
+    if (q < dist2) {
+      dist2 = q
+      nx = a
+      nz = b
+      along = len + t * Math.sqrt(d)
+      edge = i
+    }
+    len += Math.sqrt(d)
+  }
+  return { distance: Math.sqrt(dist2), x: nx, z: nz, along, len, edge }
+}
+export function sampleLine(p: number[], at: number) {
+  for (let i = 0; i < p.length - 2; i += 2) {
+    const dx = p[i + 2] - p[i],
+      dz = p[i + 3] - p[i + 1],
+      l = Math.hypot(dx, dz)
+    if (!l) continue
+    if (at <= l || i === p.length - 4) {
+      const f = clamp(at / l)
+      return { x: p[i] + dx * f, z: p[i + 1] + dz * f, theta: Math.atan2(dz, dx) }
+    }
+    at -= l
+  }
+  return { x: p[0], z: p[1], theta: 0 }
+}
+
+export type Bridge = Path & { height: (at: number) => number; len: number }
+export const LIMIT = { west: -1160, east: 1670, north: -1040, south: 1010 }
+type Obstacle = { p: number[]; holes: number[][]; top: number; building?: Building }
+export class Campus {
+  readonly index = new Map<number, Obstacle[]>()
+  readonly bridges: Bridge[] = []
+  readonly structures: Obstacle[] = []
+  readonly byId = new Map<number, Building>()
+  readonly byNumber = new Map<string, Building>()
+  readonly left: number
+  readonly top: number
+  readonly width: number
+  readonly depth: number
+  constructor(
+    readonly data: Data,
+    readonly relief: Int16Array,
+    readonly mountains: Int16Array
+  ) {
+    ;[this.left, this.top, this.width, this.depth] = data.extent
+    if (relief.length !== (this.width / 4 + 1) * (this.depth / 4 + 1))
+      throw new Error('Invalid elevation grid')
+    for (const b of data.buildings) {
+      this.byId.set(b.id, b)
+      if (b.c && !this.byNumber.has(b.c)) this.byNumber.set(b.c, b)
+      const extra =
+        b.id === 781126068 ? 24 : b.id === 781125197 ? 23 : b.c === '111' ? 6 : b.c === '113' ? 10 : 2.8
+      this.block({ p: b.p, holes: b.holes, top: b.base + b.h + extra, building: b })
+    }
+    for (const a of data.areas) {
+      if (['water', 'pool', 'fountain'].includes(a.k))
+        this.block({ p: a.p, holes: [], top: this.ground(a.p[0], a.p[1]) + 0.45 })
+    }
+    for (const path of data.paths.filter((v) => v.bridge)) {
+      const p = path.p,
+        len = nearestOnLine(0, 0, p).len
+      const rise = path.id === 171194239 || path.id === 171194269 ? 3.75 : 0
+      // The bare-earth survey has no deck elevations. Restore clearance
+      // where footbridges cross the shuttle road, preserving each endpoint.
+      const lift: Record<number, number> = {
+        171194239: 0.85,
+        171169264: 2.35,
+        624135494: 1.94,
+        1196280279: 1.45,
+      }
+      const crown = Math.min(1.1, len * 0.019) + (lift[path.id ?? 0] ?? 0)
+      const start = this.ground(p[0], p[1]) + 0.08
+      const end = this.ground(p[p.length - 2], p[p.length - 1]) + 0.08 + rise
+      this.bridges.push({
+        ...path,
+        len,
+        height: (at) => {
+          const f = clamp(at / len)
+          return lerp(start, end, f) + Math.sin(Math.PI * f) * crown
+        },
+      })
+    }
+  }
+  private key(x: number, z: number) {
+    return Math.floor(x / 24) * 1000 + Math.floor(z / 24)
+  }
+  block(o: Obstacle) {
+    this.structures.push(o)
+    let x = Infinity,
+      z = Infinity,
+      u = -Infinity,
+      v = -Infinity
+    for (let i = 0; i < o.p.length; i += 2) {
+      x = Math.min(x, o.p[i])
+      z = Math.min(z, o.p[i + 1])
+      u = Math.max(u, o.p[i])
+      v = Math.max(v, o.p[i + 1])
+    }
+    for (let i = x - 8; i <= u + 32; i += 24)
+      for (let j = z - 8; j <= v + 32; j += 24) {
+        const k = this.key(i, j)
+        if (!this.index.has(k)) this.index.set(k, [])
+        this.index.get(k)!.push(o)
+      }
+  }
+  obstacle(x: number, z: number, r = 0.48, y = -Infinity): Obstacle | undefined {
+    const group = this.index.get(this.key(x, z))
+    if (!group) return
+    for (const b of group) {
+      if (b.top < y) continue
+      if (inside(x, z, b.p)) {
+        if (!b.holes.some((h) => inside(x, z, h) && (!r || nearestOnLine(x, z, h, true).distance > r)))
+          return b
+      } else if (r && nearestOnLine(x, z, b.p, true).distance < r) return b
+    }
+  }
+  free(x: number, z: number, r = 0.65) {
+    return (
+      x >= LIMIT.west && x <= LIMIT.east && z >= LIMIT.north && z <= LIMIT.south && !this.obstacle(x, z, r)
+    )
+  }
+  // Search outward in rings so switching out of flight never drops into a wall.
+  landing(x: number, z: number, r = 0.9): Point {
+    x = clamp(x, LIMIT.west, LIMIT.east)
+    z = clamp(z, LIMIT.north, LIMIT.south)
+    if (this.free(x, z, r)) return { x, z }
+    for (let d = 1; d < 135; d += 1.2) {
+      const count = Math.ceil(d * 2.1)
+      for (let i = 0; i < count; i++) {
+        const a = (i * TAU) / count,
+          xx = x + d * Math.cos(a),
+          zz = z + d * Math.sin(a)
+        if (this.free(xx, zz, r)) return { x: xx, z: zz }
+      }
+    }
+    return { x: 0, z: 0 }
+  }
+  ground(x: number, z: number) {
+    const w = this.width / 4 + 1
+    const i = clamp((x - this.left) / 4, 0, w - 1.000001),
+      j = clamp((z - this.top) / 4, 0, this.depth / 4 - 0.000001)
+    const a = Math.floor(i),
+      b = Math.floor(j),
+      k = b * w + a,
+      h = this.relief
+    const u = i - a,
+      v = j - b
+    // Matches the terrain triangle diagonal, including on embankments.
+    return (
+      0.01 *
+      (u + v <= 1
+        ? h[k] + (h[k + 1] - h[k]) * u + (h[k + w] - h[k]) * v
+        : h[k + w + 1] + (h[k + w] - h[k + w + 1]) * (1 - u) + (h[k + 1] - h[k + w + 1]) * (1 - v))
+    )
+  }
+  deck(x: number, z: number, previous?: number) {
+    const ground = this.ground(x, z)
+    let y = ground,
+      closest = Infinity
+    for (const b of this.bridges) {
+      if (Math.abs(x - b.p[0]) > b.len + 9 || Math.abs(z - b.p[1]) > b.len + 9) continue
+      const loc = nearestOnLine(x, z, b.p)
+      if (loc.distance > b.w * 0.5 + 0.12 || loc.distance >= closest) continue
+      const level = b.height(loc.along)
+      // At connected deck ends the two footprints overlap. Use the nearest
+      // centerline so the higher end of the bridge does not cover the ramp.
+      if (previous == null || previous > level - 0.42) {
+        closest = loc.distance
+        y = Math.max(ground + 0.06, level)
+      }
+    }
+    return y
+  }
+  farHeight(x: number, z: number) {
+    const u = clamp(x / 100 + 300, 0, 599.999),
+      v = clamp(z / 100 + 300, 0, 599.999)
+    const i = Math.floor(u),
+      j = Math.floor(v),
+      k = j * 601 + i,
+      h = this.mountains
+    return lerp(lerp(h[k], h[k + 1], u - i), lerp(h[k + 601], h[k + 602], u - i), v - j) - 24
+  }
+}
+
+export async function loadCampus() {
+  const read = async (file: string) => {
+    const bundle = (globalThis as { uciLocalFiles?: Record<string, string> }).uciLocalFiles
+    if (bundle?.[file]) {
+      const raw = atob(bundle[file]),
+        bytes = new Uint8Array(raw.length)
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+      return new Response(bytes)
+    }
+    const response = await fetch('./data/' + file)
+    if (!response.ok) throw new Error(file + ' ' + response.status)
+    return response
+  }
+  const buffer = async (file: string) => new Int16Array(await (await read(file)).arrayBuffer())
+  const [data, relief, horizon] = await Promise.all([
+    read('campus.json').then((res) => res.json() as Promise<Data>),
+    buffer('relief.bin'),
+    buffer('horizon.bin'),
+  ])
+  return new Campus(data, relief, horizon)
+}

@@ -1,0 +1,107 @@
+# UC Irvine Explorer · 尔湾校园漫游
+
+带一只背着蓝色书包的小食蚁兽，飞过 Aldrich Park，沿公园内环骑车，或者从 Watson Bridge 走到 Langson Library。
+
+[校园目录与地址片段](docs/directory.md) · [地图制作与数据来源](docs/data.md) · [第三方署名](public/credits.txt)
+
+![从空中俯瞰 Aldrich Park，远处是尔湾的山脊，左下角为实时小地图](docs/overview.jpg)
+
+## 第一次玩
+
+**离线单文件**可直接在桌面浏览器里打开 `UC-Irvine-Explorer.html`。三维地图、音频、室内和游戏都包含在文件里。查阅校方资料等外部链接需要联网。拿到源码或静态网站压缩包时，请先解压，按下方的运行说明打开。
+
+- 想先逛一圈，按 `J`，在「初访尔湾」旁点「出发」。自动步行会在每站展示一段介绍，拖动画面或移动就能自己接着走。小旗可以直接跳到下一站。
+- 想找教学楼，按 `M`，输入 `DBH`、`314` 或「布伦」，选择 Donald Bren Hall。点「导航」查看路线，点「计算机教室」进入示意室内。网页里的地点卡还可以复制链接。
+- 想坐校车，按 `U` 从附近的环线站上车，或在导览页选择「环校巴士」。按 `V` 看驾驶位视角，点旗帜跳站，按 `E` 下车。巴士自动行驶。
+- 想玩一局，按 `G`。内环计时赛有 16 道拱门，飞行挑战有 14 个金环，公园里藏着 7 枚水晶。还可以到布伦球馆练罚球、做珍珠奶茶、答校园问答。
+- 想留张照片，按 `T` 选日落，按 `P` 调整构图，再按 `Enter` 保存 PNG。
+
+| 公园内环骑行 | 环校巴士 |
+| --- | --- |
+| ![骑车经过内环路的树荫和长椅](docs/inner-ring.jpg) | ![乘坐模拟校车环游校园](docs/bus.jpg) |
+| **校园地图** | **Donald Bren Hall** |
+| ![校园地图、搜索与地点列表](docs/map.jpg) | ![计算机教室示意场景](docs/room.jpg) |
+
+## 操作
+
+手机和平板用左侧摇杆移动，右侧按钮控制升降、加速或刹车。拖动空白处转向，双指缩放地图或调整飞行高度。点击小地图进入搜索。桌面端可以随时按 `H` 查看操作帮助。
+
+| 按键或手势 | 用途 |
+| --- | --- |
+| `W A S D` · `Shift` | 移动、转向，按住 Shift 加速 |
+| 拖动 · 方向键 | 环顾四周 |
+| `1` · `2` · `3` | 步行、飞行、骑车 |
+| `Space` · `C` | 飞行时升降，骑车或开电瓶车时用空格刹车 |
+| `E` · `N` | 就近查看、坐下、上车或下车，按 N 与附近的行人交谈 |
+| `I` · `U` | 进入或退出室内、浏览可进的房间，搭乘环校巴士 |
+| `M` · `J` · `G` | 校园地图、导览与足迹、挑战 |
+| `V` · `L` | 地面第一人称或巴士驾驶位，显示或隐藏地标 |
+| `T` · `B` · `Q` | 时间与天气、音乐、历史地震回放 |
+| `P` · `Enter` | 进入拍照模式、保存照片 |
+| `O` · `H` · `Esc` · `Home` | 设置、帮助、关闭或退出当前活动、回到校园上空 |
+
+右上角设置可切换中文和 English、画质、地标和环境声。音乐与自然声默认关闭。足迹、导览完成情况、挑战纪录和偏好保存在当前浏览器的本地存储里。不同网站和本地文件可能各有一份进度，浏览器禁止存储时仍可游玩。
+
+## 从指定场景开始
+
+将下方片段附加到游戏地址末尾，已有 `#` 片段时替换原片段。查询参数放在 `#` 之前。
+
+| 示例 | 场景 |
+| --- | --- |
+| `#park` · `#langson` · `#inside/bren-hall` | Aldrich Park、图书馆、计算机教室 |
+| `#bike` · `#carts` · `#bus` | 骑车、校园电瓶车旁、环校巴士 |
+| `#tour/first` · `#tour/ics` | 初访尔湾、理工科的一天 |
+| `#play/ring` · `#play/sky` · `#play/hunt` | 内环计时、空中穿环、公园寻宝 |
+| `#play/shoot` · `#play/cafe` · `#play/quiz` | 罚球、饮品、问答 |
+| `#sunset` · `#rain` · `?photo=1#langson` | 日落、雨天、图书馆拍照 |
+| `?en#map` · `?zh` · `?flat` | 英文地图、中文界面、二维模式 |
+
+## 从源码运行
+
+项目使用 TypeScript、Three.js 和 Vite。建议使用 Node.js 22.12 以上版本，开发时也验证了 Node.js 20.20。地图和音频随源码提供，运行应用不需要地图密钥、数据库或 Python。
+
+```bash
+npm ci
+npm run dev
+```
+
+打开终端打印的本机网址。三维模式需要 WebGL 2。如果画面卡顿，可以在设置里选择「流畅」并关闭行人。没有 WebGL 2 时会自动打开二维地图，仍可搜索、查看路线和打卡。
+
+### 发布与离线版
+
+```bash
+npm run build
+npm run preview
+npm run standalone
+```
+
+`npm run preview` 启动本地预览，退出后再执行下一行。静态托管时，把 `dist/` 的**内容**放到站点的发布目录，保留 `assets/` 和 `data/`。压缩包 `UC-Irvine-Explorer-web.zip` 已经包含这些文件，解压后也可以在目录内运行 `python3 -m http.server 8080`。使用相对路径，可以部署在子目录。双击打开请用 `npm run standalone` 生成的 `release/UC-Irvine-Explorer.html`。
+
+### 验证
+
+```bash
+npm run check
+npm test
+npx playwright install chromium
+npm run e2e
+npm run build
+npm run standalone
+node tests/offline.mjs
+```
+
+单元与模拟测试检查地形、通行、桥面、检索、路线、站点、挑战和波形。Playwright 覆盖桌面操作、触控模拟、存档、二维模式和截图下载。最后一条命令在网络关闭的情况下打开实际的离线文件，检查运行中有没有发出 HTTP 请求。
+
+## 继续修改
+
+| 文件 | 可以改什么 |
+| --- | --- |
+| `src/content/stops.json` | 打卡点、双语说明、入口坐标、来源网址 |
+| `src/content/guide.ts` · `directory.ts` · `rooms.ts` | 导览顺序、简称与搜索词、地点和房间的对应关系 |
+| `src/world/buildings.ts` · `interior.ts` · `anteater.ts` | 建筑立面、室内陈设、小食蚁兽造型 |
+| `src/sim/` · `src/play/` | 移动、寻路、跟随、校车、挑战和历史回放 |
+| `src/ui/` | 地图、工具栏、快捷键帮助、移动端布局 |
+| `scripts/` · `public/data/` | 地理数据处理脚本和预生成文件 |
+
+修改地点后可执行 `node scripts/directory.mjs` 更新[校园目录](docs/directory.md)。修改楼号或入口后应重跑路线测试。
+
+这是受 [Caltech Explorer](https://github.com/Robertboy18/caltech-explorer) 启发的非官方单人项目。角色、三维场景、界面与程序为本项目独立制作。地图与地形根据公开地理资料制作，立面、树木、教室和人物是艺术化场景。游戏路线、站点和行程只用于漫游，实地出行请查 [UCI 校园地图](https://map.uci.edu/) 和 [Anteater Express](https://shuttle.uci.edu/)。

@@ -1,0 +1,156 @@
+@font-face {
+  font-family: 'Manrope Variable';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
+}
+:root {
+  font-family: 'Manrope Variable', Manrope, Inter, system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #122d45;
+  font-synthesis: weight;
+  --navy: #102942;
+  --dark: #0c2841;
+  --glass: rgba(10, 32, 53, 0.92);
+  --gold: #ffca3b;
+  --accent: #0567ab;
+  --pad: clamp(16px, 1.7vw, 32px);
+  --top: max(var(--pad), env(safe-area-inset-top));
+  --bottom: max(var(--pad), env(safe-area-inset-bottom));
+  --left: max(var(--pad), env(safe-area-inset-left));
+  --right: max(var(--pad), env(safe-area-inset-right));
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#game,
+#scene,
+#interface,
+#splash {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+html,
+body {
+  background: #a4c9d8;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+#game {
+  height: 100dvh;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#scene {
+  touch-action: none;
+  outline: none;
+  cursor: grab;
+}
+#scene:active {
+  cursor: grabbing;
+}
+#interface {
+  pointer-events: none;
+}
+#interface > * {
+  pointer-events: auto;
+}
+button,
+a,
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  font-weight: 750;
+  border: 0;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+  line-height: 1.25;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #1da8ed;
+  outline-offset: 3px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+button svg {
+  width: 1.28rem;
+  height: 1.28rem;
+  flex: none;
+  stroke-width: 2;
+}
+a {
+  color: #1169a6;
+  text-underline-offset: 0.2em;
+}
+[hidden] {
+  display: none !important;
+}
+#splash {
+  z-index: 20;
+  color: white;
+  background: radial-gradient(ellipse at 42% 67%, #164f77, #091e37);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 21px;
+  transition: opacity 0.38s ease;
+}
+#splash strong {
+  font-size: clamp(1.6rem, 3.3vw, 2.65rem);
+  letter-spacing: -0.04em;
+  font-weight: 800;
+}
+#splash strong span {
+  color: var(--gold);
+}
+#splash p {
+  margin: 0;
+  font-size: 0.95rem;
+  opacity: 0.88;
+  text-align: center;
+  max-width: 80vw;
+}
+#splash progress {
+  width: 228px;
+  height: 5px;
+  accent-color: var(--gold);
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff26;
+}
+#splash progress::-webkit-progress-bar {
+  background: transparent;
+}
+#splash progress::-webkit-progress-value {
+  background: var(--gold);
+  border-radius: 10px;
+  transition: width 0.16s;
+}
+#splash.ready {
+  pointer-events: none;
+  opacity: 0;
+}

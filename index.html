@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0c294a" />
+    <meta
+      name="description"
+      content="Explore UC Irvine in 3D. Walk Ring Road, fly over Aldrich Park or ride a bike to your next stop in this unofficial campus explorer."
+    />
+    <title>UC Irvine Explorer · 校园漫游</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="scene" aria-label="UC Irvine 3D campus" tabindex="0"></canvas>
+      <div id="interface"></div>
+      <div id="splash">
+        <img src="./mark.svg" alt="" width="84" height="84" />
+        <strong>UC Irvine <span>Explorer</span></strong>
+        <progress max="100" value="5"></progress>
+        <p id="stage">正在载入校园地图</p>
+      </div>
+      <noscript>Please enable JavaScript to explore the campus.</noscript>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

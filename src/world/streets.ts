@@ -1,0 +1,554 @@
+import * as T from 'three'
+import {
+  Campus,
+  type Point,
+  type Path,
+  TAU,
+  nearestOnLine,
+  sampleLine,
+  pick,
+  random,
+  bearing,
+  distance,
+} from './campus'
+import { Batch, GLASS, LIGHT, local, type XYZ } from './mesh'
+import { canvas, rectangle } from './paint'
+import type { Guide, Place } from '../content/guide'
+
+const metal = '#465159',
+  gold = '#ffbf35',
+  blue = '#155393',
+  stone = '#d8c6aa',
+  white = '#faf2da'
+export type Seat = Point & { yaw: number; y: number }
+
+// Shape the paint to the height field, keeping sub-metre stripes crisp at bicycle height.
+function lane(world: Campus, g: Batch, p: Path) {
+  const len = nearestOnLine(0, 0, p.p).len
+  const dashCount = Math.round(len / 4.8),
+    steps = dashCount * 6,
+    step = len / steps
+  const edge = p.w / 2
+  const row = (v: number) => {
+    const t = sampleLine(p.p, v)
+    const a = sampleLine(p.p, (v + len - 0.52) % len),
+      b = sampleLine(p.p, (v + 0.52) % len)
+    const f = local(t.x, t.z, Math.atan2(b.z - a.z, b.x - a.x))
+    return (d: number, dy = 0.033): XYZ => {
+      const [x, z] = f(0, d)
+      return [x, world.ground(x, z) + dy, z]
+    }
+  }
+  let prev = row(0)
+  for (let i = 1; i <= steps; i++) {
+    const next = row(step * i)
+    for (const s of [-1, 1]) {
+      const c = s * (edge - 0.36)
+      g.quad(prev(c - 0.076), prev(c + 0.076), next(c + 0.076), next(c - 0.076), white)
+    }
+    if (i % 6 < 3) g.quad(prev(-0.087), prev(0.087), next(0.087), next(-0.087), '#ffca55')
+    prev = next
+  }
+}
+
+// A high-resolution edge and lane stripe for the streets on the tour.
+// These triangles sit on the same two terrain triangles used by the vehicle.
+function roadPaint(world: Campus, group: T.Group) {
+  const main = new Set([
+    'California Avenue',
+    'East Peltason Drive',
+    'West Peltason Drive',
+    'Campus Drive',
+    'Anteater Drive',
+  ])
+  const g = new Batch()
+  const cross = new Map<string, Set<string>>()
+  const streets = world.data.paths.filter((p) => p.k === 'street' && p.n)
+  for (const road of streets)
+    for (let i = 0; i < road.p.length; i += 2) {
+      const key = road.p[i] + ' ' + road.p[i + 1]
+      if (!cross.has(key)) cross.set(key, new Set())
+      cross.get(key)!.add(road.n!)
+    }
+  for (const p of streets) {
+    if (!p.n || !main.has(p.n) || p.w < 7.5) continue
+    const total = nearestOnLine(0, 0, p.p).len
+    const junction = (i: number) => (cross.get(p.p[i] + ' ' + p.p[i + 1])?.size ?? 0) > 1
+    const start = junction(0) ? 5 : 0,
+      end = junction(p.p.length - 2) ? total - 5 : total
+    if (end <= start) continue
+    const n = Math.ceil((end - start) / 1.84)
+    const row = (i: number) => {
+      const d = start + ((end - start) * i) / n
+      const q = sampleLine(p.p, d)
+      const a = sampleLine(p.p, Math.max(0, d - 0.53)),
+        b = sampleLine(p.p, Math.min(total, d + 0.53))
+      const f = local(q.x, q.z, Math.atan2(b.z - a.z, b.x - a.x))
+      return (v: number): XYZ => {
+        const [x, z] = f(0, v)
+        return [x, world.ground(x, z) + 0.027, z]
+      }
+    }
+    let a = row(0)
+    for (let i = 0; i < n; i++) {
+      const b = row(i + 1)
+      for (const sign of [-1, 1]) {
+        const c = (p.w / 2 - 0.45) * sign
+        g.quad(a(c - 0.075), a(c + 0.075), b(c + 0.075), b(c - 0.075), '#f6f1da')
+      }
+      if (i % 5 < 2) g.quad(a(-0.098), a(0.098), b(0.098), b(-0.098), '#fff0b0')
+      a = b
+    }
+  }
+  chunks(
+    g,
+    new T.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 }),
+    group,
+    false
+  )
+}
+
+function bridges(world: Campus, g: Batch) {
+  const roads = world.data.paths.filter((p) => p.k === 'street')
+  for (const b of world.bridges) {
+    const count = Math.ceil(b.len / 2.15)
+    const side = (i: number) => {
+      const d = (b.len * i) / count
+      const { x, z, theta } = sampleLine(b.p, d),
+        f = local(x, z, theta)
+      const h = Math.max(b.height(d), world.ground(x, z) + 0.06)
+      return (off: number, rise: number): XYZ => {
+        const [a, c] = f(0, off)
+        return [a, h + rise, c]
+      }
+    }
+    const r = b.w * 0.5
+    for (let j = 0; j < count; j++) {
+      const a = side(j),
+        c = side(j + 1)
+      g.quad(a(-r, 0), a(r, 0), c(r, 0), c(-r, 0), '#d6c6ad')
+      g.quad(a(-r, -0.67), c(-r, -0.67), c(r, -0.67), a(r, -0.67), '#928c86')
+      for (const s of [-1, 1]) {
+        g.quad(a(r * s, 0), a(r * s, -0.67), c(r * s, -0.67), c(r * s, 0), '#c3b198')
+        const off = (r - 0.08) * s
+        const rail = b.n === 'Watson Bridge' ? '#657375' : '#636666'
+        g.rod(a(off, 0), a(off, 1.24), 0.064, rail, 5)
+        for (const y of [0.18, 0.55, 0.89, 1.22])
+          g.rod(a(off, y), c(off, y), y === 1.22 ? 0.061 : 0.026, rail, 5)
+        if (j % 9 === 5) {
+          const [x, y, z] = c(r * s * 0.66, 0),
+            floor = world.ground(x, z) - 0.65
+          if (roads.some((p) => nearestOnLine(x, z, p.p).distance < p.w * 0.5 + 1.8)) continue
+          if (y - floor > 1.1) g.cylinder(x, floor, z, 0.415, y - floor - 0.4, '#cabead', 9, 0.61)
+        }
+      }
+    }
+  }
+}
+
+function pathNear(world: Campus, x: number, z: number) {
+  let d = 50,
+    yaw = 0
+  for (const p of world.data.paths) {
+    if (p.k === 'street' || p.k === 'road' || Math.abs(p.p[0] - x) > 130 || Math.abs(p.p[1] - z) > 130)
+      continue
+    const q = nearestOnLine(x, z, p.p)
+    if (q.distance < d) {
+      d = q.distance
+      yaw = bearing({ x, z }, q)
+    }
+  }
+  return yaw
+}
+function benches(world: Campus, g: Batch) {
+  const places: Seat[] = []
+  const list = [...world.data.benches]
+  const p = world.data.paths.find((p) => p.k === 'inner')!
+  const len = nearestOnLine(0, 0, p.p).len
+  for (let d = 14; d < len; d += 63) {
+    const q = sampleLine(p.p, d),
+      f = local(q.x, q.z, q.theta)
+    list.push(f(0, 5.2))
+  }
+  for (const [x, z] of list) {
+    if (!world.free(x, z, 0.7)) continue
+    const yaw = pathNear(world, x, z)
+    const y = world.deck(x, z)
+    places.push({ x, z, y, yaw })
+    const seat = g.frame(x, y, z, Math.PI - yaw)
+    for (const s of [-1, 1]) {
+      seat(s * 0.79, 0.22, 0, 0.097, 0.62, 0.45, metal)
+      seat(s * 0.79, 0.7, -0.235, 0.097, 0.65, 0.075, metal)
+    }
+    for (let i = 0; i < 4; i++) seat(0, 0.505, -0.195 + 0.135 * i, 2.05, 0.072, 0.12, '#ab6944')
+    for (let i = 0; i < 3; i++) seat(0, 0.675 + 0.134 * i, -0.218, 2.05, 0.117, 0.072, '#ae704b')
+  }
+  return places
+}
+
+function pool(world: Campus, g: Batch) {
+  for (const a of world.data.areas) {
+    if (!a.r) continue
+    const { x, z, w, d, theta } = rectangle(a.r)
+    const y = world.ground(x, z)
+    if (a.k === 'tennis' || a.k === 'volleyball' || a.k === 'pickleball') {
+      const f = local(x, z, theta)
+      const pos = (t: number, h: number): XYZ => {
+        const [x, z] = f(0, t)
+        return [x, world.ground(x, z) + h, z]
+      }
+      const h = a.k === 'volleyball' ? 2.3 : 0.94
+      for (const s of [-1, 1])
+        g.rod(pos(s * (d / 2 + 0.4), 0), pos(s * (d / 2 + 0.4), h + 0.1), 0.053, metal, 6)
+      for (let j = 0; j < 7; j++)
+        g.rod(
+          pos(-d / 2 - 0.4, h - j * 0.12),
+          pos(d / 2 + 0.4, h - j * 0.12),
+          j === 0 ? 0.028 : 0.0065,
+          j === 0 ? white : metal,
+          4
+        )
+    } else if (a.k === 'fountain') {
+      const frame = g.frame(x, y, z, theta)
+      const f = local(x, z, theta)
+      for (let s = -1; s <= 1; s += 2) {
+        frame(0, 0.14, (s * d) / 2, w + 0.52, 0.68, 0.52, stone)
+        frame((s * w) / 2, 0.14, 0, 0.52, 0.68, d, stone)
+      }
+      frame(0, 0.187, 0, w, 0.24, d, '#58a4ab')
+      if (a.id === 469369161) {
+        const fn = local(x, z, theta + Math.PI / 2)
+        const point = (t: number): XYZ => {
+          const [a, b] = fn(2.05 * Math.sin(t), 0.96 * Math.sin(2 * t))
+          return [a, y + 0.32, b]
+        }
+        for (let j = 0; j < 90; j++)
+          g.rod(point((j / 90) * TAU), point(((j + 1) / 90) * TAU), 0.061, '#afd4d1', 5)
+        const form = (t: number): XYZ => {
+          const [a, b] = fn(0.97 + 0.78 * Math.cos(t), -0.18)
+          return [a, y + 1.48 + 0.97 * Math.sin(t), b]
+        }
+        for (let i = 0; i < 28; i++)
+          g.rod(form((i / 28) * TAU), form(((i + 1) / 28) * TAU), 0.29, '#59645e', 12)
+        const [u, v] = fn(-0.93, -0.18)
+        g.box(u, y + 1.61, v, 0.65, 2.57, 0.62, '#737666', theta)
+        g.box(x, y + 0.46, z, 0.9, 0.32, 3.25, '#898d84', theta)
+      } else {
+        for (let j = 0; j < 9; j++) {
+          const [a, b] = f(0.52 * Math.sin((j * TAU) / 9), 0.52 * Math.cos((j * TAU) / 9))
+          g.rod([x, y + 0.36, z], [a, y + 1.56, b], 0.048, '#bcdfed', 6, 0.027)
+        }
+      }
+    } else if (a.k === 'pool' && w > 22 && d > 12 && a.p.length <= 16) {
+      const f = local(x, z, theta)
+      for (let i = -d / 2 + 2.6; i < d / 2 - 0.8; i += 2.55) {
+        const a = f(-w / 2, i),
+          b = f(w / 2, i)
+        g.rod(
+          [a[0], world.ground(...a) + 0.06, a[1]],
+          [b[0], world.ground(...b) + 0.06, b[1]],
+          0.042,
+          '#fff1ca'
+        )
+      }
+    }
+  }
+}
+
+// A single small texture sheet for both sides of campus wayfinding signs.
+function signs(world: Campus, guide: Guide, parent: T.Group) {
+  const ctx = canvas(2048, 2048)
+  const g = new Batch()
+  const entries = guide.stops.filter(
+    (p) =>
+      p.building ||
+      [
+        'park',
+        'ring',
+        'utc',
+        'arc',
+        'middle-earth',
+        'mesa',
+        'brandywine',
+        'hill',
+        'esports',
+        'ballpark',
+        'stadium',
+        'jao',
+        'arts-plaza',
+        'anteatery',
+      ].includes(p.id)
+  )
+  let index = 0
+  function panel(x: number, z: number, theta: number, p: Place | undefined, y: number, h: number, w: number) {
+    const f = local(x, z, theta)
+    const u = (index % 4) * 512,
+      v = Math.floor(index / 4) * 128
+    ctx.fillStyle = '#0d4277'
+    ctx.fillRect(u, v, 512, 128)
+    ctx.fillStyle = '#ffcc41'
+    ctx.fillRect(u, v, 10, 128)
+    ctx.font = '800 28px "Manrope Variable",sans-serif'
+    ctx.fillText('UC IRVINE', u + 31, v + 41)
+    if (p?.no) {
+      ctx.textAlign = 'right'
+      ctx.fillText(p.no, u + 483, v + 41)
+      ctx.textAlign = 'left'
+    }
+    ctx.fillStyle = 'white'
+    ctx.font = '800 49px "Manrope Variable",sans-serif'
+    ctx.fillText(p ? p.short : 'Ring Road', u + 28, v + 103, 455)
+    for (const s of [-1, 1]) {
+      const a = f(-w * 0.5 * s, 0.04 * s),
+        b = f(w * 0.5 * s, 0.04 * s)
+      const q = g.uv.length
+      g.quad([a[0], y, a[1]], [b[0], y, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], '#ffffff')
+      g.uv.length = q
+      const x0 = (u + 1) / 2048,
+        x1 = (u + 511) / 2048,
+        y0 = 1 - (v + 127) / 2048,
+        y1 = 1 - (v + 1) / 2048
+      g.uv.push(x0, y0, x1, y0, x1, y1, x0, y1)
+    }
+    index++
+  }
+  const frame = new Batch()
+  for (const p of entries) {
+    const yaw = bearing(p.entry, p)
+    const theta = -yaw
+    const offset = local(p.entry.x, p.entry.z, theta)
+    const a = [offset(-4, -7.5), offset(4, -7.5), offset(-4, -4), offset(4, -4)].find(
+      ([x, z]) => world.free(x, z, 1.75) && !guide.nearest({ x, z }, 3.5)
+    )
+    if (!a) continue
+    const [x, z] = a,
+      y = world.deck(x, z)
+    const base = frame.frame(x, y, z, theta)
+    base(0, 0.94, 0, 3.09, 0.82, 0.074, blue)
+    for (const s of [-1, 1]) base(1.185 * s, 0.136, 0, 0.092, 0.87, 0.071, metal)
+    panel(x, z, theta, p, y + 0.55, 0.79, 3.08)
+  }
+  const texture = new T.CanvasTexture(ctx.canvas)
+  texture.colorSpace = T.SRGBColorSpace
+  texture.anisotropy = 4
+  const m = g.mesh(
+    new T.MeshLambertMaterial({ map: texture, emissiveMap: texture, emissive: '#353535' }),
+    false
+  )
+  parent.add(m)
+  return frame
+}
+
+function lighting(world: Campus, g: Batch) {
+  const lamps: Point[] = []
+  for (const v of world.data.paths.filter((p) => p.k === 'inner' || p.k === 'ring')) {
+    const len = nearestOnLine(0, 0, v.p).len
+    for (let d = 10; d < len; d += v.k === 'ring' ? 24 : 41) {
+      const q = sampleLine(v.p, d),
+        f = local(q.x, q.z, q.theta)
+      const [x, z] = f(0, v.w * 0.5 + 1.45)
+      if (!world.free(x, z, 0.9) || lamps.some((p) => distance(p, { x, z }) < 14)) continue
+      lamps.push({ x, z })
+      const y = world.deck(x, z)
+      const frame = g.frame(x, y, z, q.theta)
+      g.cylinder(x, y - 0.24, z, 0.138, 0.81, metal, 7, 0.099)
+      g.rod([x, y + 0.54, z], [x, y + 4.79, z], 0.077, metal, 7, 0.052)
+      g.cylinder(x, y + 4.74, z, 0.122, 0.38, '#fff0c3', 9, 0.28, LIGHT)
+      g.cylinder(x, y + 5.12, z, 0.387, 0.144, metal, 9, 0.06)
+      if (v.k !== 'ring') continue
+      frame(0, 4.34, -0.494, 0.054, 0.068, 1.13, metal)
+      frame(0, 3.34, -0.56, 0.04, 1.93, 0.83, blue)
+      frame(0, 2.41, -0.56, 0.051, 0.108, 0.847, gold)
+      // A gold collegiate U on a blue banner.
+      for (const s of [-1, 1]) frame(0, 3.69, -0.56 + s * 0.194, 0.058, 0.596, 0.115, gold)
+      frame(0, 3.42, -0.56, 0.058, 0.117, 0.39, gold)
+      frame(0, 2.93, -0.56, 0.055, 0.048, 0.46, white)
+      frame(0, 2.824, -0.56, 0.055, 0.047, 0.31, white)
+    }
+  }
+  for (const [x, z] of [
+    [180.29, -227.98],
+    [167.7, -237.2],
+  ]) {
+    const y = world.deck(x, z)
+    g.cylinder(x, y - 0.2, z, 0.69, 0.55, stone)
+    g.rod([x, y, z], [x, y + 13.5, z], 0.096, '#adadb0', 9, 0.062)
+    g.cylinder(x, y + 13.49, z, 0.105, 0.19, gold)
+    const frame = g.frame(x, y, z, 0.33)
+    frame(1.44, 12.36, 0, 2.89, 1.72, 0.045, x > 175 ? blue : gold)
+    frame(1.44, 11.8, 0, 2.9, 0.19, 0.058, x > 175 ? gold : blue)
+  }
+}
+
+function studentLife(world: Campus, g: Batch) {
+  const rng = random(557)
+  for (const [px, pz, theta] of [
+    [58, -253, 0.115],
+    [91, -240, 0.34],
+    [156, -209, 0.61],
+    [-37, -248, -0.135],
+    [206, -147, 0.892],
+    [124, 225, 2.71],
+  ]) {
+    const y = world.deck(px, pz)
+    if (!world.free(px, pz, 1.45)) continue
+    const f = local(px, pz, theta),
+      b = g.frame(px, y, pz, theta)
+    const c = pick(rng, [blue, blue, gold])
+    b(0, 2.32, 0, 3.05, 0.21, 3.05, c)
+    const top: XYZ = [px, y + 3.11, pz]
+    const corners = [f(-1.5, -1.5), f(1.5, -1.5), f(1.5, 1.5), f(-1.5, 1.5)]
+    for (let i = 0; i < 4; i++) {
+      const [x, z] = corners[i],
+        [a, d] = corners[(i + 1) % 4]
+      g.rod([x, world.deck(x, z) - 0.12, z], [x, y + 2.32, z], 0.031, metal)
+      g.tri([a, y + 2.4, d], [x, y + 2.4, z], top, c)
+    }
+    b(0, 0.46, -0.55, 1.92, 0.9, 0.72, blue)
+    b(0, 0.925, -0.55, 1.97, 0.066, 0.78, white)
+    b(0, 0.684, -0.55, 1.935, 0.113, 0.742, gold)
+    for (let j = 0; j < 3; j++)
+      b(-0.58 + 0.56 * j, 0.991, -0.57, 0.34, 0.059, 0.24, pick(rng, [blue, white, gold]))
+  }
+  for (const [px, pz] of [
+    [100, -139],
+    [-38, -123],
+    [-49, 113],
+    [45, 86],
+    [-126, 41],
+    [124, -35],
+    [48, -225],
+    [-252, -21],
+    [293, -80],
+    [-330, -389],
+    [186, -242],
+  ]) {
+    for (let k = 0; k < 3; k++) {
+      const x = px + Math.cos(k * 2.1) * 5,
+        z = pz + Math.sin(k * 2.1) * 5
+      if (!world.free(x, z, 2.1)) continue
+      const y = world.deck(x, z)
+      g.cylinder(x, y - 0.4, z, 0.145, 1.25, metal, 6)
+      g.cylinder(x, y + 0.752, z, 0.79, 0.083, '#9d7753', 12)
+      for (let j = 0; j < 4; j++) {
+        const a = (j * TAU) / 4 + 0.59,
+          xx = x + Math.cos(a) * 1.12,
+          zz = z + Math.sin(a) * 1.12
+        g.cylinder(xx, world.deck(xx, zz) - 0.24, zz, 0.081, 0.66, metal, 6)
+        g.cylinder(xx, world.deck(xx, zz) + 0.42, zz, 0.298, 0.075, '#8c7359', 7)
+      }
+    }
+  }
+  for (const [px, pz, theta] of [
+    [103, -186, -0.92],
+    [145, 213, 0.71],
+    [57, 239, 0.33],
+    [-173, 41, 1.02],
+    [-218, -146, -0.8],
+    [-178, -419, -0.53],
+    [1336, 251, 1.5],
+  ]) {
+    const f = local(px, pz, theta)
+    for (let i = -3; i <= 3; i++) {
+      const [x, z] = f(i * 0.89, 0),
+        y = world.deck(x, z)
+      if (!world.free(x, z, 0.7)) continue
+      const b = g.frame(x, y, z, theta)
+      b(0, 0.4, -0.35, 0.048, 1, 0.05, metal)
+      b(0, 0.4, 0.35, 0.048, 1, 0.05, metal)
+      b(0, 0.89, 0, 0.048, 0.05, 0.76, metal)
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = -16 - i * 3.15,
+      z = -186 + i * 0.44
+    const y = world.ground(x, z)
+    g.box(x, y + 0.26, z, 0.81, 0.7, 0.81, '#9b927f')
+    g.cylinder(x, y + 0.6, z, 0.44, 1.46, '#e4ddca', 8, 0.26)
+    g.cylinder(x, y + 2.04, z, 0.19, 0.36, '#eae5d7', 7, 0.23)
+  }
+}
+
+function cars(world: Campus, parent: T.Group, material: T.Material) {
+  const rng = random(581),
+    vehicles = new Batch()
+  let count = 0
+  for (const a of world.data.areas) {
+    if (a.k !== 'parking' || !a.r || count > 320) continue
+    const { x, z, theta, w, d } = rectangle(a.r)
+    if (Math.hypot(x, z) > 935 || w < 15 || d < 9) continue
+    const f = local(x, z, theta)
+    for (let i = -w * 0.5 + 4; i < w * 0.5 - 4; i += 3.12) {
+      if (rng() < 0.53) continue
+      const [xx, zz] = f(i, d * 0.5 - 3.62)
+      if (!world.free(xx, zz, 2.4)) continue
+      const y = world.deck(xx, zz)
+      const b = vehicles.frame(xx, y, zz, theta)
+      const color = pick(rng, ['#8a3831', '#999c9d', '#58636c', '#e1e0d9', '#1c445f', '#dcd7cd', '#30333f'])
+      b(0, 0.56, 0, 1.84, 0.66, 4.28, color)
+      b(0, 1.127, 0.21, 1.66, 0.514, 2.52, '#384b57', GLASS, 2)
+      b(0, 1.428, 0.21, 1.66, 0.096, 2.54, color)
+      for (const s of [-1, 1]) b(0, 0.273, s * 1.31, 1.88, 0.52, 0.6, '#262932')
+      count++
+    }
+  }
+  parent.add(vehicles.mesh(material))
+}
+
+// Index street furniture by district to avoid drawing every bench on campus.
+function chunks(batch: Batch, material: T.Material, group: T.Group, shadow = true) {
+  const cells = new Map<number, number[]>(),
+    src = batch.geo(),
+    pos = src.attributes.position
+  const idx = batch.idx
+  for (let i = 0; i < idx.length; i += 3) {
+    const x = pos.getX(idx[i]),
+      z = pos.getZ(idx[i])
+    const key = Math.floor(x / 130) * 100 + Math.floor(z / 130)
+    if (!cells.has(key)) cells.set(key, [])
+    cells.get(key)!.push(idx[i], idx[i + 1], idx[i + 2])
+  }
+  for (const list of cells.values()) {
+    const geom = new T.BufferGeometry()
+    for (const [name, attr] of Object.entries(src.attributes)) geom.setAttribute(name, attr)
+    geom.setIndex(list)
+    const bounds = new T.Box3(),
+      v = new T.Vector3()
+    for (const i of list) bounds.expandByPoint(v.fromBufferAttribute(pos, i))
+    geom.boundingBox = bounds
+    geom.boundingSphere = bounds.getBoundingSphere(new T.Sphere())
+    const obj = new T.Mesh(geom, material)
+    obj.name = 'Furniture'
+    obj.castShadow = shadow
+    obj.receiveShadow = true
+    group.add(obj)
+  }
+}
+
+export function streets(world: Campus, material: T.Material, guide: Guide) {
+  const group = new T.Group()
+  group.name = 'Campus streets'
+  const street = new Batch()
+  bridges(world, street)
+  pool(world, street)
+  const seats = benches(world, street)
+  lighting(world, street)
+  studentLife(world, street)
+  chunks(street, material, group)
+  roadPaint(world, group)
+  const markings = new Batch()
+  lane(
+    world,
+    markings,
+    world.data.paths.find((p) => p.k === 'inner')!
+  )
+  group.add(
+    markings.mesh(
+      new T.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 }),
+      false
+    )
+  )
+  group.add(signs(world, guide, group).mesh(material))
+  cars(world, group, material)
+  return { group, seats }
+}

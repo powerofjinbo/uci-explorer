@@ -1,0 +1,293 @@
+import { type Campus, type Point, LIMIT, distance, clamp, nearestOnLine } from '../world/campus'
+
+const { west, east, north, south } = LIMIT
+const step = 1.6
+const nx = Math.floor((east - west) / step) + 1,
+  nz = Math.floor((south - north) / step) + 1
+const size = nx * nz
+const offsets = [-nx, 1, nx, -1, 1 - nx, 1 + nx, -1 + nx, -1 - nx]
+const inverse = [2, 3, 0, 1, 6, 7, 4, 5]
+const col = (x: number) => clamp(Math.round((x - west) / step), 0, nx - 1)
+const row = (z: number) => clamp(Math.round((z - north) / step), 0, nz - 1)
+const coords = (i: number) => ({ x: west + (i % nx) * step, z: north + Math.floor(i / nx) * step })
+const railsBlock = (mask: number, i: number) => (mask & (1 << i)) !== 0
+const minCosts: Record<string, number> = {
+  ring: 10,
+  inner: 10,
+  walk: 10,
+  bike: 11,
+  road: 29,
+  stairs: 19,
+  street: 57,
+  dirt: 16,
+}
+
+// Small binary heap. Duplicate entries are discarded as soon as a cell is settled.
+class Queue {
+  keys: number[] = []
+  ids: number[] = []
+  put(id: number, priority: number) {
+    const { keys, ids } = this
+    let n = keys.length
+    while (n) {
+      const i = (n - 1) >> 1
+      if (keys[i] <= priority) break
+      keys[n] = keys[i]
+      ids[n] = ids[i]
+      n = i
+    }
+    keys[n] = priority
+    ids[n] = id
+  }
+  pop() {
+    const { keys, ids } = this
+    const first = ids[0],
+      key = keys.pop()!,
+      last = ids.pop()!
+    if (keys.length) {
+      let i = 0
+      while (i * 2 + 1 < keys.length) {
+        let j = i * 2 + 1
+        if (j + 1 < keys.length && keys[j + 1] < keys[j]) j++
+        if (key <= keys[j]) break
+        keys[i] = keys[j]
+        ids[i] = ids[j]
+        i = j
+      }
+      keys[i] = key
+      ids[i] = last
+    }
+    return first
+  }
+}
+
+export class Pathfinder {
+  private cost = new Uint8Array(size)
+  private rails = new Uint8Array(size)
+  private g = new Float32Array(size)
+  private prev = new Int32Array(size)
+  constructor(readonly world: Campus) {
+    // Rasterize paths once, using the same footprint and bridge data as the scene.
+    this.cost.fill(38)
+    for (const a of world.data.areas) {
+      if (a.k === 'plaza' || a.k === 'apron') this.fill(a.p, [], 14)
+      if (a.k === 'garden' || a.k === 'rough') this.fill(a.p, [], 65)
+    }
+    for (const p of world.data.paths) {
+      const price = minCosts[p.k] ?? 30
+      this.stroke(p.p, p.w * 0.5 + 0.1, price, false)
+    }
+    for (const b of world.structures) {
+      this.fill(b.p, b.holes, 255)
+      for (const p of [b.p, ...b.holes]) this.stroke(p, 1.3, 255, true)
+    }
+    for (const [x, z] of world.data.trees) {
+      const i = row(z) * nx + col(x)
+      if (this.cost[i] < 255) this.cost[i] = Math.max(this.cost[i], 55)
+    }
+    this.bridgeEdges()
+  }
+  private bridgeEdges() {
+    // A 2D search otherwise treats the street below a bridge as an exit
+    // halfway across the deck. Reject edges that would leave over a rail.
+    const { world, rails, cost } = this
+    const cells = new Set<number>()
+    for (const b of world.bridges) {
+      const pad = b.w / 2 + 3.5
+      const xs = b.p.filter((_, i) => i % 2 === 0),
+        zs = b.p.filter((_, i) => i % 2 === 1)
+      for (let j = row(Math.min(...zs) - pad); j <= row(Math.max(...zs) + pad); j++) {
+        for (let i = col(Math.min(...xs) - pad); i <= col(Math.max(...xs) + pad); i++) {
+          const k = j * nx + i
+          const { x, z } = coords(k),
+            d = nearestOnLine(x, z, b.p).distance
+          if (d > pad) continue
+          cells.add(k)
+          if (cost[k] === 255 || d > b.w / 2 + 0.12) continue
+          // Keep a buffer at the sides to allow rounded turns by the walker.
+          const edge = d / (b.w / 2)
+          cost[k] = Math.min(cost[k], 10) + Math.round(31 * edge ** 3)
+        }
+      }
+    }
+    for (const k of cells) {
+      const from = coords(k)
+      for (const i of [1, 2, 4, 5]) {
+        const j = k + offsets[i],
+          to = coords(j)
+        let y = world.deck(from.x, from.z)
+        for (let n = 1; n <= 5; n++) {
+          const x = from.x + ((to.x - from.x) * n) / 5,
+            z = from.z + ((to.z - from.z) * n) / 5
+          const next = world.deck(x, z)
+          if (Math.abs(next - y) > 0.34) {
+            rails[k] |= 1 << i
+            rails[j] |= 1 << inverse[i]
+            break
+          }
+          y = next
+        }
+      }
+    }
+  }
+  private fill(outline: number[], holes: number[][], value: number) {
+    let z0 = Infinity,
+      z1 = -Infinity
+    for (let i = 1; i < outline.length; i += 2) {
+      z0 = Math.min(z0, outline[i])
+      z1 = Math.max(z1, outline[i])
+    }
+    const rings = [outline, ...holes]
+    for (let r = row(z0); r <= row(z1); r++) {
+      const z = north + r * step,
+        xs: number[] = []
+      for (const p of rings)
+        for (let a = 0, b = p.length - 2; a < p.length; b = a, a += 2) {
+          if (p[a + 1] > z !== p[b + 1] > z)
+            xs.push(p[a] + ((p[b] - p[a]) * (z - p[a + 1])) / (p[b + 1] - p[a + 1]))
+        }
+      xs.sort((a, b) => a - b)
+      for (let e = 0; e + 1 < xs.length; e += 2)
+        this.cost.fill(value, r * nx + col(xs[e]), r * nx + col(xs[e + 1]) + 1)
+    }
+  }
+  private stroke(p: number[], r: number, price: number, closed: boolean) {
+    const cost = this.cost
+    for (let a = 0; a < (closed ? p.length : p.length - 2); a += 2) {
+      const b = (a + 2) % p.length,
+        x = p[a],
+        z = p[a + 1],
+        u = p[b],
+        v = p[b + 1]
+      if (
+        Math.min(x, u) > east + r ||
+        Math.max(x, u) < west - r ||
+        Math.min(z, v) > south + r ||
+        Math.max(z, v) < north - r
+      )
+        continue
+      const dx = u - x,
+        dz = v - z,
+        l2 = dx * dx + dz * dz || 1
+      const c0 = col(Math.min(x, u) - r),
+        c1 = col(Math.max(x, u) + r),
+        z1 = row(Math.max(z, v) + r)
+      for (let j = row(Math.min(z, v) - r); j <= z1; j++)
+        for (let i = c0; i <= c1; i++) {
+          const k = j * nx + i
+          const px = west + i * step - x,
+            pz = north + j * step - z
+          const t = clamp((px * dx + pz * dz) / l2)
+          if ((px - dx * t) ** 2 + (pz - dz * t) ** 2 > r * r) continue
+          if (price === 255 || price < cost[k] || (price > 42 && cost[k] === 38)) cost[k] = price
+        }
+    }
+  }
+  private nearest(p: Point) {
+    const x = col(p.x),
+      z = row(p.z)
+    if (this.cost[z * nx + x] < 255) return z * nx + x
+    let best = -1,
+      score = Infinity
+    for (let r = 1; r <= 60; r++) {
+      for (let j = Math.max(0, z - r); j <= Math.min(nz - 1, z + r); j++)
+        for (let i = Math.max(0, x - r); i <= Math.min(nx - 1, x + r); i++) {
+          if (Math.max(Math.abs(j - z), Math.abs(i - x)) !== r) continue
+          const k = j * nx + i
+          if (this.cost[k] === 255) continue
+          const s = distance(coords(k), p) + this.cost[k] * 0.012
+          if (s < score) {
+            best = k
+            score = s
+          }
+        }
+      if (best >= 0) return best
+    }
+    return best
+  }
+  find(start: Point, end: Point, parked: readonly Point[] = []): Point[] | undefined {
+    // Carts can be moved between searches. Temporarily block only the occupied
+    // cells, leaving the much larger campus grid untouched after the search.
+    if (!parked.length) return this.search(start, end)
+    const saved = new Map<number, number>()
+    try {
+      for (const cart of parked) {
+        for (let z = row(cart.z - 2.5); z <= row(cart.z + 2.5); z++) {
+          for (let x = col(cart.x - 2.5); x <= col(cart.x + 2.5); x++) {
+            const k = z * nx + x
+            if (distance(coords(k), cart) > 2.3 || this.cost[k] === 255) continue
+            saved.set(k, this.cost[k])
+            this.cost[k] = 255
+          }
+        }
+      }
+      return this.search(start, end)
+    } finally {
+      for (const [k, v] of saved) this.cost[k] = v
+    }
+  }
+  private search(start: Point, end: Point): Point[] | undefined {
+    const src = this.nearest(start),
+      dst = this.nearest(end)
+    if (src < 0 || dst < 0) return
+    const { prev, g, cost } = this
+    const tx = dst % nx,
+      tz = Math.floor(dst / nx)
+    g.fill(Infinity)
+    g[src] = 0
+    const open = new Queue()
+    open.put(src, 0)
+    while (open.ids.length) {
+      const i = open.pop()
+      if (i === dst) {
+        const pts = [end]
+        for (let k = i; k !== src; k = prev[k]) pts.push(coords(k))
+        pts.push(start)
+        const simple: Point[] = []
+        for (let j = pts.length - 1; j >= 0; j--) {
+          const q = pts[j],
+            n = simple.length
+          if (n && distance(simple[n - 1], q) < 0.001) continue
+          if (n > 1) {
+            const a = simple[n - 2],
+              b = simple[n - 1]
+            if (Math.abs((b.x - a.x) * (q.z - a.z) - (b.z - a.z) * (q.x - a.x)) < 1e-5) simple.pop()
+          }
+          simple.push({ x: q.x, z: q.z })
+        }
+        if (simple.length === 1) simple.push({ ...end })
+        return simple
+      }
+      const base = g[i]
+      if (base < 0) continue
+      g[i] = -1
+      const x = i % nx,
+        z = Math.floor(i / nx)
+      for (let k = 0; k < 8; k++) {
+        const j = i + offsets[k]
+        if (
+          railsBlock(this.rails[i], k) ||
+          j < 0 ||
+          j >= size ||
+          g[j] < 0 ||
+          cost[j] === 255 ||
+          Math.abs((j % nx) - x) > 1
+        )
+          continue
+        if (k > 3 && (cost[z * nx + (j % nx)] === 255 || cost[Math.floor(j / nx) * nx + x] === 255)) continue
+        const next = base + (cost[i] + cost[j]) * (k < 4 ? 0.5 : Math.SQRT1_2)
+        if (next >= g[j] - 0.001) continue
+        prev[j] = i
+        g[j] = next
+        const dx = Math.abs((j % nx) - tx),
+          dz = Math.abs(Math.floor(j / nx) - tz)
+        const h = Math.max(dx, dz) + 0.41421356 * Math.min(dx, dz)
+        open.put(j, next + 10 * h)
+      }
+    }
+  }
+}
+
+export function line(pts: Point[]) {
+  return pts.flatMap((p) => [p.x, p.z])
+}

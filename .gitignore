@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.cache/
+.venv/
+*.log
+__pycache__/
+test-results/
+playwright-report/
+.sites-runtime/
+.DS_Store
+.env*
+release/
