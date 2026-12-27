@@ -1,6 +1,6 @@
 import type {Section} from './construction'
 import {ALUMINUM,SANDED,shade} from './mesh'
-import {awning,east as E,hall as H,hallFloor,pergolaPosts,pierDepth,piers,type Hole} from './bioThreePlan'
+import {awning,doorPiers,doorPierV,east as E,hall as H,hallFloor,pergolaPosts,pierDepth,piers,type Hole} from './bioThreePlan'
 import {concrete,doors,downlight,fill,green,mint,panels,plinth,reveal,sash,trellis} from './bioThreeWall'
 import {lamp,lowRim} from './bioThreeRoof'
 import {title} from './bioThreeLetters'
@@ -45,12 +45,22 @@ function portico(s:Section,detail:boolean){
     doors(back,h.a,h.b,h.y,h.top,-.06,detail)
   }
   plinth(back,w,foot,[],detail,deep,[0,0],H.cap,at(26.4))
+  // Inner cheeks where the hall wall stands forward of the doors.
+  for(const [u,v,a] of [[H.a,H.back,-quarter],[H.b,H.n,quarter]]){
+    const q=s.turn(u,v,a),l=H.back-H.n
+    panels(q,l,foot,H.head,[],detail,0,[7.8,H.joint])
+    if(a<0)plinth(q,l,foot,[],detail,deep,[0,0],H.cap)
+  }
   // Two shallow stone piers stand between the doors.
-  for(const [a,b] of [[29,30.5],[33.36,34.85]]){
-    const r=s.turn(b,-35.1,Math.PI),l=b-a
+  for(const [a,b] of doorPiers){
+    const r=s.turn(b,doorPierV,Math.PI),l=b-a
     panels(r,l,low,H.head,[],detail,0,[H.joint])
-    plinth(r,l,foot,[],detail,deep,[0,0],H.cap)
-    for(const [u,v,q] of [[a,-35.1,quarter],[b,H.back,-quarter]])s.turn(u,v,q).face(0,.85,foot,H.head,0,shade(concrete,.9),SANDED)
+    plinth(r,l,foot,[],detail,deep,[.08,.08],H.cap)
+    for(const [u,v,q] of [[a,doorPierV,quarter],[b,H.back,-quarter]]){
+      const t=s.turn(u,v,q),d=H.back-doorPierV
+      t.face(0,d,low,H.head,0,shade(concrete,.9),SANDED)
+      plinth(t,d,foot,[],detail,deep,q>0?[.08,0]:[0,.08],H.cap)
+    }
   }
   // One flat trellis hangs in front of each opening, below its lintel.
   for(const [a,b] of [[24.45,29.2],[30.65,33.55],[34.9,39.6]]){
@@ -62,7 +72,11 @@ function portico(s:Section,detail:boolean){
   title(t.turn(at(32.07)),'BIOLOGICAL SCIENCES III',5.58,11.23,.33)
   title(t.turn(at(32.08)),'LECTURE HALL',3.25,10.81,.32)
   for(const u of [25.6,28,31.1,33.1,36,38.4])for(const v of [-37.9,-36.2])downlight(s,u,H.head,v)
-  for(const u of [23.5,40.4])s.pipe([u,5.62,H.front-.02],[u,5.6,H.front-.2],.085,'#2c2624',12)
+  // Scupper pipes drain the canopy roof through the two outer piers.
+  for(const u of [23.5,40.4]){
+    s.pipe([u,5.62,H.front-.02],[u,5.6,H.front-.2],.085,'#4a3c35',12)
+    s.pipe([u,5.6,H.front-.2],[u,5.6,H.front-.18],.002,'#17120f',12,.08)
+  }
   s.box(32.2,6.1,H.back-.2,.72,.85,.36,'#b5b8b3',ALUMINUM)
 }
 

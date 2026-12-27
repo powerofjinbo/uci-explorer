@@ -84,7 +84,7 @@ function plazaFront(s:Section,detail:boolean,film?:Section){
   const holes:Hole[]=[[10.25,11.95],[14.17,15.81]].flatMap(([a,b]):Hole[]=>[{a,b,y:sill2,top:head2},{a,b,y:8.5,top:head1}])
   panels(t,p,porchHead,ledge-.1,[],detail)
   panels(t,w,9.6,ledge-.1,holes,detail,p)
-  plinth(t,w,7.1,holes,detail,5.9,[0,.08],undefined,p)
+  plinth(t,w,7.1,holes,detail,5.9,[.08,.08],undefined,p)
   for(const h of holes)fill(t,h,detail)
   ribbon(t,w,[[.12,.24],[5.35,.5],[9.1,.5],[12.95,.55],[w-.25,.5]],detail,film?.turn(E.flank,E.s))
   const d=E.s-E.back,flank=s.turn(E.flank,E.back,quarter)

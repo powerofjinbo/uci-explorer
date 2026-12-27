@@ -108,7 +108,7 @@ export function fill(s:Section,h:Hole,detail:boolean){
 const palette=['#7b7072','#6d6264','#857a78','#64505a','#5b4852','#745f67','#897d73','#6a5d61','#7c6b70']
 function ashlar(s:Section,a:number,b:number,lo:number,hi:number,v:number,detail:boolean,seed:number){
   if(!detail){s.face(a,b,lo,hi,v,stone,EXPOSED,b-a,hi-lo);return}
-  s.face(a,b,lo,hi,v-.007,'#413a39')
+  s.face(a,b,lo-.03,hi,v-.007,'#413a39')
   const widths=[.41,.6,.5,.36,.55]
   for(let j=0,top=hi;top>lo+.03;j++){
     const y=Math.max(lo,top-.405)
@@ -117,7 +117,8 @@ function ashlar(s:Section,a:number,b:number,lo:number,hi:number,v:number,detail:
       let end=u+widths[Math.floor(r*5)]*(i?1:.45+.55*hash(j,seed))
       if(b-end<.2)end=b
       const c=hash(i*3+7,j*5+seed),tone=c>.965?'#97683a':c>.94?'#8f7a58':palette[Math.floor(c/.94*9)]
-      s.face(u+.004,end-.004,y+.004,top-.004,v+.006*hash(j,i),tone,EXPOSED,end-u,top-y)
+      // Stones run to the very edge at both ends, so corners stay closed.
+      s.face(i?u+.004:u,end===b?b:end-.004,y+.004,top-.004,i&&end!==b?v+.006*hash(j,i):v,tone,EXPOSED,end-u,top-y)
       u=end
     }
     top=y
@@ -136,7 +137,8 @@ export function plinth(s:Section,w:number,foot:number,holes:Hole[],detail:boolea
     if(hi>foot)ashlar(s,a,b,foot,hi,.08,detail,seed+Math.round(a))
     s.face(a,b,deep,foot,.08,stone,EXPOSED,b-a,foot-deep)
     if(!capped)return
-    for(const [u,k] of [[a,0],[b,1]]){
+    // At a corner the end stays just behind the face of the next wall.
+    for(const [u,k] of [[a===start-ends[0]?a+.012:a,1],[b===w+ends[1]?b-.012:b,0]]){
       const q=[p(u,deep,-.25),p(u,hi,-.25),p(u,hi,.08),p(u,deep,.08)] as const
       if(k)s.g.quad(q[3],q[2],q[1],q[0],stone,EXPOSED,.33,hi-deep)
       else s.g.quad(q[0],q[1],q[2],q[3],stone,EXPOSED,.33,hi-deep)
@@ -159,6 +161,7 @@ export function plinth(s:Section,w:number,foot:number,holes:Hole[],detail:boolea
 export function ribbon(s:Section,w:number,posts:P[],detail:boolean,film?:Section){
   const lo=ledge,hi=soffit+.04,v=-.2,all=[...posts].sort((a,b)=>a[0]-b[0])
   s.block(0,w,ledge-.13,ledge,-.34,.045,plaster,SANDED)
+  s.block(0,w,soffit-.012,hi,-.34,-.002,dark,ALUMINUM)
   for(const [c,t] of all)s.block(Math.max(0,c-t/2),Math.min(w,c+t/2),lo,hi,-.4,0,plaster,SANDED)
   const edge=[0,...all.flatMap(([c,t])=>[c-t/2,c+t/2]),w]
   for(let i=0;i<edge.length;i+=2){
@@ -173,7 +176,7 @@ export function ribbon(s:Section,w:number,posts:P[],detail:boolean,film?:Section
       s.face(x+.03,x+l/n-.03,r<.2?lo+1.1:lo+.03,hi-.03,v-.13,shade('#b9c1bb',.9+.2*hash(i,k)),SANDED)
     }
     if(!detail)continue
-    for(const y of [lo+.03,transom,hi-.04])s.box((a+b)/2,y,v+.03,l,.06,.09,metal,ALUMINUM)
+    for(const y of [lo+.03,transom,soffit-.04])s.box((a+b)/2,y,v+.03,l,.06,.09,metal,ALUMINUM)
     for(let k=0;k<=n;k++)s.box(Math.min(b-.03,Math.max(a+.03,a+l*k/n)),(lo+hi)/2,v+.03,.055,hi-lo,.09,metal,ALUMINUM)
   }
 }
@@ -186,7 +189,7 @@ export function eave(s:Section,inner:[P,P],outer:[P,P],detail:boolean,close:[boo
   g.mapUV(0,1.5,0,0,w,0,w,1.5)
   g.quad(p(b[0],soffit,b[1]),p(d[0],low,d[1]),p(c[0],low,c[1]),p(a[0],soffit,a[1]),dark,ALUMINUM)
   t.face(0,w,low,lip,0,green,ALUMINUM)
-  for(const [on,i,o,k] of [[close[0],a,c,1],[close[1],b,d,0]] as [boolean,P,P,number][]){
+  for(const [on,i,o,k] of [[close[0],a,c,0],[close[1],b,d,1]] as [boolean,P,P,number][]){
     if(!on)continue
     const q=[p(i[0],soffit,i[1]),p(i[0],flashing,i[1]),p(o[0],lip,o[1]),p(o[0],low,o[1])] as const
     if(k)g.quad(q[0],q[1],q[2],q[3],green,ALUMINUM)
@@ -215,6 +218,7 @@ export const roofEdge=(s:Section,w:number,detail:boolean)=>parapet(s,w,20.7,copi
 // Metal trellis of the entrances: a channel at the front, a deeper beam
 // on brackets at the wall, and purlins with open sky between them.
 export function trellis(s:Section,a:number,b:number,v:number,front:number,top:number,detail:boolean,pitch=.42,across=true){
+  if(front<v)[v,front]=[front,v]
   const x=(a+b)/2,z=(v+front)/2,d=front-v
   s.box(x,top-.1,front-.04,b-a,.2,.08,mint,ALUMINUM)
   s.box(x,top-.1,v+.04,b-a,.2,.08,mint,ALUMINUM)
@@ -237,6 +241,10 @@ export function guard(s:Section,a:number,b:number,y:number,v:number,detail:boole
   for(let i=1,k=Math.round((b-a)/.24);i<k;i++)s.box(a+(b-a)*i/k,y+h/2,v,.014,h-.1,.014,green,ALUMINUM)
 }
 
-export function downlight(s:Section,u:number,y:number,v:number){
-  s.post(u,y-.03,v,.09,.028,'#fff0d2',10,.09,LIGHT)
+// Octagonal lens in a soffit, facing down.
+export function downlight(s:Section,u:number,y:number,v:number,r=.09){
+  const k=r*Math.SQRT1_2,p=(a:number,b:number)=>s.at(u+a,y-.012,v+b),g=s.g
+  g.quad(p(-r,0),p(-k,-k),p(0,-r),p(k,-k),'#fff0d2',LIGHT)
+  g.quad(p(-r,0),p(k,-k),p(r,0),p(k,k),'#fff0d2',LIGHT)
+  g.quad(p(-r,0),p(k,k),p(0,r),p(-k,k),'#fff0d2',LIGHT)
 }

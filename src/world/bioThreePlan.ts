@@ -19,12 +19,12 @@ export const ledge=17.19,transom=18.72,soffit=19.58,lip=19.8,flashing=19.9,copin
 export const main={w:-31.95,e:22.2,n:-16.05,s:21.5,nw:-26.6,sw:-27,niche:-14.7,sniche:20.1,out:1.47}
 export const service={w:-51.13,step:-41.9,e:-31.3,n:-16.05,s:21.65,low:12.08,lowRim:12.72,high:16.4,highRim:17.16,
   notch:[.9,4.5] as P,notchU:-40.4}
-export const pit={w:-40.3,n:-8.1,s:13.7,top:19.52}
+export const pit={w:-40.5,n:-8.15,s:13.73,top:19.52,t:.36}
 export const stairs=[
   {a:-32,b:-25.95,v:-14.72,d:-4.65,roof:24.11,rim:24.62},
   {a:-34.72,b:-28.42,v:.92,d:7.78,roof:24.05,rim:24.6},
 ]
-export const screen={w:2.42,e:25.18,n:-10.15,s:15.6,top:24.15,t:.32}
+export const screen={w:2.5,e:25.05,n:-10.05,s:15.45,top:24.15,t:.36}
 
 // Ring Mall wing, in the east grid. A two-storey bay projects between
 // its recessed corners, and the south-west corner stands over a porch.
@@ -56,11 +56,19 @@ const slotEnd=m([26.51,E.back])
 // Upper walls, used for the map and the label.
 export const bioThreeOutline:P[]=[...north,m([H.a,H.n]),m([H.a,H.front]),m([H.b,H.front]),m([H.b,H.n]),...corner,
   m([E.bay,E.bayS]),m([E.e,E.bayS]),m([E.e,E.s]),m([E.flank,E.s]),m([E.flank,E.back]),slotEnd,...south].reverse()
+// Shallow piers between the portico doors, the stone passage of the hall's
+// east door and the entrance under the building number.
+export const doorPiers:P[]=[[29,30.5],[33.36,34.85]],doorPierV=-35.1
+export const passage={n:-29.3,s:-27.1,back:44.4},numberDoor={n:15.13,s:16.35,back:45.4}
 // Walls at the ground leave the portico, the south porch and the
 // covered entrance behind the raised terrace open to visitors.
+const portico:P[]=[[H.a,H.n],[H.a,H.back],...doorPiers.flatMap(([a,b]):P[]=>
+  [[a,H.back],[a,doorPierV],[b,doorPierV],[b,H.back]]),[H.b,H.back],[H.b,H.n]]
+const notch=(u:number,n:number,s:number,back:number)=>([[u,n],[back,n],[back,s],[u,s]] as P[]).map(m)
 export const bioThreeWalls:P[][]=[
-  [...north,...corner,m([E.bay,balcony.b]),m([balcony.back,balcony.b]),m([balcony.back,balcony.a]),m([E.bay,balcony.a]),
-    m([E.bay,E.bayS]),m([E.e,E.bayS]),m([E.e,E.s]),m([E.porch,E.s]),m([E.porch,E.back]),slotEnd,...south].reverse(),
+  [...north,...portico.map(m),corner[0],...notch(H.e,passage.n,passage.s,passage.back),...corner.slice(1),
+    ...notch(E.bay,balcony.b,balcony.a,balcony.back),m([E.bay,E.bayS]),m([E.e,E.bayS]),
+    ...notch(E.e,numberDoor.n,numberDoor.s,numberDoor.back),m([E.e,E.s]),m([E.porch,E.s]),m([E.porch,E.back]),slotEnd,...south].reverse(),
   ...piers.map(([a,b])=>rect(a-.08,H.front-.08,b+.08,H.front+pierDepth+.08).map(m)),
   rect(porchColumn.u-.3,porchColumn.v-.3,porchColumn.u+.3,porchColumn.v+.3).map(m),
   ...pergolaPosts.map(([u,v])=>rect(u-.25,v-.25,u+.25,v+.25).map(m)),

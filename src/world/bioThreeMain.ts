@@ -27,8 +27,8 @@ function laboratory(s:Section,detail:boolean){
   const w=M.e-M.sw,l=M.e-M.nw,lines=Array.from({length:14},(_,i)=>17.9-3.2*i)
   const posts=(at:(u:number)=>number,end:number):P[]=>[[.25,.5],...lines.map((u):P=>[at(u),.4]).filter(([u])=>u>.9&&u<end-.9),[end-.25,.5]]
   const south=s.turn(M.sw,M.s),north=s.turn(M.e,M.n,Math.PI)
-  front(south,w,windows(u=>u-M.sw,8.45),posts(u=>u-M.sw,w),7.1,5.9,detail)
-  front(north,l,windows(u=>M.e-u,8.45),posts(u=>M.e-u,l),5.9,yard-.3,detail)
+  front(south,w,windows(u=>u-M.sw,8.45),posts(u=>u-M.sw,w),6.25,5,detail)
+  front(north,l,windows(u=>M.e-u,8.45),posts(u=>M.e-u,l),4.25,yard-.3,detail)
   eave(s,[[M.sw,M.s],[M.e,M.s]],[[M.sw,M.s+M.out],[M.e,M.s+M.out]],detail,[true,true])
   eave(s,[[M.e,M.n],[M.nw,M.n]],[[M.e+.1,M.n-M.out],[M.nw,M.n-M.out]],detail,[true,true])
   roofEdge(south,w,detail);roofEdge(north,l,detail)
@@ -39,6 +39,7 @@ function laboratory(s:Section,detail:boolean){
   plinth(end,1.2,7.1,[],detail,5.9)
   const slot=s.turn(M.e,M.niche+.3,-quarter)
   panels(slot,1.65,5,coping-.06,[],detail)
+  roofEdge(end,1.2,detail);roofEdge(slot,1.65,detail)
 }
 
 // Recesses between the laboratory and the service block carry the stair
@@ -54,14 +55,19 @@ function recesses(s:Section,detail:boolean){
     fill(t,h,detail)
     if(detail)for(const y of [10.2,11.95,13.4])t.box(w/2,y,-.15,1.5,.09,.1,'#1f5550')
   }
-  roofEdge(south,m,detail)
+  // The laboratory's west wall lies a little inside the service block.
+  const lap=s.turn(M.w,M.sniche),k=S.e-M.w
+  panels(lap,k,S.high-.1,coping-.06,[],detail)
+  roofEdge(lap,k+m,detail)
   const side=(u:number,v:number,a:number,w:number,top:number)=>panels(s.turn(u,v,a),w,yard,top,[],detail)
   side(S.e,M.niche,-quarter,M.niche-S.n,S.highRim-.06);side(S.e,S.s,-quarter,S.s-M.sniche,S.highRim-.06)
   side(M.nw,M.n,quarter,M.niche-M.n,ledge-.1);side(M.sw,M.sniche,quarter,M.s-M.sniche,ledge-.1)
   for(const [v,w] of [[M.n,M.niche-M.n],[M.sniche,M.s-M.sniche]]){
     const t=s.turn(v===M.n?M.nw:M.sw,v,quarter)
     t.face(0,w,ledge-.1,coping-.06,0,'#a87960',SANDED)
+    roofEdge(t,w,detail)
   }
+  for(const [v,w] of [[M.niche,M.niche-S.n],[S.s,S.s-M.sniche]])lowRim(s.turn(S.e,v,-quarter),w,S.high,S.highRim,detail)
   // The laboratory rises one storey above the middle roof.
   const west=s.turn(M.w,M.niche,quarter),l=M.sniche-M.niche
   panels(west,l,S.high-.1,coping-.06,[],detail,0,[18.6])
@@ -91,8 +97,10 @@ function serviceBlock(s:Section,detail:boolean){
     wall(t,l,S.highRim,[],false)
     lowRim(t,l,S.high,S.highRim,detail)
   }
-  wall(s.turn(S.step,a),in0,S.highRim,[],false)
-  wall(s.turn(S.notchU,b,Math.PI),in0,S.highRim,[],false)
+  for(const t of [s.turn(S.step,a),s.turn(S.notchU,b,Math.PI)]){
+    wall(t,in0,S.highRim,[],false)
+    lowRim(t,in0,S.high,S.highRim,detail)
+  }
 }
 
 function serviceYard(s:Section,detail:boolean){
