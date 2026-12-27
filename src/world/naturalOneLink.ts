@@ -9,7 +9,7 @@ export const fascia=25.7
 // Unitised glazing with the same green profiles as the entrance hall.
 export function curtain(s:Section,film:Section|undefined,w:number,y:number,top:number,n:number,rows:number,detail:boolean){
   if(film)film.face(0,w,y,top,-.03,clear,SMOKED_GLASS,n,rows)
-  else s.face(0,w,y,top,-.03,tint,GLASS,n,rows)
+  else s.face(0,w,y,top,detail?-.03:0,tint,GLASS,n,rows)
   if(!detail)return
   for(let i=0;i<=n;i++)s.box(Math.min(w-.04,Math.max(.04,w*i/n)),(y+top)/2,.02,.08,top-y,.17,green,ALUMINUM)
   for(let i=0;i<=rows;i++)s.box(w/2,Math.min(top-.04,Math.max(y+.05,y+(top-y)*i/rows)),.02,w-.05,.07,.13,green,ALUMINUM)
@@ -41,11 +41,15 @@ function atrium(s:Section,detail:boolean,film?:Section){
   under(s,pavilion.w,undercroft.e,link.n,undercroft.s,undercroft.soffit,'#b5a78e')
   if(!film)return
   const wall='#cdbfa6'
-  s.lid(main.e,link.e,link.n,back,y+.01,'#a99f90',TERRAZZO)
-  under(s,main.e,link.e,link.n,back,top-.02,'#dcd6c9',WALL)
-  s.turn(link.e,back,Math.PI).face(0,link.e-pavilion.w,y,top,0,wall,SANDED,5.9,13)
+  // The room widens behind the south glass into the pavilion.
+  const inside=pavilion.w+.25
+  for(const [a,b,f] of [[main.e,inside,link.s],[inside,link.e,back]]){
+    s.lid(a,b,link.n,f,y+.01,'#a99f90',TERRAZZO)
+    under(s,a,b,link.n,f,top-.02,'#dcd6c9',WALL)
+  }
+  s.turn(link.e,back,Math.PI).face(0,link.e-inside,y,top,0,wall,SANDED,5.7,13)
   s.turn(link.e,link.n,Math.PI/2).face(0,back-link.n,y,top,0,wall,SANDED,4.6,13)
-  s.turn(pavilion.w,back,-Math.PI/2).face(0,back-link.s,y,top,0,wall,SANDED,1.9,13)
+  s.turn(inside,back,-Math.PI/2).face(0,back-link.s,y,top,0,wall,SANDED,1.9,13)
   const inner=s.turn(link.e,back,Math.PI)
   for(const h of [floors[1],floors[2],floors[3]])inner.face(1.9,3.9,h+.03,h+2.2,.015,'#7a5c41',WALL)
   for(const u of [8.4,11.6,14.6])s.box(u,top-.04,5,.22,.03,.22,'#fff0d2',LIGHT)

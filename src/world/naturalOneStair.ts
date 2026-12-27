@@ -13,7 +13,7 @@ export const halfway=[8.34,12.89,17.46]
 const turnW=41.1,turnE=45.9,short=43.5,split=(front+rear)/2
 
 function slab(s:Section,a:number,b:number,v:number,f:number,y:number){
-  s.block(a,b,y-.2,y,v,f,'#b3a88f',SANDED)
+  s.block(a,b,y-.32,y,v,f,'#b3a88f',SANDED)
 }
 
 // Closed concrete flight. Rows of risers climb along +u or -u.
@@ -23,11 +23,11 @@ function flight(s:Section,u:number,end:number,v:number,f:number,y:number,top:num
   if(detail)for(let i=0;i<n;i++){
     const x=u+d*i,lo=y+h*i,hi=lo+h
     const riser=[p(x,lo,v),p(x,hi,v),p(x,hi,f),p(x,lo,f)]
-    if(!up)riser.reverse()
+    if(up)riser.reverse()
     g.quad(riser[0],riser[1],riser[2],riser[3],shade(c,.9),SANDED,f-v,h)
     if(i<n-1)s.lid(Math.min(x,x+d),Math.max(x,x+d),v,f,hi,c,SANDED)
   }else{
-    const q=[p(u,y,v),p(u,y,f),p(end,top,f),p(end,top,v)]
+    const q=[p(u,y+h,v),p(u,y+h,f),p(end,top,f),p(end,top,v)]
     if(!up)q.reverse()
     g.quad(q[0],q[1],q[2],q[3],c,SANDED)
   }

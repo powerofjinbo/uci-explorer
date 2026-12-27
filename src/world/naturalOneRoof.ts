@@ -22,7 +22,7 @@ function sheet(s:Section,u:number,end:number,v:number,front:number,n:number){
   }
 }
 
-function barrel(s:Section,detail:boolean){
+function barrel(s:Section){
   const {n:north,s:south,w,e}=vault,p=s.at,[a,b]=wells,mid=vault.v
   sheet(s,w,e,north,wellSide.n,4)
   sheet(s,w,e,wellSide.s,south,4)
@@ -42,32 +42,30 @@ function barrel(s:Section,detail:boolean){
   under(north,plantWall.n)
   under(plantWall.s,south)
   // Verge trim along both gables.
-  const n=detail?12:6
-  for(let i=0;i<n;i++){
-    const v=north+(south-north)*i/n,f=north+(south-north)*(i+1)/n
-    if(f>slot.n&&v<slot.s){
-      // Keep the slots open to the sky.
-      for(const [l,r] of [[v,Math.min(f,slot.n)],[Math.max(v,slot.s),f]])if(r-l>.01)verge(l,r)
-    }else verge(v,f)
-  }
+  const run=(a:number,b:number)=>[0,1,2,3,4].map(i=>a+(b-a)*i/4)
+  for(const line of [[...run(north,wellSide.n),slot.n],[slot.s,...run(wellSide.s,south)]])
+    for(let i=1;i<line.length;i++)verge(line[i-1],line[i])
   function verge(v:number,f:number){
-    const h=.24
-    s.g.quad(p(w,vaultY(v)-h,v),p(w,vaultY(v),v),p(w,vaultY(f),f),p(w,vaultY(f)-h,f),dark,ALUMINUM)
-    s.g.quad(p(e,vaultY(f)-h,f),p(e,vaultY(f),f),p(e,vaultY(v),v),p(e,vaultY(v)-h,v),dark,ALUMINUM)
+    const h=drop
+    s.g.quad(p(w,vaultY(f)-h,f),p(w,vaultY(f),f),p(w,vaultY(v),v),p(w,vaultY(v)-h,v),dark,ALUMINUM)
+    s.g.quad(p(e,vaultY(v)-h,v),p(e,vaultY(v),v),p(e,vaultY(f),f),p(e,vaultY(f)-h,f),dark,ALUMINUM)
   }
 }
 
+// Cross wall in the plane u, cut to the curve of the roof above it.
+function profile(s:Section,u:number,a:number,b:number,east:boolean,y:number,c:string,n:number,lip=.012){
+  const p=s.at
+  for(let i=0;i<n;i++){
+    const v=a+(b-a)*i/n,f=a+(b-a)*(i+1)/n,[l,r]=east?[f,v]:[v,f]
+    s.g.quad(p(u,y,r),p(u,vaultY(r)-lip,r),p(u,vaultY(l)-lip,l),p(u,y,l),c,SANDED,f-v,vaultY(v)-y)
+  }
+}
 // Concrete end walls continue flush up to the barrel. The slot divides
 // each into two halves.
 function gable(s:Section,u:number,east:boolean,detail:boolean){
   const p=s.at,x=u+(east?.004:-.004),lip=.05
   for(const [a,b] of [[plantWall.n,slot.n],[slot.s,plantWall.s]]){
-    const n=4
-    for(let i=0;i<n;i++){
-      const v=a+(b-a)*i/n,f=a+(b-a)*(i+1)/n
-      const [l,r]=east?[f,v]:[v,f]
-      s.g.quad(p(u,mainParapet,r),p(u,vaultY(r)-lip,r),p(u,vaultY(l)-lip,l),p(u,mainParapet,l),pale,SANDED,f-v,2.4)
-    }
+    profile(s,u,a,b,east,mainParapet,pale,4)
     // The ends of the gable step down to the parapets.
     if(detail)for(const y of [mainParapet,27.58,28.24,28.89,29.5]){
       const reach=Math.sqrt(Math.max(0,2*vault.R*(vault.crown-lip-y)))
@@ -80,7 +78,7 @@ function gable(s:Section,u:number,east:boolean,detail:boolean){
 }
 
 function plantFloor(s:Section,detail:boolean){
-  const w=main.e-main.w,top=(v:number)=>vaultY(v)-.12
+  const w=main.e-main.w,top=(v:number)=>vaultY(v)-.012
   const wall=(t:Section,l:number,v:number)=>t.face(0,l,deck,top(v),0,'#4b665d',LOUVER,Math.round(l/1.5),16)
   wall(s.turn(main.e,plantWall.n,Math.PI),w,plantWall.n)
   wall(s.turn(main.w,plantWall.s),w,plantWall.s)
@@ -90,21 +88,20 @@ function plantFloor(s:Section,detail:boolean){
     wall(s.turn(l,inner[0]),r-l,inner[0])
     wall(s.turn(r,inner[1],Math.PI),r-l,inner[1])
     s.lid(l,r,...inner as [number,number],deck,membrane,MEMBRANE)
-    const cheek=(t:Section)=>t.face(0,inner[1]-inner[0],deck,top(inner[0]),0,buff,SANDED,7.7,4.5)
-    if(l===wells[0].w)cheek(s.turn(r,inner[1],-Math.PI/2))
-    else cheek(s.turn(l,inner[0],Math.PI/2))
+    const first=l===wells[0].w
+    profile(s,first?r:l,inner[0],inner[1],!first,deck,buff,4,.002)
   }
   // Slots at the outer ends open into the wells.
   const [a,b]=wells
   for(const [u,v,length,turn] of [
     [main.w,slot.n,a.w-main.w,0],[a.w,slot.s,a.w-main.w,Math.PI],
     [b.e,slot.n,main.e-b.e,0],[main.e,slot.s,main.e-b.e,Math.PI],
-  ])s.turn(u,v,turn).face(0,length,deck,vaultY(slot.n)-.05,0,buff,SANDED,length,4.6)
+  ])s.turn(u,v,turn).face(0,length,deck,top(slot.n),0,buff,SANDED,length,4.6)
   s.lid(b.e,main.e,slot.n,slot.s,deck,membrane,MEMBRANE)
   // Short returns beside the slots close the outer ends of each well.
   for(const [l,r] of [[inner[0],slot.n],[slot.s,inner[1]]]){
-    for(const t of [s.turn(a.w,r,-Math.PI/2),s.turn(b.e,l,Math.PI/2)])
-      t.face(0,r-l,deck,top(inner[0]),0,buff,SANDED,r-l,4.5)
+    profile(s,a.w,l,r,true,deck,buff,1)
+    profile(s,b.e,l,r,false,deck,buff,1)
   }
   s.box(main.e-.17,29.55,(slot.n+slot.s)/2,.3,.62,slot.s-slot.n,green,ALUMINUM)
   // Edges of the sheet roof and the exposed beams across the openings.
@@ -239,7 +236,7 @@ function annexRoof(s:Section){
 }
 
 export function naturalRoof(s:Section,w:Section,detail:boolean){
-  barrel(s,detail)
+  barrel(s)
   gable(s,main.w,false,detail)
   gable(s,main.e,true,detail)
   plantFloor(s,detail)

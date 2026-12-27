@@ -66,8 +66,10 @@ function upperFloor(s:Section,detail:boolean){
   // Cheeks where the terrace runs back behind both concrete walls.
   s.turn(...round(hall.face,arcStart),arcStart).face(0,hall.upper-hall.face,y,band,0,pale,SANDED,.55,h)
   s.turn(...round(hall.upper,arcEnd),arcEnd+Math.PI).face(0,hall.upper-hall.face,y,band,0,pale,SANDED,.55,h)
-  ring(s,hall.glass,hall.upper,y,'#a49a8b',SANDED)
-  drum(s,hall.glass-.05,ceiling-.02,y+.04,green,WALL)
+  const lip=hall.glass-.05
+  ring(s,lip,hall.upper,y,'#a49a8b',SANDED)
+  drum(s,lip,ceiling-.02,y,green,WALL)
+  ring(s,lip,hall.glass+.06,ceiling-.02,'#345d52',WALL,false)
   const r=hall.glass+.09,edge=(a:number):XYZ=>{
     const [u,v]=round(r,a)
     return [u,y,v]
@@ -83,6 +85,7 @@ function upperFloor(s:Section,detail:boolean){
 function lobbyGlass(s:Section,film:Section|undefined,detail:boolean){
   const y=entry,top=ceiling,f=film??s
   drum(s,hall.glass-.03,y-1.3,y+.05,'#9d9380',SANDED)
+  ring(s,hall.glass-.03,hall.glass+.04,y+.05,green,WALL)
   const pane=(t:Section,w:number)=>film
     ?t.face(0,w,y+.05,top,0,clear,SMOKED_GLASS,1,4)
     :t.face(0,w,y+.05,top,0,tint,GLASS,1,4)
@@ -130,11 +133,13 @@ function sunshades(s:Section,detail:boolean){
     const n=detail?5:2,w=detail?.15:.34,pitch=(back-r-w)/n
     for(let k=0;k<n;k++){
       const q=r+.1+pitch*k
-      ring(s,q,q+w,y+.02,green,WALL)
-      ring(s,q,q+w,y-.01,'#345d52',WALL,false)
+      ring(s,q,q+w,y+.004,green,WALL)
+      ring(s,q,q+w,y,'#345d52',WALL,false)
     }
     drum(s,r,y-.06,y+.07,green,WALL)
     drum(s,r+.05,y-.06,y+.07,green,WALL,divisions,-1)
+    ring(s,r,r+.05,y+.07,green,WALL)
+    ring(s,r,r+.05,y-.06,'#345d52',WALL,false)
     if(!detail)continue
     for(let i=0;i<=divisions;i++){
       const a=arcStart+step*i,t=s.turn(...round(r,a),a)

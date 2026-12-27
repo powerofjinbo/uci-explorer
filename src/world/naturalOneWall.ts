@@ -58,7 +58,7 @@ export function frame(s:Section,a:number,b:number,y:number,top:number,v:number,n
 }
 
 export function sill(s:Section,a:number,b:number,y:number){
-  s.box((a+b)/2,y-.075,-.02,b-a+.24,.15,.46,cast,SANDED)
+  s.box((a+b)/2,y-.075,-.065,b-a+.24,.15,.55,cast,SANDED)
 }
 
 export function leaves(s:Section,a:number,b:number,y:number,v:number,detail:boolean,top=y+2.16){
@@ -111,7 +111,7 @@ export function elevation(s:Section,w:number,bays:Bay[],o:Finish){
   }
   stack(s,edge,w,foot,top)
   gaps.push([edge,w])
-  if(foot<ledge)s.box(w/2,(ledge+sills[1])/2,-.03,w+.3,sills[1]-ledge,.46,cast,SANDED)
+  if(foot<ledge)s.box(w/2,(ledge+sills[1])/2,-.075,w+.3,sills[1]-ledge,.55,cast,SANDED)
   if(!detail)return
   for(const [a,b] of gaps)if(b-a>.7)pieces(s,a+.02,b-.02,Math.max(foot,floors[0]),ledge-.05)
   // Rusticated reveals stop at each opening. Panel joints continue the
@@ -130,7 +130,11 @@ export function elevation(s:Section,w:number,bays:Bay[],o:Finish){
 export function coping(s:Section,w:number,y=parapet,t=.46,from=0,c:Tint=shade(pale,.93),deck=roof){
   const p=s.at
   s.box((from+w)/2,y+.03,-t/2+.02,w-from+.04,.06,t+.08,cast,SANDED)
-  s.g.quad(p(from,deck-.03,-t),p(from,y,-t),p(w,y,-t),p(w,deck-.03,-t),c,SANDED)
+  const lo=deck-.03,q=s.g
+  q.quad(p(from,lo,-t),p(from,y,-t),p(w,y,-t),p(w,lo,-t),c,SANDED,w-from,y-lo)
+  // Ends stay visible where a parapet meets a lower roof.
+  q.quad(p(from,lo,0),p(from,y,0),p(from,y,-t),p(from,lo,-t),c,SANDED,t,y-lo)
+  q.quad(p(w,lo,-t),p(w,y,-t),p(w,y,0),p(w,lo,0),c,SANDED,t,y-lo)
 }
 
 // Tubular guard with posts and three rails, painted like the windows.
