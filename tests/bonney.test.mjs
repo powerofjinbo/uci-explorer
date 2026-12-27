@@ -94,6 +94,11 @@ test('the east name panel faces the lawn with canted glazing on each side',()=>{
 test('the service well and the north tank sit below the surrounding roof',()=>{
   for(const model of [near,far]){
     close(top(model,-12.12,-10.78),7.355)
+    close(top(model,-14.89,-14.41),7.355)
+    close(top(model,-11.213,-11.739),9.302,.051)
+    close(top(model,-14.16,-11.32),7.355)
+    close(top(model,-13.72,-14.14),8.72,.062)
+    for(const x of [-9.74,-8.663])close(top(model,x,-14.014),9.322,.067)
     close(top(model,-12.21,-50.04),6.22)
     assert.ok(top(model,-8.576,-11.5)>8.6)
     assert.ok(top(model,-9.7,-14.26)>9.15)

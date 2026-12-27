@@ -45,20 +45,31 @@ function plant(s:Section,near:boolean){
     t.block(0,w,deck,8.89,-.25,0,'#d2b18e',SANDED)
     t.box(w/2,8.89,-.1,w,.053,.27,zinc,ALUMINUM)
   }
-  s.box(-9.22,8.25,-14.1,2.2,1.82,1.07,'#b6b3a9',ALUMINUM)
-  s.box(-9.22,9.22,-14.1,2.29,.16,1.16,zinc)
-  s.box(-13.59,8.02,-13.72,.95,1.34,2.95,'#99978b',ALUMINUM)
-  s.post(-8.57,deck,-11.54,.79,1.23,'#b4afa5',16,.84,ALUMINUM)
-  fan(s,-8.57,-11.54,8.629,.757,near)
+  // Two close high returns above the rectangular housing and one
+  // separate low round guard. Leave the west service aisle open.
+  s.box(-9.218,8.104,-14.014,2.088,1.522,.747,'#b6b3a9',ALUMINUM)
+  s.box(-9.218,8.842,-14.014,2.171,.113,.809,zinc,ALUMINUM)
+  for(const x of [-9.74,-8.663]){
+    s.post(x,8.869,-14.014,.464,.376,'#b4ada4',12,.479,ALUMINUM)
+    fan(s,x,-14.014,9.245,.426,near)
+  }
+  s.box(-13.662,7.956,-12.986,.886,1.245,1.768,'#99978b',ALUMINUM)
+  if(near)roofUnit(s,-13.662,-14.105,deck,1.047,1.048,1.31,0,'#b9a289')
+  else s.box(-13.662,8.036,-14.105,1.111,1.377,1.117,'#b9a289',ALUMINUM)
+  s.post(-8.52,deck,-11.54,.771,1.247,'#b4afa5',16,.798,ALUMINUM)
+  fan(s,-8.52,-11.54,8.635,.738,near)
+  for(const [x,z,h] of [[-12.581,-14.205,2.004],[-12.226,-13.728,2.085],
+    [-11.213,-11.739,1.947],[-10.642,-11.806,2.008]]){
+    if(near)exhaust(s,x,z,deck,.172,h)
+    else s.post(x,deck,z,.172,h,zinc,6,.184,ALUMINUM)
+  }
   if(near){
-    roofUnit(s,-14.83,-14.39,deck,1.55,1.03,1.48,1)
-    roofUnit(s,-14.05,-11.46,deck,1.14,1.7,.68)
-    duct(s,-13.65,-14.36,-10.95,-14.36,7.69,.71,.55)
-    duct(s,-10.95,-14.32,-10.95,-11.22,7.72,.56,.49)
-    for(const x of [-12.36,-10.86,-8.65])exhaust(s,x,x===-10.86?-11.62:-13.84,8.15,.172,1.29)
-    for(const x of [-9.5,-8.93]){
-      s.pipe([x,8.17,-13.75],[x,8.17,-11.63],.09,'#9b9389')
-      s.pipe([x,8.17,-11.63],[x,7.51,-11.63],.09,'#9b9389')
+    duct(s,-13.19,-14.075,-10.906,-14.075,7.688,.319,.241)
+    duct(s,-10.906,-14.075,-10.906,-11.927,7.689,.328,.267)
+    s.post(-14.242,deck,-12.536,.219,1.015,'#aaa99c',10,.247,ALUMINUM)
+    for(const x of [-9.463,-9.021]){
+      s.pipe([x,7.536,-13.664],[x,7.536,-11.628],.073,'#9b9389')
+      s.pipe([x,7.536,-11.628],[x,7.36,-11.628],.073,'#9b9389')
     }
   }
   s.g.cap(outlineAt(s.grid,equipmentPad),[],4.075,'#b2a590',SANDED)
