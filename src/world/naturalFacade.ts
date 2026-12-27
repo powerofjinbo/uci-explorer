@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import type {XY} from './surveySites'
 import {ALUMINUM,FORMED,GLASS,GRANITE,PLINTH_BLOCK,type Tint} from './mesh'
-import {footing,heads,plinth,sills} from './naturalPlan'
+import {footing,ground,heads,plinth,sills} from './naturalPlan'
 
 // Cast-in-place walls with green slate linings, red granite at grade and
 // oxblood window frames. +v is outside and u runs along the finished face.
@@ -75,16 +75,20 @@ export function rustication(s:Section,a:number,b:number,lo:number,hi:number) {
 }
 export type Elevation={
   bays:Bay[],grooves?:[number,number][],joints?:number[],levels?:number[],top:number
+  // An opening from the lobby floor to the underside of the first beam.
+  lobby?:[number,number]
 }
 // Repeat a surveyed elevation over the four concrete storeys. The base is
 // stone up to a continuous shadow line below the first spandrel.
 export function elevation(s:Section,d:number,e:Elevation,detail:boolean) {
   const rows=e.levels??[0,1,2,3]
   const gaps=(i:number):Gap[]=>rows.includes(i)?e.bays.map(b=>[b.a,b.b,sills[i],heads[i]]):[]
-  pierced(s,d,footing,plinth,gaps(0).map(([a,b,lo])=>[a,b,lo,plinth]),granite,GRANITE,-.085)
-  s.lid(0,d,-.09,0,plinth,concrete)
-  if(detail)graniteJoints(s,d,rows.includes(0)?e.bays:[])
-  pierced(s,d,plinth,15.9,gaps(0).map(([a,b,,hi])=>[a,b,plinth,hi]),concrete,FORMED)
+  const low:Gap[]=e.lobby?[[...e.lobby,ground-.4,14.95]]:gaps(0)
+  pierced(s,d,footing,plinth,low.map(([a,b,lo])=>[a,b,lo,plinth]),granite,GRANITE,-.085)
+  const p=s.at
+  s.g.quad(p(d,plinth,-.09),p(d,plinth,0),p(0,plinth,0),p(0,plinth,-.09),concrete)
+  if(detail)graniteJoints(s,d,low)
+  pierced(s,d,plinth,15.9,low.map(([a,b,,hi])=>[a,b,plinth,hi]),concrete,FORMED)
   for(let i=1;i<4;i++)pierced(s,d,i===1?15.9:heads[i-1]+.6,i===3?e.top:heads[i]+.6,gaps(i),concrete,FORMED)
   for(const i of rows)for(const bay of e.bays)recess(s,bay,sills[i],heads[i],detail)
   if(!detail)return
@@ -99,10 +103,10 @@ export function elevation(s:Section,d:number,e:Elevation,detail:boolean) {
     for(const [y,top] of parts)s.face(u-.011,u+.011,y,top,.004,seam)
   }
 }
-function graniteJoints(s:Section,d:number,bays:Bay[]) {
+function graniteJoints(s:Section,d:number,gaps:Gap[]) {
   const free:[number,number][]=[]
   let at=0
-  for(const b of [...bays].sort((a,b)=>a.a-b.a)){free.push([at,b.a]);at=b.b}
+  for(const [a,b] of [...gaps].sort((a,b)=>a[0]-b[0])){free.push([at,a]);at=b}
   free.push([at,d])
   for(const [a,b] of free){
     if(b-a<.1)continue

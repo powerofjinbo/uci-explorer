@@ -13,6 +13,7 @@ import {socialHall} from './socialHall'
 import { pavilion } from './pavilion'
 import { scienceLibrary } from './scienceLibrary'
 import { iseb } from './iseb'
+import { naturalSciences } from './naturalSciences'
 import { calit } from './calit'
 import { engineeringHall } from './engineeringHall'
 import { brenHall } from './brenHall'
@@ -325,7 +326,7 @@ const models:Partial<Record<string,Builder>>={
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
   '200':socialHall,'201':socialTower,'202':socialLab,
   '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
-  '308':engineeringHall,'314':brenHall,'325':calit,'419':iseb,'520':scienceLibrary,'605':pavilion,
+  '308':engineeringHall,'314':brenHall,'325':calit,'402':naturalSciences,'419':iseb,'520':scienceLibrary,'605':pavilion,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()
