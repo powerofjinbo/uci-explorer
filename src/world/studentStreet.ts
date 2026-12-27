@@ -1,3 +1,5 @@
+import {bookstoreSurface,laneEdge,farEdge} from './studentLaneGrade'
+import {roadLine} from './studentPereiraEast'
 import type {Campus} from './campus'
 import type {Batch,XYZ} from './mesh'
 import {type XY,plan,studentMainGrid as grid} from './surveySites'
@@ -22,17 +24,20 @@ const stencil:Record<string,number[][]>={
 export function pereiraPaint(world:Campus,g:Batch){
   const at=(x:number,z:number,y=.022):XYZ=>{
     const [u,v]=plan(grid,x,z)
-    return [u,world.surface(u,v)+y,v]
+    return [u,(bookstoreSurface(x,z)??world.surface(u,v))+y,v]
   }
   function stroke(a:XY,b:XY,width=.135,paint=chalk){
     const [x,z]=a,[u,v]=b,L=Math.hypot(u-x,v-z)
     if(L<.0001)return
     const dx=(v-z)*width*.5/L,dz=(x-u)*width*.5/L
     const count=Math.ceil(L/.945)
-    let p=at(x+dx,z+dz),q=at(x-dx,z-dz)
+    // Recess the blue ground and the scored joints beneath the white
+    // symbol and stop line, even at grazing angles across the pavement.
+    const level=paint==='#264e75'?.011:width<.027?.007:.022
+    let p=at(x+dx,z+dz,level),q=at(x-dx,z-dz,level)
     for(let i=1;i<=count;i++){
       const cx=x+(u-x)*i/count,cz=z+(v-z)*i/count
-      const r=at(cx-dx,cz-dz),s=at(cx+dx,cz+dz)
+      const r=at(cx-dx,cz-dz,level),s=at(cx+dx,cz+dz,level)
       g.quad(p,q,r,s,paint)
       p=s;q=r
     }
@@ -79,8 +84,7 @@ export function pereiraPaint(world:Campus,g:Batch){
     }
     tip(.679,.913*turn,turn*Math.PI/2)
   }
-  function bike(x:number,k:number){
-    const q=local(x,center(x)+k*lane,k>0?Math.PI-.061:-.061)
+  function bike(x:number,k:number,q=local(x,center(x)+k*lane,k>0?Math.PI-.061:-.061)){
     for(const c of [-.731,.739]){
       for(let j=0;j<16;j++){
         const p=(i:number)=>q(c+.493*Math.cos(i*Math.PI/8),.314*Math.sin(i*Math.PI/8))
@@ -91,6 +95,55 @@ export function pereiraPaint(world:Campus,g:Batch){
         [-.267,-.533,.416,-.533],[.416,-.533,-.067,.223],[.739,0,.267,-.729],
         [.267,-.719,.661,-.719],[-.479,-.638,-.177,-.638]])
       stroke(q(a,b),q(c,d),.091)
+  }
+  // Paint only the surviving lines. Two short joints continue under
+  // the stop bar and the vertical vehicle gate near Aldrich Hall.
+  const joint='#827363'
+  for(let z=-31.427;z<39;z+=3.065){
+    const a=laneEdge(z),b=farEdge(z)
+    stroke([a+.024,z],[b-.025,z],.018,joint)
+  }
+  for(let i=0;i<24;i++){
+    const z=-37.331+i*3.065
+    stroke([77.126,z],[77.126,z+3.05],.022,joint)
+  }
+  word(local(78.951,-33.887,.015),'STOP',2.207,2.415)
+  stroke([76.776,-37.296],[80.906,-37.227],.271)
+  stroke([76.766,-31.468],[80.876,-31.412],.129)
+  bike(67.813,.5,local(67.813,-45.758,Math.PI+.037))
+  for(let x=-7.484;x<61.7;x+=1.57){
+    const u=Math.min(61.705,x+1.59)
+    stroke([x,roadLine(x,.499)],[u,roadLine(u,.499)],.109,'#bc9147')
+  }
+  for(let j=0;j<23;j++){
+    const p=(a:number):XY=>[-26.604+3.464*Math.cos(a),-57.547+3.464*Math.sin(a)]
+    stroke(p(Math.PI*(.33+j*.054)),p(Math.PI*(.384+j*.054)),.332,faint)
+  }
+  // Perpendicular stalls, including the wheelchair access aisle.
+  for(const z of [-30.037,-27.22,-24.676,-22.164,-19.611,-17.12,-14.538,-12.01,
+    -9.472,-5.694,-3.138,1.034,11.209,13.944,16.45,18.996,21.711]){
+    stroke([81.122,z],[85.338,z],.076,faint)
+  }
+  for(const z of [-7.587,-1.142]){
+    const f=local(81.081,z,Math.PI*.5)
+    for(const a of [-.548,.548]){
+      stroke(f(-.554,a),f(.554,a),.071)
+      stroke(f(a,-.554),f(a,.554),.071)
+    }
+    for(let j=-4;j<=4;j++)stroke(f(-.509,j*.11),f(.509,j*.11),.113,'#264e75')
+    for(let j=0;j<10;j++){
+      const w=(a:number)=>f(-.111+.227*Math.cos(a),.149+.22*Math.sin(a))
+      stroke(w(.667+j*.428),w(1.104+j*.428),.062)
+    }
+    stroke(f(-.098,-.229),f(-.034,.06),.079)
+    stroke(f(-.045,.041),f(.21,.041),.071)
+    stroke(f(.21,.041),f(.34,.231),.077)
+    stroke(f(-.137,-.337),f(-.135,-.295),.143)
+  }
+  stroke([80.257,-5.758],[80.257,-3.127],.092)
+  for(let i=0;i<5;i++){
+    const a=80.374+i*.918,b=Math.min(85.316,a+2.457)
+    stroke([a,-5.698],[b,-5.704+(b-a)*1.009],.083,faint)
   }
   // Three westbound lanes and two eastbound lanes. The centre strip
   // stops before the parking entrance and opens into a turning bay.

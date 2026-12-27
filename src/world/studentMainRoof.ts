@@ -2,7 +2,8 @@ import type {Section} from './construction'
 import {ALUMINUM,BUFF_BLOCK,GLASS,LOUVER,MEMBRANE,SANDED} from './mesh'
 import {outlineAt,type XY} from './surveySites'
 import {mainRoofOutline,skylight,westHigh,elevator,glassService,
-  eastMid,hillY,firstStep,westOfficeY,millEnd} from './studentMainPlan'
+  eastMid,firstStep,westOfficeY,millEnd} from './studentMainPlan'
+import {bookstoreRoof,shopJoint as seam,trimV,shopRoofY} from './studentBookRoof'
 import {westOffice} from './studentWestGallery'
 import {crystalTruss} from './studentTruss'
 import {studentEnergy} from './studentEnergy'
@@ -11,7 +12,7 @@ import {shopfront} from './studentStorefront'
 
 const brick='#864e49',drip='#7b7170',warm='#cecab5',pewter='#959794'
 export const westDeck=3.662,eastDeck=3.915,linkDeck=3.648
-export const seam=41.86
+export {seam}
 
 function cut(ring:XY[],x:number,keep:number){
   const part:XY[]=[]
@@ -23,7 +24,7 @@ function cut(ring:XY[],x:number,keep:number){
   }
   return part
 }
-function sheeting(t:Section){
+function sheeting(t:Section,detail:boolean){
   const cap=(p:XY[],y:number,c:string,holes:XY[][]=[])=>{
     t.g.cap(outlineAt(t.grid,p),holes.map(ring=>outlineAt(t.grid,ring)),y,c,MEMBRANE)
   }
@@ -32,10 +33,10 @@ function sheeting(t:Section){
   const all=mainRoofOutline
   cap(cut(all,firstStep,-1),westDeck,brick)
   cap(cut(cut(all,firstStep,1),millEnd,-1),linkDeck,warm)
-  cap(cut(cut(all,millEnd,1),seam,-1),eastDeck,brick,[skylight])
-  cap(cut(all,seam,1),hillY,warm)
+  cap(trimV(cut(cut(all,millEnd,1),seam,-1),-10.478,1),eastDeck,brick,[skylight])
+  bookstoreRoof(t,detail)
   for(const [x,a,b,y,h] of [[firstStep,-33.02,15.876,westDeck,4.286],
-      [millEnd,-7.573,18.381,eastDeck,4.638],[seam,-7.573,52.11,hillY,4.331]]){
+      [millEnd,-7.573,18.381,eastDeck,4.638],[seam,-10.478,58.31,shopRoofY(0),4.331]]){
     t.block(x-.094,x+.094,3.474,h-.045,a,b,'#ad9b88')
     t.block(x-.137,x+.137,h-.045,h,a,b,drip,ALUMINUM)
     if(y<3.73)t.block(x-2.218,x-2.094,3.59,4.111,a+.193,b-8.211,pewter)
@@ -114,7 +115,7 @@ function crystalPlant(t:Section,detail:boolean){
 }
 
 export function mainRoof(t:Section,detail:boolean){
-  sheeting(t)
+  sheeting(t,detail)
   upperOffices(t,detail)
   penthouse(t,eastMid,3.87,6.406,'#c9aa8b','#c6bcac',detail)
   crystalPlant(t,detail)

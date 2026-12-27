@@ -38,6 +38,22 @@ try {
   writeFileSync(join(dir,'schonfeld.json'),JSON.stringify({
     basin:outlineAt(plazaGrid,basin),pool:outlineAt(plazaGrid,pool),waterline
   }))
+  // Re-use one measured perimeter when comparing a new export with
+  // an older one. Outline-constrained results supplement the fixed,
+  // campus-wide check which deliberately keeps the OSM footprints.
+  const [{studentMainGrid,surveys},{mainRoofOutline}]=await modules(
+    'world/surveySites','world/studentMainPlan')
+  const outline={}
+  for(const id of ['157979894','157979900']){
+    const site=surveys[id]
+    outline[id]={
+      outer:outlineAt(site.axis,site.outline),
+      holes:(site.holes??[]).map(hole=>outlineAt(site.axis,hole)),
+    }
+  }
+  writeFileSync(join(dir,'student.json'),JSON.stringify({
+    grid:studentMainGrid,outline,roof:mainRoofOutline
+  }))
   const entries = []
   for (const m of arch.children) {
     if (!['Plaza', 'Buildings'].includes(m.name)) continue

@@ -24,7 +24,14 @@ export const northwestFace:XY[]=[
   [-7.946,-26.528],[-7.946,-7.573],
 ]
 export const millEnd=-7.946
-export const hillX=67.313,hillOuter=69.961,hillY=4.017
+export const hillX=67.313,hillOuter=69.961
+// The floor plan includes a cubic arc between the two short returns.
+// Both the fascia and the lower wall follow the rounded footprint.
+export const bookCorner={x:62.743,z:-31.561,radius:5.224,start:61.389,stop:-30.231}
+export const bookArc:XY[]=Array.from({length:15},(_,i)=>{
+  const a=i*Math.PI/28
+  return [bookCorner.x+bookCorner.radius*Math.sin(a),bookCorner.z-bookCorner.radius*Math.cos(a)]
+})
 // On Ring Mall the brick and coping follow concentric arcs. Fit
 // the outside face, then make the two display bays flat chords inside it.
 export const hillFace=-6.839,openEnd=82.28915527153714
@@ -45,16 +52,19 @@ export const arcStations=[
   41.746,42.163,shopReturn,
 ]
 export const hillArcPoints:XY[]=arcStations.map(x=>[x,hillArc(x)])
-export const retailBoundary:XY[]=[
+export const dockTurn:XY[]=[
   [29.323,-7.573],[29.323,-10.478],[32.245,-10.478],[32.245,-34.666],
-  [32.635,-35.703],[33.952,-36.173],[63.727,-36.173],
-  ...Array.from({length:7},(_,i):XY=>{
-    const a=(i+1)*Math.PI/14
-    return [63.727+3.586*Math.sin(a),-32.587-3.586*Math.cos(a)]
-  }),
-  [hillX,-14.45],[hillOuter,-14.45],[hillOuter,6.132],[hillX,6.132],
-  [hillX,16.863],[hillOuter,16.863],[hillOuter,36.965],[hillX,36.965],
-  [hillX,49.012],[55.371,49.012],[55.371,hillThreshold],[shopReturn,hillThreshold],
+  [32.635,-35.703],[33.952,-36.173],[bookCorner.start,-36.173],
+]
+export const bookBrow:XY[]=[
+  [bookCorner.start,bookArc[0][1]],...bookArc,[bookArc.at(-1)![0],bookCorner.stop],
+]
+export const serviceStreet:XY[]=[
+  [hillX,bookCorner.stop],[hillX,-14.45],[hillOuter,-14.45],[hillOuter,6.132],[hillX,6.132],
+  [hillX,16.863],[hillOuter,16.863],[hillOuter,36.965],[hillX,36.965],[hillX,49.012],
+]
+export const retailBoundary:XY[]=[
+  ...dockTurn,...bookBrow,...serviceStreet,[55.371,49.012],[55.371,hillThreshold],[shopReturn,hillThreshold],
   ...hillArcPoints.slice(1).reverse(),
 ]
 export const centralDoor=.089,frontSet=-7.136,patioSet=-17.487,foodSet=-22.754
@@ -123,7 +133,8 @@ export const studentMainWalls:XY[][]=[
   // The mezzanine projects nine metres over the delivery court. Leave
   // the covered apron, the steps and the two entry recesses open below it.
   [[29.323,-10.531],[41.756,-10.531],[41.756,-30.982],[32.245,-30.982],
-    ...retailBoundary.slice(3,25),[43.527,49.472],[43.527,-7.043],[29.323,-7.043]],
+    ...dockTurn.slice(3),...bookBrow,
+    ...serviceStreet,[55.371,49.012],[43.527,49.472],[43.527,-7.043],[29.323,-7.043]],
   [[-7.4,-5.912],[10.843,-5.912],[10.843,-7.573],[20.322,-7.573],
     [20.322,-5.069],[23.065,-5.069],[23.065,-7.573],[34.715,-7.573],
     [34.715,22.702],[34.615,40.199],

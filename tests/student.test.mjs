@@ -6,12 +6,12 @@ import {modules,createCampus} from './load.mjs'
 
 const [{Campus},site,facade,roof,stairs,cloth,{upperTables},main,road,bell,lettering,
   {studentCenter},{Batch,DISPLAY_GLASS},{FacadePlanes},{ringOval},{canopies},{westTables},
-  {courtArcade},{galleryBays,galleryPiers},{lobbyBench},{hillBanks}]=await modules(
+  {courtArcade},{galleryBays,galleryPiers},{lobbyBench},{hillBanks},{shopRoofY}]=await modules(
   'world/campus','world/surveySites','world/studentSite','world/studentSouthPlan',
   'world/studentVault','world/studentShades','world/studentTables','world/studentMainPlan',
   'world/studentPereiraSite','world/studentBell','world/studentLetters','world/studentCenter',
   'world/mesh','world/reflection','world/studentOval','world/studentHillArc','world/studentWestTables',
-  'world/studentWestCourt','world/studentWestGallery','world/studentLobbyGarden','world/studentEnergy')
+  'world/studentWestCourt','world/studentWestGallery','world/studentLobbyGarden','world/studentEnergy','world/studentBookRoof')
 const w=createCampus(Campus)
 const grid=site.studentGrid
 const place=(u,v)=>site.plan(grid,u,v)
@@ -251,7 +251,7 @@ test('the lobby seat clears its planter and stair, and the PV modules stand abov
   }
   assert.equal(hillBanks.length,8)
   for(const [i,[z,a,b,y,slope]] of hillBanks.entries()){
-    assert.ok(y-.781*slope>main.hillY+.465)
+    assert.ok(y-.781*slope>shopRoofY(z+.781)+.465)
     assert.ok(b>a&&b<main.hillX&&a>main.skylight[2][0])
     if(i)assert.ok(z-hillBanks[i-1][0]>2.4)
   }

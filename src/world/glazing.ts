@@ -1,8 +1,17 @@
 import {studentMainGrid,plan} from './surveySites'
 import {dohenyY,dohenyBays} from './studentDohenyPlan'
-import {northwest,atrium} from './studentMainPlan'
+import {northwest,atrium,hillFloor,hillX,hillOuter,serviceStreet} from './studentMainPlan'
 
 const [studyX,studyZ]=plan(studentMainGrid,38.637,33.065)
+// The same glass finish is used in the sunken atrium and in two
+// street rooms four metres higher. Centre each ray box on its own run
+// of windows, and lay out the furniture once per room across all bays.
+export const streetRooms=[6,8].map((i,k)=>{
+  const [u,a]=serviceStreet[i],b=serviceStreet[i+1][1]
+  const [x,z]=plan(studentMainGrid,u,(a+b)*.5)
+  return {x,z,width:(b-a)*.5+.026,top:k?2.993:3.106,depth:k?6.317:9.186}
+})
+const [reading,coffee]=streetRooms
 const [hallX,hallZ]=plan(studentMainGrid,northwest+.275,dohenyBays[1])
 // A closed room behind every glass module. Ray-box intersections keep
 // ceilings, jambs, blinds and the back wall apart as a visitor walks by.
@@ -75,13 +84,28 @@ vec3 studyRoom(vec3 position,vec3 along,vec3 ray,vec3 exterior,float facing){
   vec2 axis=vec2(${studentMainGrid.c.toFixed(7)},${studentMainGrid.s.toFixed(7)});
   vec2 delta=position.xz-vec2(${studyX.toFixed(5)},${studyZ.toFixed(5)});
   bool lobby=abs(dot(axis,along.xz))>.8;
-  vec3 o=vec3(dot(delta,along.xz),position.y+${(-atrium.y).toFixed(3)},0.);
+  float across=dot(delta,axis);
+  bool street=across>21.;
+  bool cafe=street&&across<${((hillX+hillOuter)*.5-38.637-.873).toFixed(4)};
+  float sill=${atrium.y.toFixed(4)};
   float span=lobby?7.218:6.265;
   float top=lobby?4.019:2.968;
   float end=lobby?9.556:6.739;
-  vec3 edge=vec3(ray.x>0.?span:-span,ray.y>0.?top:0.,end);
-  vec3 safe=sign(ray)*max(vec3(.00001),abs(ray));
-  vec3 reach=(edge-o)/(safe+vec3(.0000001));
+  if(street){
+    vec2 origin=cafe?vec2(${coffee.x.toFixed(5)},${coffee.z.toFixed(5)}):
+                     vec2(${reading.x.toFixed(5)},${reading.z.toFixed(5)});
+    delta=position.xz-origin;
+    sill=${hillFloor.toFixed(4)};
+    span=cafe?${coffee.width.toFixed(5)}:${reading.width.toFixed(5)};
+    top=cafe?${coffee.top.toFixed(5)}:${reading.top.toFixed(5)};
+    end=cafe?${coffee.depth.toFixed(5)}:${reading.depth.toFixed(5)};
+  }
+  vec3 o=vec3(clamp(dot(delta,along.xz),.001-span,span-.001),
+    clamp(position.y-sill,.001,top-.001),0.);
+  vec3 edgeSign=mix(vec3(-1.),vec3(1.),step(vec3(0.),ray));
+  vec3 edge=vec3(ray.x>=0.?span:-span,ray.y>=0.?top:0.,end);
+  vec3 safe=edgeSign*max(vec3(.00001),abs(ray));
+  vec3 reach=(edge-o)/safe;
   vec3 q=o+min(reach.x,min(reach.y,reach.z))*ray;
   float ceiling=step(top-.001,q.y);
   float floorSide=1.-step(.001,q.y);
@@ -122,10 +146,35 @@ vec3 studyRoom(vec3 position,vec3 along,vec3 ray,vec3 exterior,float facing){
     float edgeDesk=(1.-smoothstep(.028,.065,abs(q.y-.789)))*wall;
     inner*=1.-edgeDesk*.63;
   }
+  if(street){
+    // A continuous low worktop and front aprons seen in parallax.
+    // Bound every hit to the room so grazing rays leave the cabinet cleanly.
+    float height=cafe?.953:.764;
+    float depth=cafe?1.356:1.712;
+    float endDepth=depth+(cafe?.684:.823);
+    float riseT=(height-o.y)/safe.y;
+    vec3 slab=o+ray*riseT;
+    float frontT=depth/safe.z;
+    vec3 face=o+ray*frontT;
+    float valid=step(abs(face.x),span-.19);
+    float phase=abs(fract((face.x+.314)/3.419)-.5);
+    float endPanel=step(.449,phase);
+    float rail=step(.41,phase)*step(phase,.431);
+    float upright=step(.128,face.y)*step(face.y,height-.053);
+    float endGrain=.047*texture2D(noiseMap,face.xy*vec2(.43,.117)).r;
+    vec3 wood=vec3(.128,.081,.049)+vec3(.806,.514,.237)*endGrain;
+    float returnWall=cafe?1.:max(rail,endPanel);
+    float edgeStrip=step(abs(face.y-height+.031),.032);
+    float plinth=max(returnWall*upright,edgeStrip)*valid;
+    float counter=step(depth,slab.z)*step(slab.z,endDepth)*step(0.,riseT)*step(abs(slab.x),span-.19);
+    inner=mix(inner,wood*.741,plinth);
+    inner=mix(inner,wood*1.273,counter);
+    ceiling*=1.-max(counter,plinth);
+  }
   float reachLight=exp(-.145*q.z);
   inner*=.331+reachLight*(.618+.133*daylight);
   inner+=vec3(.986,.947,.889)*ceiling*strip.x*strip.y*(.804+.628*night);
-  float blend=.161+.714*pow(1.-facing,3.473);
+  float blend=(street?.238:.161)+.714*pow(1.-facing,3.473);
   return mix(inner,exterior*vec3(.986,.978,1.041),blend);
 }
 

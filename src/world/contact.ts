@@ -1,3 +1,5 @@
+import {cafeTables,chairAngle} from './studentCafe'
+import {studentMainGrid,plan} from './surveySites'
 import {serviceContact} from './studentDelivery'
 import {socialMulch} from './socialGarden'
 import {Habit} from './species'
@@ -175,6 +177,18 @@ export class ContactField {
         blob(...via(u + 0.726, a + ((b - a) * (i + 0.5)) / 16), 1.626, 0.844, -0.929, 0.773)
     }
     serviceContact(blob)
+    for(const [a,b] of cafeTables){
+      const [x,z]=plan(studentMainGrid,a,b)
+      if(Math.abs(x-x0)>71||Math.abs(z-z0)>71)continue
+      const yaw=studentMainGrid.angle+chairAngle(a,b),p=local(x,z,yaw)
+      blob(x,z,1.116,.697,yaw,.354)
+      blob(x,z,.457,.457,0,.917)
+      for(const s of [-1,1]){
+        blob(...p(s*.694,0),.446,.436,yaw,.497)
+        for(const v of [-.223,.223])for(const u of [.489,.885])
+          blob(...p(s*u,v),.112,.093,yaw,.658)
+      }
+    }
     for (const d of deliveries) {
       blob(...via(d.u, d.v), 0.779, 0.596, d.yaw, 0.61)
       blob(...via(d.u, d.v), 0.548, 0.448, d.yaw, 0.79)

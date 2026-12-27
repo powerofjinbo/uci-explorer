@@ -1,3 +1,4 @@
+import {bookstoreSurface} from './studentLaneGrade'
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,BUFF_BLOCK,GLASS,LIGHT,PERFORATED_STEEL,SANDED,SAIL,type XYZ} from './mesh'
@@ -94,13 +95,19 @@ export const cafeTables=[
   [53.178,55.251,1.79],[55.421,55.336,1.861],[58.32,54.132,1.792],
   [60.243,55.417,1.81],[61.573,53.517,1.85],[63.246,51.571,1.832],
   [63.184,54.836,1.715],
+  [69.412,39.26,1.66],[70.556,47.002,1.695],[70.69,49.925,1.791],
 ] as const
+
+export const chairAngle=(x:number,z:number)=>x<hillX?x*.485:
+  z<43?-.241:z<48?1.487:1.556
+const foot=(x:number,z:number)=>x<hillX?floor:bookstoreSurface(x,z)??floor
 
 function umbrella(t:Section,x:number,z:number,h:number){
   const e=t.turn(x,z,(x+z)*1.334)
   const r=1.072,n=8
   const peak=h+.254
-  e.post(0,floor+.72,0,.026,peak-floor-.654,graphite,8)
+  const y=foot(x,z)
+  e.post(0,y+.72,0,.023,peak-y-.666,graphite,8)
   const pole=e.at(0,peak,0)
   const low=e.at(0,h-.204,0)
   const point=(j:number,k:number,y:number)=>e.at(k*Math.cos(j*Math.PI/4),y,k*Math.sin(j*Math.PI/4))
@@ -118,17 +125,18 @@ function umbrella(t:Section,x:number,z:number,h:number){
 }
 
 function table(t:Section,x:number,z:number){
-  const dark='#28333a'
+  const dark='#28333a',floor=foot(x,z)
   t.post(x,floor+.701,z,.421,.048,dark,16,.428,PERFORATED_STEEL)
   t.post(x,floor+.027,z,.05,.692,ink,8)
-  t.post(x,floor+.008,z,.278,.046,ink,12,.251)
+  t.post(x,floor-.008,z,.278,.061,ink,12,.251)
   for(const sign of [-1,1]){
-    const e=t.turn(x,z,sign>0?x*.485:x*.485+Math.PI)
+    const a=chairAngle(x,z)+(sign>0?0:Math.PI),e=t.turn(x,z,a)
+    const pad=(u:number,v:number):XYZ=>[u,foot(x+u*Math.cos(a)-v*Math.sin(a),z+u*Math.sin(a)+v*Math.cos(a))-.006,v]
     e.box(.704,floor+.438,0,.434,.034,.482,steel,PERFORATED_STEEL)
     e.box(.911,floor+.693,0,.033,.339,.473,graphite,PERFORATED_STEEL)
     for(const v of [-.223,.223]){
-      e.pipe([.885,floor,.265*Math.sign(v)],[.939,floor+.875,v],.021,dark)
-      e.pipe([.489,floor,v],[.514,floor+.448,v],.018,dark)
+      e.pipe(pad(.885,.265*Math.sign(v)),[.939,floor+.875,v],.021,dark)
+      e.pipe(pad(.489,v),[.514,floor+.448,v],.018,dark)
       e.pipe([.505,floor+.44,v],[.925,floor+.44,v],.019,dark)
     }
   }

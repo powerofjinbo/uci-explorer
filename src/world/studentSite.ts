@@ -1,8 +1,10 @@
 import {metric,plan,studentGrid,studentMainGrid,type XY} from './surveySites'
 import {terraceY,westY,left,near} from './studentSouthPlan'
 import {portalFlights,stairEnd,stairIn,frontSet,hillFlight,hillLanding,hillFloor,cafeBound,atrium,insideAtrium} from './studentMainPlan'
+import {laneTrees} from './studentLaneTrees'
 import {dockTrees} from './studentDockTrees'
 import {bedHeight,beneathBed} from './studentDockBeds'
+import {bookstoreSurface,belowBookstore} from './studentLaneGrade'
 import {loadingSurface,belowLot} from './studentDockGrade'
 import {dohenyGround} from './studentDohenyPlan'
 import {studentEntry,entryTerrain,inDrive} from './studentPereiraSite'
@@ -88,6 +90,10 @@ export function studentGround(x:number,z:number){
     const loading=loadingSurface(u,v)??bedHeight(u,v)
     if(loading!==undefined)return loading
   }
+  if(x>56&&x<157&&z< -248&&z> -417){
+    const street=bookstoreSurface(...metric(studentMainGrid,x,z))
+    if(street!==undefined)return street
+  }
   const patio=dohenyGround(x,z)
   if(patio!==undefined)return patio
   if(!nearStudent(x,z))return
@@ -104,6 +110,7 @@ export function studentSubstrate(x:number,z:number,raw:number){
     const [u,v]=metric(studentMainGrid,x,z)
     raw=belowLot(u,v,beneathBed(u,v,raw))
   }
+  if(x>54&&x<160&&z< -246&&z> -419)raw=belowBookstore(...metric(studentMainGrid,x,z),raw)
   const patio=dohenyGround(x,z,.784)
   if(patio!==undefined)raw=Math.min(raw,patio-.119)
   if(!nearStudent(x,z))return raw
@@ -218,6 +225,7 @@ export function studentTrees(trees:Tree[]){
       c.angle+(i*.583)%Math.PI,1,10+i%4,profile,undefined,undefined)
   }
   dockTrees(trees)
+  laneTrees(trees)
   for(const [i,[u,v,h,w,d,tint,skirt,dx,dz]] of pearWells.entries()){
     const [x,z]=plan(studentMainGrid,u,v)
     if(trees.some(a=>Math.hypot(a[0]-x,a[1]-z)<.817))continue

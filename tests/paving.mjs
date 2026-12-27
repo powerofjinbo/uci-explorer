@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 // Project upward-facing triangles once. Comparing the closest surface
 // at each grid point catches missing end strips, tiny ridges and wrong
 // stair levels without treating an overhang as the walking surface.
-export function checkPaving(mesh,coordinates,level,box,step,epsilon){
+export function checkPaving(mesh,coordinates,level,box,step,epsilon,rounding=0){
   const [x0,x1,z0,z1]=box
   const cols=Math.ceil((x1-x0)/step),rows=Math.ceil((z1-z0)/step)
   const target=new Float64Array(cols*rows)
@@ -38,9 +38,14 @@ export function checkPaving(mesh,coordinates,level,box,step,epsilon){
     const startZ=Math.max(0,Math.ceil(b+Math.min(0,v,k)))
     const endX=Math.min(cols-1,Math.floor(a+Math.max(0,u,h)))
     const endZ=Math.min(rows-1,Math.floor(b+Math.max(0,v,k)))
+    // Float32 vertex storage can shift an edge by a few micrometres.
+    // Convert the optional metric allowance to each barycentric weight.
+    const d=rounding/(-det*step)
+    const ab=.00001+d*Math.hypot(h,k),bc=.00001+d*Math.hypot(u,v)
+    const ca=.00001+d*Math.hypot(h-u,k-v)
     for(let j=startZ;j<=endZ;j++)for(let i=startX;i<=endX;i++){
       const A=((i-a)*k-(j-b)*h)/det,B=(u*(j-b)-v*(i-a))/det
-      if(A<-.00001||B<-.00001||A+B>1.00001)continue
+      if(A< -ab||B< -bc||A+B>1+ca)continue
       const at=i+j*cols
       const d=Math.abs(target[at]-c-(projected[q+2]-c)*A-(projected[r+2]-c)*B)
       if(d<error[at])error[at]=d

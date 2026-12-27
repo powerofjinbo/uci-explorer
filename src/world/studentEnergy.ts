@@ -1,3 +1,4 @@
+import {shopRoofY} from './studentBookRoof'
 import {type Section} from './construction'
 import {ALUMINUM,LOUVER,SOLAR} from './mesh'
 import {ink,graphite} from './studentDetails'
@@ -27,11 +28,11 @@ function photovoltaics(s:Section,detail:boolean){
         s.pipe([x,y-slope*f+.007,v+f],[x,y-slope*t+.007,v+t],.014,silver,5)
         if(i%2===1&&i!==modules)continue
         for(const z of [-.531,.532]){
-          const h=y-slope*z
-          s.box(x,(3.997+h)/2,v+z,.043,h-3.997,.052,steel,ALUMINUM)
-          s.box(x,4.065,v+z,.143,.071,.278,warm)
+          const h=y-slope*z,base=shopRoofY(v+z)
+          s.box(x,(base+h)/2,v+z,.043,h-base,.052,steel,ALUMINUM)
+          s.box(x,base+.028,v+z,.143,.071,.278,warm)
         }
-        s.pipe([x,4.094,v+t-.221],[x,y+.169,v-.521],.019,grey)
+        s.pipe([x,shopRoofY(v+t-.221)+.039,v+t-.221],[x,y+.169,v-.521],.019,grey)
       }
     }
   }
