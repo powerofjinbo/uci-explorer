@@ -32,7 +32,7 @@ export const well={west:11.65,east:34.75,turned:24.35}
 // sits 4.83 m along the bisector towards the front.
 export const bisector=-139.99*D
 export const bay=2*Math.PI/22
-export const drum={r:13.95,glass:12.92,pier:1.36*D,mullion:.97*D,first:-4,last:4}
+export const drum={r:13.95,glass:13.44,pier:1.36*D,mullion:.97*D,first:-4,last:4}
 export const canopy={r:22.5,seat:22.05,low:19.13,high:22.06,soffit:18,ceiling:18.24}
 export const storefront=14.2
 export const lantern={u:-3.716,v:-3.083,r:5.65,cap:40.09,roof:39.82,chord:1.44}
@@ -95,5 +95,5 @@ export const turnEastWindows=series(2.06,12)
 export const turnSouthWindows=series(2.28,4)
 
 export const tan='#b7936b',cream='#e6d7bb',seam='#8d7051',grout='#b7a78c',deep='#cdbb9c'
-export const red='#8c3b3a',redDark='#6d2d2e',clay='#97543f',glass='#33616c',frame='#46565a'
+export const red='#6b2b2e',clay='#97543f',glass='#33616c',frame='#46565a'
 export const steel='#b4b9ba',casing='#cfcbbf',shadow='#5b4a3b',lamp='#fff1cf'

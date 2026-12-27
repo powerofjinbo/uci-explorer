@@ -4,10 +4,11 @@ import {cheek,revolve,sweep,spot,tangent} from './reinesArc'
 import {bay,bisector,canopy,casing,columnAt,cream,deep,drum,drumCap,drumRoof,floors,frame,glass,grout,head,lantern,
   mainEnd,pitch,seam,shadow,steel,tan,turnEnd} from './reinesPlan'
 
-// Eight groups of three lights, 16.36 degrees apart. The glass stands 1.03 m
-// behind the face. Sills fall 0.27 m to the outside, which matches three
-// separate rows of returns on the ledges.
-export const fall=.27
+// Eight groups of three lights, 16.36 degrees apart. The glass stands half a
+// metre behind the face, from the cheeks visible in the oblique bays. Returns
+// on the ledges slope up to that line. Beyond it they lie level, on the
+// inside stools. All three rows show the same break.
+export const fall=.27,stool=.06
 const opening=(bay-2*drum.pier-2*drum.mullion)/3
 export const lights=(k:number)=>{
   const start=columnAt(k)+drum.pier
@@ -31,15 +32,16 @@ function storey(s:Section,floor:number,detail:boolean) {
     for(let i=0;i<2;i++)solid(panes[i][1],panes[i+1][0],r-.02)
     panes.forEach(([a,b],i)=>{
       const left=i===0?r:r-.02,right=i===2?r:r-.02
-      revolve(s,[r,lip],[back,floor],a,b,cream,SANDED)
+      const foot=floor-stool
+      revolve(s,[r,lip],[back,foot],a,b,cream,SANDED)
       revolve(s,[back,top],[r,top],a,b,deep,SANDED)
-      revolve(s,[back,floor],[back,top],a,b,glass,GLASS,.08)
-      cheek(s,back,left,a,lip,top,true,cream,SANDED,floor)
-      cheek(s,back,right,b,lip,top,false,cream,SANDED,floor)
+      revolve(s,[back,foot],[back,top],a,b,glass,GLASS,.08)
+      cheek(s,back,left,a,lip,top,true,cream,SANDED,foot)
+      cheek(s,back,right,b,lip,top,false,cream,SANDED,foot)
       sweep(s,[[back,floor+low],[r-.06,floor+low],[r-.06,floor+high],[back,floor+high]],a,b,cream,SANDED,.08)
       if(!detail)return
       const t=tangent(s,(a+b)/2),w=2*back*Math.sin((b-a)/2)
-      for(const y of [floor+.03,floor+low-.03,floor+high+.03,top-.03])
+      for(const y of [foot+.03,floor+low-.03,floor+high+.03,top-.03])
         t.box(0,y,back+.02,w,.055,.055,frame,ALUMINUM)
     })
   }

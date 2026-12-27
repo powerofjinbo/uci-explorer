@@ -2,8 +2,8 @@ import type {Section} from './construction'
 import {ALUMINUM,LOUVER,ROOF,SANDED} from './mesh'
 import {outlineAt} from './surveySites'
 import {duct,exhaust} from './roofWorks'
-import {annexPlan,annexRoof,casing,clay,court,cream,deep,drumCap,drumPlan,drumRoof,grout,mainCap,mainPlan,mainRoof,north,
-  pitch,screenTop,seam,shadow,steel,tCourt,tNorth,tWest,tan,turnPlan,turnRoof,turnScreen,unit,well,west} from './reinesPlan'
+import {annexPlan,annexRoof,casing,clay,court,cream,drumPlan,drumRoof,grout,mainCap,mainPlan,mainRoof,north,
+  screenTop,seam,shadow,steel,tCourt,tNorth,tWest,tan,turnPlan,turnRoof,turnScreen,unit,well,west} from './reinesPlan'
 
 function membranes(s:Section,t:Section) {
   s.g.cap(outlineAt(s.grid,mainPlan),[],mainRoof,clay,ROOF)
@@ -34,7 +34,7 @@ function fanSet(s:Section,o:{pad:[number,number,number,number],floor:number,casi
   const {pad:[u,w,v,d],floor,casing:[x,z],stack:[a,b],tip,plenum,top}=o
   s.block(u,w,floor-.05,floor+.36,v,d,'#cdbfa6',SANDED)
   const y=floor+.36
-  const middle=(tip+plenum)/2,length=Math.abs(plenum-tip),dir=Math.sign(plenum-tip)
+  const middle=(tip+plenum)/2,dir=Math.sign(plenum-tip)
   const h=top-y
   s.box(x,y+.09,z,2.12,.18,2.3,shadow)
   s.box(x,y+.52*h,z,2.02,.94*h,2.24,casing,ALUMINUM)
@@ -63,7 +63,6 @@ function fanSet(s:Section,o:{pad:[number,number,number,number],floor:number,casi
     const c=tip+(plenum-tip)*f,wide=.86+.56*f
     s.box(c,top-.12+.4*f+.012,z,.06,.03,2*wide,'#8b9294')
   }
-  void length
 }
 function plenum(s:Section,u:number,w:number,v:number,d:number,floor:number,top:number,detail:boolean) {
   s.block(u,w,floor+.95,top,v,d,steel,ALUMINUM)
@@ -147,7 +146,4 @@ function crownParapets(s:Section,t:Section,detail:boolean) {
     s.post(x,drumRoof+1.05,z,.44,.05,'#3b4342',14)
     s.box(x,drumRoof+.63,z+.66,w*.86,.6,.03,'#69736c',LOUVER)
   }
-  void drumCap
-  void deep
-  void pitch
 }

@@ -20,7 +20,8 @@ export function revolve(s:Section,from:Profile,to:Profile,a:number,b:number,tint
     const t=a+(b-a)*i/n,w=a+(b-a)*(i+1)/n
     const u=seam?(t-a)/seam*.465:(t-a)*outer,du=seam?(w-t)/seam*.465:(w-t)*outer
     s.g.smoothPanel([spot(s,r,t,y),spot(s,q,t,h),spot(s,q,w,h),spot(s,r,w,y)],
-      [normal(t),normal(t),normal(w),normal(w)],tint,finish,u,0,du,l)
+      // Sheet metal has a rule at the origin of its length axis. Start clear of it.
+      [normal(t),normal(t),normal(w),normal(w)],tint,finish,u,seam?90+Math.abs(r-q):0,du,seam?Math.sign(h-y)*l:l)
   }
 }
 export function sweep(s:Section,profile:Profile[],a:number,b:number,tint:Tint,finish=0,grain=.045) {

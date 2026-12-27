@@ -3,7 +3,7 @@ import type {Inscriptions} from './craft'
 import {ALUMINUM,GLASS,LIGHT,POLISHED,SANDED,STANDING_SEAM,type Batch} from './mesh'
 import {revolve,sweep,spot,tangent} from './reinesArc'
 import {side} from './reinesWings'
-import {D,bay,bisector,canopy,columnAt,columns,cream,deep,frame,glass,grout,lamp,mainEnd,north,plaza,red,redDark,
+import {D,bay,bisector,canopy,columnAt,columns,cream,deep,frame,glass,grout,lamp,mainEnd,north,plaza,red,
   shadow,steel,storefront,tNorth,turn,turnEnd,west} from './reinesPlan'
 
 const {r,seat,low,high,soffit,ceiling}=canopy
@@ -23,11 +23,11 @@ export function portico(s:Section,detail:boolean,text?:Inscriptions) {
   }
   if(detail)for(let i=0;i<=n;i++){
     // Folded seams converge towards the drum.
-    const az=a+(b-a)*i/n,h=.034
+    const az=a+(b-a)*i/n,h=.042
     const p=(radius:number,side:number,up:number)=>spot(s,radius,az+side/radius,canopyHeight(radius)+up)
-    const w=.011
-    s.g.quad(p(seat,-w,0),p(seat,0,h),p(13.96,0,h),p(13.96,-w,0),redDark)
-    s.g.quad(p(13.96,w,0),p(13.96,0,h),p(seat,0,h),p(seat,w,0),redDark)
+    const w=.021
+    s.g.quad(p(13.96,-w,0),p(13.96,0,h),p(seat,0,h),p(seat,-w,0),red)
+    s.g.quad(p(seat,w,0),p(seat,0,h),p(13.96,0,h),p(13.96,w,0),red)
   }
   sweep(s,[[21.7,ceiling],[21.7,soffit],[r,soffit],[r,low-.03],[seat-.06,low-.03],[seat-.06,low-.22]],from,to,cream,SANDED)
   revolve(s,[storefront-.3,ceiling],[21.72,ceiling],from,to,deep,SANDED,.08)
@@ -93,9 +93,9 @@ export function lobby(s:Section,film:Batch|undefined,detail:boolean) {
   // Room behind the clear panes: columns under the drum piers, a paler core
   // and a lit ceiling. Partitions deeper in the plan are not represented.
   const core=8.7
-  revolve(s,[storefront-.05,plaza+.012],[core,plaza+.012],a,b,'#b9b0a0',POLISHED,.09)
-  revolve(s,[core,ceiling-.03],[storefront,ceiling-.03],a,b,'#d8cfbd',SANDED,.09)
-  revolve(s,[core,plaza],[core,ceiling],a,b,'#a08a6d',SANDED,.09)
+  revolve(s,[storefront-.05,plaza+.012],[core,plaza+.012],a,b,'#7d7568',POLISHED,.09)
+  revolve(s,[core,ceiling-.03],[storefront,ceiling-.03],a,b,'#a39a89',SANDED,.09)
+  revolve(s,[core,plaza],[core,ceiling],a,b,'#6f5f4b',SANDED,.09)
   for(const k of columns){
     const t=tangent(s,columnAt(k))
     t.block(-.31,.31,plaza,ceiling,12.05,12.66,cream,SANDED)

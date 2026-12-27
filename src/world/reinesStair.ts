@@ -1,6 +1,6 @@
 import type {Section} from './construction'
 import {ALUMINUM,SANDED} from './mesh'
-import {revolve,sweep} from './reinesArc'
+import {cheek,revolve,sweep} from './reinesArc'
 import {elevation,type Elevation} from './reinesWall'
 import {side} from './reinesWings'
 import type {XY} from './surveySites'
@@ -40,7 +40,11 @@ export function endStair(tower:Tower,detail:boolean) {
   sweep(c,[[r,roof-1.08],[r+.045,roof-1.08],[r+.045,cap-.05],[r+.07,cap-.05],[r+.07,cap+.012],[r-.36,cap+.012],[r-.36,roof-.1]],
     ...all,cream,SANDED,g)
   if(detail)revolve(c,[r+.051,cap-.36],[r+.051,cap-.335],...all,grout,0,g)
-  revolve(c,[r-wall,roof-.4],[r-wall,footing],...all,shadow,SANDED,g)
+  // The lining stops at the jambs, leaving each opening clear both ways.
+  revolve(c,[r-wall,roof-.4],[r-wall,footing],...closed,shadow,SANDED,g)
+  revolve(c,[r-wall,roof-.4],[r-wall,top],...open,shadow,SANDED,g)
+  for(const [azimuth,ahead] of [[open[0],true],[open[1],false]] as [number,boolean][])
+    cheek(c,r-wall,r,azimuth,levels[0]+edge,top,ahead,tan,SANDED)
   for(const y of levels){
     const low=y+edge,high=y+landing
     sweep(c,[[r-wall,low],[r+.04,low],[r+.04,high],[r-wall,high]],...all,cream,SANDED,g)
