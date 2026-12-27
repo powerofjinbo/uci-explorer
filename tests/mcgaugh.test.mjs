@@ -112,6 +112,11 @@ test('the green screen closes the notch in front of a recessed curtain wall',()=
   const {notch}=hall,mid=(notch.slot[0]+notch.slot[1])/2
   for(const m of models){
     close(plane(19.2,40,20,[0,0,-1],m),se.south,.01,'screen')
+    // No return may project in front of the sheet at either side.
+    for(const v of [se.south+.03,se.north-.03])for(const y of [17.4,20.4,24.4]){
+      const hit=ray(notch.west-6,v,y,[1,0,0],m)
+      assert.ok(!hit||hit.distance>17,`a return projects from the sheet at ${v}, ${y}`)
+    }
     const back=ray(mid,40,20.6,[0,0,-1],m)
     close(metric(grid,back.point.x,back.point.z)[1],se.south-notch.depth-hall.glassInset,.09,'curtain wall')
     close(down(19.2,28.2,29,m),notch.high,.01,'top of screen')

@@ -217,7 +217,8 @@ function screen(s:Section,runs:Run[],detail:boolean){
         r.strip(-glassInset,y,-glassInset,y+1.1,shade(solid,.86),ALUMINUM)
       }
       r.strip(-glassInset,13.14+top*storey,-glassInset,crownGlass+top*storey,solid,ALUMINUM)
-    }else r.strip(0,13.14,0,crownGlass+top*storey,patinaShade,SANDED,0,r.length+glassInset)
+    }else r.strip(0,13.14,0,crownGlass+top*storey,patinaShade,SANDED,
+      i?-glassInset:0,r.length+(i?0:glassInset))
     r.strip(0,crownGlass+top*storey,-topInset,crownGlass+top*storey+.03,shade(steel,1.05),ALUMINUM)
   }
   const wide=notch.east-notch.west

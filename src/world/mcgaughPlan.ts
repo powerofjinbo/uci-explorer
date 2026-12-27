@@ -138,10 +138,11 @@ export const seRoof:XY[]=[[barFace(eastBar,1)-.2,se.north+c],[notch.west-c,se.no
   [se.east-c,se.north+c],[se.east-c,se.south-c],[notch.east+c,se.south-c],
   [notch.east+c,se.south-notch.depth-c],[notch.west-c,se.south-notch.depth-c],
   [notch.west-c,se.south-c],[se.west+c,se.south-c],[se.west+c,23.9],[barFace(eastBar,1)-.2,21.9]]
-export const well={north:-37.2,step:-31,south:15.6,low:32.45,floor:34.8}
+export const well={step:-31,south:15.6,low:32.45,floor:34.8,walk:37.2,west:-10.87,east:-7.2}
 // Centre lines and tops from the elevated returns on the east bar.
 export const flues=[[-15.8,40],[-9.5,40.2],[-2.6,40.35],[3.6,40.5],[9.75,40.6]]
-export const fanBays=[[-29.4,-24.5],[-23.3,-17.5],[-17,-11.5],[-9.5,-5],[-4,1.3],[2.6,7.5],[8.5,14.4]]
+export const fanBays=[[-29.4,-24.5,36.45],[-23.3,-17.7,36.5],[-16.8,-12.2,36.95],[-10.6,-5.8,36.8],
+  [-4,1.3,36.75],[2.6,7.5,36.75],[8.6,14.4,36.75]]
 export const beams=[-33.5,-30,-26.9,-23.8,-20.3,-17,-14.2,-11.6,-8.2,-4.7,-1,2.7,8.4]
 // Eleven tilted photovoltaic rows, present in both 2024 and 2026.
 const wide=[[3.6,18],[21.7,37.9]],ends=[[3.6,14.3],[27.2,37.9]]
@@ -152,10 +153,14 @@ export const solar:{v:number,d:number,spans:number[][]}[]=[
   {v:20.65,d:1.2,spans:[[-.95,18],[23.4,37.9]]},{v:22.8,d:1.24,spans:[[-.95,14.5],[27.2,37.95]]},
 ]
 export const solarHigh=33.15,solarLow=32.77
+// Three intake chambers on each wing are joined by narrower couplings.
+// The parts are distances along the plenum from its middle.
 export const plenums=[
-  {u:-42.1,v:-20.4,angle:Math.PI/2,length:13,depth:3,y:nw.roof,top:30.45},
-  {u:49.6,v:11.875,angle:-Math.PI/2,length:13.15,depth:3,y:se.roof,top:35},
+  {u:-42.1,v:-20.4,angle:Math.PI/2,depth:3,y:nw.roof,top:30.45,parts:[[-6.55,-3.05],[-2.1,1.6],[2.55,6.45]]},
+  {u:49.6,v:11.875,angle:-Math.PI/2,depth:3,y:se.roof,top:35,parts:[[-6.57,-2.62],[-1.7,1.92],[2.75,6.57]]},
 ]
+export const coralFans=[{v:7.3,top:34.35,flue:6.2},{v:11.45,top:34.45,flue:10.45},{v:15.55,top:34.4,flue:14.6}]
+export const flueTop=39.5,paleFans=[-24,-16.7]
 
 export const stone='#dcdadb',tan='#cbb99e',panel='#cdc1b2',joint='#ebe7e1',lintel='#a99e90'
 export const patina='#57a49c',patinaShade='#3c877f',steel='#b4b4bd',zinc='#8d8d98',frame='#86b3ad'

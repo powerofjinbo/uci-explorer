@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,LOUVER,MEMBRANE,SANDSTONE,SOLAR,shade,type Tint,type XYZ} from './mesh'
-import {barFace,beams,eastBar,fanBays,flues,gravel,nw,nwRoof,pale,plenums,se,seRoof,shadow,slotNorth,
-  slotRoof,slotSouth,solar,solarHigh,solarLow,stadium,steel,stone,tan,well,westBar} from './mcgaughPlan'
+import {barFace,beams,coralFans,eastBar,fanBays,flues,flueTop,gravel,nw,nwRoof,pale,paleFans,plenums,se,
+  seRoof,shadow,slotNorth,slotRoof,slotSouth,solar,solarHigh,solarLow,stadium,steel,stone,tan,well,westBar} from './mcgaughPlan'
 import {outlineAt,type XY} from './surveySites'
 
 const inside=.3
@@ -10,11 +10,19 @@ function membrane(s:Section,points:XY[],y:number,c:Tint){
 }
 // A rolled sheet-metal intake plenum, open only through its fan ducts.
 function plenum(s:Section,p:typeof plenums[number],detail:boolean){
-  const f=s.turn(p.u,p.v,p.angle),half=p.length/2,r=1.05,at=f.at
+  for(const [a,b] of p.parts)chamber(s.turn(p.u,p.v,p.angle),p,a,b,detail)
+  const f=s.turn(p.u,p.v,p.angle)
+  for(let i=0;i<2;i++){
+    const a=p.parts[i][1],b=p.parts[i+1][0],r=(p.top-p.y)*.41
+    f.pipe([a,p.y+r+.35,-1.35],[b,p.y+r+.35,-1.35],r,'#c4c7cb',detail?18:8)
+  }
+}
+function chamber(owner:Section,p:typeof plenums[number],start:number,end:number,detail:boolean){
+  const f=owner.turn((start+end)/2,0),half=(end-start)/2,r=1.05,at=f.at
   const base=p.y+.12,spring=p.top-r,c='#c9cbd0'
-  const parts=detail?6:1,n=detail?6:3
+  const parts=detail?3:1,n=detail?6:3
   for(let i=0;i<parts;i++){
-    const a=-half+p.length*i/parts,b=-half+p.length*(i+1)/parts
+    const a=-half+2*half*i/parts,b=-half+2*half*(i+1)/parts
     f.face(a,b,base,spring,0,shade(c,.98+.03*(i%2)),ALUMINUM,-1,-1)
     f.lid(a,b,-p.depth,-r,p.top,shade(c,.98+.03*(i%2)),ALUMINUM)
     for(let j=0;j<n;j++){
@@ -56,21 +64,42 @@ function scroll(s:Section,u:number,v:number,y:number,r:number,w:number,c:Tint,de
   }
   s.block(u-r*.72,u+r*.72,y-r-.16,y-r*.55,v-w*.55,v+w*.55,'#6d6f6d')
 }
+// Sheet-metal cones narrow from a plenum to the round intake of its fan.
+function transition(s:Section,u:number,end:number,v:number,y:number,big:number,small:number,c:Tint){
+  const p=s.at,side=Math.sign(end-u)
+  const ring=(x:number,h:number):XYZ[]=>[p(x,y-h,v-h),p(x,y-h,v+h),p(x,y+h,v+h),p(x,y+h,v-h)]
+  const a=ring(u,big),b=ring(end,small)
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4
+    if(side>0)s.g.quad(a[i],b[i],b[j],a[j],c,ALUMINUM)
+    else s.g.quad(a[j],b[j],b[i],a[i],c,ALUMINUM)
+  }
+}
 function rooftopFans(s:Section,detail:boolean){
   // Coral-coated scroll fans on the south-east wing feed three flues.
-  for(const [v,top] of [[7.35,34.35],[11.45,34.45],[15.55,34.4]]){
-    const r=(top-se.roof-.16)/2
-    scroll(s,44.55,v,se.roof+.16+r,r,1.35,'#bf8a78',detail)
-    s.block(45.1,46.62,33.05,34.1,v-.62,v+.62,'#c6a599')
-    s.post(45,top-.25,v-.95,.42,39.5-top+.25,'#c3c5c8',detail?12:8,.42,ALUMINUM)
-    if(detail)s.box(43.15,se.roof+.42,v,.72,.72,.8,'#99a0a3')
+  // Their shafts point east, into the back of the intake plenum.
+  for(const {v,top,flue} of coralFans){
+    const r=(top-se.roof-.16)/2,y=se.roof+.16+r
+    scroll(s.turn(44.25,v,Math.PI/2),0,0,y,r,1.05,'#c39382',detail)
+    s.block(42.35,43.68,se.roof+.1,33.62,v-.86,v+.82,'#b98c7e')
+    transition(s,46.62,44.78,v,33.4,.86,.6,'#b9bdbf')
+    s.post(45,33.2,flue,.415,flueTop-33.2,'#c3c5c8',detail?14:8,.415,ALUMINUM)
+    s.block(44.6,45.1,33.1,33.9,flue,v,'#bd8f80')
+    if(!detail)continue
+    s.block(42.2,44.9,se.roof,se.roof+.12,v-1.1,v+1.08,'#dcd8cf')
+    for(const h of [35.7,37.6])s.post(45,h,flue,.43,.045,'#90949a',14)
+    s.post(45,flueTop+.01,flue,.36,.012,'#23282a',12)
   }
-  for(const [v,top] of [[-24,29.72],[-16.7,29.66]]){
-    const r=(top-nw.roof-.16)/2
-    scroll(s,-36.75,v,nw.roof+.16+r,r,1.35,'#cfcfcb',detail)
-    s.block(-39.12,-37.2,28.3,29.28,v-.6,v+.6,'#bcbfc1')
-    s.block(-36.25,-35.18,28.35,30.02,v-.53,v+.53,'#a2705c')
-    s.block(-36.29,-35.14,30.02,30.62,v-.57,v+.57,'#c2c4c4',ALUMINUM)
+  // The two units on the lower roof have open galvanised discharges over
+  // rusted housings, with a white collar and motor cabinet in line.
+  for(const v of paleFans){
+    transition(s,-39.12,-38.2,v,28.9,.95,.66,'#aeb4ba')
+    s.pipe([-38.3,28.9,v],[-37.28,28.9,v],.72,'#e6e8e8',detail?14:8)
+    s.block(-37.3,-36.12,nw.roof+.12,29.91,v-.58,v+.58,'#a2674c')
+    s.block(-37.33,-36.09,29.91,30.85,v-.61,v+.61,'#bfc3c6',ALUMINUM)
+    s.lid(-37.2,-36.22,v-.48,v+.48,30.856,'#1d2123')
+    s.block(-36.12,-35.72,28.35,29,v-.3,v+.3,'#4b4d4e')
+    s.block(-35.72,-34.85,nw.roof+.1,29.26,v-.5,v+.5,'#e7e8e6')
   }
 }
 function photovoltaics(s:Section,detail:boolean){
@@ -97,19 +126,40 @@ function plantWell(s:Section,detail:boolean){
   const inner=stadium(eastBar,r-inside)
   const north:XY[]=[...inner.filter(q=>q[1]<-34.4),[a,well.step],[b,well.step]]
   membrane(s,north,well.low,'#8b8782')
+  // Steel walkways follow both parapets around the open plant. The deck
+  // widens over the north stairwell and leaves one rectangular opening.
+  const deck=(x:number,z:number,v:number,d:number,y=well.walk)=>
+    s.block(x,z,y-.14,y,v,d,'#a5a6a4',ALUMINUM)
+  deck(a,well.west,well.step,well.south)
+  deck(well.east,b,well.step,well.south)
+  deck(a,-9.8,-34.42,well.step)
+  deck(-7.9,b,-34.42,well.step)
+  for(const v of [-34.3,-32.35])deck(-9.8,-7.9,v-.11,v+.11)
+  // Radial members span the half round beyond the deck.
+  for(const t of [.22,.5,.78]){
+    const q=Math.PI*t,k=r-inside
+    s.pipe([u,well.walk-.1,-34.4],[u+k*Math.cos(q),well.walk-.1,-34.42-k*Math.sin(q)],.07,'#a5a6a4',detail?6:4)
+  }
   s.lid(a,b,well.step,well.south,well.floor,'#9b9891',MEMBRANE)
   const south:XY[]=[...inner.filter(q=>q[1]>21.9),[b,well.south],[a,well.south]]
   membrane(s,south,eastBar.roof,gravel)
   s.turn(b,well.step,Math.PI).face(0,b-a,well.low,well.floor,0,'#b6b0a8',SANDSTONE)
   s.turn(b,well.south,Math.PI).face(0,b-a,well.floor,eastBar.roof,0,'#b6b0a8',SANDSTONE)
   for(const v of beams)s.box(u,37.12,v,b-a+.1,.32,.26,shade(stone,.92),SANDSTONE)
-  for(const [v,d] of fanBays){
-    const mid=(v+d)/2,w=1.62
-    s.block(u-.35,u-.35+w,well.floor,36.42,mid-(d-v)*.37,mid+(d-v)*.37,'#a9aba7',detail?LOUVER:0)
-    if(detail)for(const e of [-1,1]){
-      s.post(u+.46,36.42,mid+e*(d-v)*.18,.61,.32,'#92968f',12)
-      s.post(u+.46,36.75,mid+e*(d-v)*.18,.54,.02,'#33393a',12)
-    }
+  // Each air handler has a long casing with a pointed north end, an intake
+  // elbow and one small control cabinet.
+  for(const [v,d,top] of fanBays){
+    const w=[-9,-7.38],nose=d-(d-v)*.82
+    s.block(w[0],w[1],well.floor,top,nose,d,'#aeb1ad')
+    const p=s.at,m=(w[0]+w[1])/2,tip=nose-.85
+    s.g.tri(p(m,top,tip),p(w[0],top,nose),p(w[1],top,nose),'#b9bcb8')
+    s.g.quad(p(w[0],well.floor,tip+.85),p(w[0],top,nose),p(m,top,tip),p(m,well.floor,tip),'#a3a6a2')
+    s.g.quad(p(m,well.floor,tip),p(m,top,tip),p(w[1],top,nose),p(w[1],well.floor,nose),'#a3a6a2')
+    if(!detail)continue
+    s.box(-9.012,(well.floor+top)/2,(nose+d)/2,.024,(top-well.floor)*.7,(d-nose)*.7,'#8a8e8b',LOUVER)
+    s.pipe([m,top-.55,tip+.1],[m-.62,top-.35,tip-.45],.27,'#dcdcd6',10)
+    s.pipe([m-.62,top-.35,tip-.45],[m-.62,well.floor,tip-.45],.27,'#dcdcd6',10)
+    s.block(-9.95,-9.35,well.floor,well.floor+1.5,tip-.55,tip-.2,'#e2e1da')
   }
   for(const [v,top] of flues){
     s.post(-8,well.floor,v,.47,top-well.floor,'#c3c5c9',detail?16:8,.47,ALUMINUM)
@@ -153,7 +203,9 @@ function fittings(s:Section){
   for(const v of [-21.8,-19])s.box(mid,slotRoof+.36,v,.8,.72,.9,'#e2e1da')
   for(const v of [-6,-2])s.post(mid-.1,slotRoof,v,.33,.42,'#e9e8e1',10,.19)
   for(const v of [-23.5,-18])s.box(-16.15,westBar.roof+.22,v,.86,.44,.98,'#c79c8d')
-  s.box(westBar.u,westBar.roof+.13,-4.1,2*westBar.r-.7,.26,.3,shade(stone,.95),SANDSTONE)
+  // One raised expansion joint crosses the west bar and the slot roof.
+  s.block(west+.3,upper+.01,westBar.roof,32.62,-4.25,-3.95,shade(stone,.95),SANDSTONE)
+  s.post(-5,se.roof,14.6,.27,3.65,'#c3c5c8',12,.27,ALUMINUM)
   // Window-washing davits reach diagonally over the curbs.
   const rail=(a:number,b:number,c:number,d:number,y:number)=>{
     s.run(a,b,c,d,y+.62,.15,.19,'#9a9ea2',ALUMINUM)
