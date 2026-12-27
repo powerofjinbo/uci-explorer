@@ -36,14 +36,21 @@ function blade(s:Section,detail:boolean){
   }
 }
 
-function canopy(s:Section,detail:boolean){
+function canopy(s:Section,detail:boolean,corner:number){
   const {g,at}=s
   const w=bay/2
   // Taper both ends of a bay toward the cleft in the column. The canopy
   // and the two wings intersect along their returns, hiding the joint.
   const line:XY[]=[[-w,.349],[-w+.593,apron],[w-.593,apron],[w,.349]]
-  const inner=-.1,y=soffit+.127
-  const point=(x:number,v:number,h:number)=>at(x,h+(apron-v)*.151,v)
+  // At the four corners both straight fascias run into a single diagonal
+  // blade. Mitre the inner endpoints where the soffits meet.
+  if(corner<0)line[0]=[-w-.246,apron]
+  if(corner>0)line[3]=[w+.246,apron]
+  const inner=-.086,y=soffit+.127
+  const point=(x:number,v:number,h:number)=>{
+    const u=Math.abs(x)>w&&v===inner?Math.sign(x)*(w+inner):x
+    return at(u,h+(apron-v)*(h===shoulder?.151:-.108),v)
+  }
   for(let i=1;i<line.length;i++){
     const [l,a]=line[i-1],[r,b]=line[i]
     g.quad(point(l,inner,shoulder),point(l,a,shoulder),point(r,b,shoulder),point(r,inner,shoulder),ivory,SANDED)
@@ -53,11 +60,11 @@ function canopy(s:Section,detail:boolean){
   // A shallow cove under the projecting lip. The inside radius is much
   // smaller than the return of the flared concrete above the opening.
   if(!detail)return
-  const e=w-.696
-  s.box(0,shoulder-.023,apron+.004,e*2,.046,.036,'#e8dbc4')
-  s.box(0,y+.031,apron-.003,e*2,.047,.034,shade(under,.94))
+  const l=corner<0?-w-.221:-w+.696,r=corner>0?w+.221:w-.696
+  s.box((l+r)/2,shoulder-.023,apron+.004,r-l,.046,.036,'#d8c9af')
+  s.box((l+r)/2,y+.031,apron-.003,r-l,.047,.034,shade(under,.94))
   for(const sign of [-1,1]){
-    const a=sign*e
+    const a=sign>0?r:l
     for(let j=0;j<5;j++){
       const arc=(i:number,z:number)=>{
         const t=Math.PI*.5*i/5
@@ -81,8 +88,8 @@ export function schneidermanPiers(s:Section,detail:boolean){
   for(const [x,z,turn] of supports)blade(s.turn(x,z,turn),detail)
   for(const d of [-1,1]){
     const end=s.turn(0,d*long,d<0?Math.PI:0)
-    for(let i=-2;i<=2;i++)canopy(end.turn(i*bay,0),detail)
+    for(let i=-2;i<=2;i++)canopy(end.turn(i*bay,0),detail,Math.abs(i)===2?Math.sign(i):0)
     const face=s.turn(d*short,0,-d*Math.PI/2)
-    for(let i=-3.5;i<=3.5;i++)canopy(face.turn(i*bay,0),detail)
+    for(let i=-3.5;i<=3.5;i++)canopy(face.turn(i*bay,0),detail,Math.abs(i)===3.5?Math.sign(i):0)
   }
 }

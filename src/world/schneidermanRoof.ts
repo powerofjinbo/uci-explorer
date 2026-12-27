@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {ALUMINUM,LOUVER,PANTILES} from './mesh'
 import {fall,halfRidge,long,ridge,roofY,short,soffit,tileX,tileZ} from './schneidermanPlan'
 
-const clay='#997061',ridgeClay='#805748',gutter='#504442'
+const clay='#886052',ridgeClay='#805748',gutter='#504442'
 const edge=roofY(tileX,0)
 const slope=Math.hypot(1,fall)
 const lengthAt=(x:number)=>halfRidge+(tileZ-halfRidge)*x/tileX
@@ -20,13 +20,13 @@ function slopeField(s:Section,east:boolean,detail:boolean){
   }
   if(!east)field(0,tileX,clay)
   else {
-    field(0,1.095,'#986456')
-    field(1.095,3.51,'#c3886d')
-    field(3.51,tileX,'#966e60')
+    field(0,1.095,'#875c4d')
+    field(1.095,3.51,'#b77d63')
+    field(3.51,tileX,'#865e51')
   }
   const h=ridge,z=halfRidge
   g.tri(at(-tileX,edge,tileZ),at(tileX,edge,tileZ),at(0,h,z),
-    east?'#be856d':'#986d5d',PANTILES)
+    east?'#b47a65':'#895f4f',PANTILES)
   g.mapUV(0,0,tileX*2,0,tileX,Math.hypot(tileZ-z,h-edge))
   for(const d of [-1,1]){
     s.pipe([d*tileX,edge+.012,tileZ],[0,h+.014,z],.059,ridgeClay,detail?9:5)

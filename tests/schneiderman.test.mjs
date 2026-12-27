@@ -60,8 +60,9 @@ test('the sculpted supports flare at the shoulder and fold back to a narrow cres
 })
 test('the arcade stays open under a thin lip and the recessed lamps face down',()=>{
   for(const m of [near,far]){
-    const under=ray(.4,-19.32,11,[0,1,0],m),above=fromAbove(.4,-19.32,m)
-    close(above.point.y-under.point.y,.148,.01)
+    const under=ray(.4,-19.434,11,[0,1,0],m),above=fromAbove(.4,-19.434,m)
+    close(above.point.y-under.point.y,.155,.01)
+    close(ray(.4,-18.31,11,[0,1,0],m).point.y,p.soffit,.015)
     for(const v of [-17.21,-13,-5,5,10,17.2])for(const d of [-1,1]){
       const hit=ray(10.59*d,v,10,[0,1,0],m)
       close(hit.point.y,p.soffit,.025)
@@ -106,4 +107,45 @@ test('the directory and walkable arcade share the auditorium grid and 26 separat
     assert.ok(w.free(...at(4.36*d,-16.59),.25))
   }
   assert.equal(w.obstacle(...at(0,-16),.05)?.building?.id,b.id)
+})
+
+test('the east terrace has a cantilever, open rail slots, solid posts and two returns',()=>{
+  const {east,south,north,top}=p.balcony
+  for(const m of [near,far]){
+    for(const [u,v] of [[13.21,0],[10.2,-20],[10.2,20]]){
+      close(ray(u,v,12,[0,-1,0],m).point.y,p.grade)
+      close(ray(u,v,8,[0,1,0],m).point.y,9.222)
+    }
+    close(fromAbove(east-.14,15,m).point.y,top)
+    for(const v of [south-.15,north+.15])close(fromAbove(9,v,m).point.y,top)
+    const opening=ray(east+1,0,10.39,[-1,0,0],m)
+    const post=ray(east+1,(south-north)/56,10.39,[-1,0,0],m)
+    assert.ok(opening.distance>post.distance+2)
+    assert.ok(post.distance<1)
+  }
+})
+
+test('all sixteen cast capitals project eastward clear of the concrete',()=>{
+  const {east,south}=p.balcony
+  const clusters=[]
+  const {position,finish,normal}=near.geometry.attributes
+  const strokes=[],index=near.geometry.index
+  for(let i=0;i<index.count;i+=3){
+    const first=index.getX(i)
+    if(finish.getX(first)!==mesh.BRONZE||normal.getX(first)<.99)continue
+    const xs=[0,1,2].map(j=>{
+      const k=index.getX(i+j)
+      const [u,v]=sites.metric(grid,position.getX(k),position.getZ(k))
+      close(u,east+.033)
+      return south-v
+    })
+    strokes.push([Math.min(...xs),Math.max(...xs)])
+  }
+  strokes.sort((a,b)=>a[0]-b[0])
+  for(const [a,b] of strokes){
+    if(!clusters.length||a-clusters.at(-1)[1]>.02)clusters.push([a,b])
+    else clusters.at(-1)[1]=Math.max(b,clusters.at(-1)[1])
+  }
+  assert.equal(clusters.length,16)
+  assert.ok(clusters[12][0]-clusters[11][1]>.55)
 })
