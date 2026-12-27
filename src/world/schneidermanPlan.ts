@@ -9,8 +9,8 @@ export const side=9.756,end=16.755,entry=16.19,portal=6.96
 export const ridge=16.857,halfRidge=11.735,fall=.171392,hipFall=.299067
 export const roofY=(u:number,v:number)=>ridge-Math.max(Math.abs(u)*fall,(Math.abs(v)-halfRidge)*hipFall)
 export const tileX=11.254,tileZ=halfRidge+tileX*fall/hipFall
-export const apron=1.047
-const a=short+apron,b=long+apron,k=1.47
+export const apron=1.172
+const a=short+apron,b=long+apron,k=1.34
 export const schneidermanOutline:XY[]=[
   [-a+k,-b],[a-k,-b],[a,-b+k],[a,b-k],[a-k,b],[-a+k,b],[-a,b-k],[-a,-b+k],
 ]
@@ -36,3 +36,17 @@ for(const [x,z,t] of supports){
   schneidermanWalls.push([[-.427,.39],[0,.17],[.427,.39],[.454,.219],[0,-.207],[-.454,.219]]
     .map(([u,v]):XY=>[x+u*c-v*s,z+u*s+v*c]))
 }
+
+// Perimeter of the cantilever on the Aldrich Park side. The stairs and
+// landscape on the other side of these lines belong to the adjacent court.
+export const slabX=11.925,slabZ=18.763
+export const balcony={east:14.78,north:-21.63,south:21.63,start:6.32,depth:.385,top:10.645}
+const {east,north,south,start,depth}=balcony
+export const balconyEdges:XY[]=[[start,north],[east,north],[east,south],[start,south]]
+export const schneidermanDeck:XY[]=[
+  [-slabX,-slabZ],[start,-slabZ],...balconyEdges,[start,slabZ],[-slabX,slabZ],
+]
+schneidermanWalls.push([
+  ...balconyEdges,[start,south-depth],[east-depth,south-depth],
+  [east-depth,north+depth],[start,north+depth],
+])

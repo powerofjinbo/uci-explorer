@@ -1,6 +1,6 @@
 import type {Section} from './construction'
 import {ALUMINUM,LOUVER,PANTILES} from './mesh'
-import {fall,halfRidge,long,ridge,roofY,short,tileX,tileZ} from './schneidermanPlan'
+import {fall,halfRidge,long,ridge,roofY,short,soffit,tileX,tileZ} from './schneidermanPlan'
 
 const clay='#997061',ridgeClay='#805748',gutter='#504442'
 const edge=roofY(tileX,0)
@@ -32,12 +32,16 @@ function slopeField(s:Section,east:boolean,detail:boolean){
     s.pipe([d*tileX,edge+.012,tileZ],[0,h+.014,z],.059,ridgeClay,detail?9:5)
   }
   // The shadow line is a narrow metal gutter inboard of the concrete fin.
-  for(const [frame,w,b] of [[s,tileX,tileZ],[s.turn(0,0,-Math.PI/2),tileZ,tileX]] as const){
-    frame.face(-w,w,14.281,edge,b,gutter,ALUMINUM)
+  for(const [frame,w,b,width,bottom] of [[s,tileX,tileZ,short,long],
+      [s.turn(0,0,-Math.PI/2),tileZ,tileX,long,short]] as const){
+    const p=frame.at
+    frame.face(-w,w,edge-.105,edge,b,gutter,ALUMINUM)
+    g.quad(p(-w,edge-.105,b),p(-width-.272,14.481,bottom+.272),
+      p(width+.272,14.481,bottom+.272),p(w,edge-.105,b),'#c8bda9',ALUMINUM)
     if(detail){
       frame.box(0,edge-.061,b+.045,w*2+.12,.068,.104,'#654c40',ALUMINUM)
       frame.box(0,edge-.175,b+.064,w*2,.115,.15,'#443835',ALUMINUM)
-      frame.box(0,14.525,b+.043,w*2,.212,.129,'#b1a492')
+      frame.box(0,edge-.207,b+.098,w*2,.05,.078,'#a0907d',ALUMINUM)
     }
   }
 }
@@ -46,7 +50,7 @@ export function schneidermanRoof(s:Section,detail:boolean){
   slopeField(s,true,detail)
   slopeField(s.turn(0,0,Math.PI),false,detail)
   s.pipe([0,ridge+.017,-halfRidge],[0,ridge+.017,halfRidge],.081,ridgeClay,detail?10:5)
-  s.block(-short,short,14.075,14.451,-long,long,'#efe4cf')
+  s.block(-short,short,soffit,14.451,-long,long,'#efe4cf')
   // One isolated cap at the northwest, resolved in both aerials. There
   // is no central mechanical penthouse or glazed strip above the ridge.
   const u=-2.974,v=-9.716

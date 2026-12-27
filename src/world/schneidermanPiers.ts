@@ -11,8 +11,8 @@ const ivory='#f0e6d1',returnFace='#ded2bc',under='#dbd0ba'
 function blade(s:Section,detail:boolean){
   const {g,at}=s
   const cuts=[
-    [grade-.158,.246,.277],[soffit-.214,.656,.926],
-    [soffit,.685,.971],[shoulder,.693,1.003],[shoulder+.221,.624,.895],[crest,.212,.273],
+    [grade-.158,.246,.277],[soffit-.214,.656,1.041],
+    [soffit,.685,1.106],[shoulder,.706,1.159],[shoulder+.221,.649,1.028],[crest,.238,.325],
   ]
   function loop(w:number,d:number):XY[]{
     const a=.093
@@ -41,9 +41,9 @@ function canopy(s:Section,detail:boolean){
   const w=bay/2
   // Taper both ends of a bay toward the cleft in the column. The canopy
   // and the two wings intersect along their returns, hiding the joint.
-  const line:XY[]=[[-w,.05],[-w+.717,apron],[w-.717,apron],[w,.05]]
+  const line:XY[]=[[-w,.349],[-w+.593,apron],[w-.593,apron],[w,.349]]
   const inner=-.1,y=soffit+.127
-  const point=(x:number,v:number,h:number)=>at(x,h+(apron-v)*.085,v)
+  const point=(x:number,v:number,h:number)=>at(x,h+(apron-v)*.151,v)
   for(let i=1;i<line.length;i++){
     const [l,a]=line[i-1],[r,b]=line[i]
     g.quad(point(l,inner,shoulder),point(l,a,shoulder),point(r,b,shoulder),point(r,inner,shoulder),ivory,SANDED)
@@ -53,7 +53,7 @@ function canopy(s:Section,detail:boolean){
   // A shallow cove under the projecting lip. The inside radius is much
   // smaller than the return of the flared concrete above the opening.
   if(!detail)return
-  const e=w-.717
+  const e=w-.696
   s.box(0,shoulder-.023,apron+.004,e*2,.046,.036,'#e8dbc4')
   s.box(0,y+.031,apron-.003,e*2,.047,.034,shade(under,.94))
   for(const sign of [-1,1]){
