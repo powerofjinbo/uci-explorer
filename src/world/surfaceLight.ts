@@ -48,6 +48,9 @@ void sampleFinish(float mode,vec3 pigment,float glass,float grain,float wet,
     f0=vec3(.046);
   }else if(mode==34.||mode==36.||mode==29.){
     roughness=.562;
+  }else if(mode==63.){
+    roughness=mix(.891,.341,wet);
+    f0=vec3(.027);
   }else if(mode==12.){
     roughness=.603;
   }else if(mode==8.||mode==15.){

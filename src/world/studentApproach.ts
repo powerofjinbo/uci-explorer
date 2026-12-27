@@ -1,3 +1,6 @@
+import {loadingBank} from './studentDockLandscape'
+import {loadingRamp} from './studentDockRamp'
+import {loadingPaving} from './studentDockPaving'
 import {dohenyCourt} from './studentDohenyCourt'
 import {bookCourt} from './studentBookCourt'
 import type {Campus} from './campus'
@@ -55,7 +58,7 @@ function pavement(t:Section){
 }
 
 function returns(t:Section,world:Campus){
-  for(const [start,side,R] of [[-98,-1,6.244],[-32.54,1,5.476]]){
+  for(const [start,side,R] of [[-98,-1,6.244]]){
     const make=(v:number,i:number,dy=0):XYZ=>{
       const angle=Math.PI*.5*i/17,r=R-v
       const x=start+side*Math.sin(angle)*r,z=nearCurb(start)+R-r*Math.cos(angle)
@@ -131,6 +134,9 @@ export function studentApproach(g:Batch,world:Campus){
   const t=new Section(g,studentMainGrid)
   bookCourt(t,world)
   dohenyCourt(t)
+  loadingPaving(t)
+  loadingRamp(t)
+  loadingBank(t)
   pavement(t)
   returns(t,world)
   flight(t)

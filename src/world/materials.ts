@@ -5,9 +5,10 @@ import { skyFunctions } from './atmosphere'
 import { skyDirection } from './skyDistribution'
 import { ambientMap, hasSolarPaths, skyMoments } from './skylight'
 import { edgeFinish } from './edgeFinish'
+import { yardFinish } from './studentYardFinish'
 import { surfaceLight } from './surfaceLight'
 import { sunExchange } from './solarExchange'
-import { finishNormals, skyMaps, atlas, facadeColor, facadeSamples } from './textures'
+import { groundMaps, finishNormals, skyMaps, atlas, facadeColor, facadeSamples } from './textures'
 import { fieldFunctions, siteField } from './siteField'
 import { roomShader } from './glazing'
 import * as T from 'three'
@@ -74,7 +75,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
       facadeColor,
       finishNormals,
       ambientMap, hasSolarPaths, skyMoments,
-      mulchMap: { value: atlas.mulch },
+      pavingColor: groundMaps.groundColor,
 
     })
     s.vertexShader =
@@ -111,7 +112,8 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
       uniform sampler2D noiseMap;
       uniform vec3 directLightColor,skyFill;
       uniform sampler2D concreteMap,aerialMap;
-      uniform sampler2D mulchMap,ambientMap;
+      uniform sampler2D ambientMap;
+      uniform highp sampler2DArray pavingColor;
       ${facadeSamples}
       uniform highp sampler2DArray finishNormals;
       ${skyFunctions}
@@ -123,6 +125,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
       ${sunExchange}
       ${skyDirection}
       ${surfaceLight}
+      ${yardFinish}
       ${edgeFinish}
       float ruled(vec2 coord,vec2 width) {
         vec2 derivative=max(fwidth(coord),vec2(.00001));
@@ -771,16 +774,29 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         vec3 sampleLight=mix(bounceColor(h,campusPos.xz+h.w*reflection.xz,sky),sky,.33);
         emitted+=sampleLight*vec3(.923,.771,.61)*(.113+.19*view);
         base*=.57+.186*streak;
+      }else if(mode==63.){
+        // Use the same colour and normal-map registration as the campus
+        // roads, including the cross slope of the loading court.
+        vec2 st=campusPos.xz*.501;
+        vec3 aggregate=texture(pavingColor,vec3(st,2.)).rgb;
+        vec2 bump=texture(finishNormals,vec3(st,5.)).rg-.5;
+        vec2 fine=texture(finishNormals,vec3(st.yx*2.13,5.)).gr-.5;
+        float macadam=dot(aggregate,vec3(1.334,1.926,1.131));
+        float repairs=texture2D(noiseMap,plane*.0043+grain*.0002).r;
+        float mottling=.928+.119*(repairs-.5)+.102*grain.x+.067*(v-.5);
+        base*=mottling*(.432+.533*macadam+.12*(macadam-1.));
+        base=servicePaint(base,uvTile-vec2(98.,52.),macadam,grain,repairs);
+        reliefN=normalize(n+vec3(bump.x,0.,bump.y)*.732+vec3(fine.x,0.,fine.y)*.128);
       }else if(mode==15.){
         vec2 st=campusPos.xz*.486;
-        vec3 chips=texture2D(mulchMap,st).rgb*vec3(3.181,4.559,9.537);
+        vec3 chips=texture(pavingColor,vec3(st,3.)).rgb*vec3(3.181,4.559,9.537);
         vec2 bump=texture(finishNormals,vec3(st,2.)).rg-.5;
         reliefN=normalize(n+vec3(bump.x,.01,bump.y)*1.22);
         base*=chips*chips*.86*(.832+.248*v);
       }else{
         base*=age*tileLight;
       }
-      if((mode==11.||mode==13.||mode==16.||mode==36.)&&n.y>.86){
+      if((mode==11.||mode==13.||mode==16.||mode==36.||mode==63.)&&n.y>.86){
         float liquid=smoothstep(.77,.98,cloud);
         float wetness=liquid*(.42+.58*smoothstep(.12,.88,v));
         vec3 incident=reflect(eye,reliefN);
@@ -795,7 +811,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         }
         base*=1.-.35*wetness;
       }
-      if((mode==11.||mode==13.||mode==16.||mode==15.||mode==0.)&&n.y>.815){
+      if((mode==11.||mode==13.||mode==16.||mode==15.||mode==0.||mode==63.)&&n.y>.815){
         float ground=siteAt(campusPos.xz).a*127.5-24.;
         float stratum=1.-smoothstep(.24,.67,abs(ground-campusPos.y));
         base*=mix(1.,contactAt(campusPos.xz),stratum);
@@ -812,7 +828,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           '#include <normal_fragment_begin>',
           `
           #include <normal_fragment_begin>
-          if(rounded||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
+          if(rounded||mode==63.||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
         `
         )
         .replace(

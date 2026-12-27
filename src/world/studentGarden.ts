@@ -3,6 +3,7 @@ import {dohenyBeds} from './studentDohenyGarden'
 import {diningPots} from './studentFood'
 import {cafeGarden} from './studentCafeGarden'
 import {hillPots} from './studentBookCourt'
+import {loadingPlants} from './studentDockLandscape'
 import {streetGarden} from './studentStreetGarden'
 import type {BankPlant} from './flowerBanks'
 import {studentGrid,studentMainGrid,metric,plan} from './surveySites'
@@ -13,6 +14,7 @@ import {flights,flightY} from './studentSite'
 
 export function studentGarden(list:BankPlant[],rng:()=>number){
   streetGarden(list,rng)
+  loadingPlants(list)
   function shrub(u:number,v:number,y:number,w:number,h:number,bloom=0,clipped=true){
     const [x,z]=plan(studentGrid,u,v)
     list.push({x,z,w,d:w*(.784+.229*rng()),base:y,top:h,yaw:rng()*6.283,

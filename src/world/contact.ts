@@ -1,3 +1,4 @@
+import {serviceContact} from './studentDelivery'
 import {socialMulch} from './socialGarden'
 import {Habit} from './species'
 import {bankPlants} from './flowerBanks'
@@ -173,6 +174,7 @@ export class ContactField {
       for (let i = 0; i < 16; i++)
         blob(...via(u + 0.726, a + ((b - a) * (i + 0.5)) / 16), 1.626, 0.844, -0.929, 0.773)
     }
+    serviceContact(blob)
     for (const d of deliveries) {
       blob(...via(d.u, d.v), 0.779, 0.596, d.yaw, 0.61)
       blob(...via(d.u, d.v), 0.548, 0.448, d.yaw, 0.79)

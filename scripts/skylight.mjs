@@ -65,6 +65,13 @@ try {
     entries.push({ id, stamp: meshStamp(g), group, size: position.count, nFaces: j.length / 3 })
   }
   writeFileSync(join(dir, 'meshes.json'), JSON.stringify(entries))
+  // Local one-metre vertices for checking the ramps and low thresholds
+  // at 113. The coarser lighting field samples different half-metre sites.
+  const studentGround = new Float32Array(256 * 192)
+  for (let j = 0; j < 192; j++)
+    for (let i = 0; i < 256; i++)
+      studentGround[j * 256 + i] = w.surface(i - 64, j - 464)
+  writeFileSync(join(dir, 'studentGround.f32'), Buffer.from(studentGround.buffer))
   const field = new Float32Array(1024 * 1024)
   const substrate = new Float32Array(1024 * 1024)
   for (let j = 0; j < 1024; j++)

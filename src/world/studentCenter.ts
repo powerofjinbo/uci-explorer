@@ -10,6 +10,8 @@ import {westCourt} from './studentWestCourt'
 import {studentPortal} from './studentPortal'
 import {studentMarquees} from './studentMarquees'
 import {pereiraFacade} from './studentPereiraFacade'
+import {coveFacade,dockFacade} from './studentDockFacade'
+import {loadingCourt} from './studentReceiving'
 import {dohenyFacade} from './studentDoheny'
 import {studentFood} from './studentFood'
 import {studentPub} from './studentPub'
@@ -25,10 +27,13 @@ function outer(t:Section,detail:boolean,text?:Inscriptions){
   t.edges(studentMainOutline,(e,i,w)=>{
     const side=i-front,portal=side===eastWalk.length-2
     if(side>=eastWalk.length-1)return westGallery(e,side-eastWalk.length+1,w,detail)
-    if(portal||i>=40&&side<=8)return
+    const bay=i-northwestFace.length+1
+    if(portal||bay>=23&&side<=8)return
     if(i<3)return dohenyFacade(e,i,w,detail)
     if(i<=10)return pereiraFacade(e,i,w,detail,text)
-    const high=i<17?3.628:i<front?4.02:side<8?3.903:3.646
+    if(bay<0)return coveFacade(e,i,w,detail)
+    if(bay<=3)return dockFacade(e,bay,w,detail)
+    const high=4.02
     e.block(0,w,high-.141,high+.449,-.224,0,straw,BUFF_BLOCK)
     e.box(w/2,high+.462,-.082,w+.038,.069,.243,'#7f6a61')
     e.block(0,w,westFloor-.409,terraceY-.004,-.413,0,capstone,BUFF_BLOCK)
@@ -45,6 +50,7 @@ function outer(t:Section,detail:boolean,text?:Inscriptions){
     }
     e.block(0,w,2.417,high-.127,-.392,0,straw,BUFF_BLOCK)
   })
+  loadingCourt(t,detail,text)
   atriumEnvelope(t,detail)
 }
 

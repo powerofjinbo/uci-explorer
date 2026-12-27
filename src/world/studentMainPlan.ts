@@ -10,11 +10,17 @@ export function cross(u:number,v:number):XY{
 export const westFloor=-6.697,conferenceFloor=-5.686,retailFloor=-4.492
 export const northwest=-84.273,firstStep=-61.346
 export const westOfficeY=7.623,crystalY=6.722
+export const coveRadius=1.516
+export const coveBend:XY[]=Array.from({length:7},(_,i)=>{
+  const a=i*Math.PI/12
+  return [-13.583+coveRadius*Math.sin(a),-41.186-coveRadius*Math.cos(a)]
+})
+export const canopyPiers=[-30.662,-22.118,-13.484] as const
 export const northwestFace:XY[]=[
   [-82.439,14.153],[northwest,12.313],[northwest,-26.337],[-77.592,-33.018],
   [firstStep,-33.018],[firstStep,-35.403],[-44.721,-35.403],[-44.721,-38.69],
   [-38.244,-38.69],[-38.244,-40.617],[-32.418,-40.617],[-32.418,-42.702],
-  [-9.823,-42.702],[-9.823,-34.861],[-8.69,-34.861],[-8.69,-26.528],
+  ...coveBend,[-9.823,-41.186],[-9.823,-34.861],[-8.69,-34.861],[-8.69,-26.528],
   [-7.946,-26.528],[-7.946,-7.573],
 ]
 export const millEnd=-7.946
@@ -84,8 +90,11 @@ export const mainRoofOutline:XY[]=[...studentMainOutline.slice(0,-4),
   cross(stairEnd,frontSet),cross(stairEnd,stairIn),cross(centralDoor,stairIn),
   ...studentMainOutline.slice(-3)]
 export const lobbyLower:XY[]=[
-  [-67.811,11.58],[-73.842,5.759],[-82.439,14.153],...northwestFace.slice(1,16),
-  [millEnd,-26.528],[millEnd,-7.573],[15.693,-7.573],[15.693,1.061],
+  [-67.811,11.58],[-73.842,5.759],[-82.439,14.153],...northwestFace.slice(1,11),
+  [-32.418,-41.772],[-27.473,-41.772],[-27.473,-42.702],...coveBend,
+  ...northwestFace.slice(-6,-2),
+  [millEnd,-26.528],[millEnd,-11.994],[-14.036,-11.994],[-14.036,-7.573],
+  [4.691,-7.573],[4.691,-5.912],[10.843,-5.912],[10.843,-7.573],[15.693,-7.573],[15.693,1.061],
   [-8.41,1.061],[-14.876,8.12],[-19.782,3.058],[-24.771,3.058],
   [-29.434,-1.591],[-34.744,3.791],[-37.946,3.791],[-37.946,12.492],
   [-41.293,15.842],[-63.744,15.842]
@@ -111,14 +120,19 @@ export const rooftopWalk=rect(-7.806,-7.402,11.014,.964)
 const frontWalls:XY[]=eastWalk.slice(0,-1).map(([u,v])=>cross(u,v-.388))
 export const studentMainWalls:XY[][]=[
   lobbyLower,
-  [[31.613,-9.044],[32.247,-34.616],[33.96,-36.147],[63.68,-36.147],[hillX,-32.591],
-    ...retailBoundary.slice(14,25),[43.527,49.472],[43.527,-7.043],[31.613,-7.043]],
-  [[-7.4,-7.47],[34.715,-7.47],[34.715,22.702],[34.615,40.199],
+  // The mezzanine projects nine metres over the delivery court. Leave
+  // the covered apron, the steps and the two entry recesses open below it.
+  [[29.323,-10.531],[41.756,-10.531],[41.756,-30.982],[32.245,-30.982],
+    ...retailBoundary.slice(3,25),[43.527,49.472],[43.527,-7.043],[29.323,-7.043]],
+  [[-7.4,-5.912],[10.843,-5.912],[10.843,-7.573],[20.322,-7.573],
+    [20.322,-5.069],[23.065,-5.069],[23.065,-7.573],[34.715,-7.573],
+    [34.715,22.702],[34.615,40.199],
     ...frontWalls.slice(1),[-22.821,-2.569],[-12.713,-2.569]],
   [cross(-1.724,-5.13),cross(-1.724,11.533),[-41.424,15.841],[-46.524,13.26],[-43.016,.108]],
   [cross(-65.513,-1.497),cross(-65.513,6.291),cross(-61.082,6.291),cross(-61.082,-1.497)],
   [cross(openEnd-.37,hillFace-.379),cross(southPlaza-.58,hillFace-.379),
     [33.75,39.44],[34.941,39.44],[34.941,atrium.end],[42.179,atrium.end],[42.179,57.85],[38.857,58.211],[36.738,58.722]],
+  ...canopyPiers.map(z=>rect(32.306,z-.28,32.844,z+.28)),
   ...hillPiers.map(([a,b])=>rect(a,59.275,b,61.026)),
   rect(atrium.left-.337,atrium.back,atrium.left,atrium.end),
   rect(atrium.right,atrium.back,atrium.right+.29,atrium.end),

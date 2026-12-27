@@ -28,6 +28,7 @@ import {
   random,
   bearing,
 } from './campus'
+import { serviceFleet } from './studentDelivery'
 import { Batch, GLASS, local, type XYZ } from './mesh'
 import { canvas, rectangle } from './paint'
 import type { Guide, Place } from '../content/guide'
@@ -581,5 +582,6 @@ export function streets(world: Campus, material: T.Material, guide: Guide) {
   group.add(laneMarkings(world,world.data.paths.find(p=>p.k==='inner')!))
   group.add(signs(world, guide, group).mesh(material))
   cars(world, group, material)
+  serviceFleet(group,material)
   return { group, seats, lamps }
 }

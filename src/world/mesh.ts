@@ -84,7 +84,8 @@ export const WALL = 0,
   PLINTH_BLOCK = 59,
   HALL_GLASS = 60,
   GLAZED_BRICK = 61,
-  STUDY_GLASS = 62
+  STUDY_GLASS = 62,
+  ASPHALT = 63
 // Build directly in single-precision pages. A large plaza can contain over
 // half a million vertices. Growing twelve arrays of JS numbers in parallel
 // would keep old allocations alive at the same time as the WebGL buffers.
