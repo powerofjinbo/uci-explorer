@@ -1,3 +1,5 @@
+import {rockwellCenter} from './rockwell'
+import {recId} from './rockwellPlan'
 import {studentServices} from './studentServices'
 import {culturalCenter} from './culturalCenter'
 import {studentCenter} from './studentCenter'
@@ -322,6 +324,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 // branch used to replace a detailed roof with a generic extrusion.
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
+  [recId]:rockwellCenter,
   '103':culturalCenter,
   '105':studentServices,
   '157979894':studentCenter,'157979900':studentSouth,
