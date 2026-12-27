@@ -71,11 +71,14 @@ test('reading room glazing is transparent close up with an opaque distant fallba
 })
 
 test('the east name panel faces the lawn with canted glazing on each side',()=>{
-  const sign=labels.items.find(item=>item.text==='HERKLOTZ RESEARCH FACILITY')
+  const sign=labels.items.find(item=>item.text==='CENTER FOR THE NEUROBIOLOGY')
   close(sign.theta,grid.angle-Math.PI/2)
-  close(sign.pose[1],6.242)
+  close(sign.pose[1],8.052)
+  const glyph=ray(near,7,36.266,6.212,[-1,0,0])
+  assert.equal(finish(glyph),mesh.BRONZE)
+  close(glyph.distance,1.808)
   for(const model of [near,far]){
-    const wall=ray(model,7,31.84,6.19,[-1,0,0])
+    const wall=ray(model,7,31.84,6.419,[-1,0,0])
     assert.equal(finish(wall),mesh.SANDED)
     close(wall.distance,1.85)
     for(const v of [27.56,38.4]){
@@ -107,4 +110,13 @@ test('the surveyed footprint replaces the coarse outline and inferred rooftop bl
   close(site.top,12.9)
   assert.ok(lab.p.length>60)
   assert.ok(far.geometry.index.count<near.geometry.index.count*.52)
+})
+
+test('covered branches meet a threshold at the north return and at the east wing',()=>{
+  for(const model of [near,far]){
+    close(ray(model,-5.282,-35.15,4.8).point.y,4.03)
+    close(ray(model,35.015,7.288,4.8).point.y,4.015)
+    const east=ray(model,35.04,6.55,5.43,[0,0,1])
+    assert.equal(finish(east),mesh.GLASS)
+  }
 })

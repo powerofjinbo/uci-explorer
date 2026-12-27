@@ -6,7 +6,7 @@ import {fan} from './roofFan'
 import {east,equipmentPad,flat,hallY,labNorth,labSouth,lobby,plantWest,recess,west} from './bonneyPlan'
 import {slitDepth} from './bonneyWalls'
 
-export const red='#b7756d'
+export const red='#a36760'
 const zinc='#c9c4b5',dark='#685e54'
 function notch(v:number,width=2.53):XY[]{
   return [[east,v],[east-slitDepth,v],[east-slitDepth,v+width],[east,v+width]]

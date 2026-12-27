@@ -1,6 +1,7 @@
 import {Section} from './construction'
 import type {Inscriptions} from './craft'
 import type {XY} from './surveySites'
+import {heritageLetters} from './bonneyLetters'
 import {AGED_BRONZE,ALUMINUM,GLASS,LIGHT,LOUVER,SANDED} from './mesh'
 import {east,flat,hallY,labNorth,labSouth,lobby,parapet,plantWest,recess,west} from './bonneyPlan'
 
@@ -105,7 +106,10 @@ export function labWalls(s:Section,text?:Inscriptions){
   const e=(v:number)=>s.turn(east,v,-quarter)
   const w=(v:number)=>s.turn(west,v,quarter)
 
-  line(s,labNorth,near)
+  line(s,labNorth.slice(0,3),near)
+  // Door at the return of the long northern fabric shelter.
+  service(s.turn(-4.14,-35.04,Math.PI),2.29,4.03,near)
+  line(s,labNorth.slice(3),near)
   line(s,plantWest,near)
   panel(s.turn(-16.49,-46.72,quarter),27.48,3.14,parapet,parapet,near,9)
   service(s.turn(-16.49,-19.24,quarter),2.08,4.03,near,true)
@@ -127,10 +131,10 @@ export function labWalls(s:Section,text?:Inscriptions){
   if(text){
     const lettering=sign.turn(4.15)
     lamp(lettering,.07,8.44)
+    heritageLetters(lettering)
     for(const [words,y,width,height] of [
       ['CENTER FOR THE NEUROBIOLOGY',8.052,4.02,.244],
       ['OF LEARNING AND MEMORY',7.822,3.44,.244],
-      ['HERKLOTZ RESEARCH FACILITY',6.242,5.08,.32],
     ] as const)text.put(lettering.at(0,y,.032),lettering.grid.angle,words,width,height,'#45362f')
     for(const v of [-29.6,-18.27,-7.9,3.4,21.15])lamp(e(v),0,6.93)
   }

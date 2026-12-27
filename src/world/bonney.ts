@@ -20,6 +20,20 @@ function bay(t:Section,w:number,near:boolean,blind=false){
   for(const x of [0,w])t.box(x,5.35,-.082,.065,2.53,.215,bronze,AGED_BRONZE)
 }
 
+function gardenEntry(t:Section,near:boolean){
+  // The short east return of the canopy meets the north-facing bay.
+  const x=39.65-35.015,a=x-.588,b=x+.588
+  bay(t.turn(2.78),a-2.78,near)
+  bay(t.turn(b),9.59-b,near)
+  t.block(a,b,3.25,floor,-.32,.144,trim)
+  t.face(a,b,floor,6.64,-.154,'#364a4a',GLASS)
+  for(const u of [a,b])t.box(u,5.325,-.084,.073,2.63,.175,bronze,AGED_BRONZE)
+  for(const y of [4.083,6.283,6.606])t.box(x,y,-.081,b-a,.084,.149,bronze,AGED_BRONZE)
+  if(!near)return
+  t.box(b-.104,5.061,.013,.052,.382,.069,bronze,AGED_BRONZE)
+  for(const y of [4.896,5.224])t.box(b-.104,y,-.057,.05,.045,.162,bronze)
+}
+
 function lowerWing(s:Section,near:boolean){
   s.g.cap(outlineAt(s.grid,annex),[],7.602,red,MEMBRANE)
   s.edges(annex,(t,i,w)=>{
@@ -36,7 +50,7 @@ function lowerWing(s:Section,near:boolean){
     if(i===0||i===1)bay(t,w,near,true)
     else if(i===2){
       solid(0,2.78)
-      bay(t.turn(2.78),w-2.78,near)
+      gardenEntry(t,near)
     }else if(i===5){
       // Deep piers on the lawn side divide three dark ribbons.
       for(let j=0;j<3;j++){
