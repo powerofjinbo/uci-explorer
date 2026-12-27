@@ -17,7 +17,7 @@ export const lowFloor=7.22,highFloor=11.05
 export const soffit=course(51)
 export const sill=course(60),head=course(68)
 export const sillLow=course(41),headLow=course(49)
-export const parapet=course(75),coping=15.29
+export const parapet=course(75),coping=15.28
 export const screen=16.49,screenTop=16.565
 // Two smooth dark courses run right around both storeys.
 export const bands:P[]=[[course(54),course(55)],[course(73),course(74)]]
@@ -65,7 +65,7 @@ export const rotate=([x,z]:P,t:number):P=>[x*Math.cos(t)-z*Math.sin(t),x*Math.si
 export const common=(w:Wing,p:P)=>rotate(p,w.turn)
 
 // Octagonal frame, centred on the bisector of the wings.
-export const ring={x:-13.76,z:6.737,turn:icsTwoSpread/2,apothem:4.75,top:15.25,lower:14.05,cap:11.85}
+export const ring={x:-13.76,z:6.737,turn:icsTwoSpread/2,apothem:4.75,top:15.22,lower:14.04,cap:11.85}
 export const ringPoint=(p:number,d:number):P=>{
   const [x,z]=rotate([p,d],ring.turn)
   return [ring.x+x,ring.z+z]
