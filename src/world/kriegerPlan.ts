@@ -7,7 +7,7 @@ export const unit=1.524
 export const length=21*unit,span=4.5*unit
 export const lower=-1.612,upper=2.193,walk=13.594
 export const floors=[lower,upper,5.996,9.796,walk]
-export const landing={x:35.433,z:9.906,lip:9.739,cut:-10.363,entry:1.944}
+export const landing={x:35.433,z:9.906,entryTop:35.148,cut:-10.363,entry:1.944}
 export const bridge={left:-17.069,right:landing.cut,v:33.832,y:2.204,
   piers:[13.716,21.336,28.956]}
 export const parkSteps={left:25.849,right:29.021}

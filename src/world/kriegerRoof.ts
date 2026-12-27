@@ -54,7 +54,7 @@ export function kriegerRoof(s:Section,detail:boolean){
   for(const sign of [-1,1]){
     const t=sign>0?s:s.turn(0,0,Math.PI)
     guard(t,-32.34,32.34,walk,6.858,detail)
-    guard(s.turn(0,0,sign*Math.PI/2),-6.55,6.55,walk,32.349,detail)
+    guard(s.turn(0,0,sign*Math.PI/2),-6.858,6.858,walk,32.349,detail,true,true)
     for(let k=-6;k<=6;k++){
       const x=k*unit*3
       pier(t.g,t.at,x,[[walk,.209,4.297,4.784],[15.671,.209,4.297,4.784],

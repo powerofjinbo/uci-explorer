@@ -6,14 +6,14 @@ import { ash, bridge, bronze, ivory, landing, length, lower, parkSteps, shell, s
 
 // Cast in place at the outer edge of the slabs. Each slotted guard
 // has a low kick wall, a set of splayed blades and a broad coping.
-export function guard(s:Section,a:number,b:number,y:number,d:number,detail:boolean){
+export function guard(s:Section,a:number,b:number,y:number,d:number,detail:boolean,left=false,right=false){
   const n=Math.max(1,Math.round((b-a)/unit)),step=(b-a)/n
-  s.block(a,b,y-.023,y+.591,d-.232,d-.018,shell,SANDSTONE)
-  s.block(a,b,y+.991,y+1.119,d-.325,d+.053,ivory,SANDSTONE)
+  s.block(a+(left?.232:0),b-(right?.232:0),y-.023,y+.591,d-.232,d-.018,shell,SANDSTONE)
+  s.block(a+(left?.469:0),b-(right?.469:0),y+.991,y+1.119,d-.469,d+.091,ivory,SANDSTONE)
   for(let j=0;j<n;j++){
     const x=a+step*(j+.5)
     if(detail){
-      pier(s.g,s.at,x,[[y+.442,.131,d-.241,d+.006],[y+.998,.278,d-.303,d+.045]],ivory)
+      pier(s.g,s.at,x,[[y+.442,.131,d-.241,d+.006],[y+.998,.278,d-.389,d+.061]],ivory)
       if(j>0){
         const u=a+step*j
         s.face(u-.005,u+.005,y+.011,y+.59,d-.016,'#b2aa9f')
@@ -32,11 +32,11 @@ function name(s:Section){
   const t=s.turn(0,0,Math.PI/2),v=landing.x-.018
   const cast=(x:number,text:string,l:number,h:number)=>
     channelLetters(t.turn(x),text,l,upper+.163,h,v+.008,
-      '#4c4136','#43362d','#392f28',.041,.003,false,24)
+      '#4c4136','#43362d','#392f28',.041,.003,false,35)
   cast(-8.634,'600',.964,.305)
-  cast(5.821,'MURRAY KRIEGER HALL',6.376,.292)
-  t.box(2.373,upper+.314,v+.018,.346,.24,.034,bronze,ALUMINUM)
-  for(let k=0;k<3;k++)t.face(2.276,2.474,upper+.266+k*.044,upper+.275+k*.044,v+.037,'#9a8766')
+  cast(5.908,'MURRAY KRIEGER HALL',6.339,.254)
+  t.box(2.426,upper+.298,v+.018,.392,.212,.034,'#514437',ALUMINUM)
+  for(let k=0;k<3;k++)t.face(2.322,2.529,upper+.252+k*.044,upper+.257+k*.044,v+.037,'#9a8766')
 }
 
 // The bridge spans the low plaza on three piers. Each beam deepens
@@ -70,7 +70,7 @@ function colonnade(s:Section,detail:boolean){
 }
 
 export function kriegerDeck(s:Section,detail:boolean){
-  const {x,z,entry,cut}=landing
+  const {x,z,entry,entryTop,cut}=landing
   for(const sign of [-1,1]){
     const t=sign>0?s:s.turn(0,0,Math.PI)
     platform(t,sign>0?-length:-cut,sign>0?cut:length,upper,span-.076,z,'#b98764')
@@ -84,12 +84,16 @@ export function kriegerDeck(s:Section,detail:boolean){
       guard(t,-x,-cut,lower,z,detail)
     }
   }
-  platform(s,-x,-length,upper,-z,z,'#ba8760')
+  // The top tread starts inside the two ends of the sign wall.
+  platform(s,-x,-length,upper,-z,-entry,'#ba8760')
+  platform(s,-entryTop,-length,upper,-entry,entry,'#ba8760')
+  platform(s,-x,-length,upper,entry,z,'#ba8760')
   platform(s,length,x,lower,-z,z,'#b68b6c')
   const ring=s.turn(0,0,Math.PI/2)
-  for(const [a,b] of [[-z+.32,-entry],[entry,z-.32]])guard(ring,a,b,upper,x,detail)
-  guard(s.turn(0,0,-Math.PI/2),-z+.32,z-.32,lower,x,detail)
-  guard(ring.turn(0,-cut,Math.PI),span,z-.292,upper,0,detail)
+  guard(ring,-z,-entry,upper,x,detail,true)
+  guard(ring,entry,z,upper,x,detail,false,true)
+  guard(s.turn(0,0,-Math.PI/2),-z,z,lower,x,detail,true,true)
+  guard(ring.turn(0,-cut,Math.PI),span,z,upper,0,detail,false,true)
 
   // The outer return stands over the lower garden. Leave the narrow
   // view between the flared piers open under the elevated entrance.
