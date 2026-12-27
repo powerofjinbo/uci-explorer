@@ -204,6 +204,20 @@ vec3 glazing(vec3 pos,vec3 normal,vec3 eye,vec3 dye,vec2 maskUV,vec2 fw,float se
   }else{
     reflection=mix(vec3(.04,.062,.069),reflection,smoothstep(-.18,.25,reflected.y));
   }
+  if(mode==1.&&normal.y>.42){
+    // A pitched skylight looks into a single dark ceiling plenum.
+    // Project the lower framing onto a second plane behind the panes.
+    vec3 under=pos+eye*(.294/facing);
+    float transverse=dot(under,along);
+    float purlin=abs(fract(transverse*.7143+.5)-.5);
+    float aa=min(.24,max(fw.x,fw.y)*.637/facing);
+    float shade=smoothstep(.021-aa,.068+aa,purlin);
+    float falloff=smoothstep(.019,.113,1.-max(abs(maskUV.x),abs(maskUV.y)));
+    vec3 lining=mix(vec3(.005,.009,.012),vec3(.017,.026,.031),shade);
+    vec3 film=vec3(.69,.825,.935)+.012*(seed-.5);
+    float coating=.102+.752*pow(1.-facing,4.66);
+    return reflection*film*coating+lining*(.54+.46*falloff)*(1.-coating);
+  }
   if(mode==62.)return studyRoom(pos,along,dir,reflection,facing);
   if(mode==60.)return meetingRoom(pos,along,dir,reflection,facing);
   if(mode==57.){

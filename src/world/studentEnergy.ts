@@ -1,7 +1,9 @@
+import {airExtracts} from './studentRoofFittings'
+import {fanCourt} from './studentFanCourt'
 import {shopRoofY} from './studentBookRoof'
 import {type Section} from './construction'
 import {ALUMINUM,LOUVER,SOLAR} from './mesh'
-import {ink,graphite} from './studentDetails'
+import {graphite} from './studentDetails'
 import {westHVAC,rooftopWalk} from './studentMainPlan'
 import type {XY} from './surveySites'
 
@@ -39,23 +41,34 @@ function photovoltaics(s:Section,detail:boolean){
 }
 function screen(s:Section,p:XY[],low:number,y:number,detail:boolean){
   s.edges(p,(e,i,w)=>{
-    e.block(0,w,low,y-.084,-.283,0,'#b6aca0',LOUVER)
-    e.box(w*.5,y-.044,-.205,w+.027,.088,.522,warm,ALUMINUM)
+    e.block(0,w,low-.11,4.123,-.37,0,grey)
+    e.block(0,w,4.123,y-.118,-.283,0,'#b6aca0',LOUVER)
+    e.box(w*.5,y-.061,-.259,w+.031,.122,.574,warm,ALUMINUM)
     if(!detail)return
-    const count=Math.ceil(w/2.683)
-    for(let j=0;j<count;j++)e.box(j*w/count,(y+low)/2,-.164,.082,y-low,.279,grey)
-    if(i%2)e.box(w/2,y-.576,.024,w,.063,.062,steel)
+    const count=Math.ceil(w/2.294)
+    for(let j=0;j<=count;j++){
+      const u=j*w/count
+      e.box(u,(y+low)/2,-.151,.085,y-low,.372,grey,ALUMINUM)
+      e.box(u,4.219,-.292,.167,.452,.193,steel,ALUMINUM)
+    }
+    for(const a of [-.328,.022]){
+      e.box(w/2,4.814,a,w,.107,.085,steel,ALUMINUM)
+      if(i%2)e.box(w/2,y-.576,a,w,.063,.062,steel,ALUMINUM)
+    }
   })
 }
 
 function cooling(s:Section,a:number,b:number,z:number,d:number,y:number,n:number,detail:boolean){
-  s.block(a,b,3.701,y-.079,z,d,silver,LOUVER)
+  s.block(a,b,3.548,4.176,z,d,steel,LOUVER)
+  s.block(a,b,4.176,y-.079,z,d,silver,LOUVER)
   s.block(a-.042,b+.042,y-.079,y,z-.042,d+.043,'#dbdbd1',ALUMINUM)
   if(!detail)return
   const w=(b-a)/n
   for(let i=0;i<n;i++){
     const u=a+w*(i+.5),v=(z+d)/2
-    s.box(u,y+.024,v,w-.114,.047,d-z-.093,'#cfcec4')
+    s.box(u,y+.019,v,w-.088,.039,d-z-.067,'#c1bdb0')
+    s.box(u,y+.041,v,w-.134,.026,d-z-.117,'#d1cdc3',ALUMINUM)
+    for(const rim of [z+.18,d-.18])s.box(u,y+.06,rim,.138,.025,.129,grey,ALUMINUM)
     s.box(u,y-1.138,d+.03,w-.144,1.536,.087,steel,LOUVER)
     for(const r of [-1,1])s.box(u+r*(w*.5-.061),y-.984,d+.013,.076,1.982,.147,silver,ALUMINUM)
   }
@@ -63,28 +76,12 @@ function cooling(s:Section,a:number,b:number,z:number,d:number,y:number,n:number
 
 export function studentEnergy(s:Section,detail:boolean){
   photovoltaics(s,detail)
-  screen(s,westHVAC,3.637,6.219,detail)
-  screen(s,rooftopWalk,3.799,6.748,detail)
+  screen(s,westHVAC,3.555,6.192,detail)
+  screen(s,rooftopWalk,3.674,6.727,detail)
   const unit=s.turn(-62.432,-6.559,Math.PI/2)
-  cooling(unit,0,10.934,.021,4.107,6.917,8,detail)
-  cooling(s,-3.961,7.321,-6.494,-2.994,6.545,7,detail)
-  cooling(s,8.132,9.932,-5.918,-2.987,5.704,2,detail)
-  s.block(-67.116,-63.64,3.46,4.663,-13.678,-10.048,steel,LOUVER)
-  const hub=s.at(-65.377,5.378,-11.864)
-  for(const [a,b,c,d] of [[-67.116,-13.678,-67.116,-10.048],[-67.116,-10.048,-63.64,-10.048],
-    [-63.64,-10.048,-63.64,-13.678],[-63.64,-13.678,-67.116,-13.678]])
-    s.g.tri(s.at(a,4.663,b),s.at(c,4.663,d),hub,grey,ALUMINUM)
-  if(!detail)return
-  const vents=[[-70.576,1.125,5.237,1.887],[-68.014,-3.494,5.047,1.41],[-55.913,-14.193,4.914,1.762],
-    [-55.753,-21.321,4.596,1.186],[-53.808,-21.304,4.523,1.243],[-57.985,-21.283,4.47,1.211]]
-  for(const [x,z,h,r] of vents){
-    s.box(x,(h+3.674)/2,z,r,h-3.674,r*.798,silver,LOUVER)
-    s.box(x,h-.023,z,r+.04,.062,r*.812,warm)
-    s.post(x,h,z,r*.295,.063,ink,12)
-  }
-  for(const [x,z] of [[-77.42,-23.842],[-82.498,-15.296],[-80.347,-16.578],[-74.926,-27.083],[-74.696,-23.99]]){
-    s.post(x,3.572,z,.341,1.024,silver,10,.228,ALUMINUM)
-    s.post(x,4.512,z,.362,.206,grey,10,.546,ALUMINUM)
-    s.post(x,4.726,z,.553,.082,silver,10,.434)
-  }
+  cooling(unit,-.054,10.963,-.066,4.135,6.856,11,detail)
+  cooling(s,-3.941,7.34,-6.333,-3.016,6.517,11,detail)
+  cooling(s,8.123,9.953,-5.937,-2.929,5.655,2,detail)
+  fanCourt(s,detail)
+  airExtracts(s,detail)
 }

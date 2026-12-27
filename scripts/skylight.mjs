@@ -41,7 +41,7 @@ try {
   // Re-use one measured perimeter when comparing a new export with
   // an older one. Outline-constrained results supplement the fixed,
   // campus-wide check which deliberately keeps the OSM footprints.
-  const [{studentMainGrid,surveys},{mainRoofOutline}]=await modules(
+  const [{studentMainGrid,surveys},{mainRoofOutline,steppedRoof,westHigh,skylight}]=await modules(
     'world/surveySites','world/studentMainPlan')
   const outline={}
   for(const id of ['157979894','157979900']){
@@ -52,7 +52,7 @@ try {
     }
   }
   writeFileSync(join(dir,'student.json'),JSON.stringify({
-    grid:studentMainGrid,outline,roof:mainRoofOutline
+    grid:studentMainGrid,outline,roof:mainRoofOutline,steppedRoof,westHigh,skylight
   }))
   const entries = []
   for (const m of arch.children) {

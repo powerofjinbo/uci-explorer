@@ -2,8 +2,8 @@ import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,BUFF_BLOCK,EXPOSED,SANDED} from './mesh'
 import {terraceY as floor} from './studentSouthPlan'
-import {portalFlights,stairIn,frontSet,landingY,stairEnd,westFloor,centralDoor} from './studentMainPlan'
-import {ink,straw,bronze,graphite,cream,blue,tile,capstone,check,sconce} from './studentDetails'
+import {portalFlights,stairIn,frontSet,landingY,stairEnd,westFloor,centralDoor,westFoodU,westFoodIn,westFoodOut} from './studentMainPlan'
+import {ink,straw,bronze,graphite,cream,blue,tile,capstone,check,sconce,reveal} from './studentDetails'
 import {shopfront} from './studentStorefront'
 
 export function lobbySteps(s:Section,detail:boolean){
@@ -51,31 +51,28 @@ export function lobbySteps(s:Section,detail:boolean){
 // The West Food Court has its own bank of doors beside the lobby.
 export function lobbyFront(s:Section,detail:boolean,text?:Inscriptions){
   const door=s.turn(centralDoor,0,-Math.PI/2)
-  door.block(-12.641,-stairIn,westFloor-.413,floor-.003,-.384,-.004,capstone,BUFF_BLOCK)
+  door.block(-westFoodIn,-stairIn,westFloor-.413,floor-.003,-.384,-.004,capstone,BUFF_BLOCK)
   door.block(2.509,-stairIn,floor-.01,3.646,-.343,0,straw,BUFF_BLOCK)
-  door.block(-12.641,-11.469,floor-.01,3.666,-.422,0,straw,BUFF_BLOCK)
-  door.block(-5.713,-2.509,floor-.01,3.666,-.442,0,straw,BUFF_BLOCK)
-  door.block(-11.47,-5.711,2.026,3.669,-.714,0,straw,BUFF_BLOCK)
-  door.block(-12.623,-5.717,3.661,3.994,-.274,.033,straw,BUFF_BLOCK)
-  door.box(-9.169,4.021,-.105,6.962,.058,.342,bronze,ALUMINUM)
-  for(const x of [-11.475,-5.709])door.box(x,.807,-.502,.177,2.678,.834,capstone)
-  shopfront(door,-11.466,-5.708,floor,2.027,-.781,6,detail,2,blue,2.184)
-  check(door,-11.473,-5.708,2.161)
-  door.box(-8.594,2.275,.059,4.219,.24,.135,blue,SANDED)
-  door.box(-8.594,2.549,.057,3.246,.267,.144,tile,SANDED)
-  text?.put(door.at(-8.594,2.555,.154),door.grid.angle,'WEST FOOD COURT',2.798,.21,ink)
+  door.block(-westFoodIn,-2.509,floor-.01,3.666,-.442,0,straw,BUFF_BLOCK)
+  const f=s.turn(westFoodU,0,-Math.PI/2)
+  const a=-westFoodOut,b=-westFoodIn
+  const left=-9.914,right=-5.319,c=(left+right)/2
+  f.block(a,b,westFloor-.413,floor,-.474,0,capstone,BUFF_BLOCK)
+  for(const [u,v] of [[a,left],[right,b]])f.block(u,v,floor,2.027,-.726,0,straw,BUFF_BLOCK)
+  f.block(a,b,2.026,3.469,-.762,0,straw,BUFF_BLOCK)
+  f.block(a,b,3.469,4.142,-.455,0,straw,BUFF_BLOCK)
+  f.block(a,b,4.142,4.235,-.48,.006,capstone)
+  f.block(a-.033,b,4.235,4.308,-.543,.051,ink,ALUMINUM)
+  shopfront(f,left,right,floor,2.027,-.659,4,detail,1,blue,2.184)
   if(detail){
-    const q=door.turn(-11.712,.063)
-    const f=s.turn(1.122,7.371)
-    q.box(3.2,2.903,.551,6.44,.158,1.373,ink,ALUMINUM)
-    for(const x of [.016,6.44])q.pipe([x,2.366,0],[x,2.831,1.224],.042,ink,6)
-    f.box(-.366,4.289,1.943,2.353,.067,4.405,graphite,ALUMINUM)
-    for(let j=0;j<4;j++){
-      const v=.237+j*1.146
-      f.box(-.369,4.222,v,2.403,.114,.087,ink,ALUMINUM)
-      f.pipe([-1.184,3.547,v],[.621,4.156,v],.039,ink,6)
-    }
-    sconce(door,-12.026,2.341)
+    reveal(f,left,right,floor,2.027,.67,straw)
+    check(f,left,right,2.088)
+    f.box(c,2.578,.068,4.484,.212,.142,blue,SANDED)
+    f.box(c,2.759,.057,3.197,.157,.121,tile,SANDED)
+    text?.put(f.at(c,2.582,.146),f.grid.angle,'WEST FOOD COURT',2.814,.166,cream)
+    for(const u of [(a+left)*.5,(b+right)*.5])sconce(f,u,2.283)
+    for(const u of [left+.454,c,right-.454])
+      f.box(u,2.02,-.326,.47,.031,.249,'#e9e2c3',ALUMINUM)
   }
   lobbySteps(s,detail)
 }

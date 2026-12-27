@@ -69,11 +69,16 @@ export const retailBoundary:XY[]=[
 ]
 export const centralDoor=.089,frontSet=-7.136,patioSet=-17.487,foodSet=-22.754
 export const northPlaza=26.495,foodNorth=38.547,foodSouth=55.564,southPlaza=67.568
+// The storefront turns outwards along the side of the portico pier.
+// Its diagonal facade and the long gallery meet on a common mitre.
+export const galleryZ=15.876
+export const westFoodU=1.855,westFoodIn=4.281
+export const westFoodOut=(galleryZ-cross(0,0)[1])*Math.SQRT2-westFoodU
 export const eastWalk:XY[]=[
   [openEnd,hillFace],[southPlaza,hillFace],[southPlaza,patioSet],
   [foodSouth,patioSet],[foodSouth,foodSet],[foodNorth,foodSet],
   [foodNorth,patioSet],[northPlaza,patioSet],[northPlaza,frontSet],
-  [centralDoor,frontSet],[centralDoor,12.641],
+  [centralDoor,frontSet],[centralDoor,westFoodIn],[westFoodU,westFoodIn],[westFoodU,westFoodOut],
 ]
 export const patioEdge=eastWalk.map(([x,z])=>cross(x,z))
 // The stair occupies a notch in the low roof, behind the east
@@ -84,7 +89,6 @@ export const portalFlights=[
   {start:-1.109,end:-3.339,steps:8,top:landingY},
 ] as const
 export const stairEnd=portalFlights[1].end
-export const galleryZ=15.876
 export const westMouth:XY[]=[
   [-63.725,galleryZ],[-73.842,5.759]
 ]
@@ -96,9 +100,21 @@ export function insideAtrium(x:number,z:number,r=0){
   return x>=left-r&&x<=right+r&&z>=back-r&&z<=end+r
 }
 export const studentMainOutline:XY[]=[...northwestFace,...retailBoundary,...patioEdge,...westMouth]
-export const mainRoofOutline:XY[]=[...studentMainOutline.slice(0,-4),
+export const mainRoofOutline:XY[]=[...studentMainOutline.slice(0,-6),
   cross(stairEnd,frontSet),cross(stairEnd,stairIn),cross(centralDoor,stairIn),
-  ...studentMainOutline.slice(-3)]
+  ...studentMainOutline.slice(-5)]
+// Separate the lowered paved corner from the roof membrane. Both
+// outlines share the seam under the office walls and by the portico.
+export const terraceJoint:XY[]=[
+  cross(centralDoor,(7.691-cross(0,0)[1])*Math.SQRT2-centralDoor),
+  [-40.038,7.691],[-40.038,galleryZ],
+]
+export const westBalcony:XY[]=[
+  ...terraceJoint.slice().reverse(),...patioEdge.slice(-3),
+]
+export const steppedRoof:XY[]=[
+  ...mainRoofOutline.slice(0,-5),...terraceJoint,...westMouth,
+]
 export const lobbyLower:XY[]=[
   [-67.811,11.58],[-73.842,5.759],[-82.439,14.153],...northwestFace.slice(1,11),
   [-32.418,-41.772],[-27.473,-41.772],[-27.473,-42.702],...coveBend,
@@ -111,23 +127,23 @@ export const lobbyLower:XY[]=[
 ]
 export const westHigh:XY[]=[
   [-59.339,-12.473],[-50.786,-12.473],[-50.786,-25.241],[-34.506,-25.241],
-  [-34.506,-1.907],[-37.841,-1.907],[-37.841,7.423],[-39.501,7.423],
-  [-39.501,15.862],[-63.819,15.862],[-68.102,11.579],[-62.766,6.243],
-  [-59.339,6.243],
+  [-34.506,-1.907],[-37.632,-1.907],[-37.632,7.816],[-39.908,7.816],
+  [-39.908,15.867],[-63.712,15.867],[-68.387,11.192],[-63.646,6.451],
+  [-59.339,6.451],
 ]
 export const elevator=rect(-61.346,-35.403,-52.295,-29.615)
-export const glassService=rect(-34.505,-13.218,-22.311,-1.926)
-export const crystal=rect(-22.311,-16.908,-7.947,-1.893)
-export const eastMid:XY[]=[
-  [29.323,-10.511],[41.966,-10.511],[41.966,-7.588],
-  [36.559,-7.588],[36.559,-2.281],[42.412,-2.281],
-  [42.412,5.508],[39.671,5.508],[39.671,-1.888],
-  [35.532,-1.888],[35.532,-7.465],[29.323,-7.465],
-]
-export const westHVAC=rect(-71.65,-9.478,-61.496,6.357)
-export const rooftopWalk=rect(-7.806,-7.402,11.014,.964)
+// The high band at the north edge is a mono-pitch clerestory.
+export const glassService=rect(-34.505,-12.322,-22.311,-1.926)
+export const crystal=rect(-22.311,-16.933,-7.693,-1.787)
+// Two distinct flat housings. The tall return is a narrow screen with
+// low roof visible on both sides rather than an extension of either cap.
+export const eastMid=rect(29.674,-10.791,41.947,-7.126)
+export const eastPod=rect(39.627,1.226,42.733,5.543)
+export const eastDivider:XY[]=[[35.665,-7.141],[35.665,1.734],[39.664,1.734]]
+export const westHVAC=rect(-71.642,-9.473,-61.526,6.326)
+export const rooftopWalk=rect(-7.916,-7.269,10.964,.948)
 
-const frontWalls:XY[]=eastWalk.slice(0,-1).map(([u,v])=>cross(u,v-.388))
+const frontWalls:XY[]=eastWalk.slice(0,-3).map(([u,v])=>cross(u,v-.388))
 export const studentMainWalls:XY[][]=[
   lobbyLower,
   // The mezzanine projects nine metres over the delivery court. Leave
@@ -139,7 +155,8 @@ export const studentMainWalls:XY[][]=[
     [20.322,-5.069],[23.065,-5.069],[23.065,-7.573],[34.715,-7.573],
     [34.715,22.702],[34.615,40.199],
     ...frontWalls.slice(1),[-22.821,-2.569],[-12.713,-2.569]],
-  [cross(-1.724,-5.13),cross(-1.724,11.533),[-41.424,15.841],[-46.524,13.26],[-43.016,.108]],
+  [cross(-1.724,-5.13),cross(-1.724,westFoodIn),cross(westFoodU-.51,westFoodIn),
+    cross(westFoodU-.51,westFoodOut+.331),[-41.424,15.841],[-46.524,13.26],[-43.016,.108]],
   [cross(-65.513,-1.497),cross(-65.513,6.291),cross(-61.082,6.291),cross(-61.082,-1.497)],
   [cross(openEnd-.37,hillFace-.379),cross(southPlaza-.58,hillFace-.379),
     [33.75,39.44],[34.941,39.44],[34.941,atrium.end],[42.179,atrium.end],[42.179,57.85],[38.857,58.211],[36.738,58.722]],

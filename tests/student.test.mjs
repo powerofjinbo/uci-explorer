@@ -100,7 +100,7 @@ test('the upper stair has a roof notch and a full intermediate landing',()=>{
     close(w.deck(...place(x,v)),y,.003)
   }
   assert.equal(main.mainRoofOutline.length,main.studentMainOutline.length+2)
-  assert.deepEqual(main.mainRoofOutline.at(-5),main.cross(b.end,main.stairIn))
+  assert.deepEqual(main.mainRoofOutline.at(-7),main.cross(b.end,main.stairIn))
 })
 
 test('Pereira Drive follows the cross slope and both approaches meet their thresholds',()=>{

@@ -66,11 +66,11 @@ def samples(sites):
         yield name, q, start, True
 
 
-def compare(folder, sites):
+def compare(folder, sites, sections=samples):
     scene, meshes = architecture(folder, plaza=None)
     grid = np.fromfile(folder/'studentGround.f32', '<f4').reshape((-1, 256))
     result = {}
-    for name, q, height, retain_grade in samples(sites):
+    for name, q, height, retain_grade in sections(sites):
         if not len(q):
             raise ValueError('Empty section ' + name)
         p = q[:, [0, 2, 1]].astype('f4', order='C')
@@ -99,14 +99,18 @@ def compare(folder, sites):
     return result
 
 
-if __name__ == '__main__':
+def run(sections=samples):
     parser = ArgumentParser()
     parser.add_argument('folder', type=Path)
     parser.add_argument('--sites', type=Path)
     parser.add_argument('--save', type=Path)
     args = parser.parse_args()
     sites = json.loads((args.sites or args.folder/'student.json').read_text())
-    report = json.dumps(compare(args.folder, sites), indent=2)
+    report = json.dumps(compare(args.folder, sites, sections), indent=2)
     print(report)
     if args.save:
         args.save.write_text(report+'\n')
+
+
+if __name__ == '__main__':
+    run()

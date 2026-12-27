@@ -1,3 +1,4 @@
+import {westHigh} from './studentMainPlan'
 import type {Section} from './construction'
 import {ALUMINUM,DISPLAY_GLASS,SANDED} from './mesh'
 import {bronze,cream,graphite,ink,reveal,fins} from './studentDetails'
@@ -19,11 +20,11 @@ const surf='#d8a465',shade='#394052'
 // windows facing the lawn and one wider opening on the bevel.
 export function westOffice(e:Section,i:number,w:number,detail:boolean){
   const sill=4.423,head=6.606
-  const openings=i===8?galleryPiers.slice(0,5).map(x=>x+63.819+.741):[.789]
-  const supports=i===8?galleryPiers.map(x=>x+63.819):[.513,w-.513]
+  const openings=i===8?galleryPiers.slice(0,5).map(x=>x-westHigh[9][0]+.741):[.789]
+  const supports=i===8?galleryPiers.map(x=>x-westHigh[9][0]):[.513,w-.513]
   const d=.197
   e.block(0,w,3.499,sill,-.328,0,surf,SANDED)
-  e.block(0,w,head,7.388,-.338,0,surf,SANDED)
+  e.block(0,w,head,7.364,-.338,0,surf,SANDED)
   e.block(0,w,4.177,4.265,-.033,.129,cream,SANDED)
   let last=0
   for(const [j,a] of openings.entries()){
