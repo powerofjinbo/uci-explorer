@@ -25,7 +25,7 @@ def architecture(folder, *, plaza=False):
     scene = rtcore_scene.EmbreeScene()
     meshes = []
     for m in json.loads((folder/'meshes.json').read_text()):
-        if (m['group'] == 'plaza') != plaza:
+        if plaza is not None and (m['group'] == 'plaza') != plaza:
             continue
         base = folder / str(m['id'])
         vertices = np.fromfile(base.with_suffix('.pos'), '<f4').reshape(-1, 3)

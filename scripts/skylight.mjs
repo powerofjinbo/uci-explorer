@@ -31,6 +31,13 @@ plaza.name = 'Plaza'
 arch.add(plaza)
 const dir = process.env.BAKE_DIR || mkdtempSync(join(tmpdir(), 'skylight-'))
 try {
+  // The ray bake has only opaque geometry. Keep the water level available
+  // for separate measurements of the cascade and the open pool.
+  const [{pool,waterline},{outlineAt,plazaGrid},{basin}]=await modules(
+    'world/plazaBasin','world/surveySites','world/plazaSite')
+  writeFileSync(join(dir,'schonfeld.json'),JSON.stringify({
+    basin:outlineAt(plazaGrid,basin),pool:outlineAt(plazaGrid,pool),waterline
+  }))
   const entries = []
   for (const m of arch.children) {
     if (!['Plaza', 'Buildings'].includes(m.name)) continue

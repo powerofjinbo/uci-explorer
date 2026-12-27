@@ -12,6 +12,8 @@ import { Gardens } from './flowers'
 import { Walkway } from '../sim/walkway'
 import { travelMaterial, travelIndex, TravelLight } from './preview'
 import { LampPosts } from './lampPosts'
+import {plazaLights} from './plazaGarden'
+import {schonfeldWater} from './schonfeldWater'
 import { fountainWater } from './infinity'
 import { ContactField } from './contact'
 import { bakeSite, halos } from './siteField'
@@ -80,6 +82,7 @@ export class Scene {
   private readonly preview: T.Material
   private readonly travelLight = new TravelLight()
   private water!: T.Group
+  private cascade!:T.Group
   private lamps!: T.InstancedMesh
   private adaptive = false
   private pending?: WebGLSync
@@ -179,10 +182,12 @@ export class Scene {
     const details = streets(this.world, this.material, this.guide)
     this.posts = new LampPosts(this.world, details.lamps, this.material)
     this.scene.add(this.posts.root)
+    details.lamps.push(...plazaLights())
     bakeSite(this.world, details.lamps, this.mobile)
     this.lamps = halos(details.lamps, this.sky.uniforms)
     this.water = fountainWater(this.sky.uniforms, this.grain)
-    this.scene.add(this.lamps, this.water)
+    this.cascade=schonfeldWater(this.sky.uniforms,this.grain)
+    this.scene.add(this.lamps,this.water,this.cascade)
     for (const obj of [
       this.motion.avatar.root,
       this.bus.body,
@@ -414,6 +419,7 @@ export class Scene {
     }
     this.lamps.visible = !adapt && this.sky.uniforms.night.value > 0.005
     this.water.visible = this.water.position.distanceToSquared(this.camera.position) < (adapt ? 42 : 435) ** 2
+    this.cascade.visible=this.cascade.position.distanceToSquared(this.camera.position)<(adapt?48:319)**2
     const toCamera = (o: T.Object3D) => o.position.distanceToSquared(this.camera.position)
     for (const c of this.motion.carts)
       if (c !== this.motion.current) c.model.visible = toCamera(c.model) < (adapt ? 44 : 238) ** 2

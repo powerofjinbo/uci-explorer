@@ -62,7 +62,13 @@ export const WALL = 0,
   CERAMIC = 37,
   COMPASS = 38,
   TERRACOTTA = 39,
-  ALLOY_SCREEN = 40
+  ALLOY_SCREEN = 40,
+  BOND = 41,
+  TILE_BASE = 42,
+  WET_STONE = 43,
+  EXPOSED = 44,
+  PLAZA_PAVING = 45,
+  HALL_PAVING = 46
 // Build directly in single-precision pages. A large plaza can contain over
 // half a million vertices. Growing twelve arrays of JS numbers in parallel
 // would keep old allocations alive at the same time as the WebGL buffers.
@@ -260,7 +266,7 @@ export class Batch {
     // Untiled rectangular members reserve the negative unit square. The
     // finish shader recovers the physical axes of each face and rounds
     // exposed arrises without splitting the skylight charts or glass UVs.
-    const rounded = m === WALL || m === SANDSTONE || m === FORMED || m === ALUMINUM
+    const rounded = m === WALL || m === SANDSTONE || m === FORMED || m === ALUMINUM || m === BOND || m === TILE_BASE
     const xTile = rounded ? -1 : n
     const zTile = rounded ? -1 : Math.max(1, Math.round((d / w) * n))
     const yTile = rounded ? -1 : rows

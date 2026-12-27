@@ -1,3 +1,4 @@
+import {plazaCourt} from './plazaCourt'
 import {socialCourt} from './socialCourt'
 import { pavilionCourt } from './pavilionCourt'
 import { scienceCourt } from './scienceCourt'
@@ -326,6 +327,7 @@ export function plazas(world: Campus, g: Batch, seats: Seat[]) {
   scienceCourt(g)
   pavilionCourt(g)
   socialCourt(g)
+  plazaCourt(g)
   gatewayPlaza(g, seats)
   parkEntrance(g,world,seats)
   physicsPlaza(g, seats)

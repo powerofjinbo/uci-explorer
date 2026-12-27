@@ -71,10 +71,10 @@ export class Inscriptions {
     g.computeVertexNormals()
     const map = new T.CanvasTexture(c.canvas)
     map.colorSpace = T.SRGBColorSpace
-    map.anisotropy = 4
+    map.anisotropy = 8
     const labels = new T.Mesh(
       g,
-      new T.MeshLambertMaterial({ map, alphaTest: 0.31, polygonOffset: true, polygonOffsetFactor: -1 })
+      new T.MeshLambertMaterial({ map, transparent:true, depthWrite:false, alphaTest:.018, polygonOffset:true, polygonOffsetFactor:-1 })
     )
     labels.name = 'Building lettering'
     labels.receiveShadow = true

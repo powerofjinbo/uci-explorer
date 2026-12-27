@@ -1,3 +1,4 @@
+import {plazaWater} from './plazaSite'
 import {socialLamps} from './socialGarden'
 import {plan,socialGrid} from './surveySites'
 import {laneMarkings} from './innerRing'
@@ -182,6 +183,7 @@ function pool(world: Campus, g: Batch) {
           4
         )
     } else if (a.k === 'fountain') {
+      if(a.id===plazaWater)continue
       if (a.id === 469369161) {
         infinityFountain(g)
         continue

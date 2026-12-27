@@ -1,6 +1,7 @@
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
 // Elevations throughout the architectural models use the terrain datum.
+import {plazaAOutline,plazaBOutline,wallsA,wallsB,lectureOutline,lectureWalls,lectureBase} from './plazaPlan'
 import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
   towerOutline,towerWalls} from './socialPlan'
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
@@ -108,6 +109,8 @@ export const isebGrid=axis(-105.98,330.49,.47801)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
+export const socialLectureGrid=axis(269.88234,-131.55829,.64627716)
+export const plazaGrid=axis(294.9431,-123.1082,-.137581)
 export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
 export const labGrid=pivot(socialGrid,labU,labV)
@@ -124,6 +127,18 @@ export const surveys:Record<string,Survey>={
   '202':{
     axis:labGrid,base:6.475,roof:28.115,top:28.248,levels:4,
     outline:labOutline,groundWalls:[labWalls],
+  },
+  '211':{
+    axis:plazaGrid,base:5.393,roof:32.263,top:32.537,levels:5,
+    outline:plazaAOutline,groundWalls:wallsA,label:[0,12.19],
+  },
+  '212':{
+    axis:socialLectureGrid,base:lectureBase,roof:13.757,top:14.069,levels:1,
+    outline:lectureOutline,groundWalls:lectureWalls,label:[0,-15.84],
+  },
+  '213':{
+    axis:plazaGrid,base:6.489,roof:32.264,top:32.538,levels:5,
+    outline:plazaBOutline,groundWalls:wallsB,label:[45.72,15.24],
   },
   '605':{
     axis:pavilionGrid,base:1.913,roof:16.911,top:20.615,levels:3,label:[-1.175,-6.147],

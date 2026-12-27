@@ -3,6 +3,8 @@ import type { Campus } from './campus'
 import { GLASS, WINDOWS, CLAD, SLITS, RIBS, READING_GLASS, COATED_GLASS } from './mesh'
 import { roseU, roseV, plinthFloor } from './roseLayout'
 import { via } from './terraces'
+import {plan,plazaGrid} from './surveySites'
+import {waterline,middle,poolAxis} from './plazaBasin'
 import type { Sky } from './sky'
 
 // The camera texture is in linear light. A zero normal disables it completely,
@@ -54,6 +56,8 @@ export const mirrorFunctions = `
 `
 
 const [cx, cz] = via(roseU, roseV)
+const [poolX,poolZ]=plan(plazaGrid,poolAxis,middle)
+export const reflectingPool=new T.Vector3(poolX,waterline,poolZ)
 export const polishedBase = new T.Vector3(cx, plinthFloor + 0.395, cz)
 type Wall = {
   nx: number
@@ -436,7 +440,10 @@ export class MirrorView {
     // The small dark pedestal can fill the frame at eye height. It also
     // needs a reflection in dry weather, distinct from the lower pavement.
     const target = polishedBase.clone().sub(cam.position)
-    if (target.lengthSq() < 9.1 ** 2 && target.y < -0.049 && target.normalize().dot(facing) > 0.61) {
+    const pool=reflectingPool.clone().sub(cam.position)
+    if(pool.lengthSq()<18.2**2&&pool.y<-.037&&pool.normalize().dot(facing)>.541){
+      horizontal=reflectingPool.y
+    } else if (target.lengthSq() < 9.1 ** 2 && target.y < -0.049 && target.normalize().dot(facing) > 0.61) {
       horizontal=polishedBase.y
     } else if (wet && (!w || facing.y < 0.161) && facing.y < 0.396 && floorDist > 0.221 && floorDist < 9.85) {
       horizontal=nearFloor

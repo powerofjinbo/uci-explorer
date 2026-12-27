@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {mirrorFunctions,mirrorUniforms} from './reflection'
 import { skyFunctions } from './atmosphere'
 import { siteField, fieldFunctions } from './siteField'
 import { skyMaps } from './textures'
@@ -16,6 +17,7 @@ uniform mat3 poolFrame;
 uniform float basin;
 ${skyFunctions}
 ${fieldFunctions}
+${mirrorFunctions}
 
 // The second-nearest cell boundary produces thin, gently moving caustics.
 float caustic(vec2 p,float t) {
@@ -44,7 +46,13 @@ vec2 waterGradient(vec2 p,float t){
   vec2 offset=a*.058+b*.042;
   vec2 g=vec2(sin(p.x*7.136+p.y*4.31+t*2.5),sin(p.x*3.53+p.y*9.28-t*1.4));
   g=g*.029+offset;
-  if(basin>.5){
+  if(basin>1.5){
+    float channel=p.x-.814-.127*p.y+.089*abs(p.y)+.762*max(.0,abs(p.y)-1.45);
+    float frequency=channel*49.3-11.7*t+sin(5.7*p.y+1.97*t);
+    float impact=1.-smoothstep(.0,.481,abs(channel));
+    g=g*.54+vec2(.032*sin(frequency),.014*cos(frequency*.77))*exp(-1.65*abs(channel));
+    g+=(offset*2.48+vec2(.015*sin(12.8*p.y-15.4*t),.007))*impact;
+  }else if(basin>.5){
     vec2 v=vec2(p.x,abs(p.y)-1.69);
     float d=length(v);
     g+=vec2(v.x,v.y*sign(p.y))*ringWave(v+offset,t)*.25/(d+.038);
@@ -61,12 +69,17 @@ vec3 waterView(vec2 local,vec3 world){
   vec3 dir=reflect(eye,n);
   vec3 q=refract(eye,n,.75188);
   vec3 localDir=q*poolFrame;
+  bool cascade=basin>1.5;
   float depth=basin>.5?.36:1.745;
   float underwater=depth/max(.25,-localDir.y);
   vec2 hit=local+localDir.xz*underwater;
   vec2 edge=poolBounds-abs(local);
   float rim=min(edge.x,edge.y);
   vec3 bottom=basin>.5?vec3(.067,.533,.856):vec3(.029,.432,.647);
+  if(cascade){
+    bottom=vec3(.058,.178,.174)*(.707+.434*texture2D(ripples,hit*.011).g);
+    rim=min(1.94-.212*abs(local.y)-local.x,rim);
+  }
   vec2 laid=abs(fract(hit*5.64)-.5);
   float grout=smoothstep(.474,.501,max(laid.x,laid.y));
   bottom*=1.-.12*grout*(1.-smoothstep(5.,28.,dist));
@@ -92,10 +105,23 @@ vec3 waterView(vec2 local,vec3 world){
   float spark=pow(max(0.,dot(dir,sunDir)),795.);
   float facing=clamp(-dot(n,eye),0.,1.);
   float fresnel=.036+.79*pow(1.-facing,4.32);
+  if(cascade){
+    scenery=planarReflection(world,vec3(.0,1.,.0),scenery,gradient*.116,.49);
+    fresnel=.163+.764*pow(1.-facing,3.16);
+    speck*=.057+.082*max(.0,sunDir.y);
+  }
   vec3 light=bottom*(.057+daylight*vec3(.96,1.025,.971)+night*vec3(.026,.093,.144));
   light+=speck*vec3(.574,.865,.95)*daylight*(1.-cloud*.89);
   float disturbed=0.;
-  if(basin>.5){
+  if(cascade){
+    float r=abs(local.y);
+    float separation=local.x-.918-.149*local.y+.207*r+.376*max(.0,r-.716)+.383*max(.0,r-1.246);
+    float foam=texture2D(ripples,local*.083+vec2(-t*.017,t*.011)).r;
+    float scatter=texture2D(ripples,vec2(local.y*.034,t*.003)).g;
+    float mask=1.-smoothstep(.018,.256,abs(separation+.064*(foam-.5)));
+    disturbed=mask*smoothstep(.29,.814,foam)*(.174+.537*scatter);
+    light*=.681+.236*smoothstep(.09,.26,abs(separation));
+  }else if(basin>.5){
     vec2 d=vec2(local.x,abs(local.y)-1.69);
     float scatter=texture2D(ripples,local*.046+vec2(.008*t,.06)).r;
     float wave=ringWave(d,t);
@@ -124,17 +150,18 @@ export function waterSurface(
   width: number,
   depth: number,
   theta: number,
-  basin: boolean
+  basin: boolean,
+  outline?:[number,number][]
 ) {
   const m = new T.MeshLambertMaterial({ color: '#bce8ee' })
   const transform = new T.Matrix3().setFromMatrix4(new T.Matrix4().makeRotationY(-theta))
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, sky, skyMaps, {
+    Object.assign(s.uniforms, sky, skyMaps, mirrorUniforms, {
       ripples: { value: grain },
       siteMap: siteField,
       poolBounds: { value: new T.Vector2(width * 0.5, depth * 0.5) },
       poolFrame: { value: transform },
-      basin: { value: basin ? 1 : 0 },
+      basin: { value: outline?2:basin?1:0 },
     })
     s.vertexShader =
       `
@@ -164,11 +191,20 @@ export function waterSurface(
     `
       )
   }
-  const geometry = new T.PlaneGeometry(width, depth, basin ? 48 : 93, basin ? 48 : 42)
-  geometry.rotateX(-Math.PI * 0.5)
+  let geometry:T.BufferGeometry
+  if(outline){
+    const ring=outline.map(([x,z])=>new T.Vector2(x,z))
+    geometry=new T.BufferGeometry()
+    geometry.setAttribute('position',new T.Float32BufferAttribute(outline.flatMap(([x,z])=>[x,0,z]),3))
+    geometry.setIndex(T.ShapeUtils.triangulateShape(ring,[]).flatMap(([i,j,k])=>[i,k,j]))
+    geometry.computeVertexNormals()
+  }else{
+    geometry=new T.PlaneGeometry(width,depth,basin?48:93,basin?48:42)
+    geometry.rotateX(-Math.PI*.5)
+  }
   const surface = new T.Mesh(geometry, m)
   surface.receiveShadow = true
-  surface.name = basin ? 'McWilliams basin' : 'Aquatics pool'
+  surface.name = outline?'Schonfeld basin':basin ? 'McWilliams basin' : 'Aquatics pool'
   return surface
 }
 

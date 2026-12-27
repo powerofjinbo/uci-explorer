@@ -1,3 +1,4 @@
+import {nearPlaza,plazaGround,plazaSurface} from './plazaSite'
 import { nearSocial,socialLevel,socialGround } from './socialSite'
 import { nearAlp,apDeck,apGround } from './pavilionSite'
 import { nearScience, scienceDeck, scienceGround } from './scienceSite'
@@ -187,6 +188,10 @@ function site(x: number, z: number) {
   if (x > -136 && x < -43 && z > 115 && z < 235) return physical
 }
 export function paved(x: number, z: number) {
+  if(nearPlaza(x,z)){
+    const h=plazaSurface(x,z)
+    if(h!==undefined)return h
+  }
   if(nearSocial(x,z)){
     const h=socialLevel(x,z)
     if(h!==undefined)return h
@@ -265,6 +270,7 @@ export function paved(x: number, z: number) {
 // Undercut the terrain grid beneath the risers, so even the sloping
 // diagonal of a terrain triangle cannot break through the tread.
 export function underDeck(x: number, z: number, raw: number) {
+  if(nearPlaza(x,z))raw=plazaGround(x,z,raw)
   if(nearSocial(x,z))raw=socialGround(x,z,raw)
   if(nearAlp(x,z))raw=apGround(x,z,raw)
   if(nearScience(x,z))raw=scienceGround(x,z,raw)

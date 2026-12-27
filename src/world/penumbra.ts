@@ -38,6 +38,36 @@ float solarShadow(sampler2D depths,vec2 resolution,float bias,vec4 coord,float e
   slope*=min(1.,5.2*pixel/max(.0000005,length(slope)*range));
   if(q.z<=0.||q.z>=1.)return 1.;
   float contact=softTap(depths,origin.xy,origin,slope);
+  // A pixel seen along the ground can span many depth texels in one
+  // direction. Integrate along the long axis of that footprint. Keep the
+  // taps in the receiver plane, including on steps and sloping pathways.
+  vec2 major=dot(dx.xy,dx.xy)>dot(dy.xy,dy.xy)?dx.xy:dy.xy;
+  float width=length(major);
+  vec2 segment=vec2(0.);
+  float coverage=contact,weight=0.;
+  #ifndef CAMPUS_FOLIAGE
+  if(width>1.19){
+    vec2 screen=normalize(vec2(dot(dx.xy,major),dot(dy.xy,major)));
+    major=dx.xy*screen.x+dy.xy*screen.y;
+    width=length(major);
+    segment=major*min(1.,18./width);
+    weight=smoothstep(1.19,2.47,width);
+    vec2 inc=segment*.1111111;
+    if(width>6.91){
+      for(int i=1;i<5;i++){
+        vec2 d=inc*float(i);
+        coverage+=softTap(depths,origin.xy+d,origin,slope)+softTap(depths,origin.xy-d,origin,slope);
+      }
+      coverage*=.1111111;
+    }else{
+      for(int i=1;i<3;i++){
+        vec2 d=segment*(.2*float(i));
+        coverage+=softTap(depths,origin.xy+d,origin,slope)+softTap(depths,origin.xy-d,origin,slope);
+      }
+      coverage*=.2;
+    }
+  }
+  #endif
   float reach=clamp(lightRadius*26./pixel,1.31,10.3);
   float blocked=0.,sum=0.,distanceWeight=0.;
   float rotation=6.2831853*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
@@ -56,9 +86,9 @@ float solarShadow(sampler2D depths,vec2 resolution,float bias,vec4 coord,float e
     distanceWeight+=w;
     ray=stepDisc*ray;
   }
-  if(blocked<.5&&contact>.999)return 1.;
+  if(blocked<.5&&contact>.999&&coverage>.999)return 1.;
   float radius=clamp(lightRadius*sum/(pixel*max(.0001,distanceWeight)),.0,11.6);
-  if(blocked>8.5&&contact<.001&&radius<reach*.87)return .0;
+  if(blocked>8.5&&contact<.001&&coverage<.001&&radius<reach*.87)return .0;
   // Reconstruct the narrow edge with a compact tent. A single bilinear
   // comparison follows the shadow texel grid at grazing angles, most
   // visibly where a long rail meets pale concrete. Use the same projected
@@ -70,7 +100,7 @@ float solarShadow(sampler2D depths,vec2 resolution,float bias,vec4 coord,float e
     offset.x=-offset.x;
     local+=softTap(depths,origin.xy+offset,origin,slope)
           +softTap(depths,origin.xy-offset,origin,slope);
-    contact=.12*contact+.22*local;
+    contact=mix(.12*contact+.22*local,coverage,weight);
     if(radius<.72)return contact;
   }
   // A Vogel disc approximates the solar disc. Narrow penumbrae use
@@ -79,7 +109,8 @@ float solarShadow(sampler2D depths,vec2 resolution,float bias,vec4 coord,float e
   vec2 v=vec2(axis.y,-axis.x);
   for(int j=0;j<12;j++){
     float r=radius*sqrt((float(j)+.947)/12.5);
-    light+=softTap(depths,origin.xy+v*r,origin,slope);
+    float along=(fract(float(j)*.4166667+.0416667)-.5)*weight;
+    light+=softTap(depths,origin.xy+v*r+segment*along,origin,slope);
     v=stepDisc*v;
   }
   return mix(contact,light/13.,smoothstep(.72,1.28,radius));

@@ -289,6 +289,97 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           vec3 r=reflect(eye,perturbed);
           environmentSpec+=lightSky(r,4.72)*.047*(1.-grout);
         }
+      }else if(mode>=43.&&mode<=46.){
+        // Broken aggregate at three scales, with rougher stone on the
+        // vertical kerbs. The wet ledges are sawn, iron-rich stone.
+        bool wetStone=mode==43.;
+        vec2 st=abs(n.y)>.86?vec2(.99055*plane.x-.13715*plane.y,.13715*plane.x+.99055*plane.y):plane;
+        bool hall=mode==46.,apron=hall||mode==45.;
+        vec2 uv0=st*(wetStone?.948:.636);
+        vec3 gravel=texture2D(aggregateMap,uv0).rgb*vec3(2.04,2.217,2.416);
+        float gems=texture2D(aggregateMap,uv0.yx*2.584).r;
+        vec2 fine=texture(finishNormals,vec3(uv0,0.)).rg-.5;
+        vec3 east=abs(n.y)>.86?vec3(.99055,0.,-.13715):vec3(-n.z,0.,n.x);
+        vec3 up=abs(n.y)>.86?vec3(.13715,0.,.99055):vec3(0.,1.,0.);
+        if(wetStone){
+          vec2 q=st/vec2(.339,.269);
+          float tile=hash21(floor(q));
+          vec2 cut=q+grain*.22;
+          float veins=texture2D(noiseMap,(cut+tile*13.8)*.0164).g;
+          float oxide=smoothstep(.35,.816,.547*veins+.453*tile+.217*(gravel.g-1.));
+          base=mix(vec3(.096,.041,.017),base*vec3(1.263,1.294,.944),oxide);
+          base*=(.798+.382*gems+.144*grain.y)*(.769+.257*gravel);
+          base*=1.-.497*ruled(q,vec2(.0051,.0053));
+          reliefN=normalize(n+.207*(east*fine.x+up*fine.y));
+        }else if(apron){
+          // The expansion joints on the lower court cut diagonally into
+          // the stair fan. Lines are filtered over a pixel footprint so
+          // even distant slab edges keep their physical width.
+          vec2 pt=plane-(hall?vec2(269.88234,-131.55829):vec2(294.9431,-123.1082));
+          vec2 axis=hall?vec2(.79833,.60222):vec2(.99055,-.13715);
+          vec2 local=vec2(dot(pt,axis),dot(pt,vec2(-axis.y,axis.x)));
+          bool diagonal=!hall&&local.x>12.68&&local.y>13.83&&local.y<41.;
+          vec2 court=diagonal?mat2(.81915,.57358,-.57358,.81915)*(local-vec2(25.671,31.786)):local;
+          vec2 repeat=hall?vec2(3.048,2.4384):vec2(3.6576);
+          vec2 coord=court/repeat;
+          vec2 dist=(fract(coord+.5)-.5)*repeat;
+          vec2 fw=max(fwidth(court),vec2(.0005));
+          vec2 gap=clamp((min(dist+.5*fw,vec2(.006))-max(dist-.5*fw,vec2(-.006)))/fw,0.,1.);
+          vec2 band=1.-smoothstep(vec2(.023)-fw*.5,vec2(.035)+fw*.5,abs(dist));
+          vec2 broad=1.-smoothstep(vec2(.067)-fw*.5,vec2(.086)+fw*.5,abs(dist));
+          float seam=max(gap.x,gap.y);
+          float bevel=max(band.x,band.y);
+          float ageLine=max(broad.x,broad.y);
+          float stone=hash21(floor(coord));
+          float batch=texture2D(noiseMap,court*.007).g;
+          float scuff=texture2D(noiseMap,(court+grain*.116)*.026).r;
+          float grit=mix(.668,.293,bevel);
+          base*=mix(gravel*gravel,vec3(1.),1.-grit);
+          base*=mix(1.,age,.72)*(.69+.444*gems+.108*grain.g+.129*batch+.087*scuff);
+          base*=(.899+.166*stone)*(1.-.638*seam+.092*bevel-.079*ageLine);
+          if(diagonal){
+            float inlay=1.-smoothstep(.058-fw.x*.5,.09+fw.x*.5,abs(dist.x));
+            base*=mix(vec3(1.),vec3(.795,.762,.733),inlay);
+          }
+          vec2 crease=sign(dist)*band;
+          vec2 tilt=(1.-bevel*.764)*.436*fine-.137*crease;
+          reliefN=normalize(n+east*tilt.x+up*tilt.y);
+        }else{
+          base*=mix(gravel*gravel,vec3(1.),n.y>.86?.51:.186);
+          base*=age*(.783+.473*gems+.156*grain.g);
+          reliefN=normalize(n+(.567+.317*(1.-max(.0,n.y)))*(east*fine.x+up*fine.y));
+        }
+      }else if(mode==41.||mode==42.){
+        // Project every brick course in metres so the joints continue
+        // from the spandrels onto the piers and into the window reveals.
+        bool glazed=mode==42.;
+        vec2 size=glazed?vec2(.1524):vec2(.2032,.1016);
+        vec2 cell=plane/size;
+        vec2 pixel=max(1.32*fwidth(cell),vec2(.021));
+        if(!glazed)cell.x+=.5*mod(floor(cell.y),2.);
+        vec2 fcell=fract(cell)-.5;
+        vec2 dist=.5-abs(fcell);
+        vec2 cut=(glazed?.00247:.0043)/size;
+        vec2 mortar=clamp((min(dist+.5*pixel,cut)-max(dist-.5*pixel,-cut))/pixel,0.,1.);
+        vec2 farField=smoothstep(vec2(.173),vec2(.618),pixel);
+        mortar=mix(mortar,2.*cut,farField);
+        float joint=1.-(1.-mortar.x)*(1.-mortar.y);
+        float randomUnit=(hash21(floor(cell))-.5)*(1.-max(farField.x,farField.y));
+        vec2 texturePos=plane*vec2(.662,.862);
+        float dust=texture2D(aggregateMap,texturePos).g-.5;
+        vec3 east=abs(n.y)>.86?vec3(1.,0.,0.):vec3(-n.z,0.,n.x);
+        vec3 up=abs(n.y)>.86?vec3(0.,0.,1.):vec3(0.,1.,0.);
+        vec2 relief=texture(finishNormals,vec3(texturePos,.0)).rg-.5;
+        vec2 bevel=sign(fcell)*mortar*(1.-farField);
+        relief=relief*(glazed?.104:.358)+bevel*(glazed?.541:.322);
+        reliefN=normalize(n+relief.x*east+relief.y*up);
+        if(glazed){
+          base*=.973+.245*randomUnit+.076*grain.y;
+          base=mix(base,vec3(.235,.191,.152),.728*joint);
+        }else{
+          base*=mix(1.,age,.69)*(.994+.114*randomUnit+.121*dust+.042*grain.x);
+          base=mix(base,.36*base+vec3(.155,.134,.117),joint);
+        }
       }else if(mode==31.){
         // Sandblasted precast. Colour follows the fine aggregate and
         // shallow vertical weather streaks below the sill flashings.
@@ -544,7 +635,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         float stratum=1.-smoothstep(.24,.67,abs(ground-campusPos.y));
         base*=mix(1.,contactAt(campusPos.xz),stratum);
       }
-      bool rounded=(mode==0.||mode==31.||mode==27.||mode==26.)&&
+      bool rounded=(mode==0.||mode==31.||mode==27.||mode==26.||mode==41.||mode==42.)&&
                    max(uvTile.x,uvTile.y)<.0&&min(uvTile.x,uvTile.y)>-1.001;
       if(rounded)roundedEdge(-uvTile,campusPos,n,mode,grain,streak,reliefN,base);
       diffuseColor.rgb=base*(.963+.048*v+grain.x*.058+grain.y*.035);
@@ -556,7 +647,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           '#include <normal_fragment_begin>',
           `
           #include <normal_fragment_begin>
-          if(rounded||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
+          if(rounded||(mode>=43.&&mode<=46.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
         `
         )
         .replace(

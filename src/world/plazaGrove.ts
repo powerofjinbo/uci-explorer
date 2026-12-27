@@ -1,0 +1,96 @@
+import type {Tree} from './campus'
+import type {BankPlant} from './flowerBanks'
+import {metric,plan,plazaGrid,socialLectureGrid,type XY} from './surveySites'
+import {nearPlaza,lowerLevel,upperLevel,incline,lectureBeds,includes,rampPoint,slopeLevel} from './plazaSite'
+
+// Roof edges, stair landings and the bridge were the source of six
+// spurious crown envelopes. Use the neighbouring surveyed planting
+// locations instead. Keep the order and count of the forest stable.
+const registrations:[number,number,number,number,number,number,number,Tree[3],number,number][]=[
+  [10.60,-10.54,32.39,-15.49,10.68,6.34,5.87,'pine',6,29],
+  [10.28,13.65,20.15,-6.90,10.73,6.65,5.922,'gum',2,34],
+  [65.95,34.48,48.54,38.41,8.63,5.15,4.799,'oak',1,24],
+  [-10.98,35.94,-16.24,29.97,6.18,4.841,4.26,'oak',1,22],
+  [8.53,33.60,-16.78,27.05,6.01,4.369,4.192,'oak',1,19],
+  [14.17,29.33,-16.86,23.98,5.963,4.311,4.073,'oak',1,18],
+  [36.39,22.93,35.58,22.53,9.064,9.679,8.28,'oak',0,37],
+  [2.1,42.66,1.69,41.75,7.524,10.76,9.52,'oak',0,27],
+  [-8.75,43.26,-9.24,42.32,10.34,4.02,3.932,'pine',9,24],
+  [48.99,42.89,48.51,42.21,10.34,6.944,6.758,'oak',1,26],
+  [54.27,42.99,53.33,42.14,9.16,6.19,5.732,'oak',1,25],
+  [52.31,41.20,53.13,38.31,8.657,5.988,5.143,'oak',1,26],
+  [59.58,42.97,57.97,42.1,8.282,5.929,5.681,'oak',1,25],
+]
+export function plazaTrees(trees:Tree[]){
+  for(const t of trees){
+    if(!nearPlaza(t[0],t[1]))continue
+    const [u,v]=metric(plazaGrid,t[0],t[1])
+    const slot=registrations.find(([x,z])=>Math.abs(x-u)<.082&&Math.abs(z-v)<.082)
+    if(!slot)continue
+    const [,,x,z,h,w,d,key,habit,diameter]=slot
+    t.splice(0,t.length,...plan(plazaGrid,x,z),h,key,w,d,t[6]??0,habit,diameter,undefined,undefined,undefined)
+  }
+}
+
+// The lower step is bordered by two small raised beds. Their canopy
+// returns stop below 9.0 m, well below the live oak to the east.
+export const lowBeds=[
+  [23.542,22.972,8.958,3.504,3.287],
+  [28.732,22.081,8.842,3.589,3.344],
+]
+type Planter=[u:number,v:number,w:number,d:number,y:number,h:number,soil:number]
+export const planters:Planter[]=[
+  ...lowBeds.map(([x,z]):Planter=>[x,z,1.313,1.307,lowerLevel,.449,6.784]),
+  [35.58,22.53,1.769,1.749,lowerLevel,.361,6.663],
+  [24.681,19.662,.618,.522,lowerLevel,.428,6.748],
+  [26.65,19.662,.618,.522,lowerLevel,.428,6.748],
+  [-8.418,38.168,1.741,.568,upperLevel,.387,7.941],
+  [9.614,38.168,1.741,.568,upperLevel,.387,7.941],
+  [47.817,36.863,.504,2.152,6.519,.392,6.756],
+]
+export const plazaFixtures=planters.map(([x,z,w,d,y,h])=>({
+  outline:[[x-w,z-d],[x-w,z+d],[x+w,z+d],[x+w,z-d]] as XY[],top:y+h
+}))
+for(const k of [-1,1]){
+  const u=k*incline.r,a=u-.235,b=u+.235,n=incline.length
+  plazaFixtures.push({
+    outline:[rampPoint(a,0),rampPoint(a,n),rampPoint(b,n),rampPoint(b,0)],top:slopeLevel(n)+1.178
+  })
+}
+export function plazaBeds(plant:BankPlant[],random:()=>number){
+  for(const p of lectureBeds){
+    const [x,z]=p.outer.reduce(([u,v],[a,b])=>[u+a/p.outer.length,v+b/p.outer.length],[0,0])
+    for(let i=0;i<51;i++){
+      const u=x+(random()-.5)*5.49,v=z+(random()-.5)*4.831
+      if(!includes(p.outer,u,v)||!includes(p.outer,u+.312,v+.236)||!includes(p.outer,u-.336,v-.311))continue
+      if(Math.hypot(u-10.11,v-12.61)<.53)continue
+      const [a,b]=plan(socialLectureGrid,u,v)
+      plant.push({x:a,z:b,w:.31+random()*.437,d:.453+random()*.434,base:p.soil,
+        top:.193+.236*random(),flower:0,yaw:random()*6.283,low:true,hedge:true,light:.566+.454*random()})
+    }
+  }
+  for(const [x,z,top,w,d] of lowBeds){
+    const soil=6.784
+    for(let i=0;i<14;i++){
+      const a=i*2.3999
+      const r=Math.sqrt(i/14)
+      const [px,pz]=plan(plazaGrid,x+Math.cos(a)*w*.283*r,z+Math.sin(a)*d*.284*r)
+      plant.push({x:px,z:pz,w:1.718+.208*random(),d:1.556+.281*random(),
+        base:soil+.476,top:top-.384*r*r+.125*random(),flower:0,yaw:random()*6.283,
+        low:false,hedge:true,light:.653+.296*random()})
+    }
+  }
+  for(const [x,z,w,d,n,base] of [
+    [24.683,19.636,.843,.711,6,6.748],[26.657,19.751,.746,.836,5,6.75],
+    [-8.418,38.223,2.512,.859,9,7.941],[9.614,37.92,2.447,.808,7,7.941],
+    [34.406,23.551,.581,.457,5,6.663],[36.678,21.414,.661,.425,5,6.663],
+    [47.817,36.863,.313,4.256,9,6.756],
+  ]){
+    for(let i=0;i<n;i++){
+      const [u,v]=plan(plazaGrid,x+(random()-.5)*w,z+(random()-.5)*d)
+      plant.push({x:u,z:v,w:.547+random()*.453,d:.49+random()*.467,
+        base,top:.373+.451*random(),flower:0,yaw:random()*6.283,low:true,
+        hedge:true,light:.581+.372*random()})
+    }
+  }
+}

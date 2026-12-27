@@ -1,0 +1,147 @@
+import {Section} from './construction'
+import type {Inscriptions} from './craft'
+import {ALUMINUM,BOND,GLASS,MEMBRANE,TILE_BASE,type Batch} from './mesh'
+import {plazaGrid} from './surveySites'
+import {plazaBridge} from './plazaBridge'
+import {stairs} from './plazaStairs'
+import {arcade} from './plazaArcade'
+import {curvedRoof,deckRoof} from './plazaRoofs'
+import {fourBay} from './plazaWindows'
+import {type Cross,brick,buff,coal,denim,endOpen,floors,glass,graphite,halfSide as side,
+  halfWidth as end,head,joint,lobbyFace,putty,signs,sill,soffit,soldier,southV,turn,
+  whiteSteel,wingA,wingB,stairsA,stairsB} from './plazaPlan'
+
+function cheek(t:Section,sign:number,w:Cross,flatArm:boolean,limit:number,detail:boolean){
+  const s=t.turn(sign*side,0,-sign*turn)
+  const a=sign>0?-limit:side,b=sign>0?-side:limit
+  const top=w.flat-(flatArm?.004:.201)
+  s.face(a,b,head,top,0,buff,BOND)
+  if(!detail)return
+  const rows=w.lower?3:4
+  for(let j=0;j<rows;j++){
+    const y=floors[j]+(j===rows-1?.933:.987)
+    const h=j===rows-1?1.731:1.127
+    // On a return the brick bands continue where the openings stop.
+    for(const r of [y-.187,y+h-.038])s.face(a,b,r,r+.19,.006,soldier,BOND)
+  }
+  const x=sign>0?a+.832:b-.832
+  s.face(x-.089,x+.089,head+.833,head+1.023,.009,coal)
+  if(flatArm)s.face(x-.089,x+.089,w.flat-.927,w.flat-.753,.009,coal)
+}
+
+function upper(s:Section,w:Cross,text?:Inscriptions){
+  const detail=!!text
+  const n=w.lower?3:4
+  s.block(-side,side,head,w.flat-.319,-side,side,soffit)
+  for(let i=0;i<4;i++){
+    const t=s.turn(0,0,-i*turn)
+    const roof=i%2===0
+    const length=(i===2&&w===wingA[1])?southV-end:end
+    t.block(-side+.028,side-.028,head,w.flat-.263,side-.001,length-.274,soffit)
+    // The full soffit meets the piers. Its returns are drawn separately
+    // so the window wall can stand in front of the structure.
+    t.block(-side,side,head-.005,head+.086,length-.316,length-.007,soffit)
+    if(roof)deckRoof(t,w,length,detail)
+    const high=w.flat-(roof?.174:.312)
+    if(endOpen(w,i)){
+      const vents=w===wingA[1]||w===wingB[0]&&i===0
+      fourBay(t,length,high,head,0,n,detail,vents)
+    }else if(w===wingA[0]){
+      // One extra row above the low roof between the two wings.
+      fourBay(t,length,high,wingA[1].flat-.202,3,1,detail)
+    }
+    for(const sign of signs)cheek(t,sign,w,roof,length,detail)
+  }
+  curvedRoof(s,w,detail)
+}
+
+// Narrow white corner stacks behind the masonry. A corner bay has two
+// windows at 90 degrees to one another, over a single suspended soffit.
+function corner(s:Section,w:Cross,dx:number,dz:number,detail:boolean){
+  const width=joint-side
+  const x=dx*(side+.5*width),z=dz*(side+.5*width)
+  const n=w.lower?3:4
+  const high=w.flat+.12
+  const first=w===wingA[0]&&dz===1?3:0
+  const base=first?wingA[1].flat-.154:head
+  s.box(x,.5*(base+high),z,width-.165,high-base,width-.165,putty,ALUMINUM)
+  for(const t of [s.turn(x,dz*joint,dz===1?0:Math.PI),s.turn(dx*joint,z,-dx*turn)]){
+    const r=width*.5
+    t.face(-r,r,base,high,0,sill,ALUMINUM)
+    if(!detail)continue
+    for(let j=first;j<n;j++){
+      const y=floors[j]+.766
+      t.ribbon(-r+.192,r-.192,y,y+1.632,.017,2,'#2d444a',sill,.066,y+.621)
+      t.face(-r+.16,r-.16,y-.653,y-.396,.006,'#8a9397')
+      t.face(-r,r,y-.937,y-.922,.012,'#a7a5a0')
+    }
+    t.box(0,high+.033,-.117,width+.036,.078,.284,sill,ALUMINUM)
+  }
+  s.box(x,high,z,width-.19,.085,width-.19,graphite,MEMBRANE)
+}
+
+function jointA(s:Section,detail:boolean){
+  const lo=side,hi=southV-side
+  const level=wingA[1].flat-.178
+  s.block(-4.51,4.51,3.9,head+.034,lobbyFace,southV-lobbyFace,denim,TILE_BASE)
+  for(const sign of signs){
+    const t=s.turn(0,southV/2,-sign*turn)
+    const r=southV*.5-side
+    t.face(-r,r,head,level,joint,putty,ALUMINUM)
+    t.block(-r,r,head-.028,head+.25,side-.055,joint-.005,soffit)
+    const length=southV*.5-lobbyFace
+    t.face(-length,length,6.883,head,4.529,brick,BOND)
+    if(detail)t.ribbon(-1.202,1.202,sign===1?5.881:5.43,head-.173,4.574,3,glass,sill,.079,8.612)
+    for(let j=0;j<3;j++){
+      const y=floors[j]+.837
+      const x=r-.162,z=joint+.018
+      if(!detail)t.face(-x,x,y,y+1.636,z,glass,GLASS,8)
+      else{
+        t.face(-r,r,y-.205,y-.188,z,'#949488')
+        t.face(-r,r,y+1.921,y+1.931,z,'#aaa699')
+        t.ribbon(-x,x,y,y+1.69,z,9,'#4a6067',whiteSteel,.062,y+.669)
+        t.box(0,y+1.214,z+.078,x*2,.061,.089,whiteSteel,ALUMINUM)
+        for(let k=-4;k<=4;k++){
+          const u=2*x*k/9
+          t.box(u,y-.634,z,.012,.823,.013,'#96938c')
+          t.box(u,y+2.078,z,.012,.606,.013,'#96938c')
+        }
+      }
+    }
+    const a=sign>0?-r:lo-southV/2,b=sign>0?r:hi-southV/2
+    t.box((a+b)/2,level+.111,joint-.11,b-a,.27,.22,sill,ALUMINUM)
+    s.lid(sign===1?side:-joint,sign===1?joint:-side,lo,hi,level,'#908982',MEMBRANE)
+  }
+}
+
+function jointB(s:Section,detail:boolean){
+  // Between the offset crosses only a small square is exposed at
+  // roof level. The high parapets enclose a common service well.
+  s.block(42.277,49.147,4.52,28.37,11.144,18.292,brick,BOND)
+  s.lid(43.083,48.51,12.641,17.823,28.385,putty,MEMBRANE)
+  if(!detail)return
+  s.box(45.771,28.577,15.967,1.899,.376,1.087,graphite,MEMBRANE)
+  s.box(45.771,28.795,15.967,1.976,.089,1.17,sill,ALUMINUM)
+}
+
+function wings(g:Batch,wings:Cross[],text?:Inscriptions){
+  const s=new Section(g,plazaGrid)
+  for(const w of wings){
+    const t=s.turn(w.u,w.v)
+    upper(t,w,text)
+    arcade(t,w,text)
+    const outer=w===wings[0]?-1:1
+    for(const sign of signs)corner(t,w,sign,outer,!!text)
+    if(w===wingA[0]||w===wingB[0])for(const sign of signs){
+      if(w===wingB[0]&&sign>0)continue
+      corner(t,w,sign,1,!!text)
+    }
+  }
+  for(const cfg of wings===wingA?stairsA:stairsB)stairs(s,cfg,!!text)
+  if(wings===wingA){
+    jointA(s,!!text)
+    plazaBridge(s,!!text)
+  }else jointB(s,!!text)
+}
+export const plazaA=(g:Batch,text?:Inscriptions)=>wings(g,wingA,text)
+export const plazaB=(g:Batch,text?:Inscriptions)=>wings(g,wingB,text)

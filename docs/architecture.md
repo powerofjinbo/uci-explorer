@@ -2,6 +2,55 @@
 
 几何坐标以米为单位，x 向东，z 向南，y 为相对项目高程基准的高度。楼号与 [UC Irvine 校园图](https://map.uci.edu/) 对照。各楼的局部坐标系、首层实体边界和标记位置集中在 [surveySites.ts](../src/world/surveySites.ts)。项目保留了原始地图轮廓，以便改进后的网格仍能和同一批测量点比较。
 
+## Social Science Plaza 与社会科学讲堂
+
+从 [广场南侧](plaza.jpg) 可以看到 A、B 两座楼被三层连桥接在一起。往下走到 [喷水池](schonfeld.jpg)，视线越过五道出水石面，可以从桥下看到远处的树。站到 [B 座的楼梯塔](bridges.jpg) 下方，能看到每层楼梯在转角处换向，外侧白色栏杆一直延伸到桥面。
+
+| [讲堂前的坡地和阶梯](sslh.jpg) | [B 座与外楼梯](sspb.jpg) |
+| --- | --- |
+| ![讲堂入口](sslh.jpg) | ![广场 B 座](sspb.jpg) |
+
+### 同机位对照
+
+两列使用相同的位置、视线、焦距、日期、时刻和天气。建筑、庭院和反射光一同更新。图片由浏览器直接渲染，未另行修图。
+
+| 重建前 | 重建后 |
+| --- | --- |
+| ![广场的原有体量](plaza-walk-prior.jpg) | ![三层连桥、分段楼梯和树池](plaza-walk-new.jpg) |
+| ![原水景位置](sp-weir-prior.jpg) | ![Schonfeld 纪念喷泉、石阶和实时倒影](sp-weir-new.jpg) |
+| ![讲堂的原有轮廓](lecture-bend-prior.jpg) | ![拱形端墙、门廊和随坡收短的台阶](lecture-bend-new.jpg) |
+| ![原屋顶与校园道路](plaza-vault-prior.jpg) | ![四个十字形翼楼及讲堂屋盖](plaza-vault-new.jpg) |
+
+### 定位和构造
+
+- **211 和 213 两座广场楼**共用一组轴线。对照 [UCI 入口近照](https://classrooms.uci.edu/classrooms/sspa/)、[校园斜视图](https://socialecology.uci.edu/pages/administrative-resources)和[庭院照片](https://commons.wikimedia.org/wiki/File:UC_Irvine,_Social_Science.JPG)，把四个十字形翼楼、背后的疏散楼梯、转角玻璃、窗下金属板和三层露天连桥分开建模。6,112 个选定的墙面回波用于拟合方位与平移。A 座两个拱顶中心间距为 24.384 米，南翼比北翼低约 4.07 米。四片屋盖分别拟合曲率并沿曲面布设金属咬口。
+- **212 Social Science Lecture Hall** 的轴线与广场楼相差约 44.91°。按 [UCI 讲堂照片](https://classrooms.uci.edu/classrooms/sslh/) 复原浅色砌块、深色墙裙、四处门廊、侧门拉手和入口灯具，用两个圆弧拟合前后不同曲率的屋面。门前台阶沿折线展开，在倾斜的铺地中逐级消失。
+- **庭院高差**分为桥下、下广场和上平台三个标高，分别为 5.821、6.439 和 7.675 米。模型中三层桥面的标高为 16.144、20.197 和 24.192 米。桥下另有四级踏步通往下广场。南侧斜向台阶共八级，在转角处呈扇形展开，旁侧坡道的纵坡约为 5.27%。铺地板缝按[俯视影像](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer)中的方向布置。
+- **Schonfeld Memorial Fountain** 的位置与形状参考 [UCI 校园建筑照片](https://www.physics.uci.edu/~silverma/build.html)和 A 座入口资料。模型将水池内壁、露骨料池沿、五级湿石、顶部出水口和每级跌水分开处理。水离开石唇后按重力下落，接触下一层石面时产生水滴。近处水面通过反射相机看到实际立面和连桥。喷口水量、石材颜色和水下形状为视觉估计。
+
+| 楼号及名称 | 样本数 | 高度绝对误差中位数，米 | 高度差不超过 1 米 | 模型覆盖率 |
+| --- | ---: | ---: | ---: | ---: |
+| 211 Social Science Plaza A | 13,059 | 2.190 → 0.021 | 28.28% → 93.32% | 88.25% → 99.21% |
+| 212 Social Science Lecture Hall | 10,261 | 0.840 → 0.021 | 52.49% → 94.23% | 95.28% → 96.46% |
+| 213 Social Science Plaza B | 13,317 | 1.650 → 0.021 | 41.44% → 93.83% | 90.18% → 99.14% |
+
+三组共 36,637 个高处样本，按点数加权的 1 米内比例从 39.84% 提升到 93.76%。另外从局部上方投射竖直射线，避免中庭或连桥被屋顶遮住。水池单独计入透明水面，以水线和石面的较高者为准。
+
+| 区域 | 点数 | 高度绝对误差中位数，米 | 高度差不超过 0.3 米 |
+| --- | ---: | ---: | ---: |
+| 广场南侧台阶 | 987 | 0.051 | 99.7% |
+| 通往 Ring Mall 的转角 | 424 | 0.081 | 99.5% |
+| 坡道铺地 | 229 | 0.020 | 98.3% |
+| 坡道及相邻通道 | 486 | 0.058 | 79.8% |
+| 桥下 | 375 | 0.051 | 96.5% |
+| 下广场 | 2,007 | 0.041 | 99.9% |
+| 最高一层桥面 | 618 | 0.028 | 98.5% |
+| 讲堂门廊 | 769 | 0.029 | 96.7% |
+| 讲堂前坡地 | 633 | 0.051 | 98.1% |
+| 喷泉、池沿及附近阶梯 | 215 | 0.065 | 89.3% |
+
+这些结果是对建模所用 3DEP 样本的回测。水池边角、扶手与树下区域仍有较大偏差，叶片、砖缝、门扇和喷流依据照片与尺度关系推断。回测无法验证这些细部的精度，也不能用于测绘或无障碍通行判断。
+
 ## 社会科学区与 Ring Mall
 
 从 `#view/social` 望向 Social Science Tower，可以在同一视野里看到两条不同的地面。站在阶梯上方的 `#view/tower`，视线正对五层混凝土遮阳板。下到庭院内的 `#view/ssh`，可以观察讲堂的斜檐、树冠的透光和走廊下的反射光。
@@ -132,6 +181,10 @@
 
 ## 光线
 
+当视线几乎平行于铺地，一个屏幕像素可能跨越多个阴影纹理像素。沿投影的长轴取样，并按实际接收面的坡度修正深度，可以保留细灯杆和扶手的影子。下图为同机位的局部放大，上半部分是原取样，下半部分是新取样。
+
+![灯柱细影的连续性](plaza-shadow.png)
+
 静态网格按面生成采样坐标。天空可见度使用 4096 × 4096 图集，间接光使用四块 2048 × 2048 图集，分别存储三个颜色通道和天空投影。射线命中近处墙面、铺装或屋顶后，估计其漫反射贡献。狭窄的三角形面使用对角线延拓，避免斜墙和吊顶接缝串色。八个太阳方向共用第一次反射的交点，每个方向独立检查到太阳之间的遮挡。按太阳方向连续插值后，受光的铺装可以把颜色反射到檐下。核心区及周边超过 8,600 棵树的冠层参与间接光估计，细碎直射阴影来自实时枝叶。显存紧张时仅保留漫射颜色和天空投影。
 
 实时日光使用两级阴影图，根据遮挡距离调整半影宽度。架空层灯具按局部坐标照亮台阶与桌面，玻璃反射最多使用三组平面投影。表面高光使用 GGX 分布，并沿用直射光的遮挡系数。树冠透光和空气散射受太阳方向与遮挡控制。间接光与室内灯具均为近似计算。
@@ -151,8 +204,9 @@
 ```bash
 export BAKE_DIR="$(mktemp -d)"
 EXPORT_SCENE=1 node scripts/skylight.mjs
-python scripts/check_roofs.py "$BAKE_DIR" 200 201 202 302 303 305 308 314 325 419 520 605 --save "$BAKE_DIR/architecture.json"
+python scripts/check_roofs.py "$BAKE_DIR" 200 201 202 211 212 213 302 303 305 308 314 325 419 520 605 --save "$BAKE_DIR/architecture.json"
 python scripts/check_court.py "$BAKE_DIR"
+python scripts/check_plaza.py "$BAKE_DIR"
 python -m unittest discover -s tests -p '*_test.py'
-node --test tests/survey.test.mjs tests/social.test.mjs tests/lighting.test.mjs
+node --test tests/survey.test.mjs tests/social.test.mjs tests/plaza.test.mjs tests/lighting.test.mjs
 ```

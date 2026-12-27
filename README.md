@@ -1,10 +1,10 @@
 # UC Irvine Explorer · 尔湾校园漫游
 
-站在 Ring Mall 的石松下，抬头能看到 Social Science Tower 五排深窗。两侧楼梯通往连桥，中央宽阶向下穿过桥底，通向 Social Science Hall 门前的棕榈庭院。沿内环路向西走，可以进入 Science Library 的圆形中庭，在 Anteater Learning Pavilion 看陶砖讲堂和玻璃楼梯，或从工程广场下到 Aldrich Park。
+从 Social Science Plaza 的台阶下方望过去，三层连桥把两栋楼接到一起。左手边的 Schonfeld 纪念喷泉沿五级石面落入浅池，水面映出楼上的拱廊。沿台阶走到讲堂门口，可以看到迎着坡地逐级收短的踏步。顺着 Ring Mall 继续走，能到社科塔楼、科学图书馆和 Anteater Learning Pavilion。
 
-![从 Ring Mall 看社科塔与上下两层庭院](docs/social.jpg)
+![社会科学广场 A 座、B 座和三层连桥](docs/plaza.jpg)
 
-[建筑与光影校核](docs/architecture.md) · [科学图书馆东侧](docs/science.jpg) · [Gateway 广场](docs/walk.jpg)
+[建筑与光影校核](docs/architecture.md) · [Schonfeld 纪念喷泉](docs/schonfeld.jpg) · [Ring Mall](docs/social.jpg) · [科学图书馆东侧](docs/science.jpg) · [Gateway 广场](docs/walk.jpg)
 
 [校园目录与地址片段](docs/directory.md) · [地图制作与数据来源](docs/data.md) · [第三方署名](public/credits.txt)
 
@@ -12,7 +12,7 @@
 
 **离线单文件**可直接在桌面浏览器里打开 `UC-Irvine-Explorer.html`。三维地图、音频、室内和游戏都包含在文件里。实拍全景和校方资料需要联网。拿到源码或静态网站压缩包时，请先解压，按下方的运行说明打开。
 
-- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 40 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
+- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 45 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
 - 从旗杆广场经过玫瑰园，走上 Watson Bridge。对岸可走阶梯或沿螺旋坡道下到 University Center，在伞下坐一会儿。入夜可以回到剧院门前看灯光和玻璃里的街景。
 - 按 `Y` 查看 [UCI 实拍全景](https://tour.admissions.uci.edu/uci/home/)。从列表选一个站点，在校方播放器里拖动环顾。关闭面板后回到刚才的三维位置，继续自由行走。
 - 想先逛一圈，按 `J`，在「初访尔湾」旁点「出发」。自动步行会在每站展示一段介绍，拖动画面或移动就能自己接着走。小旗可以直接跳到下一站。
@@ -69,6 +69,8 @@
 
 | 示例 | 场景 |
 | --- | --- |
+| `#view/plaza` · `#view/schonfeld` | 社会科学广场、Schonfeld 纪念喷泉 |
+| `#view/bridges` · `#view/sspb` · `#view/sslh` | 三层连桥、广场 B 座和社会科学讲堂 |
 | `#view/social` · `#view/tower` | 社科区双层广场和社科塔遮阳立面 |
 | `#view/ssh` · `#view/ssl` · `#view/canopies` | 社科讲堂棕榈庭院、实验楼东梯和西侧遮阳棚 |
 | `#view/science` · `#view/rotunda` · `#view/science-dusk` | 科学图书馆东入口、圆形中庭和阅览室 |
