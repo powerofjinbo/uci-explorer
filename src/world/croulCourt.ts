@@ -15,7 +15,10 @@ import {servicePen,croulYard} from './croulYard'
 import {apron,bikePads,eastLevel,eastPad,hallLevel,mallEdge,onRim,padLevel,planter,seatPath,seatWall,slabs,
   southLevel,tables,terrace,terraceLevel,terracePlane,type Ground,type Slab} from './croulSite'
 
-const paving='#cbc2b1',grey='#aaa69b',band='#5d5c58',mulch='#6b4e39',joint='#8f8878'
+// The round terrace is a cool grey pour, set off from the cream walks by
+// a charcoal rim. Its narrow saw cuts are darker than those on the pads.
+export const paving='#cbc2b1',grey='#a09e97',band='#53524f',seam='#6f6c65'
+const mulch='#6b4e39',joint='#8f8878'
 const colours:Record<Ground,string>={walk:paving,terrace:grey,bed:mulch,bank:mulch,yard:grey}
 
 function lay(s:Section,p:Slab){
@@ -63,8 +66,8 @@ function roundTerrace(s:Section){
   const inner=terrace.r-terrace.band
   for(let k=-3;k<=3;k++){
     const x=k*3.05+.52,h=Math.sqrt(inner*inner-x*x)
-    strip(s,[terrace.u+x,terrace.v-h],[terrace.u+x,terrace.v+h],.014,joint,plane)
-    strip(s,[terrace.u-h,terrace.v+x],[terrace.u+h,terrace.v+x],.014,joint,plane)
+    strip(s,[terrace.u+x,terrace.v-h],[terrace.u+x,terrace.v+h],.014,seam,plane)
+    strip(s,[terrace.u-h,terrace.v+x],[terrace.u+h,terrace.v+x],.014,seam,plane)
   }
   // The slope to the doors reaches the raised sill over four metres.
   const p=(d:number,q:number):XYZ=>{
@@ -134,6 +137,7 @@ function agave(s:Section,u:number,v:number,y:number,r:number,rng:()=>number){
   }
 }
 
+const agaves=22
 function roundPlanter(s:Section){
   const {u,v,r,wall,top,soil}=planter,n=44,{g}=s,rng=random(4171)
   const p=(a:number,d:number,y:number)=>s.at(u+d*Math.cos(a),y,v+d*Math.sin(a))
@@ -145,9 +149,10 @@ function roundPlanter(s:Section){
     g.quad(p(b,r-wall,soil-.1),p(b,r-wall,top),p(a,r-wall,top),p(a,r-wall,soil-.1),'#7b776f',EXPOSED)
     g.tri(p(0,0,soil),p(b,r-wall,soil),p(a,r-wall,soil),mulch,MULCH)
   }
-  for(let i=0;i<15;i++){
-    const a=i*2.39996,d=.74+1.02*Math.sqrt((i+.5)/15)
-    agave(s,u+d*Math.cos(a),v+d*Math.sin(a),soil,.52+.17*rng(),rng)
+  // The rosettes close over the soil and lean a little past the coping.
+  for(let i=0;i<agaves;i++){
+    const a=i*2.39996,d=.62+.98*Math.sqrt((i+.5)/agaves)
+    agave(s,u+d*Math.cos(a),v+d*Math.sin(a),soil,.58+.2*rng(),rng)
   }
 }
 

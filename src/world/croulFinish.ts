@@ -42,11 +42,19 @@ vec3 ringTint(vec3 col,vec2 p,vec2 foot,float stain,float wear){
   bool field=(p.x>29.812&&p.y>29.734||p.x>35.908&&p.y>19.)&&!lane;
   if(field){
     float fade=clamp(1.037-.534*wear+.292*(stain-.48),.413,1.);
-    vec3 tint=vec3(.693,.533,.492)+.058*(hash21(grid)-.5);
-    col*=mix(vec3(.945,.911,.856),tint,warm*fade);
+    // The older field is browner than the replacement concrete. The
+    // stain in its squares takes out mostly green and blue.
+    vec3 tint=vec3(.742,.507,.436)+.058*(hash21(grid)-.5);
+    col*=mix(vec3(.868,.824,.748),tint,warm*fade);
     vec2 groove=abs(d-1.829);
     vec2 line=1.-smoothstep(vec2(.0),.009+.55*foot,groove);
-    col*=1.-.236*max(line.x,line.y)*step(max(d.x,d.y),1.834);
+    col*=1.-.31*max(line.x,line.y)*step(max(d.x,d.y),1.834);
+    // Pale sealant fills most expansion joints midway between squares.
+    vec2 seal=1.-smoothstep(vec2(.007),.009+foot,3.048-d);
+    seal*=min(vec2(1.),.016/max(foot,vec2(.0005)));
+    vec2 cell=floor(delta/6.096);
+    seal*=step(vec2(.27),vec2(hash21(vec2(cell.x,grid.y)),hash21(vec2(grid.x,cell.y)+17.)));
+    col=mix(col,vec3(.655,.627,.566),.78*max(seal.x,seal.y));
   }else{
     col*=vec3(1.129,1.136,1.16);
     if(lane){
@@ -54,7 +62,10 @@ vec3 ringTint(vec3 col,vec2 p,vec2 foot,float stain,float wear){
       vec2 dist=max(edges.xz-p.x,p.x-edges.yw);
       vec2 m=vec2(min(dist.x,dist.y),abs(delta.y)-.915);
       vec2 inside=1.-smoothstep(-.011-foot*.5,.011+foot*.5,m);
-      col*=mix(vec3(1.),vec3(.56,.266,.259),inside.x*inside.y*(1.-.225*wear));
+      // The western pairs have faded to rose in the 2026 orthophoto.
+      // Those next to the entrance keep their deeper oxide red.
+      float faded=1.-smoothstep(-9.,12.,p.x);
+      col*=mix(vec3(1.),vec3(.54,.217,.206),inside.x*inside.y*(1.-.16*wear-.17*faded));
     }
   }
   return col*(.926+.143*stain+.093*(wear-.5));

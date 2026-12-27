@@ -2,7 +2,10 @@ import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,GLASS,LIGHT,PLINTH_BLOCK,SANDED,shade} from './mesh'
 import {course,eave,grade,head1,head2,plinth,sill1,sill2,soffit} from './croulPlan'
 
-export const tan='#b9a18d',split='#918d86',ashlar='#b3b0a9',cast='#d8ccb2'
+// The tan block is matched against the grey pier in the same photograph.
+// Both faces are parallel and share the sun, so the pier serves as the
+// neutral reference and the warm cast of the light drops out.
+export const tan='#b6a693',split='#918d86',ashlar='#b3b0a9',cast='#d8ccb2'
 export const maroon='#5b2427',red='#7d3038',concrete='#c3b79e',tint='#33474c'
 export const steel='#4a4745',door='#7c4238'
 
@@ -122,7 +125,7 @@ export function masonry(s:Section,w:number,bays:Bay[],detail:boolean,foot=grade-
   base(edge,w)
   if(detail&&w>9)for(let u=6.2;u<w-1;u+=9.3){
     if(bays.some(p=>u>p.a-.1&&u<p.b+.1))continue
-    s.face(u-.004,u+.004,plinth,top,.003,'#83705f')
+    s.face(u-.004,u+.004,plinth,top,.003,'#837868')
   }
 }
 

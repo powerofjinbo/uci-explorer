@@ -2,7 +2,7 @@ import {plazaTree} from './croulMall'
 import type {Tree} from './campus'
 import type {BankPlant} from './flowerBanks'
 import {croulGrid,metric,plan} from './surveySites'
-import {hallLevel,onPad,planter,terrace} from './croulSite'
+import {fountain,hallLevel,onPad,planter,terrace} from './croulSite'
 
 // Three crowns lay on the roof edge: 10.8 to 11.2 m returns from the eaves,
 // eleven metres above grade. Neither orthophoto shows a tree at those spots.
@@ -88,8 +88,10 @@ export function croulGarden(list:BankPlant[],rng:()=>number){
 
 // Position, height, soil level and colour multiplier of each clump.
 export type Tuft={u:number,v:number,size:number,base:number,tint:[number,number,number]}
-const strap:Tuft['tint']=[.74,1.02,.51],blond:Tuft['tint']=[1.34,1.13,.91]
-const purple:Tuft['tint']=[1.27,.65,.76],bronze:Tuft['tint']=[.93,.5,.49]
+// The multipliers undo the yellow green of the shared blade colours: olive
+// straps, dull straw, and the burgundy brown foliage of fountain grass.
+export const strap:Tuft['tint']=[.76,.88,.58],blond:Tuft['tint']=[1.5,1,1.65]
+export const purple:Tuft['tint']=[1.28,.47,1.3],bronze:Tuft['tint']=[.98,.5,.95]
 type Drift=[a:number,v:number,b:number,d:number,step:number,size:number,tint:Tuft['tint']]
 const drifts:Drift[]=[
   // Tall evergreen clumps with straplike leaves dominate the south beds.
@@ -100,7 +102,10 @@ const drifts:Drift[]=[
   [-22,21.4,-20.7,35.3,.71,.61,blond],[-12.4,27,-11.6,35.2,.73,.58,blond],
   [-3.9,27.1,-2.1,35.3,.75,.6,blond],[5.7,29,7,35.3,.72,.59,blond],
   // Purple fountain grass by the southwest corner and the east pier.
-  [-24.9,14.6,-23.8,19.4,.83,.91,purple],[28.7,2.2,29.9,5.2,.72,.97,purple],
+  [-24.9,14.6,-23.8,19.4,.83,.91,purple],
+  // Fifteen clumps. The other campus grasses follow in the same random
+  // sequence, so a change in this number would rearrange them all.
+  [fountain.a,fountain.v,fountain.b,fountain.d,1.3,1.03,purple],
   [27,-3.6,28.3,1.4,.84,.93,purple],
   // Bronze flax stands against the recessed window bays.
   [27.1,-13.6,27.3,-3.9,.75,1.12,bronze],[28.1,-13.5,28.2,-11.6,.81,1.03,bronze],

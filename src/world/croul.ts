@@ -2,7 +2,7 @@ import type {Inscriptions} from './craft'
 import {Section} from './construction'
 import {ALUMINUM,LIGHT,PLINTH_BLOCK,SANDED,type Batch} from './mesh'
 import {croulGrid} from './surveySites'
-import {course,crowns,east,eastBay,eastPier,ledge,namePier,north,slotU,slotV,south,southBay,
+import {course,crowns,east,eastBay,eastPier,ledge,namePier,north,plinth,sill2,slotU,slotV,south,southBay,
   soffit,stairTower as tower,west,westBay,type Crown} from './croulPlan'
 import {cast,concrete,grid,jambs,masonry,overhang,ribbon,tan,type Bay} from './croulWall'
 import {croulPiers,inscription,stairTower} from './croulPiers'
@@ -34,7 +34,10 @@ function westFront(s:Section,detail:boolean){
   masonry(s.turn(west,north,quarter),tower.v-north,
     [1.2,5.36].map(a=>({a,b:a+w,lights})),detail)
   if(!detail)return
-  inscription(t.turn(start+w/2-tower.d),'JOHN V. CROUL HALL',2.499,18.31,.18,-.199)
+  const centre=start+w/2-tower.d
+  // A control joint divides the recessed panel behind the name.
+  t.face(centre-.004,centre+.004,plinth,sill2-.14,-.2025,'#837868')
+  inscription(t.turn(centre),'JOHN V. CROUL HALL',2.499,18.31,.18,-.199)
   t.box(1.98,16.5,.05,.22,.36,.08,'#8d8f8b',ALUMINUM)
   t.box(13.93,17.4,-.17,.1,.13,.07,'#a5382e',ALUMINUM)
 }

@@ -45,8 +45,12 @@ function crown(s:Section,path:P[],rim:number,well:number,t:number){
 
 // Separate cast letters are mounted on both block colours. Each row
 // projects just clear of the joints, with a bevel to pick up the sky.
+// The dark oxidised faces read almost black from the mall. Only the
+// returns keep some of the ochre of the metal.
+export const lettering={face:'#574832',side:'#6b5536',back:'#2e271f'}
 export function inscription(s:Section,name:string,w:number,y:number,h:number,z=.006){
-  channelLetters(s,name,w,y-h/2,h,z,'#754b32','#442f25','#352822',.029,.0022)
+  const {face,side,back}=lettering
+  channelLetters(s,name,w,y-h/2,h,z,face,side,back,.029,.0022)
 }
 
 export function croulPiers(s:Section,detail:boolean){

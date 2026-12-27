@@ -54,6 +54,9 @@ export const bikePads=[
   {a:-1.7,b:1.4,v:28.6,racks:8},{a:7.5,b:10.6,v:28.9,racks:0},
 ]
 export const eastPad={a:27.9,b:34.8,v:-7.4,d:-4.4}
+// Red-brown grass shows on both sides of the round planter, as far as
+// the east lamp. Its extent was estimated by eye from two photographs.
+export const fountain={a:29,b:33.6,v:2.2,d:5.2}
 export const onPad=(u:number,v:number,r=0)=>
   bikePads.some(p=>u>p.a-r&&u<p.b+r&&v>p.v-r&&v<mallEdge+r)||
   u>eastPad.a-r&&u<eastPad.b+r&&v>eastPad.v-r&&v<eastPad.d+r
@@ -113,6 +116,8 @@ export const slabs:Slab[]=[
   box('bed',26.4,eastPad.v,eastPad.a,eastPad.d,eastLevel),
   box('walk',eastPad.a,eastPad.v,eastPad.b,eastPad.d,(u,v)=>eastLevel(u,v)+.02),
   box('bed',slotU,eastPad.d,31.5,5.5,eastLevel),
+  // Mulch continues behind the lamp, where fountain grass stands.
+  box('bed',31.5,1.2,fountain.b+.7,5.5,eastLevel),
 ]
 const limits=slabs.map(({path})=>({
   a:Math.min(...path.map(p=>p[0])),b:Math.max(...path.map(p=>p[0])),
