@@ -13,6 +13,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
   towerOutline,towerWalls} from './socialPlan'
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
+import {steinhausOutline,steinhausWalls,grade as steinhausBase,flat as steinhausRoof,tower as steinhausTower} from './steinhausPlan'
 import {croulOutline} from './croulPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
@@ -112,6 +113,7 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
   return points.filter(([x,z],i)=>x!==points[(i+1)%points.length][0]||z!==points[(i+1)%points.length][1])
 }
 
+export const steinhausGrid=axis(-195.105,-33.421,-.01467)
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const isebGrid=axis(-105.98,330.49,.47801)
 export const croulGrid=axis(-178.68,247.15,-1.0633)
@@ -188,6 +190,10 @@ export const surveys:Record<string,Survey>={
   '605':{
     axis:pavilionGrid,base:1.913,roof:16.911,top:20.615,levels:3,label:[-1.175,-6.147],
     outline:alpOutline,groundWalls:[alpWalls],
+  },
+  '502':{
+    axis:steinhausGrid,base:steinhausBase,roof:steinhausRoof,top:steinhausTower.top,levels:5,
+    outline:steinhausOutline,groundWalls:steinhausWalls,
   },
   '520':{
     axis:scienceGrid,base:3.815,roof:30.434,top:36.044,levels:6,label:[4.112,0],
