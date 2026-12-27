@@ -11,6 +11,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
   towerOutline,towerWalls} from './socialPlan'
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
+import {mcgaughOutline,mcgaughWalls} from './mcgaughPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -123,6 +124,8 @@ export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
 export const labGrid=pivot(socialGrid,labU,labV)
 
+export const mcgaughGrid=axis(-191.35,75.41,-.0163)
+
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
@@ -174,6 +177,10 @@ export const surveys:Record<string,Survey>={
   '605':{
     axis:pavilionGrid,base:1.913,roof:16.911,top:20.615,levels:3,label:[-1.175,-6.147],
     outline:alpOutline,groundWalls:[alpWalls],
+  },
+  '503':{
+    axis:mcgaughGrid,base:9.5,roof:32.35,top:37.35,levels:5,
+    outline:mcgaughOutline,groundWalls:mcgaughWalls,
   },
   '520':{
     axis:scienceGrid,base:3.815,roof:30.434,top:36.044,levels:6,label:[4.112,0],
