@@ -5,6 +5,8 @@ import {behaviorGround} from './behaviorSite'
 import {oneGround,bedOutlines,terraceBeds,hedge} from './ecologyOneSite'
 import {ecoBeds} from './ecologyWalk'
 import {oneTrees} from './ecologyOneGarden'
+import {croulTrees} from './croulGarden'
+import {croulBlocks} from './croulSite'
 import {behaviorTrees} from './behaviorGrove'
 import {ecologyTrees} from './ecologyGrove'
 import {ecologyGround,meadow,westEdges} from './ecologySite'
@@ -15,7 +17,7 @@ import { pavilionTrees } from './pavilionSite'
 import { onRotundaSeat, scienceTrees } from './scienceSite'
 import { isebTrees } from './isebSite'
 import { calitTrees } from './calitSite'
-import { registerBuilding, outlineAt, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
+import { registerBuilding, outlineAt, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
 import { decodeContours } from './contours'
 import { approaches,edgeSite,smoothApproach } from './parkApproach'
 import { libraryLimits } from './libraryPlan'
@@ -163,6 +165,7 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='215'))ecologyTrees(data.trees)
       if(data.buildings.some(b=>b.c==='214'))behaviorTrees(data.trees)
       if(data.buildings.some(b=>b.c==='210'))oneTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='417'))croulTrees(data.trees)
       if(data.buildings.some(b=>b.id===157979900)){
         studentTrees(data.trees)
         patioTrees(data.trees)
@@ -298,6 +301,9 @@ export class Campus {
     if(data.buildings.some(b=>b.c==='210')){
       bedOutlines.forEach((path,i)=>this.block({p:outlineAt(ecologyOneGrid,path),holes:[],top:terraceBeds[i].top}))
       this.block({p:outlineAt(ecologyOneGrid,hedge),holes:[],top:9.537})
+    }
+    if(data.buildings.some(b=>b.c==='417')){
+      for(const {path,top} of croulBlocks)this.block({p:outlineAt(croulGrid,path),holes:[],top})
     }
     if(data.buildings.some(b=>b.c==='215')){
       for(const {rect,rim} of ecoBeds)this.block({p:outlineAt(ecologyGrid,rect),holes:[],top:rim})

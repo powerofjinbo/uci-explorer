@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {type Campus,random,TAU} from './campus'
 import {meadow,lantern,grassLevel} from './ecologySite'
-import {type Axis,plan,ecologyGrid,socialGrid,pavilionGrid,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
+import {croulTufts} from './croulGarden'
+import {type Axis,plan,croulGrid,ecologyGrid,socialGrid,pavilionGrid,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
 import {pygmySites} from './socialSite'
 import {pavement} from './socialPlan'
 import {bank} from './pavilionSite'
@@ -156,6 +157,10 @@ function scatter(world:Campus){
         place(ecologyGrid,u,v,k,grassLevel(u,v,i)-.017,(edge-.114)/.866)
       }
     }
+  }
+  for(const {u,v,size,base,tint} of croulTufts(rnd)){
+    place(croulGrid,u,v,size,base-.012)
+    list[list.length-1].tint.multiply(new T.Color(...tint))
   }
   return list
 }

@@ -1,6 +1,7 @@
 import {studentGarden} from './studentGarden'
 import {behaviorPlanting} from './behaviorGrove'
 import {oneGarden} from './ecologyOneGarden'
+import {croulGarden} from './croulGarden'
 import {ecologyBanks} from './ecologyGrove'
 import {plazaBeds} from './plazaGrove'
 import {socialBeds} from './socialGarden'
@@ -95,6 +96,7 @@ function layout(){
   oneGarden(plant,rng)
   behaviorPlanting(plant,rng)
   studentGarden(plant,rng)
+  croulGarden(plant,rng)
   return plant
 }
 export const bankPlants=layout()
