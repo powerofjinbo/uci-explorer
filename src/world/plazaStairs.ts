@@ -8,18 +8,21 @@ const span=a-r,mid=.5*(a+r)
 const origin=floor2-floorHeight-.029
 const rise=floorHeight/4
 
-function penthouse(s:Section,base:number,high:number,detail:boolean){
+function penthouse(s:Section,base:number,high:number,detail:boolean,shallow=false){
   // The four little hipped caps are independent of the white landings.
   s.block(-r,r,base,high+1.,-r,r,buff)
   const top=high+1.024,f=r+.085
-  s.box(0,top,0,2*f,.089,2*f,sill,ALUMINUM)
+  const cover=shallow?s.turn(-.037,.115):s
+  const ridge=shallow?.284:.482
+  cover.box(0,top,0,2*f,.089,2*f,sill,ALUMINUM)
   for(let k=0;k<4;k++){
-    const t=s.turn(0,0,k*turn),{at}=t
-    t.g.tri(at(f,top+.048,f),at(0,top+.482,0),at(-f,top+.048,f),clay,STANDING_SEAM)
+    const t=cover.turn(0,0,k*turn),{at}=t
+    t.g.tri(at(f,top+.048,f),at(0,top+ridge,0),at(-f,top+.048,f),clay,STANDING_SEAM)
     if(detail){
-      t.pipe([f,top+.047,f],[0,top+.495,0],.025,'#ba7661',5)
-      for(const x of [-.48,0,.48])t.pipe([x,top+.054,f],[0,top+.488,0],.013,'#b55c4c',4)
-      for(let y=origin;y<high-.2;y+=floorHeight)t.face(-r,r,y-.009,y+.009,r+.008,'#a4917e')
+      t.pipe([f,top+.047,f],[0,top+ridge+.013,0],.025,'#ba7661',5)
+      for(const x of [-.48,0,.48])t.pipe([x,top+.054,f],[0,top+ridge+.006,0],.013,'#b55c4c',4)
+      const shaft=shallow?s.turn(0,0,k*turn):t
+      for(let y=origin;y<high-.2;y+=floorHeight)shaft.face(-r,r,y-.009,y+.009,r+.008,'#a4917e')
     }
   }
 }
@@ -79,21 +82,56 @@ function connection(t:Section,y:number,reverse:boolean,detail:boolean,roof:boole
   q.box(0,y+2.92,.159,1.23,.078,.429,sill,ALUMINUM)
 }
 
-export function stairs(section:Section,cfg:FireStair,detail:boolean){
+// At the west tower of 215 the exit is on the second side of the
+// corner as well. Join the roof landing to the notch in the parapet.
+function returnArm(t:Section,y:number,detail:boolean){
+  // Local -x continues to the north terrace. At the top the east
+  // landing is wider than the flights below it and turns round the
+  // shaft. The rail is 1.04 m above the platform, not a raised wall.
+  const wall=3.697,z=-1.951,inner=-.213,front=-.593
+  const far=-3.554
+  t.block(-wall,-r,y-.218,y,z,inner,whiteSteel,ALUMINUM)
+  t.block(-r,front,y-.218,y,z,-r,whiteSteel,ALUMINUM)
+  t.block(-2.324,front,y-.218,y,far,z,whiteSteel,ALUMINUM)
+  // The two sets of uprights run at right angles and terminate
+  // independently at the separate return of the roof parapet.
+  railing(t,-wall,-r,y,y,inner-.042,detail,1.031)
+  railing(t,-wall,front,y,y,z+.021,detail,1.043)
+  railing(t,-2.324,front,y,y,far+.046,detail,1.025)
+  const edge=t.turn(front,0,turn)
+  railing(edge,far,-r,y,y,.041,detail,1.049)
+  const end=t.turn(-2.324,0,turn)
+  railing(end,far,z,y,y,.029,detail,1.058)
+  if(detail){
+    t.box(-wall+.073,y-.263,-1.039,.126,.14,1.796,sill,ALUMINUM)
+    t.box(-(wall+r)*.5,y-.194,inner-.023,wall-r,.197,.094,white,ALUMINUM)
+    t.box(front-.024,y-.167,(far-r)*.5,.129,.19,-far-r,white,ALUMINUM)
+    for(const x of [-3.332,-2.195,-1.209]){
+      t.box(x,y-.286,-1.315,.096,.175,1.481,sill,ALUMINUM)
+      t.box(x,y-.382,-1.32,.421,.034,.235,'#ffdfba',LIGHT)
+    }
+  }
+}
+
+export function stairs(section:Section,cfg:FireStair,detail:boolean,lastDoor=16,sideArm=false){
   const {x,z,theta,reverse,from,to}=cfg
   const s=section.turn(x,z,theta)
-  penthouse(s,origin+rise*from-1.58,origin+rise*to,detail)
+  penthouse(s,origin+rise*from-1.58,origin+rise*to,detail,sideArm)
   for(let k=from;k<=to;k++){
     const t=s.turn(0,0,turn*(reverse?-k:k))
     const y=origin+k*rise
     const connect=k%4===0
+    if(sideArm&&k===to){
+      returnArm(t,y,detail)
+      continue
+    }
     landing(t,y,reverse,connect,detail)
-    if(connect)connection(t,y,reverse,detail,k===20)
+    if(connect)connection(t,y,reverse,detail,k>lastDoor)
     if(k===to){
       railing(t,reverse?-r:r-.084,reverse?-r+.084:r,y,y,-a+.054,detail)
       const q=t.turn(reverse?r:-r,0,turn)
       railing(q,-a,-r,y,y,0,detail)
-      if(k<20)t.box(reverse?mid:-mid,y+2.952,-3.616,1.706,.376,.274,brick)
+      if(k<=lastDoor)t.box(reverse?mid:-mid,y+2.952,-3.616,1.706,.376,.274,brick)
     }else flight(t,y+(reverse?rise:0),y+(reverse?0:rise),detail)
   }
 }

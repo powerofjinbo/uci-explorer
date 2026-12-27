@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Sky } from './sky'
 import { cameraDepth, contactComposite, contactIntegral } from './screenOcclusion'
+import { meterPass, meterResponse } from './metering'
 import { aerialComposite, aerialIntegral } from './aerialLight'
 
 const vertexShader = `
@@ -46,17 +47,7 @@ vec3 emulsion(vec3 x){
   // holds detail above white, including glints off metal and glazing.
   return x*(7.24*x+.454)/(x*(7.08*x+2.184)+1.);
 }
-// An exposure offset on luminance keeps a neutral ramp neutral. A longer
-// low-exposure toe retains recessed black reveals, while a higher diffuse
-// white separates limestone, slate and shadow in the same exterior view.
-// Use the same response across the frame, including crop boundaries.
-float outdoorExposure(float l,float z){
-  float day=daylight*(1.-.68*night)*(1.-indoors)*(1.-.29*cloud);
-  float toe=smoothstep(.009,.111,l);
-  float shoulder=smoothstep(.133,.612,l);
-  float scene=.627+.8*toe+.251*shoulder;
-  return mix(1.,mix(scene,1.076,smoothstep(780.,3300.,z)),day);
-}
+${meterResponse}
 vec3 film(vec3 c){
   c=max(vec3(.0),c);
   const vec3 y=vec3(.2126,.7152,.0722);
@@ -71,7 +62,7 @@ vec3 film(vec3 c){
   stock=mix(stock,c/(1.+.54*c),night*.34*(1.-smoothstep(.072,.33,l)));
   stock*=1.+sun*mix(vec3(.017,.007,-.019),vec3(-.057,.016,.064),shade);
   stock=1.-pow(max(vec3(.0),1.-stock),vec3(1.+.101*sun));
-  stock+=vec3(.00062,.00091,.00129)*(1.-smoothstep(.0,.144,l));
+  stock+=vec3(.00037,.00055,.00078)*(1.-smoothstep(.0,.144,l));
   return clamp(stock,.0,1.);
 }
 // High resolution displays can exceed the memory budget of multisample
@@ -110,7 +101,7 @@ void main(){
   c+=halo*mix(.39,.96,night)*(1.-room*.62);
   float l=dot(c,vec3(.2126,.7152,.0722));
   float near=1.-smoothstep(160.,1700.,z);
-  vec3 reflected=vec3(.00094,.00206,.00358)*near*(1.-smoothstep(.04,.27,l));
+  vec3 reflected=vec3(.00061,.00109,.00188)*near*(1.-smoothstep(.04,.27,l));
   c+=reflected*(.46+.54*daylight);
   c*=mix(1.064+night*.68,1.066,room);
   vec3 color=film(c*outdoorExposure(l,z));
@@ -128,6 +119,9 @@ export class Optics {
   private small?: T.WebGLRenderTarget
   private wide?: T.WebGLRenderTarget
   private contacts?: T.WebGLRenderTarget
+  private meter: T.ShaderMaterial
+  private luminance: T.WebGLRenderTarget
+  private measured=false
   private visibility: T.ShaderMaterial
   private atmosphere?: T.WebGLRenderTarget
   private aerialLight: T.ShaderMaterial
@@ -157,6 +151,17 @@ export class Optics {
     const geometry = new T.BufferGeometry()
     geometry.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))
     const base = { depthWrite: false, depthTest: false, toneMapped: false, vertexShader }
+    this.meter = new T.ShaderMaterial({
+      ...base,
+      fragmentShader: meterPass,
+      uniforms: { source: { value: null } },
+    })
+    this.luminance = new T.WebGLRenderTarget(128, 128, {
+      type:this.type,
+      depthBuffer:false,
+      minFilter:T.LinearMipmapLinearFilter,
+      generateMipmaps:true,
+    })
     this.down = new T.ShaderMaterial({
       ...base,
       fragmentShader: blur,
@@ -193,6 +198,8 @@ export class Optics {
       fragmentShader: composite,
       uniforms: {
         source: { value: null },
+        reading: { value: this.luminance.texture },
+        metered: { value: 0 },
         bloom: { value: null },
         wideBloom: { value: null },
         ...shared,
@@ -260,6 +267,15 @@ export class Optics {
     r.info.autoReset = false
     r.setRenderTarget(frame)
     r.render(scene, camera)
+    // A cropped render reuses the last full-frame reading. A local
+    // measurement in each crop would introduce seams on continuous walls.
+    if(!indoors && !camera.view?.enabled){
+      this.meter.uniforms.source.value=frame.texture
+      this.triangle.material=this.meter
+      r.setRenderTarget(this.luminance)
+      r.render(this.triangle,this.camera)
+      this.measured=true
+    }
     const down = this.down.uniforms
     this.triangle.material = this.down
     down.source.value = frame.texture
@@ -316,6 +332,7 @@ export class Optics {
     }
     u.bloom.value = small.texture
     u.wideBloom.value = wide.texture
+    u.metered.value = +(this.measured && !indoors)
     u.indoors.value = +indoors
     u.doAO.value = +ao
     this.triangle.material = this.finish

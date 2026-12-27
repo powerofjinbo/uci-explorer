@@ -1,3 +1,4 @@
+import {distribution} from './skyDistribution'
 import {solarWeights} from './solarExchange'
 import {flowering,springColor} from './season'
 import { aimSun, shadowSize,setSolarRadius } from './sunlight'
@@ -27,6 +28,7 @@ export class Sky extends CampusTime {
     lightDir: { value: new T.Vector3(0,1,0) },
     directLightColor: { value: new T.Color() },
     skyFill: { value: new T.Color() },
+    skyDistribution:{value:new T.Matrix3()},
     earthFill: { value: new T.Color() },
     airDensity: { value: 0.00054 },
     bloomCycle:{value:new T.Vector4()},
@@ -130,6 +132,7 @@ export class Sky extends CampusTime {
     const sky = clamp((h + 0.04) * 2.2),
       cloud = this.weather === 'rain' ? 1 : this.weather === 'cloudy' ? 0.69 : 0
     u.cloud.value = cloud
+    distribution(sun,cloud,day,u.skyDistribution.value)
     setSolarRadius(h<-.005?this.moonRadius.value:this.sunRadius.value,cloud)
     u.daylight.value = day
     u.night.value = clamp((0.18 - h) * 3.1)

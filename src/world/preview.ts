@@ -3,7 +3,7 @@ import { ambientMap } from './skylight'
 import { fieldFunctions, siteField } from './siteField'
 import * as T from 'three'
 import type { SkyUniforms } from './materials'
-import { atlas, groundMaps } from './textures'
+import { atlas, groundMaps, facadeColor, facadeSamples } from './textures'
 import { contoursGLSL,type contourField } from './terrainGrid'
 import { type PathCover, pathCode } from './paths'
 import { contactUniforms, contactFunctions } from './contact'
@@ -116,8 +116,7 @@ export function travelMaterial(sky: SkyUniforms, light: TravelLight) {
       ...sky,
       ...light.uniforms,
       ...contactUniforms,
-      aggregateMap: { value: atlas.aggregate },
-      tileMap: { value: atlas.terra },
+      facadeColor,
       roof: { value: atlas.aerial },
       concrete: { value: atlas.formwork },
     },
@@ -159,7 +158,8 @@ export function travelMaterial(sky: SkyUniforms, light: TravelLight) {
     fragmentShader: `
       uniform vec3 fogTint;
       uniform float night,daylight;
-      uniform sampler2D aggregateMap,tileMap,roof,concrete;
+      uniform sampler2D roof,concrete;
+      ${facadeSamples}
       ${shadowCode}
       ${contactFunctions}
       varying vec3 albedo,tint,geoPos,nrm,direct;
@@ -188,12 +188,12 @@ export function travelMaterial(sky: SkyUniforms, light: TravelLight) {
           c*=.709+.381*grain;
           if(nrm.y>.86)c*=contactAt(v);
         }else if(m==11.){
-          vec3 chip=texture2D(aggregateMap,repeats*.58+floor(geoPos.y*.13)*vec2(.071,.033)).rgb*vec3(2.032,2.233,2.534);
+          vec3 chip=aggregateTex(repeats*.58+floor(geoPos.y*.13)*vec2(.071,.033)).rgb*vec3(2.032,2.233,2.534);
           c*=mix(chip*chip,vec3(1.),.36);
           if(nrm.y>.86)c*=contactAt(geoPos.xz);
           else c*=.81;
         }else if(m==13.){
-          vec3 clay=texture2D(tileMap,repeats/3.812).rgb*vec3(2.59,3.155,3.71);
+          vec3 clay=tileTex(repeats/3.812).rgb*vec3(2.59,3.155,3.71);
           c*=mix(clay,vec3(1.),.17)*contactAt(geoPos.xz);
         }else if(m==0.){
           vec2 uv=nrm.y>.8?geoPos.xz:vec2(dot(geoPos.xz,vec2(nrm.z,-nrm.x)),geoPos.y);

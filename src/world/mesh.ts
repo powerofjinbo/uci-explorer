@@ -68,7 +68,12 @@ export const WALL = 0,
   WET_STONE = 43,
   EXPOSED = 44,
   PLAZA_PAVING = 45,
-  HALL_PAVING = 46
+  HALL_PAVING = 46,
+  SANDED = 47,
+  TIED_PANEL = 48,
+  DICHROIC = 49,
+  GATEWAY_PAVING = 50,
+  MOWN = 51
 // Build directly in single-precision pages. A large plaza can contain over
 // half a million vertices. Growing twelve arrays of JS numbers in parallel
 // would keep old allocations alive at the same time as the WebGL buffers.

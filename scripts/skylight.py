@@ -282,14 +282,16 @@ def write(transfer=None):
     # compresses well on large exposed roofs. Texel zero in a UV is reserved.
     kind = 0x34494355
     if transfer is not None:
-        kind = 0x36494355 if transfer[2] is not None else 0x35494355
+        kind = 0x37494355 if transfer[3] is not None else 0x36494355 if transfer[2] is not None else 0x35494355
     data = bytearray(struct.pack("<4I", kind, edge, edge, len(meshes)))
     data.extend(np.round(image.astype("f") * (255.0 / 63)).astype("u1").tobytes())
     if transfer is not None:
-        pixels, diffuse_uv, sunlight = transfer
+        pixels, diffuse_uv, sunlight, aperture = transfer
         data.extend(pixels.tobytes())
         if sunlight is not None:
             data.extend(sunlight.tobytes())
+        if aperture is not None:
+            data.extend(aperture.tobytes())
     j = 0
     for m in meshes:
         data.extend(struct.pack("<II", m["stamp"], m["size"]))

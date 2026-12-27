@@ -13,6 +13,8 @@ import numpy as np
 from PIL import Image
 from embreex import rtcore_scene, mesh_construction
 from ray_batches import fingerprint, trace_batches
+from interreflection import interreflection
+from sky_transfer import moments, sky_codes
 from lightcharts import assign, inner_coordinates
 from solar_exchange import canopy, sectors, illumination, quantize, DIRECTIONS
 
@@ -131,17 +133,20 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
     # Keep the vertex data and its owning buffers alive through all workers.
     paths = min(rays, int(os.getenv('SOLAR_SAMPLES', '48')))
     directional = paths > 0
+    angular = directional and os.getenv('SKY_ANGULAR', '1') != '0'
     grid = sectors(rays, paths) if directional else None
     scene, geometry, P, F, colour, coords, hit_normal, sky, pigment = sky_exchange(
         root, meshes, pts, faces, visibility, uv, directional)
     if directional:
         log('diffuse sunlight', paths, 'rays per sector,', len(P)-len(pts)-512*512, 'canopy vertices')
 
-    t = (np.arange(rays, dtype='f') + .5)
-    r = np.sqrt(t/rays)
-    a = t*2.39996323
-    hemisphere = np.stack((r*np.cos(a), r*np.sin(a), np.sqrt(1.-t/rays)), axis=1)
-    def hemisphere_light(point, normal):
+    def samples(count, phase=0.):
+        t = np.arange(count, dtype='f') + .5
+        r = np.sqrt(t/count)
+        a = t*2.39996323 + phase
+        return np.stack((r*np.cos(a), r*np.sin(a), np.sqrt(1.-t/count)), axis=1)
+
+    def orient(hemisphere, normal):
         north = np.zeros_like(normal)
         vert = np.abs(normal[:, 1]) > .965
         north[~vert, 1] = 1
@@ -149,7 +154,12 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
         side = np.cross(north, normal)
         side /= np.maximum(.000001, np.linalg.norm(side, axis=1))[:, None]
         basis = np.stack((side, np.cross(normal, side), normal), 1)
-        dirs = (hemisphere @ basis).reshape(-1, 3).astype('f', copy=False)
+        return (hemisphere @ basis).reshape(-1, 3).astype('f', copy=False)
+
+    primary = samples(rays)
+
+    def hemisphere_light(point, normal):
+        dirs = orient(primary, normal)
         rays_from = np.repeat(point+normal*.032, rays, axis=0)
         hit = scene.run(rays_from, dirs, query='INTERSECT', output=1)
         face = hit['primID']
@@ -179,9 +189,11 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
             sun = illumination(scene, rays, paths, grid, point+normal*.032, dirs, hit, valid,
                                surface, receiver, front, hit_normal, pigment)
             packed = np.hstack((packed, quantize(sun)))
+        if angular:
+            packed = np.hstack((packed, sky_codes(moments(dirs, empty, rays))))
         return packed
 
-    def gather(bounds):
+    def coordinates(bounds):
         lo, hi = bounds
         seq = np.arange(lo, hi)
         patch = np.searchsorted(end, seq, side='right')
@@ -197,16 +209,40 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
         u, v = along(i, w), along(j, h)
         u, v = inner_coordinates(u, v, triangles[patch], w, h)
         p = start[patch]+span[patch]*u+rise[patch]*v+twist[patch]*(u*v)
-        return offsets, hemisphere_light(p, n[patch])
+        return offsets, p, n[patch]
+
+    def gather(bounds):
+        offsets, p, norm = coordinates(bounds)
+        return offsets, hemisphere_light(p, norm)
 
     block = min(4096, max(512, 286720//rays))
     work = [(j, min(j+block, pixels)) for j in range(0, pixels, block)]
-    shape = (edge, edge, 8 if directional else 4)
-    signature = fingerprint('exchange-3', key, rays, paths, DIRECTIONS, P, F, colour, texel)
+    shape = (edge, edge, 10 if angular else 8 if directional else 4)
+    signature = fingerprint('exchange-4' if angular else 'exchange-3', key, rays, paths, DIRECTIONS, P, F, colour, texel)
     result = trace_batches("bounce", signature, gather, work, np.zeros(shape, 'u1'), jobs, log)
+    extra = min(rays, int(os.getenv('SECONDARY_RAYS', '72')))
+    if directional and extra > 0:
+        # Use a rotated sample sequence and the converged first field.
+        # Separate cache keys let a surface exchange resume without
+        # repeating the primary sky and sun paths.
+        secondary = samples(extra, .81753)
+        first = result
+
+        def gather_second(bounds):
+            offsets, p, norm = coordinates(bounds)
+            directions = orient(secondary, norm)
+            values = interreflection(scene, faces, hit_normal, colour, pigment, texel,
+                                     first, offsets, p+norm*.032, directions)
+            return offsets, values
+
+        second_key = fingerprint('indirect-1', signature, extra, first)
+        log("second reflection", round(pixels*extra/1e6, 2), "million rays")
+        result = trace_batches("secondary", second_key, gather_second, work,
+                               np.zeros(shape, 'u1'), jobs, log)
     # Four quadrants of the G channel share the R8 visibility texture.
     # The distinction matters on GPUs with only sixteen texture samplers.
     def quadrants(k):
         return np.block([[result[..., k], result[..., k+1]],
                          [result[..., k+2], result[..., k+3]]])
-    return quadrants(0), texel, quadrants(4) if directional else None
+    return (quadrants(0), texel, quadrants(4) if directional else None,
+            result[..., 8:].transpose(2, 0, 1) if angular else None)

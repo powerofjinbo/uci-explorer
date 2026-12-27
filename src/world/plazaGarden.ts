@@ -1,16 +1,18 @@
+import {fieldLights,behaviorLevel} from './behaviorSite'
 import {type Section} from './construction'
 import {ALUMINUM,EXPOSED,LIGHT,MULCH} from './mesh'
 import {lowBeds,planters} from './plazaGrove'
 import {lectureBase,signs,sill,metal,white,turn,whiteSteel} from './plazaPlan'
 import {lowerLevel,upperLevel,lectureBeds,lectureBenches,lecturePost} from './plazaSite'
-import {outlineAt,plan,plazaGrid,socialLectureGrid,type XY} from './surveySites'
+import {outlineAt,plan,ecologyGrid,behaviorGrid,plazaGrid,socialLectureGrid,type XY} from './surveySites'
+import {hangingLamp,lantern,lanternNeck} from './ecologySite'
 import type {Luminaire} from './siteField'
 
 const iron='#302e2d'
 const aggregate='#b4a598'
 const mulch='#5e4431'
 
-function bed(s:Section,u:number,v:number,w:number,d:number,y:number,h:number,soil:number){
+export function bed(s:Section,u:number,v:number,w:number,d:number,y:number,h:number,soil:number){
   const t=s.turn(u,v),e=.191
   const outer:XY[]=[[-w,-d],[-w,d],[w,d],[w,-d]]
   const inner:XY[]=[[-w+e,-d+e],[-w+e,d-e],[w-e,d-e],[w-e,-d+e]]
@@ -30,9 +32,10 @@ function bed(s:Section,u:number,v:number,w:number,d:number,y:number,h:number,soi
 }
 
 // Black single-ring stands, set into circular surface plates.
-function stands(s:Section,n:number,spacing:number,y:number){
+export function stands(s:Section,n:number,spacing:number,level:number|((x:number)=>number)){
   for(let j=0;j<n;j++){
-    const t=s.turn((j-(n-1)/2)*spacing,0,.233)
+    const x=(j-(n-1)/2)*spacing,t=s.turn(x,0,.233)
+    const y=typeof level==='number'?level:level(x)
     t.post(0,y-.014,0,.098,.038,iron,9,.098,ALUMINUM)
     t.post(0,y+.023,0,.032,.909,iron,8,.032,ALUMINUM)
     for(let i=0;i<18;i++){
@@ -57,9 +60,17 @@ export function plazaLights():Luminaire[]{
   })
   const [x,z]=plan(socialLectureGrid,...lecturePost)
   result.push({x,z,y:lectureBeds[0].soil+3.474,reach:7.854,intensity:.619})
+  for(const [u,v,y,a] of [hangingLamp,lantern]){
+    const [x,z]=plan(ecologyGrid,u+(a==null?0:lampOffset*Math.cos(a)),v+(a==null?0:lampOffset*Math.sin(a)))
+    result.push({x,z,y:y+3.464+(a==null?lanternNeck:0),reach:8.092,intensity:.66})
+  }
+  for(const [i,[u,v]] of fieldLights.entries()){
+    const [x,z]=plan(behaviorGrid,u+(i===1?-lampOffset:lampOffset),v)
+    result.push({x,z,y:(behaviorLevel(u,v)??5.9)+3.464,reach:8.081,intensity:.685})
+  }
   return result
 }
-function bell(s:Section,y:number){
+export function bell(s:Section,y:number){
   const x=lampOffset
   s.post(0,y-.131,0,.218,.261,'#c8c1b6',12,.197)
   s.post(0,y+.13,0,.151,.148,whiteSteel,12,.104)
@@ -83,7 +94,7 @@ function bell(s:Section,y:number){
   s.post(x,y+3.309,0,.216,.058,'#fceed4',14,.291,LIGHT)
 }
 
-function bins(s:Section,base:number){
+export function bins(s:Section,base:number){
   for(const d of signs){
     const x=d*.393,c=d<0?'#987c5d':'#284f9e'
     const b=base+.67
@@ -134,13 +145,17 @@ function roadside(s:Section){
     })
     s.edges(inner,(t,_i,d)=>t.turn(d,0,Math.PI).face(0,d,soil-.164,top,0,'#9d8d79',EXPOSED))
   }
-  const t=s.turn(...lecturePost),y=lectureBeds[0].soil
+  postLamp(s.turn(...lecturePost),lectureBeds[0].soil)
+  lectureRail(s)
+}
+export function postLamp(t:Section,y:number,extension=0){
   t.post(0,y-.078,0,.249,.112,'#bcb39d',14,.238)
   t.post(0,y+.031,0,.151,.307,'#aea691',12,.127,EXPOSED)
   t.post(0,y+.337,0,.127,.153,'#aaa38f',12,.082,EXPOSED)
-  t.post(0,y+.485,0,.083,2.515,'#989281',12,.059,EXPOSED)
+  t.post(0,y+.485,0,.083,2.515+extension,'#989281',12,.059,EXPOSED)
+  y+=extension
   t.post(0,y+2.952,0,.103,.161,iron,10,.112,ALUMINUM)
-  t.post(0,y+3.102,0,.174,.723,'#f4ebcc',8,.174,LIGHT)
+  t.post(0,y+3.102,0,.174,.723,extension?'#aaa9a2':'#f4ebcc',8,.174,LIGHT)
   for(let i=0;i<8;i++){
     const a=i*Math.PI/4
     t.post(.174*Math.cos(a),y+3.1,.174*Math.sin(a),.014,.741,iron,6)
@@ -152,6 +167,8 @@ function roadside(s:Section){
     f.pipe([.068,y+2.834,0],[.281,y+3.067,0],.016,iron,6)
     f.pipe([.279,y+3.067,0],[.099,y+3.126,0],.016,iron,6)
   }
+}
+function lectureRail(s:Section){
   const a=s.turn(-11.082,1.591,Math.PI/2),c='#686862'
   a.pipe([0,6.132,0],[.251,6.132,0],.025,c,8)
   a.pipe([.251,6.132,0],[2.331,5.16,0],.025,c,8)

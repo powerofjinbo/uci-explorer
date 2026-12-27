@@ -1,5 +1,5 @@
 import { type Section } from './construction'
-import { type Tint, shade, WOOD, SOLAR } from './mesh'
+import { type Tint, shade, WOOD, SOLAR, ALUMINUM } from './mesh'
 import { TAU } from './campus'
 
 const charcoal='#474b49', stainless='#a9aea8', umber='#403b36'
@@ -7,10 +7,10 @@ const charcoal='#474b49', stainless='#a9aea8', umber='#403b36'
 // An offset patio shade with a counterweight, a hinged boom and stitched
 // gores. The lower and upper surfaces are distinct at the scalloped hem.
 export function umbrella(s:Section,u:number,y:number,v:number,r:number,angle:number,tint:Tint,
-  offset=1.461,closed=false){
+  offset=1.461,closed=false,height=3.226){
   const arm=s.turn(u,v,angle)
   const {at,box,g}=arm
-  const high=y+3.226
+  const high=y+height
   if(offset>0){
     box(0,y+.112,0,1.07,.201,1.072,'#bebdb5')
     box(0,y+.218,0,.376,.047,.375,'#868781')
@@ -20,7 +20,7 @@ export function umbrella(s:Section,u:number,y:number,v:number,r:number,angle:num
     const f=closed?.221:offset
     arm.pipe([0,y+2.27,.032],[0,high+.05,f],.05,'#aaa799',5)
     arm.pipe([0,high-.018,.009],[0,high+.023,f],.036,'#928977',5)
-  }else arm.post(0,y,0,.043,3.187,'#87816e',7)
+  }else arm.post(0,y,0,.043,height-.039,'#87816e',7)
   if(closed){
     const x=.217
     for(let j=0;j<12;j++){
@@ -86,6 +86,37 @@ export function cafe(s:Section,x:number,y:number,z:number,yaw=0){
       chair.box(sign*.196,y+.423,.198,.036,.833,.046,charcoal)
       chair.box(sign*.196,y+.232,-.182,.036,.427,.042,charcoal)
     }
+  }
+}
+
+// The four east tables share a pole with their parasol. Small clearances
+// between the slats and a reclining back keep the chairs legible in shade.
+export function courtyardTable(s:Section,x:number,y:number,z:number,yaw:number,
+    surface:(x:number,z:number)=>number){
+  const table=s.turn(x,z,yaw)
+  const graphite='#737771',brim='#a6aaa1',seat='#8a8880'
+  table.post(0,y-.005,0,.21,.064,graphite,12,.15,ALUMINUM)
+  table.post(0,y+.059,0,.068,.669,graphite,9,.055,ALUMINUM)
+  table.post(0,y+.691,0,.123,.041,graphite,12,.211,ALUMINUM)
+  table.post(0,y+.729,0,.551,.041,brim,24,.558,ALUMINUM)
+  table.post(0,y+.769,0,.532,.009,'#878883',24)
+  table.post(0,y+.778,0,.093,.016,brim,12,.081,ALUMINUM)
+  for(let j=0;j<4;j++){
+    const phi=j*Math.PI*.5+(j%2?.044:-.051)
+    const u=-.894*Math.sin(phi),v=.894*Math.cos(phi)
+    const chair=table.turn(u,v,phi+.034*(j-1.5))
+    const k=surface(x+u*Math.cos(yaw)-v*Math.sin(yaw),z+u*Math.sin(yaw)+v*Math.cos(yaw))
+    for(const side of [-1,1]){
+      const a=side*.198,b=side*.218
+      chair.pipe([b,k-.008,-.195],[a,k+.42,-.169],.017,graphite,5)
+      chair.pipe([b,k-.008,.227],[a,k+.427,.181],.018,graphite,5)
+      chair.pipe([a,k+.417,.181],[a,k+.842,.259],.017,graphite,5)
+      chair.pipe([a,k+.407,-.213],[a,k+.407,.211],.017,graphite,5)
+      chair.pipe([a,k+.309,-.178],[a,k+.309,.187],.011,graphite,5)
+    }
+    for(let i=0;i<5;i++)chair.box(0,k+.433,-.169+i*.086,.451,.026,.074,seat,ALUMINUM)
+    for(let i=0;i<4;i++)chair.box(0,k+.585+i*.072,.197+i*.0132,.435,.058,.029,seat,ALUMINUM)
+    chair.pipe([-.218,k+.836,.259],[.218,k+.836,.259],.019,brim,6)
   }
 }
 

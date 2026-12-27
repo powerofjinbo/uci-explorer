@@ -1,3 +1,6 @@
+import {behaviorGround,belowStreet} from './behaviorSite'
+import {oneGround} from './ecologyOneSite'
+import {ecologyGround} from './ecologySite'
 import {nearPlaza,plazaGround,plazaSurface} from './plazaSite'
 import { nearSocial,socialLevel,socialGround } from './socialSite'
 import { nearAlp,apDeck,apGround } from './pavilionSite'
@@ -188,6 +191,8 @@ function site(x: number, z: number) {
   if (x > -136 && x < -43 && z > 115 && z < 235) return physical
 }
 export function paved(x: number, z: number) {
+  const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
+  if(eco!==undefined)return eco
   if(nearPlaza(x,z)){
     const h=plazaSurface(x,z)
     if(h!==undefined)return h
@@ -270,6 +275,9 @@ export function paved(x: number, z: number) {
 // Undercut the terrain grid beneath the risers, so even the sloping
 // diagonal of a terrain triangle cannot break through the tread.
 export function underDeck(x: number, z: number, raw: number) {
+  raw=belowStreet(x,z,raw)
+  const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
+  if(eco!==undefined)return Math.min(raw,eco-.276)
   if(nearPlaza(x,z))raw=plazaGround(x,z,raw)
   if(nearSocial(x,z))raw=socialGround(x,z,raw)
   if(nearAlp(x,z))raw=apGround(x,z,raw)

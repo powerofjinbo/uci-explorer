@@ -4,6 +4,33 @@ import { readCampusFile } from './campus'
 export const ambientMap = { value: new T.DataTexture(new Uint8Array([255]), 1, 1, T.RedFormat) }
 ambientMap.value.needsUpdate = true
 export const hasSolarPaths = { value: 0 }
+const uniformSky=new T.DataTexture(new Uint8Array(4).fill(128),1,1,T.RGBAFormat)
+uniformSky.needsUpdate=true
+export const skyMoments={value:uniformSky}
+
+export function unpackSky(bytes:Uint8Array, width:number, height:number){
+  const size=width*height
+  if(bytes.length!==2*size)throw new Error('Incomplete sky moments')
+  const pixels=new Uint8Array(size*4)
+  // Undo the signed power curve before hardware filtering. Each byte
+  // holds a pair. The second plane starts after the horizontal moments.
+  const levels=new Uint8Array(16)
+  for(let i=0;i<16;i++){
+    const k=i<8?i:i-16
+    levels[i]=128+Math.sign(k)*Math.round(127*(Math.min(7,Math.abs(k))/7)**1.5)
+  }
+  for(let i=0;i<size;i++){
+    const a=bytes[i],b=bytes[i+size]
+    pixels[4*i]=levels[a&15]
+    pixels[4*i+1]=levels[a>>>4]
+    pixels[4*i+2]=levels[b&15]
+    pixels[4*i+3]=levels[b>>>4]
+  }
+  const map=new T.DataTexture(pixels,width,height,T.RGBAFormat)
+  map.minFilter=map.magFilter=T.LinearFilter
+  map.needsUpdate=true
+  return map
+}
 
 // Validate individual batches while rebuilding a district. A changed footprint
 // can fall back to hemispheric light without displacing other patches.
@@ -23,7 +50,8 @@ export async function daylightData() {
 export function applyDaylight(buffer: ArrayBuffer | undefined, objects: T.Group[], compact=false) {
   if (!buffer) return 0
   const row = new Uint32Array(buffer, 0, 4)
-  const directional = row[0] === 0x36494355
+  const angular = row[0] === 0x37494355
+  const directional = angular || row[0] === 0x36494355
   const indirect = directional || row[0] === 0x35494355
   const full = directional && !compact
   if ((!indirect && row[0] !== 0x34494355) || row[1] !== 4096 || row[2] !== 4096)
@@ -57,6 +85,12 @@ export function applyDaylight(buffer: ArrayBuffer | undefined, objects: T.Group[
       start+=w*h
     }
   }
+  let aperture=uniformSky
+  if(angular){
+    const length=w*h/2
+    if(full)aperture=unpackSky(new Uint8Array(buffer,start,length),w/2,h/2)
+    start+=length
+  }
   for (let i = 0; i < count; i++) {
     const [stamp, size] = new Uint32Array(buffer, start, 2)
     start += 8
@@ -69,9 +103,12 @@ export function applyDaylight(buffer: ArrayBuffer | undefined, objects: T.Group[
   }
   if (start !== buffer.byteLength) throw new Error('Incomplete daylight atlas')
   const map = new T.DataTexture(pixels, w, h, full ? T.RGBAFormat : indirect ? T.RGFormat : T.RedFormat)
+  if(skyMoments.value!==uniformSky)skyMoments.value.dispose()
+  skyMoments.value=aperture
   hasSolarPaths.value = full ? 1 : 0
   map.minFilter = map.magFilter = T.LinearFilter
   map.needsUpdate = true
+  ambientMap.value.dispose()
   ambientMap.value = map
   const matched = new Set<number>()
   // District chunks share the same position buffers and differ only in

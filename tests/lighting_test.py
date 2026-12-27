@@ -8,7 +8,70 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from lightcharts import assign, charts, inner_coordinates
+from interreflection import incident, reflected, decode, combine
+from sky_transfer import moments, sky_codes, SPAN
 from solar_exchange import illumination, quantize, sectors
+
+
+class IndirectReflection(unittest.TestCase):
+    def test_energy_and_colour_at_a_diffuse_hit(self):
+        # Two out of four rays find sunlit panels. The first receiver
+        # sees a red wall. A second receiver sees no reflecting surface.
+        field = np.zeros((2, 10), dtype='u1')
+        field[:, :3] = 255
+        field[:, 4] = 15
+        pigment = np.tile(np.array([.6, .25, .05]), (2, 1))
+        flux, lobes = reflected(field, pigment, np.array([.24, .24]),
+                                np.array([0, 0]), 2, 4)
+        np.testing.assert_allclose(flux[0], pigment[0] / (2*1.49), rtol=.00001)
+        np.testing.assert_allclose(lobes[0, 0], .68*.24/2, rtol=.00001)
+        np.testing.assert_array_equal(lobes[0, 1:], 0.)
+        np.testing.assert_array_equal(lobes[1], 0.)
+        result = np.zeros((2, 10), dtype='u1')
+        result[:, [3, 8, 9]] = [242, 91, 188]
+        out = combine(result, flux, lobes)
+        np.testing.assert_array_equal(out[:, [3, 8, 9]], result[:, [3, 8, 9]])
+        a, b = decode(out)
+        np.testing.assert_allclose(a, flux, atol=.013)
+        np.testing.assert_allclose(b, lobes, atol=.013)
+        np.testing.assert_array_equal(combine(field, flux*0., lobes*0.), field)
+
+    def test_unmapped_and_backfacing_contacts_do_not_leak(self):
+        chart = np.array([[1, 1], [9, 1], [1, 9], [0, 0]], 'u2')
+        faces = np.array([[0, 1, 2], [0, 1, 3]])
+        hit = dict(primID=np.array([0, 0, 1, -1, 2, 0]),
+                   tfar=np.array([1., 1., 1., 1., 1., 182.]),
+                   u=np.full(6, .25), v=np.full(6, .5))
+        directions = np.tile([0., -1., 0.], (6, 1))
+        directions[1, 1] = 1.
+        normal = np.tile([0., 1., 0.], (2, 1))
+        valid, surface, x, y = incident(chart, faces, hit, directions, normal, 2)
+        np.testing.assert_array_equal(np.stack((valid, surface, x, y)), [[0], [0], [2], [4]])
+
+
+class SkyTransfer(unittest.TestCase):
+    def test_bright_openings_at_equal_elevations(self):
+        # A cosine-weighted hemisphere and two mirrors of an aperture.
+        n = 1024
+        h = np.sqrt((np.arange(n)+.5)/n)
+        r = np.sqrt(1.-h*h)
+        first = np.stack((r, h, h*0.), 1)
+        d = np.vstack((first, first*[-1., 1., 1.])).astype('f')
+        sign = d[:, 0] > 0.
+        integral = lambda m: moments(d, m, len(d))[0]
+        sky = integral(np.ones(2*n, bool))
+        np.testing.assert_allclose(sky, 0., atol=.0001)
+        plus, minus = integral(sign), integral(~sign)
+        self.assertGreater(plus[0], .33)
+        np.testing.assert_allclose(plus+minus, sky, atol=.0001)
+        self.assertGreater(integral(d[:, 1] < .32)[-1], 0.)
+        self.assertLess(integral(d[:, 1] > .72)[-2], 0.)
+        np.testing.assert_array_equal(integral(d[:, 1] < 0.), np.zeros(4))
+
+    def test_signed_codes_and_neutral_point(self):
+        x = np.stack((np.zeros(4), SPAN, -SPAN, SPAN*[1,-1,-1,1]))
+        np.testing.assert_array_equal(sky_codes(x),
+            [[0,0], [0x77,0x77], [0x99,0x99], [0x97,0x79]])
 
 
 class ArchitecturalCharts(unittest.TestCase):

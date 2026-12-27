@@ -10,7 +10,8 @@ const [
   { Batch, GLASS, SANDSTONE, FORMED, ALUMINUM, CONCRETE },
   { createBuildings },
   { plazas },
-  { applyDaylight, ambientMap, hasSolarPaths },
+  { applyDaylight, ambientMap, hasSolarPaths, skyMoments, unpackSky },
+  { distribution },
   { solarWeights },
   { FacadePlanes, reflectedCamera, cropMirror },
 ] = await modules(
@@ -19,6 +20,7 @@ const [
   'world/buildings',
   'world/plazas',
   'world/skylight',
+  'world/skyDistribution',
   'world/solarExchange',
   'world/reflection'
 )
@@ -38,6 +40,21 @@ test('the continuous solar transfer weights retain unit energy from sunrise to s
     if(i===90)assert.ok(b.z>.7)
     if(i===180)assert.ok(b.x>.51)
   }
+})
+
+test('the signed sky moments are filtered about a neutral point in all four channels',()=>{
+  const field=unpackSky(Uint8Array.of(0,0x97,0x79, 0,0x79,0x97),3,1)
+  assert.deepEqual([...field.image.data], [128,128,128,128, 255,1,1,255, 1,255,255,1])
+  assert.throws(()=>unpackSky(new Uint8Array(3),1,1),/Incomplete/)
+  const sun=new Vector3(1,.09,0).normalize()
+  const west=new Vector3(.23,0,0).applyMatrix3(distribution(sun,0,1))
+  assert.ok(west.x>west.y && west.y>west.z && west.z>0)
+  for(const cloud of [0,.29,.77,1]){
+    const upward=new Vector3().applyMatrix3(distribution(sun,cloud,1))
+    assert.ok(upward.lengthSq()===0)
+  }
+  assert.equal(new Vector3(1,1,1).applyMatrix3(distribution(sun,1,1)).length(),0)
+  assert.equal(new Vector3(1,1,1).applyMatrix3(distribution(sun,0,0)).length(),0)
 })
 
 test('rounded members preserve positions, glass divisions and metre-scaled paving UVs', () => {
@@ -114,6 +131,19 @@ test('the daylight bake matches all static architecture and plaza positions', ()
     assert.ok(bounced > 40000)
   }
   assert.ok(at(-2, 23) > at(140, -275) + 57)
+  if(new Uint32Array(data,0,1)[0]===0x37494355){
+    const {width,height,data:aperture}=skyMoments.value.image
+    assert.equal(width,2048)
+    assert.equal(height,2048)
+    let west=0, east=0, low=0, high=0
+    for(let i=0;i<aperture.length;i+=4*19){
+      if(aperture[i]<97)west++
+      if(aperture[i]>159)east++
+      if(aperture[i+2]<106)high++
+      if(aperture[i+2]>150)low++
+    }
+    for(const n of [west,east,high,low])assert.ok(n>1800)
+  }
   if(channels===4){
     assert.equal(hasSolarPaths.value,1)
     let east=0, west=0, independent=0

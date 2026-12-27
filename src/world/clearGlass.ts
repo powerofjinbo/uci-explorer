@@ -11,7 +11,7 @@ import type { SkyUniforms } from './materials'
 // absorption layer is separate from the surface reflection. The latter
 // uses the same reflected camera as the surrounding opaque façades.
 export function clearGlazing(sky: SkyUniforms) {
-  const material = new T.MeshBasicMaterial({ transparent: true, depthWrite: false })
+  const material = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, vertexColors: true })
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, sky, skyMaps, mirrorUniforms, { siteMap: siteField })
     const vars = `
@@ -20,6 +20,8 @@ export function clearGlazing(sky: SkyUniforms) {
      varying vec2 coord;
      varying float coated;
      varying float grille;
+     varying float coloured;
+     varying vec3 laminate;
    `
     s.vertexShader =
       'attribute float finish;\n'+vars +
@@ -31,7 +33,9 @@ export function clearGlazing(sky: SkyUniforms) {
        face=normal;
        coord=uv;
        coated=step(34.5,finish);
-       grille=step(39.5,finish);
+       grille=step(39.5,finish)*(1.-step(40.5,finish));
+       coloured=step(48.5,finish);
+       laminate=color.rgb;
    `
       )
     s.fragmentShader =
@@ -83,6 +87,18 @@ export function clearGlazing(sky: SkyUniforms) {
        vec3 pane=f*(env*tint+vec3(2.78,2.27,1.65)*glint)+soak*vec3(.012,.021,.026);
        outgoingLight=pane/max(.001,alpha);
        diffuseColor.a=alpha;
+       if(coloured>.5){
+         // Suspended two-sided filters under the SBSG canopy. Preserve
+         // views through the film and shift the colour at grazing angles.
+         float edge=pow(1.-mu,1.72);
+         vec3 hue=mix(laminate,laminate.gbr,.51*edge);
+         vec3 radiance=skyFill*.414+earthFill*.116+directLightColor*.192*abs(dot(sunDir,normalWorld));
+         vec3 dye=mix(hue,hue*hue,.316);
+         float opacity=.531+.338*edge;
+         vec3 surface=env*(vec3(.236)+.712*hue)+vec3(.86,1.,.97)*glint;
+         outgoingLight=mix(dye*(radiance+vec3(.172)*daylight),surface,.281+.581*edge);
+         diffuseColor.a=opacity;
+       }
        if(grille>.5){
          // A perforated outer skin on the top gallery at ALP. Resolve
          // the individual holes only while they cover at least a pixel.

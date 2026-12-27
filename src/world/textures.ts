@@ -121,6 +121,34 @@ function packRelief() {
 // This texture is single-channel, with +Z (south) increasing downwards.
 const meadow = {value:new T.DataTexture()}
 const groundColor = {value:new T.DataArrayTexture()}
+export const facadeColor = {value:new T.DataArrayTexture()}
+function packColour(colors:T.Texture[], size:number, small:boolean) {
+  const a=document.createElement('canvas')
+  a.width=a.height=size
+  const c=a.getContext('2d',{willReadFrequently:true})!
+  const array=new Uint8Array(size*size*4*colors.length)
+  c.scale(1,-1)
+  for(let i=0;i<colors.length;i++){
+    c.drawImage(colors[i].image as CanvasImageSource,0,-size,size,size)
+    array.set(c.getImageData(0,0,size,size).data,i*size*size*4)
+  }
+  const layers=new T.DataArrayTexture(array,size,size,colors.length)
+  layers.generateMipmaps=true
+  layers.magFilter=T.LinearFilter
+  layers.minFilter=T.LinearMipmapLinearFilter
+  layers.wrapS=layers.wrapT=T.RepeatWrapping
+  layers.anisotropy=small?2:8
+  layers.needsUpdate=true
+  return layers
+}
+// Both surveys share a 1536 px period. Their two layers replace two
+// samplers in the facade shader, leaving room for directional skylight.
+export const facadeSamples=`
+uniform highp sampler2DArray facadeColor;
+vec4 aggregateTex(vec2 p){ return texture(facadeColor,vec3(p,0.)); }
+vec4 tileTex(vec2 p){ return texture(facadeColor,vec3(p,1.)); }
+`
+
 function packSoil(small:boolean){
   const side=small?768:1536
   const a=document.createElement('canvas')
@@ -140,23 +168,9 @@ function packSoil(small:boolean){
 
   // Keep colour and relief in separate arrays. This leaves texture
   // units free for both independent sun cascades and the path field.
-  const colors=[atlas.turf,atlas.walkway,atlas.bitumen,atlas.mulch]
-  const size=small?512:1024
-  const array=new Uint8Array(size*size*4*colors.length)
-  a.width=a.height=size
-  c.scale(1,-1)
-  for (let i=0;i<colors.length;i++){
-    c.drawImage(colors[i].image as CanvasImageSource,0,-size,size,size)
-    array.set(c.getImageData(0,0,size,size).data,i*size*size*4)
-  }
-  const layers=new T.DataArrayTexture(array,size,size,colors.length)
-  layers.generateMipmaps=true
-  layers.magFilter=T.LinearFilter
-  layers.minFilter=T.LinearMipmapLinearFilter
-  layers.wrapS=layers.wrapT=T.RepeatWrapping
-  layers.anisotropy=small?2:8
-  layers.needsUpdate=true
-  groundColor.value=layers
+  groundColor.value=packColour([atlas.turf,atlas.walkway,atlas.bitumen,atlas.mulch],small?512:1024,small)
+  const width=(atlas.aggregate.image as HTMLImageElement).width
+  facadeColor.value=packColour([atlas.aggregate,atlas.terra],width,small)
 }
 
 export async function loadMaterials(small: boolean) {

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {type Campus,random,TAU} from './campus'
-import {type Axis,plan,socialGrid,pavilionGrid,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
+import {meadow,lantern,grassLevel} from './ecologySite'
+import {type Axis,plan,ecologyGrid,socialGrid,pavilionGrid,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
 import {pygmySites} from './socialSite'
 import {pavement} from './socialPlan'
 import {bank} from './pavilionSite'
@@ -15,7 +16,7 @@ function grass(lod:number){
   const rng=random(22863)
   const p:number[]=[],colors:number[]=[],normals:number[]=[],index:number[]=[]
   const vec=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
-  const count=[15,37,89][lod],steps=[2,3,5][lod]
+  const count=[19,63,216][lod],steps=[2,4,7][lod]
   const vertex=(q:T.Vector3,n:T.Vector3,t:T.Color)=>{
     p.push(q.x,q.y,q.z)
     normals.push(n.x,n.y,n.z)
@@ -25,35 +26,44 @@ function grass(lod:number){
     const a=j*2.39996+rng()*.488
     const wind=vec(Math.sin(a),0,Math.cos(a)),cross=vec(-wind.z,0,wind.x)
     const outer=(rng()*.147+((j*.58933)%1)*.853)
-    const seed=j%8===2
-    const radius=.076+.068*rng()
-    const length=(seed?.969:.989)*(1.+rng()*.141)
-    const sweep=seed?.166+outer*.198:.178+.517*Math.pow(outer,.889)
-    const lift=length*(seed?1.043:1.-outer*.311)
-    const sag=seed?.071:.133+.559*outer
-    const width=(.0076+.0091*rng())*[3.494,1.69,1][lod]
-    const tint=new T.Color().lerpColors(new T.Color('#69733d'),new T.Color('#b2ac5b'),rng()*.724+.215*outer)
-    const lean=seed?.067:outer*.076
-    const point=(t:number)=>wind.clone().multiplyScalar(radius*outer+sweep*(t*.351+.649*t*t))
-      .addScaledVector(cross,lean*Math.sin(2.867*t)).setY(lift*t-sag*t*t-.045)
+    const seed=j%19===2
+    const radius=.043+.083*rng()
+    const length=(seed?.991:.909)*(.78+rng()*.349)
+    const sweep=seed?.125+outer*.234:.161+.561*Math.pow(outer,.934)
+    const lift=length*(seed?1.145:1.49-.092*outer)
+    const sag=seed?.136:.571+.76*outer
+    const width=(.0028+.0043*rng())*[5.63,2.116,1][lod]
+    // Lengthwise ridges catch a narrow band of sun as each blade twists.
+    // Vary both azimuth and droop to avoid radial spokes in the foreground.
+    const tint=new T.Color().lerpColors(new T.Color('#526531'),new T.Color('#acaa59'),rng()*.676+.252*outer)
+    const lean=(rng()-.5)*.207,twist=(rng()-.5)*1.504,flute=.142+.109*rng()
+    const point=(t:number)=>wind.clone().multiplyScalar(radius*outer+sweep*(t*.341+.659*t*t))
+      .addScaledVector(cross,lean*Math.sin(2.851*t)).setY(lift*t-sag*t*t-.034)
     for(let k=0;k<=steps;k++){
       const f=k/steps,e=point(f)
-      const normal=wind.clone().multiplyScalar(1.-f*.23).setY(.301+f*.694).normalize()
+      const tangent=wind.clone().multiplyScalar(sweep*(.341+1.318*f))
+        .addScaledVector(cross,lean*2.851*Math.cos(2.851*f)).setY(lift-2*sag*f).normalize()
+      const across=cross.clone().applyAxisAngle(tangent,twist*(f-.38))
+      const normal=across.clone().cross(tangent).normalize()
       const i=p.length/3
-      const span=width*(.067+Math.pow(1.-f,.626))*(seed?.453:1.)
-      const t=tint.clone().multiplyScalar(.352+1.084*f)
-      for(const s of [-1,1])vertex(e.clone().addScaledVector(cross,s*span),normal,t)
+      const span=width*(.07+Math.pow(1.-f,.567))*(seed?.353:1.)
+      const t=tint.clone().multiplyScalar(.151+1.11*Math.sin(Math.PI*.54*f)**1.3)
+      for(const s of [-1,1]){
+        const n=normal.clone().addScaledVector(across,s*flute).normalize()
+        vertex(e.clone().addScaledVector(across,s*span),n,t.clone().multiplyScalar(1.+s*.117))
+      }
       if(k>0)index.push(i-2,i,i+1,i-2,i+1,i-1)
     }
     if(seed&&lod>0){
-      const t=new T.Color('#e3c788')
+      const t=new T.Color('#af9c64')
       const n=wind.clone().setY(.72).normalize()
+      const tip=new T.Color('#d1bb7c')
       for(const dir of [cross,wind]){
         const i=p.length/3
-        vertex(point(.894),n,t)
-        vertex(point(1).addScaledVector(dir,-.019),n,t)
-        vertex(point(1.139),n,new T.Color('#f7ebc4'))
-        vertex(point(1).addScaledVector(dir,.019),n,t)
+        vertex(point(.919),n,t)
+        vertex(point(.965).addScaledVector(dir,-.006),n,t)
+        vertex(point(1.047),n,tip)
+        vertex(point(.965).addScaledVector(dir,.006),n,t)
         index.push(i,i+1,i+2,i,i+2,i+3)
       }
     }
@@ -67,13 +77,14 @@ function grass(lod:number){
 }
 function scatter(world:Campus){
   const rnd=random(3718),list:Clump[]=[]
-  const place=(a:Axis,u:number,v:number,size:number,base?:number)=>{
+  const place=(a:Axis,u:number,v:number,size:number,base?:number,limit=Infinity)=>{
     const [x,z]=plan(a,u,v)
     const center=new T.Vector3(x,base??world.surface(x,z),z)
-    const w=size*(.734+.537*rnd())
+    const w=Math.min(limit,size*(.734+.537*rnd()))
     const h=size*(.77+.446*rnd())
     const matrix=new T.Matrix4().makeRotationY(rnd()*TAU).scale(new T.Vector3(w,h,w)).setPosition(center)
     const tint=new T.Color(.851+rnd()*.358,.863+rnd()*.311,.689+rnd()*.422).multiplyScalar(.812+rnd()*.407)
+    if(a===ecologyGrid)tint.multiply(new T.Color(.677,.974,.449))
     list.push({center,matrix,tint})
   }
   for(let j=0;j<78;j++){
@@ -131,6 +142,21 @@ function scatter(world:Campus){
     place(socialGrid,u+Math.cos(theta)*r,v+Math.sin(theta)*1.629*r,.292+rnd()*.268,pavement+.051)
   }
   for(let i=0;i<8;i++)for(const z of [18.63,34.021])place(socialGrid,39.821+rnd()*1.51,z+i*.264,.473+rnd()*.372)
+  // Separate soil heights keep the root collars clear of both copings.
+  for(const [i,{x,z,w,d}] of meadow.entries()){
+    const nx=Math.max(2,Math.round((2*w-1.24)/.481)+1)
+    const nz=Math.max(2,Math.round((2*d-1.24)/.493)+1)
+    for(let j=0;j<nz;++j){
+      for(let l=0;l<nx;++l){
+        const u=x+(w-.669)*(2*l/(nx-1)-1)+(rnd()-.5)*.168
+        const v=z+(d-.669)*(2*j/(nz-1)-1)+(rnd()-.5)*.166
+        if(Math.hypot(u-lantern[0],v-lantern[1])<.332)continue
+        const k=.734+.095*Math.cos(v*1.72+u*.31)+rnd()*.197
+        const edge=Math.min(w-Math.abs(u-x),d-Math.abs(v-z))
+        place(ecologyGrid,u,v,k,grassLevel(u,v,i)-.017,(edge-.114)/.866)
+      }
+    }
+  }
   return list
 }
 
@@ -156,7 +182,7 @@ export class BunchGrass {
         .replace('#include <lights_fragment_begin>','vec3 leafIrradiance=directLightColor;\n #include <lights_fragment_begin>')
         .replace('#include <opaque_fragment>',`
           float gleam=pow(max(.0,dot(-normalize(vViewPosition),directionalLights[0].direction)),5.);
-          outgoingLight+=leafIrradiance*diffuseColor.rgb*vec3(1.18,.995,.59)*(.239+.66*gleam);
+          outgoingLight+=leafIrradiance*diffuseColor.rgb*vec3(1.1,1.,.54)*(.168+.596*gleam);
           #include <opaque_fragment>
         `)
     }

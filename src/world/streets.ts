@@ -1,6 +1,6 @@
 import {plazaWater} from './plazaSite'
 import {socialLamps} from './socialGarden'
-import {plan,socialGrid} from './surveySites'
+import {plan,socialGrid,behaviorGrid,metric} from './surveySites'
 import {laneMarkings} from './innerRing'
 import { nearWatson, onWatson, axes } from './watsonSite'
 import { gardenLights } from './pineCourt'
@@ -306,6 +306,11 @@ function lighting(world: Campus, g: Batch) {
   for (const [x, z] of world.data.trees) trees.insert(x, z)
   function place(x: number, z: number, small: boolean, banner: boolean, precise = false) {
     if (!precise && paved(x, z) != null) return false
+    if (!precise && x>315 && x<400 && z>-162 && z<-103) {
+      const [u,v]=metric(behaviorGrid,x,z)
+      // Bell lights surveyed along the lawn also serve the adjacent path.
+      if(u>0 && u<61 && v>5 && v<29)return false
+    }
     if (!precise && x > 200 && x < 378 && z < -266 && z > -457) {
       const [u, v] = axes(x, z)
       if (u > 460.5 && u < 502.2 && v > -26 && v < 38.5) return false

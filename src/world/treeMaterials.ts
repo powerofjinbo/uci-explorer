@@ -63,27 +63,59 @@ function wire(material:T.MeshLambertMaterial,sky:SkyUniforms,leaf:boolean){
 
 export function foliageMaterial(sky:SkyUniforms,flowerKind=0) {
   const m=new T.MeshLambertMaterial({
-    map:atlas.leaves,alphaTest:.433,side:T.DoubleSide,
+    map:atlas.leaves,alphaTest:.433,alphaToCoverage:true,side:T.DoubleSide,
     vertexColors:true,shadowSide:T.DoubleSide,
   })
+  // Reflections and large render targets can be single-sampled even when
+  // the main view uses MSAA. Cut each leaf at the same contour in both.
+  const leafCoverage={value:false}
+  m.onBeforeRender=renderer=>{
+    leafCoverage.value=(renderer.getRenderTarget()?.samples??0)>1
+  }
   m.customProgramCacheKey=()=>'leaf-blades'
   m.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,sky,{flowerKind:{value:flowerKind}})
+    Object.assign(s.uniforms,sky,{flowerKind:{value:flowerKind},leafCoverage})
     s.vertexShader=`#define CANOPY
     varying vec3 leafEye;
+    varying vec3 leafSky;
+    uniform vec3 sunDir;
+    // Optical length from a blade to the outside of the crown, along
+    // a world-space ray expressed in the scaled local ellipsoid.
+    float foliagePath(vec3 p, vec3 d){
+      float l=max(.0001,length(d));
+      float t=dot(p,d)/l;
+      return max(.0,sqrt(max(0.,t*t+1.-dot(p,p)))-t)/l;
+    }
     `+profile+s.vertexShader.replace('#include <begin_vertex>',flex+`
        leafEye=p-cameraPosition;
+       vec3 radii=vec3(.479,.361,.479);
+       vec3 crown=(position-vec3(.0,.647,.0))/radii;
+       vec3 sx=instanceMatrix[0].xyz,sy=instanceMatrix[1].xyz,sz=instanceMatrix[2].xyz;
+       vec3 axis=vec3(dot(sunDir,sx),dot(sunDir,sy),dot(sunDir,sz));
+       vec3 q=axis/(radii*max(vec3(.01),vec3(dot(sx,sx),dot(sy,sy),dot(sz,sz))));
+       float sunPath=foliagePath(crown,q);
+       float skyPath=foliagePath(crown,vec3(0.,1./max(.01,sy.y*radii.y),0.));
+       leafSky=vec3(exp(-.374*sunPath),exp(-.333*skyPath),smoothstep(.47,1.02,length(crown)));
     `)
     s.fragmentShader=`
       #define CAMPUS_FOLIAGE
       varying vec3 leafEye;
-      uniform vec3 directLightColor;
+      varying vec3 leafSky;
+      uniform vec3 directLightColor,skyFill;
       uniform vec4 bloomCycle,springFlowers;
       uniform float flowerKind;
+      uniform bool leafCoverage;
       uniform vec3 sunDir;
       uniform float cloud;
       uniform float daylight;
-    `+s.fragmentShader.replace('#include <map_fragment>',`
+    `+s.fragmentShader.replace('#include <alphatest_fragment>',`
+      // Partial multisample coverage on cut leaf edges. The centre of the
+      // transition remains at the same alpha as the shadow silhouette.
+      float width=clamp(fwidth(diffuseColor.a),.042,.469);
+      diffuseColor.a=smoothstep(alphaTest-.5*width,alphaTest+.5*width,diffuseColor.a);
+      if(diffuseColor.a<(leafCoverage?.015:.5))discard;
+      if(!leafCoverage)diffuseColor.a=1.;
+    `).replace('#include <map_fragment>',`
        #include <map_fragment>
        vec2 cell=floor(vec2(vMapUv.x,1.-vMapUv.y)*6.);
        float channel=cell.x+cell.y*6.;
@@ -128,7 +160,14 @@ export function foliageMaterial(sky:SkyUniforms,flowerKind=0) {
     `).replace('#include <opaque_fragment>',`
       vec3 eye=normalize(leafEye);
       float chroma=dot(outgoingLight,vec3(.26,.61,.13));
-      outgoingLight=mix(outgoingLight,vec3(chroma),.108);
+      outgoingLight=mix(outgoingLight,vec3(chroma),.093);
+      // Cool skylight reaches the outer leaves. Deeper in the crown,
+      // repeated transmission favours green over red and blue.
+      vec3 leafShade=mix(vec3(.712,.832,.788),vec3(1.083,1.042,1.013),leafSky.y);
+      float spill=leafSky.x*(.37+.63*leafSky.z)*daylight*(1.-.64*cloud);
+      vec3 secondary=skyFill*(.147+.214*leafSky.z)*vec3(.763,1.13,.664);
+      secondary+=directLightColor*spill*vec3(.182,.139,.036)*smoothstep(-.04,.17,sunDir.y);
+      outgoingLight=outgoingLight*leafShade+diffuseColor.rgb*secondary;
       vec3 N=inverseTransformDirection(normal,viewMatrix);
       float backlight=max(dot(eye,sunDir),.0);
       float cosSun=dot(sunDir,N);
@@ -138,7 +177,7 @@ export function foliageMaterial(sky:SkyUniforms,flowerKind=0) {
       // Thick overlapping foliage stays cool and dark in the umbra.
       float broad=.5+.5*pow(backlight,2.5);
       float tip=pow(backlight,9.);
-      float veil=(.056+.369*halfWrap)*broad+tip*(.446+.527*halfWrap);
+      float veil=((.056+.424*halfWrap)*broad+tip*(.517+.639*halfWrap))*(.712+.489*leafSky.x);
       vec3 trans=diffuseColor.rgb*vec3(1.427,1.126,.548);
       if(purple||gold)trans=mix(trans,diffuseColor.rgb,.65);
       outgoingLight+=leafIrradiance*(trans*veil+vec3(.065,.066,.057)*pow(glint,18.)*max(.0,cosSun))*daylight;

@@ -1,6 +1,9 @@
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
 // Elevations throughout the architectural models use the terrain datum.
+import {gatewayPlan,gatewayWalls} from './behaviorPlan'
+import {oneOutline,oneWalls} from './ecologyOnePlan'
+import {ecologyOutline,ecologyWalls} from './ecologyPlan'
 import {plazaAOutline,plazaBOutline,wallsA,wallsB,lectureOutline,lectureWalls,lectureBase} from './plazaPlan'
 import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
   towerOutline,towerWalls} from './socialPlan'
@@ -110,6 +113,9 @@ export const isebGrid=axis(-105.98,330.49,.47801)
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
 export const socialLectureGrid=axis(269.88234,-131.55829,.64627716)
+export const behaviorGrid=axis(340.94,-160.59,.49093358)
+export const ecologyOneGrid=axis(339.197467,-70.79068,-.13580885)
+export const ecologyGrid=axis(339.1244,-70.74773,-.13743877)
 export const plazaGrid=axis(294.9431,-123.1082,-.137581)
 export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
@@ -127,6 +133,18 @@ export const surveys:Record<string,Survey>={
   '202':{
     axis:labGrid,base:6.475,roof:28.115,top:28.248,levels:4,
     outline:labOutline,groundWalls:[labWalls],
+  },
+  '210':{
+    axis:ecologyOneGrid,base:8.62,roof:21.112,top:24.417,levels:3,
+    outline:oneOutline,groundWalls:oneWalls,label:[17.2,45.04],
+  },
+  '214':{
+    axis:behaviorGrid,base:5.908,roof:27.383,top:31.189,levels:5,
+    outline:gatewayPlan,groundWalls:gatewayWalls,label:[2.768,-1.542],
+  },
+  '215':{
+    axis:ecologyGrid,base:6.472,roof:24.121,top:26.628,levels:3,
+    outline:ecologyOutline,groundWalls:ecologyWalls,
   },
   '211':{
     axis:plazaGrid,base:5.393,roof:32.263,top:32.537,levels:5,

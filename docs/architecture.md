@@ -2,6 +2,69 @@
 
 几何坐标以米为单位，x 向东，z 向南，y 为相对项目高程基准的高度。楼号与 [UC Irvine 校园图](https://map.uci.edu/) 对照。各楼的局部坐标系、首层实体边界和标记位置集中在 [surveySites.ts](../src/world/surveySites.ts)。项目保留了原始地图轮廓，以便改进后的网格仍能和同一批测量点比较。
 
+## Social & Behavioral Sciences Gateway 与两栋 Social Ecology
+
+[Gateway 的玻璃楼梯](sbsg-stairs.jpg)从室外折返到五层。向右沿着窗台走，最东面的墙逐渐转弯，树池和街角坡道贴着墙脚展开。经过[社会生态楼的西庭](se.jpg)，可以从 [Social Ecology II 楼下](se2.jpg) 看见挑出的走廊，以及跨到社科广场的[北侧连桥](se2-cross.jpg)。
+
+| [Gateway 南侧](sbsg.jpg) | [弧形东墙和树池](sbsg-east.jpg) |
+| --- | --- |
+| ![南侧入口和楼梯塔](sbsg.jpg) | ![楼梯、沿弧线转弯的窗台与绿地](sbsg-east.jpg) |
+
+### 入口、庭院和屋顶的同机位对照
+
+左右两张图的镜头位置、视线、视场角、日期、时间和天气相同，均直接取自浏览器。更新包括建筑、地面、树木和光照，单凭图片不能分离每一项变化的作用。
+
+| 重建前 | 重建后 |
+| --- | --- |
+| ![原 Gateway 南面](sb-photo-prior.jpg) | ![五层分段立面与入口](sb-photo-new.jpg) |
+| ![原有转角](sb-stairs-prior.jpg) | ![错层梯段、玻璃竖框和挑檐](sb-stairs-new.jpg) |
+| ![原来东侧的土坡](sb-east-prior.jpg) | ![修正后的绿地、东侧楼梯和坡道](sb-east-new.jpg) |
+| ![Gateway 原屋面](sb-roof-prior.jpg) | ![分区屋面、倾斜雨篷及设备层](sb-roof-new.jpg) |
+| ![一号楼西北角](se-nw-prior.jpg) | ![校正后的植栽、转角与柱下空间](se-nw-new.jpg) |
+| ![原来的东侧双层玻璃窗](se-east-prior.jpg) | ![校正后的低翼和后方斜屋顶](se-east-new.jpg) |
+| ![一号楼的原屋顶](se-high-prior.jpg) | ![分层屋顶、斜坡和采光顶](se-high-new.jpg) |
+| ![二号楼原入口](eco-photo2-prior.jpg) | ![西面入口、栏杆和前庭高差](eco-photo2-new.jpg) |
+| ![二号楼楼前的原有坡地](eco-grade-prior.jpg) | ![西侧台阶、双平台与外廊](eco-grade-new.jpg) |
+| ![二号楼的原屋顶](eco-roof-prior.jpg) | ![东翼和拱形顶盖](eco-roof-new.jpg) |
+
+### 定位与取舍
+
+- **214** 参考[承建方的照片](https://www.hathawaydinwiddie.com/project/university-of-california-irvine-social-behavioral-science-building/)与[社会科学学院的记录](https://www.socsci.uci.edu/newsevents/news/2009/2009-08-25-social-sciences-begins-move-into-new-social-and-behavioral-.php)。两翼的进深分别从墙面回波拟合，中间留出双层入口。四处外廊板面的模型标高为 10.677、14.791、18.904、23.018 米。屋顶雨篷沿两个水平方向同时倾斜。东立面用窗带和实墙分开拟合，弧面最外侧比原来的直线向外多出约 88 厘米。
+- **210** 参考[校方教室平面](https://classrooms.uci.edu/classrooms/se/)、[西侧外观](https://commons.wikimedia.org/wiki/File:UCI_Social_Ecology_Building.jpg)和[校方近照](https://news.uci.edu/2021/01/26/uci-online-criminology-masters-program-ranked-1-in-the-nation-for-second-year-in-a-row/)。分层屋面的标高约为 12.86、16.95、21.11 米。101 教室上方的采光顶采用球冠，半径约 3.59 米，底部开口半径约 2.51 米。通向自行车架的草坡、外墙底座和坡道各自使用局部标高。
+- **215** 对照[教室入口及平面](https://classrooms.uci.edu/classrooms/se2/)恢复东侧低层翼楼和拱顶。在西侧，两片缓坡平台之间相差约 1.14 米，由八级台阶接通。连桥下面、楼梯平台和坡脚分层建模。踏步分布、细栏杆、门扇、树种与绿篱形状为近似还原。
+
+### 测量结果
+
+屋面从上方投射竖直射线，使用改动前后相同的 3DEP 高处样本。这批点也用于定位和建模。以下比例描述样本拟合程度，不能外推为整栋楼或全校的测量精度。
+
+| 楼号及名称 | 样本数 | 高度绝对误差中位数，米 | 高度差不超过 1 米 | 模型覆盖率 |
+| --- | ---: | ---: | ---: | ---: |
+| 210 Social Ecology | 21,798 | 0.125 → 0.038 | 56.92% → 92.86% | 92.94% → 95.64% |
+| 214 Social & Behavioral Sciences Gateway | 27,910 | 0.120 → 0.026 | 81.97% → 96.70% | 88.81% → 99.47% |
+| 215 Social Ecology II | 12,908 | 0.590 → 0.024 | 51.74% → 92.85% | 93.64% → 95.95% |
+
+三组共 62,616 个高处样本，按点数加权的 1 米内比例从 67.02% 提高到 94.57%。屋顶高度无法检验窗洞进深，因此对 214 东立面另做了水平方向的检查。
+
+| 东墙区域 | 样本数 | 原模型偏差中位数 | 直墙试版 | 弧墙版本 | 弧墙偏差不超过 30 厘米 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 窗间实墙带 | 145 | 93.0 厘米 | 18.7 厘米 | 6.8 厘米 | 94.48% |
+| 窗带 | 178 | 79.8 厘米 | 19.6 厘米 | 14.9 厘米 | 81.46% |
+
+另从局部结构的上方投射射线，检查总表未充分覆盖的低屋面、采光顶、楼梯与地面。下面按结构逐项列出容差，部分样本彼此重叠。
+
+| 部位 | 样本数 | 高度绝对误差中位数，米 | 容差 | 在容差内 |
+| --- | ---: | ---: | ---: | ---: |
+| 210 西侧平台 | 1,894 | 0.028 | 0.3 米 | 99.47% |
+| 210 采光顶 | 207 | 0.059 | 0.3 米 | 97.58% |
+| 210 坡道 | 486 | 0.025 | 0.3 米 | 93.83% |
+| 214 三角雨篷 | 1,131 | 0.010 | 1 米 | 98.67% |
+| 214 东侧步道 | 1,954 | 0.015 | 0.3 米 | 100.00% |
+| 215 东翼 | 6,299 | 0.022 | 1 米 | 97.63% |
+| 215 北侧连桥 | 126 | 0.010 | 0.3 米 | 100.00% |
+| 215 西侧楼梯 | 292 | 0.111 | 1 米 | 74.32% |
+
+西侧楼梯是误差较大的区域。竖向投射可能在很短的水平距离内分别碰到细栏杆、平台边和下层踏步，现有点云无法确定所有杆件的位置。表中保留了这部分偏差。
+
 ## Social Science Plaza 与社会科学讲堂
 
 从 [广场南侧](plaza.jpg) 可以看到 A、B 两座楼被三层连桥接在一起。往下走到 [喷水池](schonfeld.jpg)，视线越过五道出水石面，可以从桥下看到远处的树。站到 [B 座的楼梯塔](bridges.jpg) 下方，能看到每层楼梯在转角处换向，外侧白色栏杆一直延伸到桥面。
@@ -187,6 +250,8 @@
 
 静态网格按面生成采样坐标。天空可见度使用 4096 × 4096 图集，间接光使用四块 2048 × 2048 图集，分别存储三个颜色通道和天空投影。射线命中近处墙面、铺装或屋顶后，估计其漫反射贡献。狭窄的三角形面使用对角线延拓，避免斜墙和吊顶接缝串色。八个太阳方向共用第一次反射的交点，每个方向独立检查到太阳之间的遮挡。按太阳方向连续插值后，受光的铺装可以把颜色反射到檐下。核心区及周边超过 8,600 棵树的冠层参与间接光估计，细碎直射阴影来自实时枝叶。显存紧张时仅保留漫射颜色和天空投影。
 
+每个接收面额外记录可见天空的方位、高低和近地平线分量。将晴空全景在线性颜色空间中分为六组投影系数，背光的门廊会根据开口方向得到不同的天光。第二轮射线读取第一轮反射的颜色和太阳响应，让受光铺地的暖色能够经柱面和墙脚传到较深处。画面按中心加权亮度测光，在暗部保留材质差异，并限制明亮天空对曝光的影响。算法与采样参数见[光影说明](data.md#光影)。
+
 实时日光使用两级阴影图，根据遮挡距离调整半影宽度。架空层灯具按局部坐标照亮台阶与桌面，玻璃反射最多使用三组平面投影。表面高光使用 GGX 分布，并沿用直射光的遮挡系数。树冠透光和空气散射受太阳方向与遮挡控制。间接光与室内灯具均为近似计算。
 
 靠近镜头的投影按接收面的坡度做深度比较。窄边的阴影单独滤波，避免踏步和扶手的投影呈现锯齿。屏幕空间的近距离遮挡从四个方位、每个方位两个方向估计地平角，再按深度还原到原分辨率。栏墙压顶、铝框和混凝土板的圆角高光按构件宽度计算，仅改变表面法线。棕榈近景用弯曲的小叶片投影。树根接触阴影只作用于实际种植面，上方走廊不会重复接收。
@@ -204,9 +269,10 @@
 ```bash
 export BAKE_DIR="$(mktemp -d)"
 EXPORT_SCENE=1 node scripts/skylight.mjs
-python scripts/check_roofs.py "$BAKE_DIR" 200 201 202 211 212 213 302 303 305 308 314 325 419 520 605 --save "$BAKE_DIR/architecture.json"
+python scripts/check_roofs.py "$BAKE_DIR" 200 201 202 210 211 212 213 214 215 302 303 305 308 314 325 419 520 605 --save "$BAKE_DIR/architecture.json"
 python scripts/check_court.py "$BAKE_DIR"
 python scripts/check_plaza.py "$BAKE_DIR"
+python scripts/check_ecology.py "$BAKE_DIR"
 python -m unittest discover -s tests -p '*_test.py'
-node --test tests/survey.test.mjs tests/social.test.mjs tests/plaza.test.mjs tests/lighting.test.mjs
+node --test tests/survey.test.mjs tests/social.test.mjs tests/plaza.test.mjs tests/ecology.test.mjs tests/lighting.test.mjs
 ```

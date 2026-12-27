@@ -1,3 +1,10 @@
+import {behaviorGround} from './behaviorSite'
+import {oneGround,bedOutlines,terraceBeds,hedge} from './ecologyOneSite'
+import {ecoBeds} from './ecologyWalk'
+import {oneTrees} from './ecologyOneGarden'
+import {behaviorTrees} from './behaviorGrove'
+import {ecologyTrees} from './ecologyGrove'
+import {ecologyGround,meadow,westEdges} from './ecologySite'
 import {plazaTrees,plazaFixtures} from './plazaGrove'
 import {plazaWater,lectureBeds,lectureBenches,basin,nearPlaza,plazaSurface} from './plazaSite'
 import { nearSocial,socialObstacle,socialLevel,socialTrees } from './socialSite'
@@ -5,7 +12,7 @@ import { pavilionTrees } from './pavilionSite'
 import { onRotundaSeat, scienceTrees } from './scienceSite'
 import { isebTrees } from './isebSite'
 import { calitTrees } from './calitSite'
-import { registerBuilding, outlineAt, plazaGrid, socialLectureGrid } from './surveySites'
+import { registerBuilding, outlineAt, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
 import { decodeContours } from './contours'
 import { approaches,edgeSite,smoothApproach } from './parkApproach'
 import { libraryLimits } from './libraryPlan'
@@ -150,6 +157,9 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='605'))pavilionTrees(data.trees)
       if(data.buildings.some(b=>b.c==='201'))socialTrees(data.trees)
       if(data.buildings.some(b=>b.c==='211'))plazaTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='215'))ecologyTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='214'))behaviorTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='210'))oneTrees(data.trees)
       const w=this.width/this.spacing+1
       for(let z=-170;z< -71;z+=this.spacing){
         for(let x=43;x<139;x+=this.spacing){
@@ -278,6 +288,15 @@ export class Campus {
       holes: [],
       top: 0.465,
     })
+    if(data.buildings.some(b=>b.c==='210')){
+      bedOutlines.forEach((path,i)=>this.block({p:outlineAt(ecologyOneGrid,path),holes:[],top:terraceBeds[i].top}))
+      this.block({p:outlineAt(ecologyOneGrid,hedge),holes:[],top:9.537})
+    }
+    if(data.buildings.some(b=>b.c==='215')){
+      for(const {rect,rim} of ecoBeds)this.block({p:outlineAt(ecologyGrid,rect),holes:[],top:rim})
+      for(const {outer,top} of meadow)this.block({p:outlineAt(ecologyGrid,outer),holes:[],top})
+      for(const edge of westEdges)this.block({p:outlineAt(ecologyGrid,edge),holes:[],top:9.977})
+    }
     for (const a of data.areas) {
       if(a.id===plazaWater){
         a.p=outlineAt(plazaGrid,basin)
@@ -431,6 +450,8 @@ export class Campus {
     return (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
+    const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
+    if(eco!==undefined)return eco
     if(nearPlaza(x,z)){
       const h=plazaSurface(x,z)
       if(h!==undefined)return h
