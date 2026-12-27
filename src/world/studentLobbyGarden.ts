@@ -1,25 +1,35 @@
 import type {Section} from './construction'
 import {ALUMINUM,MULCH,SANDED} from './mesh'
+import {readingBronze} from './studentBench'
 import {ink,graphite} from './studentDetails'
 import {terraceY as ground} from './studentSouthPlan'
 
+// Two views across the entrance put the east end just clear of
+// the vine pot. The bench is rotated away from the stair, not parallel
+// to the canopy. A ribbed casting carries the seat and the raked back.
+export const lobbyBench={u:3.741,v:-3.703,angle:-.297,span:1.887,height:.443}
 function bench(t:Section){
-  const s=t.turn(3.08,-3.568,-Math.PI/2)
-  const y=ground+.443,wood=['#945b3c','#9a6344','#815139']
-  for(const a of [-.801,.806]){
-    for(const d of [-.208,.204]){
-      s.box(a,ground+.035,d,.108,.073,.124,ink,ALUMINUM)
-      s.pipe([a,ground+.021,d],[a,y+.004,d*.731],.036,graphite,8)
+  const {u,v,angle,span,height}=lobbyBench
+  const s=t.turn(u,v,angle)
+  const y=ground+height,wood=['#aa8d6b','#b39a7e','#9c8061','#b4a08a']
+  for(const a of [-.744,0,.744]){
+    if(a!==0)for(const d of [-.177,.195]){
+      s.box(a,ground+.014,d,.114,.031,.091,ink,ALUMINUM)
+      s.pipe([a,ground+.021,d],[a,y-.057,d*.715],.029,graphite,9,.038)
+      s.pipe([a,ground+.118,d*.92],[a,y-.061,0],.015,graphite,7)
     }
-    s.box(a,y-.047,0,.063,.084,.576,ink,ALUMINUM)
-    s.pipe([a,y-.026,-.214],[a,y+.428,-.348],.031,ink,7)
-    for(const j of [-1,1])s.pipe([a,y-.012,.19*j],[a,y+.216,.241*j],.023,graphite,8)
-    s.pipe([a,y+.216,.241],[a,y+.216,-.243],.032,ink,8)
+    s.box(a,y-.068,.017,.046,.064,.508,ink,ALUMINUM)
+    s.pipe([a,y-.077,-.215],[a,y+.387,-.308],.024,ink,8)
   }
-  for(let j=0;j<8;j++){
-    s.box(0,y-.01,-.218+j*.067,2.038,.047,.056,wood[j%3])
-    s.box(0,y+.083+j*.053,-.188-j*.017,2.038,.044,.038,wood[(j+1)%3])
+  s.box(0,y-.104,0,span-.191,.069,.048,graphite,ALUMINUM)
+  for(let j=0;j<9;j++){
+    const d=-.197+j*.055
+    s.box(0,y-.015+.011*(j-3)**2/25,d,span,.032,.046,wood[(7*j)%4])
+    if(j<8)s.box(0,y+.039+j*.048,-.191-j*.011,span,.04,.031,wood[(j+1)%4])
+    if(j%3===0)for(const a of [-.744,.744])
+      s.post(a,y+.011*(j-3)**2/25,d,.005,.002,ink,6)
   }
+  readingBronze(s.turn(.627,0,Math.PI/2),y)
 }
 
 const leaves=['#535826','#334323','#3c491e','#6b6a29','#60512d','#757233']

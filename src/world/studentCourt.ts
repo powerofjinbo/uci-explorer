@@ -2,8 +2,9 @@ import type {Campus} from './campus'
 import {Section} from './construction'
 import {Batch,ALUMINUM,BUFF_BLOCK,EXPOSED,MULCH,TERRACE_PAVING,SANDED,GLAZED_TILE} from './mesh'
 import {studentGrid,outlineAt,type XY} from './surveySites'
-import {upper,stageL,stageR,stageY,stageArc,stairR,studentPlanters} from './studentSite'
+import {upper,stageL,stageR,stageY,stageArc,stairR,studentPlanters,northBank,westReturn,westEnd} from './studentSite'
 import {terraceY as y,westY,deep,offsetA,offsetB} from './studentSouthPlan'
+import {westDining} from './studentWestTables'
 import {studentTables} from './studentTables'
 import {diningSails,ballroomSails} from './studentShades'
 import {anteaterSteps} from './studentSteps'
@@ -28,10 +29,11 @@ function deck(s:Section){
     s.lid(u-.067,u+.067,-w,w-.482,y+.006,'#caa78b',EXPOSED)
   }
   const low:XY[]=[
-    [-25.3,44.173],[-4.323,23.196],[.511,23.196],[.511,22.644],[stairR,22.644],
+    [westEnd,westReturn-3.109],[northBank-westReturn-1.205,westReturn-3.109],
+    [northBank-23.196-2.998,19.798],[.511,19.798],[.511,23.196],[.511,22.644],[stairR,22.644],
     [stairR,23.196],[10.174,23.196],[10.174,36.812],[15.967,36.812],
     [15.967,42.341],[78.192,42.341],[78.192,49.428],[15.936,49.428],[15.936,51.918],
-    [-25.3,51.918],
+    [westEnd,51.918],
   ]
   s.g.cap(outlineAt(s.grid,low),[],westY-.034,'#bbac95',TERRACE_PAVING)
   s.edges(low,(e,_i,w)=>e.face(0,w,westY-2.226,westY-.034,-.054,beige,EXPOSED))
@@ -126,6 +128,7 @@ export function studentCourt(g:Batch,world:Campus){
   stage(s)
   pots(s,world)
   studentTables(s)
+  westDining(s)
   diningSails(s)
   ballroomSails(s)
 }

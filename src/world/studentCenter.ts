@@ -4,6 +4,8 @@ import {type Batch,BUFF_BLOCK,EXPOSED} from './mesh'
 import {studentGrid,studentMainGrid} from './surveySites'
 import {studentMainOutline,northwestFace,retailBoundary,eastWalk,westFloor,skylight} from './studentMainPlan'
 import {mainRoof} from './studentMainRoof'
+import {westGallery} from './studentWestGallery'
+import {westCourt} from './studentWestCourt'
 import {studentPortal} from './studentPortal'
 import {studentMarquees} from './studentMarquees'
 import {pereiraFacade} from './studentPereiraFacade'
@@ -20,6 +22,7 @@ const front=northwestFace.length+retailBoundary.length
 function outer(t:Section,detail:boolean,text?:Inscriptions){
   t.edges(studentMainOutline,(e,i,w)=>{
     const side=i-front,portal=side===eastWalk.length-2
+    if(side>=eastWalk.length-1)return westGallery(e,side-eastWalk.length+1,w,detail)
     if(portal||i>=40&&side<=8)return
     if(i>=3&&i<=10)return pereiraFacade(e,i,w,detail,text)
     const high=i<17?3.628:i<front?4.02:side<8?3.903:3.646
@@ -52,6 +55,7 @@ export function studentCenter(g:Batch,text?:Inscriptions){
   const detail=!!text
   const t=new Section(g,studentMainGrid),s=new Section(g,studentGrid)
   outer(t,detail,text)
+  westCourt(t,s,detail)
   mainRoof(t,detail)
   studentPortal(s,detail,text)
   studentPub(s,detail,text)

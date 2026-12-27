@@ -5,11 +5,13 @@ import {readFileSync} from 'node:fs'
 import {modules,createCampus} from './load.mjs'
 
 const [{Campus},site,facade,roof,stairs,cloth,{upperTables},main,road,bell,lettering,
-  {studentCenter},{Batch,DISPLAY_GLASS},{FacadePlanes},{ringOval},{canopies}]=await modules(
+  {studentCenter},{Batch,DISPLAY_GLASS},{FacadePlanes},{ringOval},{canopies},{westTables},
+  {courtArcade},{galleryBays,galleryPiers},{lobbyBench},{hillBanks}]=await modules(
   'world/campus','world/surveySites','world/studentSite','world/studentSouthPlan',
   'world/studentVault','world/studentShades','world/studentTables','world/studentMainPlan',
   'world/studentPereiraSite','world/studentBell','world/studentLetters','world/studentCenter',
-  'world/mesh','world/reflection','world/studentOval','world/studentHillArc')
+  'world/mesh','world/reflection','world/studentOval','world/studentHillArc','world/studentWestTables',
+  'world/studentWestCourt','world/studentWestGallery','world/studentLobbyGarden','world/studentEnergy')
 const w=createCampus(Campus)
 const grid=site.studentGrid
 const place=(u,v)=>site.plan(grid,u,v)
@@ -210,6 +212,50 @@ test('the bookstore threshold and the lower café patio clear the interpolated t
   }
   for(const [i,x] of main.cafeMullions.slice(1).entries())close(x-main.cafeMullions[i],4.572)
   for(const [i,v] of main.cafeBeams.slice(1).entries())close(v-main.cafeBeams[i],3.048)
+})
+
+test('the west terrace spans both sides of the mitre and the dining tables clear its edge',()=>{
+  const C=site.studentMainGrid
+  const upper=roof.terraceY
+  const {corner,openings,end,side}=courtArcade
+  assert.equal(openings.length,5)
+  assert.equal(galleryBays.length,5)
+  close(openings[0][1]-openings[0][0],5.761)
+  for(let i=2;i<openings.length;i++)close(openings[i][0]-openings[i-1][0],4.572)
+  for(let i=1;i<galleryPiers.length;i++)close(galleryPiers[i]-galleryPiers[i-1],4.572)
+  const [x,z]=site.metric(grid,...site.plan(C,...corner))
+  close(z,facade.westReturn)
+  close(x+z,facade.northBank)
+  assert.ok(x>side[1]&&side[0]>facade.westEnd)
+  close(w.deck(...site.plan(C,end-.85,corner[1]-.28)),upper)
+  close(w.deck(...site.plan(C,end-.85,corner[1]+.8)),roof.westY)
+  assert.equal(westTables.length,14)
+  assert.equal(westTables.filter(t=>t[3]).length,3)
+  for(const [i,[u,v]] of westTables.entries()){
+    const p=site.plan(C,u,v)
+    close(w.deck(...p),upper)
+    assert.ok(w.surface(...p)<upper-.08)
+    for(const [a,b] of westTables.slice(i+1))assert.ok(Math.hypot(u-a,v-b)>2.03)
+  }
+})
+
+test('the lobby seat clears its planter and stair, and the PV modules stand above the deck',()=>{
+  const {u,v,angle,span}=lobbyBench
+  const t=site.pivot(grid,u,v,angle)
+  for(const end of [-.5*span,.5*span])for(const side of [-.313,.295]){
+    const p=site.plan(t,end,side)
+    const [x,z]=site.metric(grid,...p)
+    close(w.deck(...p),roof.terraceY)
+    assert.ok(Math.hypot(x-2.329,z+3.503)>.39)
+    assert.ok(z>main.stairIn+.642)
+  }
+  assert.equal(hillBanks.length,8)
+  for(const [i,[z,a,b,y,slope]] of hillBanks.entries()){
+    assert.ok(y-.781*slope>main.hillY+.465)
+    assert.ok(b>a&&b<main.hillX&&a>main.skylight[2][0])
+    if(i)assert.ok(z-hillBanks[i-1][0]>2.4)
+  }
+  assert.ok(hillBanks[4][0]-hillBanks[3][0]>5)
 })
 
 test('the window chords and the recessed shop retain three distinct reflected views',()=>{

@@ -3,6 +3,7 @@ import {ALUMINUM,BUFF_BLOCK,GLASS,LOUVER,MEMBRANE,SANDED} from './mesh'
 import {outlineAt,type XY} from './surveySites'
 import {mainRoofOutline,skylight,westHigh,elevator,glassService,
   eastMid,hillY,firstStep,westOfficeY,millEnd} from './studentMainPlan'
+import {westOffice} from './studentWestGallery'
 import {crystalTruss} from './studentTruss'
 import {studentEnergy} from './studentEnergy'
 import {straw,seal,cream,graphite,fins,parapetBand} from './studentDetails'
@@ -58,8 +59,9 @@ function upperOffices(t:Section,detail:boolean){
     const h=face?8.642:7.808
     e.box(w/2,h-.031,-.118,w+.043,.067,.275,drip,ALUMINUM)
     e.block(0,w,7.364,h-.061,-.231,0,'#ca9159',SANDED)
+    if(i===8||i===9)return westOffice(e,i,w,detail)
     if(face){
-      const n=i===8?4:1
+      const n=i===7?2:1
       const repeat=w/n
       e.block(0,w,3.424,4.693,-.24,0,straw,BUFF_BLOCK)
       e.block(.066,w-.066,4.356,7.584,-.51,-.264,seal)

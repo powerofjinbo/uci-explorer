@@ -14,19 +14,21 @@ export const flights=[
 ]
 export const stairR=6.102,steps=10
 export const flightY=(i:number)=>terraceY+(westY-terraceY)*i/4
-export const northBank=18.873
+// The west arcade turns through 45 degrees below the dining patio.
+// The front face is shared by the deck edge, colonnade and rail piers.
+export const northBank=19.083,westReturn=42.397,westEnd=-32.269
 export const terraceLimit=flights[0].from
 export const stageL=41.757,stageR=52.248,stageY=-.013
 export const stageX=(stageL+stageR)/2
 export const stageArc=(x:number)=>12.306-Math.sqrt(8.054**2-(x-stageX)**2)
 export const upper:XY[]=[
-  [-25.3,44.173],[-25.3,28.74],[-4.176,7.618],[-4.176,-10.44],
+  [westEnd,28.471],[-18.192,28.471],[-4.176,7.618],[-4.176,-10.44],
   [30.5,-10.44],[30.5,-18.994],[38.533,-18.994],[38.533,-24.101],
   [57.483,-24.101],[57.483,-18.994],[70.12,-18.994],[70.12,-8.256],
   [80.94,-8.256],[80.94,7.177],[78.07,7.177],[78.07,13.07],
   [left,13.07],[left,34.668],[9.978,34.668],[9.978,23.196],
   [stairR,23.196],[stairR,terraceLimit],[.508,terraceLimit],[.508,23.196],
-  [northBank-23.196,23.196],
+  [northBank-23.196,23.196],[northBank-westReturn,westReturn],[westEnd,westReturn],
 ]
 
 export function nearStudent(x:number,z:number){
@@ -55,14 +57,15 @@ export function studentLevel(u:number,v:number){
     const y=stairLevel(u,v)
     if(y!==undefined)return y
   }
-  if(v>=-24.101&&v<=44.173&&u>=-25.3&&u<=80.94){
-    const back=u< -4.176?3.442-u:u<30.5?-10.44:u<38.533?-18.994:
+  if(v>=-24.101&&v<=westReturn&&u>=westEnd&&u<=80.94){
+    const back=u< -18.192?28.471:u< -4.176?7.618-(u+4.176)*20.853/14.016:
+      u<30.5?-10.44:u<38.533?-18.994:
       u<57.483?-24.101:u<70.12?-18.994:-8.256
     const front=u<northBank-23.196?northBank-u:u<.508?23.196:u<stairR?terraceLimit:
       u<9.978?23.196:u<left?34.668:u<78.07?13.07:near+.041
     if(v>=back&&v<=front)return terraceY
   }
-  if(u>=-25.3&&u<=15.93&&v>=northBank-u&&v<=45.215&&v>22.614)return westY
+  if(u>=westEnd&&u<=15.93&&v>=Math.min(westReturn,northBank-u)&&v<=45.215&&v>22.614)return westY
   if(u>15.86&&u<78.2&&v>42.345&&v<49.428)return westY
 }
 export function bookGrade(x:number,z:number){
@@ -101,7 +104,9 @@ export function studentSubstrate(x:number,z:number,raw:number){
     }
   }
   const [u,v]=metric(studentGrid,x,z)
-  if(v>22.494&&v<46.014&&u>-25.694&&u<16.86&&u+v>18.492)return Math.min(raw,westY-.232)
+  if(v>22.494&&v<48.014&&u>westEnd-.413&&u<16.86&&v>Math.min(westReturn-1.51,17.496-u))
+    return Math.min(raw,westY-.232)
+  if(u>westEnd-.4&&u<.43&&v>11.61&&v<westReturn+.042)return Math.min(raw,terraceY-.158)
   if(v>41.895&&v<49.695&&u>15.86&&u<78.43)return Math.min(raw,westY-.192)
   if(u<=80.52&&v>=-23.8&&v<=22.93&&u>=-4.05)return Math.min(raw,terraceY-.212)
   return raw

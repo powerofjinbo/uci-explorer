@@ -12,7 +12,7 @@ function catmull(p:number[][],u:number,k:number){
   return b+t*.5*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))
 }
 
-function cast(s:Section,knots:Knot[],colour:string,sides:number,steps:number,fluting=0){
+export function cast(s:Section,knots:Knot[],colour:string,sides:number,steps:number,fluting=0){
   const rings=(knots.length-1)*steps
   const xyz=(p:Vector3):XYZ=>[p.x,p.y,p.z]
   function layer(i:number){

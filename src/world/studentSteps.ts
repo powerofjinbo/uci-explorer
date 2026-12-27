@@ -39,32 +39,13 @@ function railLanding(s:Section,x:number,v:number,z:number,y:number){
   if(z>v)steelRail(s.turn(x,v,Math.PI/2),z-v,y)
 }
 function lowerShop(s:Section){
-  const length=29.663
-  const e=s.turn(-4.323,23.196,-Math.PI/4)
-  const f=e.turn(-length,0)
-  arcade(f,length,7,floor+.064,top-.453,true,1.404,1.116)
-  f.block(0,length,top-.467,top,-3.028,0,straw,BUFF_BLOCK)
-  f.block(0,length,floor-.18,top-.46,-3.364,-3.067,capstone)
-  for(let j=0;j<7;j++){
-    const a=j*length/7,b=a+length/7
-    shopfront(f,a,b,floor+.021,-2.642,-2.728,4,true,j%2===1?1:-1)
-    f.block(a,a+.162,floor,-2.678,-2.796,-1.221,straw,BUFF_BLOCK)
-    f.block(a,b,-2.658,-.724,-2.726,-1.205,straw,BUFF_BLOCK)
-  }
-  // A row of low walls with iron spindles below the dining terrace.
-  for(let j=0;j<7;j++){
-    const x=j*length/7
-    f.block(x,x+.87,top,top+1.128,-.45,0,straw,BUFF_BLOCK)
-    f.block(x+.87,x+length/7,top,top+.266,-.345,0,straw,BUFF_BLOCK)
-    steelRail(f.turn(x+.87,-.102),length/7-.87,top+.265,0,true,.835)
-    f.box(x+.435,top+1.167,-.225,.911,.076,.507,cream)
-  }
   const e2=s.turn(northBank-23.196,23.196)
-  e2.block(0,4.831,-3.871,top+.867,-1.341,0,straw,BUFF_BLOCK)
-  arcade(e2,4.831,1,floor,-3.768,true,1.052,1.3)
-  shopfront(e2,0,4.831,floor,-3.396,-2.68,4,true,1)
-  e2.box(2.416,top+.895,-.278,4.947,.056,.615,capstone)
-  e2.block(4.613,4.832,floor-.08,top,-2.674,-1.001,straw,BUFF_BLOCK)
+  const bay=.508-(northBank-23.196)
+  e2.block(0,bay,-3.871,top+.867,-1.341,0,straw,BUFF_BLOCK)
+  arcade(e2,bay,1,floor,-3.768,true,1.052,1.3)
+  shopfront(e2,0,bay,floor,-3.396,-2.68,4,true,1)
+  e2.box(.5*bay,top+.895,-.278,bay+.116,.056,.615,capstone)
+  e2.block(bay-.218,bay+.001,floor-.08,top,-2.674,-1.001,straw,BUFF_BLOCK)
   const k=s.turn(stairR,23.196),w=9.978-stairR
   k.block(0,w,-3.61,top+.469,-.683,0,straw,BUFF_BLOCK)
   k.block(0,w,floor,-3.61,-.497,0,capstone,BUFF_BLOCK)
