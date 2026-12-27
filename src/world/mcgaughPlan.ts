@@ -164,4 +164,4 @@ export const flueTop=39.5,paleFans=[-24,-16.7]
 
 export const stone='#dcdadb',tan='#cbb99e',panel='#cdc1b2',joint='#ebe7e1',lintel='#a99e90'
 export const patina='#57a49c',patinaShade='#3c877f',steel='#b4b4bd',zinc='#8d8d98',frame='#86b3ad'
-export const solid='#9aabb0',teal='#2f6063',pale='#b9babf',gravel='#a07f78',shadow='#2c3336'
+export const solid='#9aabb0',teal='#2f6063',pale='#b9babf',gravel='#94756c',shadow='#2c3336'
