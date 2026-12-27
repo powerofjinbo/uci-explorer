@@ -82,10 +82,12 @@ function eastBank(){
 function passage(){
   const westCols=[cheek,-20.62,-18,-16,-14,-11,-7,-3,a]
   const eastCols=[a,3,7,11,b]
-  for(const [xs,edge] of [[westCols,annexZ],[eastCols,endZ]] as const){
-    g.pad(xs,[rear,10.25],laneY,'road',1.08)
-    g.run(xs,()=>10.25,edge,laneY,'road',false,1.08)
-  }
+  // The annex projects beyond the start of the common edge. Split
+  // that last section at its corner so both sides share the same vertex.
+  g.pad(westCols,[rear,10.25,v],laneY,'road',1.08)
+  g.run(westCols,()=>v,annexZ,laneY,'road',false,1.08)
+  g.pad(eastCols,[rear,10.25],laneY,'road',1.08)
+  g.run(eastCols,()=>10.25,endZ,laneY,'road',false,1.08)
   g.pad([b,lower.b,20.24],[rear,10.25],laneY,'road')
   g.pad([b,lower.b,20.24],[10.25,d],(u,z)=>laneY(u,z)-.034,'earth')
 }

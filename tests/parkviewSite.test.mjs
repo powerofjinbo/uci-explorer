@@ -78,7 +78,8 @@ test('403 approaches cross all 21 risers and continue to the rear passage',()=>{
 
 test('403 meets the surveyed 401 apron only on its shared edge',()=>{
   const reines=s.axis(-60.707,201.053,-1.0622)
-  for(let z=25.53;z<40.312;z+=.157){
+  for(let i=0;i<=96;i++){
+    const z=25.52+14.8*i/96
     const joint=s.plan(reines,51.654,z),[u,v]=s.metric(grid,...joint)
     const y=9.58-.022*(z-25.52)
     close(level(...joint),y,.0001)
