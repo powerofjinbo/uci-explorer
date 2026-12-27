@@ -1,3 +1,10 @@
+import { isebCourt } from './isebCourt'
+import { calitCourt } from './calitCourt'
+import { engineeringCourt } from './ehCourt'
+import { brenPlaza } from './brenPlaza'
+import { engineeringPlaza } from './engineeringPlaza'
+import { beds,carobBenches } from './pineCourt'
+import { parkEntrance } from './parkEntrance'
 import { theatreCourt } from './theatreCourt'
 import { forecourt } from './forecourt'
 import { watsonBridge } from './watson'
@@ -119,12 +126,14 @@ function surface(g: Batch, t: Terrace) {
   const f = placement(t.x, 0, t.z, theta)
   const isGateway = t === gateway
   for (const grade of t.segments) {
-    const [a, b, h0, h1, count, half] = grade
+    const [a, b, h0, h1, count, extent] = grade
+    const shoulder=isGateway&&((a>=175.8&&a<185.7)||(a>=227.5&&a<234.5))
+    const half=shoulder?8.01:extent
     if (count) {
       const w = isGateway ? (a > 265 ? 15.24 : 7.66) : 5.73
       const rails = isGateway ? (a > 265 ? [-10.7, 10.7] : [-4.55, 4.55]) : [-2.6, 2.6]
       flight(g, f, grade, w, rails, false, isGateway ? charcoal : '#653c36')
-      if (half > w + 0.28) {
+      if (!shoulder&&half > w + 0.28) {
         for (const sign of [-1, 1]) {
           const z0 = sign * (w + 0.3),
             z1 = sign * half
@@ -175,23 +184,35 @@ function gatewayPlaza(g: Batch, seats: Seat[]) {
     slab(u, v, 4.66, w, tile ? '#ab6549' : '#877f72', tile ? TILES : AGGREGATE)
   }
   for (const sign of [-1, 1]) {
-    const b = sign * 12.29
-    frame(180.64, 2.646, b, 9.61, 1.953, 8.55, '#ab9d88', AGGREGATE)
-    frame(180.64, 3.658, b, 9.67, 0.128, 8.64, '#82634a', MULCH)
-    frame(181.85, 3.967, b, 7.2, 0.796, 8.64, '#b3a494', AGGREGATE)
-    frame(182.08, 4.373, b, 6.56, 0.088, 8.034, '#79593e', MULCH)
-    frame(182.08, 4.41, sign * 8.056, 7.44, 0.18, 0.294, cream)
-    for (const h of [3.691, 4.374]) frame(h < 4 ? 175.83 : 178.21, h, b, 0.265, 0.18, 8.93, '#cfc2aa')
-    const [x, z] = onAxis(t, 175.38, b)
-    bench(g, seats, x, 1.76, z, theta - Math.PI / 2, true)
-    bins(g, f(174.8, 1.76, sign * 8.16), theta + 0.17)
-    for (const u of [186.5, 224.75]) {
-      const [bx, bz] = onAxis(t, u, sign * 11.18)
-      bench(g, seats, bx, floor(u), bz, theta + (sign < 0 ? Math.PI : 0), true)
+    // The terrace continues on either side of the first eight steps.
+    const side=(u0:number,u1:number,a:number,b:number,y:number,h:number,c:string,m=AGGREGATE,d=0)=>
+       deck(g,f,u0,u1,sign===1?a:-b,sign===1?b:-a,y,h,c,m,d)
+    side(175.8,180.389,7.973,16.81,1.76,1.76,salmon,AGGREGATE,2.054)
+    for(const [k,b]of beds.entries()){
+      const wall=k?'#b6af9c':'#b5a995'
+      for(let i=1;i<b.u.length;i++){
+        const u=b.u[i-1],w=b.u[i],low=b.h[i-1],high=b.h[i]
+        side(u,w,b.v0,b.v1,low-.029,high-.029,wall,AGGREGATE,3.21)
+        side(u,w,b.v0+.105,b.v1-.122,low,high,'#806148',MULCH)
+        for(const v of [b.v0,b.v1]){
+          side(u,w,v-.12,v+.12,low+.102,high+.102,'#d1c8bd',CONCRETE,.357)
+          side(u,w,v-.124,v+.124,low+.118,high+.118,'#e0d5c5',CONCRETE,.039)
+        }
+      }
+      for(const i of [0,b.u.length-1]){
+        const u=b.u[i],h=b.h[i]
+        side(u-.124,u+.124,b.v0-.095,b.v1+.095,h+.119,h+.119,'#d1c4ae',CONCRETE,.289)
+      }
     }
+    // Short concrete seats alternate with the arms of the curved stair.
+    for(const v of sign>0?[10.398,12.704,15.006]:[13.429]){
+      const [x,z]=onAxis(t,179.886,sign*v)
+      bench(g,seats,x,1.76,z,theta-Math.PI/2,true)
+    }
+    if(sign>0)bins(g,f(174.705,1.76,9.511),theta+Math.PI*.5)
   }
-  bikeBank(g, f(156.88, 1.76, 13.6), theta, 8)
-  bikeBank(g, f(169.3, 1.76, 13.6), theta, 9)
+  bikeBank(g,f(169.55,1.76,15.79),theta,9)
+  bikeBank(g,f(176.13,1.76,15.73),theta,5)
   for (const e of entries) {
     const [x, z] = onAxis(t, e.u, 0)
     const stair = placement(x, 0, z, theta + Math.PI * 0.5 * e.sign)
@@ -207,14 +228,16 @@ function gatewayPlaza(g: Batch, seats: Seat[]) {
       frame(u, floor(u) + 0.005, v, 1.64, 0.05, 1.64, '#988569', AGGREGATE)
       frame(u, floor(u) + 0.023, v, 1.445, 0.036, 1.445, '#715740', MULCH)
     }
-    for (const v of [-10.96, 6.32]) {
-      const offset = v > 0 && u === 204 ? u - 0.26 : u + 1.95
-      const [x, z] = onAxis(t, offset, v)
-      bench(g, seats, x, floor(offset), z, theta + (v < 0 ? Math.PI : 0))
-    }
   }
-  bikeBank(g, f(202, 4.33, -13.29), theta, 7)
-  bikeBank(g, f(218.4, 4.33, 13.29), theta, 8)
+  for(const [u,v]of carobBenches){
+    const [x,z]=onAxis(t,u,v)
+    bench(g,seats,x,floor(u),z,theta+(v<0?Math.PI:0))
+  }
+  bikeBank(g,f(205.373,4.341,-13.749),theta,16)
+  bikeBank(g,f(218.618,4.315,14.006),theta,12)
+  bikeBank(g,f(187.99,4.358,13.437),theta-Math.PI*.5,5)
+  bins(g,f(197.139,4.342,14.89),theta+.14)
+  bins(g,f(187.633,4.337,-11.665),theta-.06)
   for (const u of [249, 267]) {
     for (const v of [-18, -6.5, 8, 20.5]) {
       frame(u, floor(u) + 0.018, v, 4.06, 0.086, 4.06, '#a69c82', AGGREGATE)
@@ -292,7 +315,13 @@ function physicsPlaza(g: Batch, seats: Seat[]) {
   patio(g)
 }
 export function plazas(world: Campus, g: Batch, seats: Seat[]) {
+  engineeringPlaza(g,flight)
+  brenPlaza(g,flight)
+  engineeringCourt(g,flight)
+  calitCourt(g,flight)
+  isebCourt(g,seats)
   gatewayPlaza(g, seats)
+  parkEntrance(g,world,seats)
   physicsPlaza(g, seats)
   roseCourt(g, world)
   watsonBridge(world, g)
@@ -306,6 +335,7 @@ export function plazas(world: Campus, g: Batch, seats: Seat[]) {
       [t.segments[0][0], -1, t.segments[0][5]],
       [t.segments.at(-1)![1], 1, t.segments.at(-1)![5]],
     ]) {
+      if(t===gateway&&sign<0)continue
       for (let j = -width; j < width; j += 1) {
         const k = Math.min(width, j + 1),
           h = heightAt(t, u)

@@ -1,3 +1,11 @@
+import { isebDeck,isebGround,onIseb } from './isebSite'
+import { atCalit,courtDeck,courtGround } from './calitSite'
+import { inHall,ehTop,ehGround } from './ehSite'
+import { inBren,brenDeck,brenGround } from './brenSite'
+import { isebGrid,calGrid,ehGrid,engineeringGrid,brenGrid,metric } from './surveySites'
+import { inEngineering,quadTop,quadGround } from './engineeringSite'
+import { pineLevel } from './pineCourt'
+import { atGallery, langson, studyHall } from './libraryPlan'
 import { roseHeight, roseMargin, roseU, roseV } from './roseLayout'
 // Shared walking grades and geometry. The bare-earth grid underneath the
 // pedestrian decks cannot resolve these stair treads or elevated landings.
@@ -17,7 +25,8 @@ export const gateway: Terrace = {
   c: Math.cos(angle),
   s: Math.sin(angle),
   segments: [
-    [151.35, 175.8, 1.76, 1.76, 0, 16.8],
+    [150.515, 162.49, 1.76, 1.76, 0, 15.112],
+    [162.49, 175.8, 1.76, 1.76, 0, 16.8],
     [175.8, 179.45, 1.76, 3.04, 8, 16.8],
     [179.45, 181.85, 3.04, 3.04, 0, 16.8],
     [181.85, 185.7, 3.04, 4.36, 9, 16.8],
@@ -152,9 +161,9 @@ export function heightAt(t: Terrace, u: number) {
 }
 
 export const entries = [
-  { u: 192, sign: 1, width: 5.14, start: 13.56, end: 17.65 },
-  { u: 206, sign: 1, width: 5.72, start: 13.56, end: 17.65 },
-  { u: 193, sign: -1, width: 6.48, start: 11.84, end: 15.69 },
+  { u: 192, sign: 1, width: 5.14, start: 13.56, end: langson.v - langson.bd * 0.5 + 0.015 },
+  { u: 206, sign: 1, width: 5.72, start: 13.56, end: langson.v - langson.bd * 0.5 + 0.015 },
+  { u: 193, sign: -1, width: 6.48, start: 11.84, end: -studyHall.v - studyHall.bd * 0.5 + 0.015 },
 ]
 export const flagSites = [
   [180.29, -227.98, 'union'],
@@ -175,6 +184,26 @@ function site(x: number, z: number) {
   if (x > -136 && x < -43 && z > 115 && z < 235) return physical
 }
 export function paved(x: number, z: number) {
+  if(onIseb(x,z)){
+    const h=isebDeck(...metric(isebGrid,x,z))
+    if(h!==undefined)return h
+  }
+  if(atCalit(x,z)){
+    const h=courtDeck(...metric(calGrid,x,z))
+    if(h!==undefined)return h
+  }
+  if(inHall(x,z)){
+    const h=ehTop(...metric(ehGrid,x,z))
+    if(h!==undefined)return h
+  }
+  if(inBren(x,z)){
+    const h=brenDeck(...metric(brenGrid,x,z))
+    if(h!==undefined)return h
+  }
+  if(inEngineering(x,z)){
+    const h=quadTop(...metric(engineeringGrid,x,z))
+    if(h!==undefined)return h
+  }
   if (x > 179 && x < 227 && z > -346 && z < -309) {
     const [u, v] = toAxis(theatre, x, z)
     if (theatreMargin(u, v) >= 0) return lobbyGrade(u, v)
@@ -204,8 +233,9 @@ export function paved(x: number, z: number) {
     if (u <= -38.8 && u >= -72 && v >= 11.6 && v < 53.1) return 14.65
   }
   if (t === gateway) {
-    if (u > 164.88 && u < 232.84 && v > 17.49 && v < 20.66) return balcony
-    if (u > 164.88 && u < 213.52 && v < -15.61 && v > -19.8) return balcony
+    if (atGallery(u, v)) return balcony
+    const bank=pineLevel(u,v)
+    if(bank!=null)return bank
     for (const e of entries) {
       const a = e.sign * v
       if (Math.abs(u - e.u) < e.width * 0.5 + 0.2 && a >= e.start && a < e.end)
@@ -220,6 +250,11 @@ export function paved(x: number, z: number) {
 // Undercut the terrain grid beneath the risers, so even the sloping
 // diagonal of a terrain triangle cannot break through the tread.
 export function underDeck(x: number, z: number, raw: number) {
+  if(onIseb(x,z))raw=isebGround(x,z,raw)
+  if(atCalit(x,z))raw=courtGround(x,z,raw)
+  if(inHall(x,z))raw=ehGround(x,z,raw)
+  if(inBren(x,z))raw=brenGround(x,z,raw)
+  if(inEngineering(x,z))raw=quadGround(x,z,raw)
   if (x > 178 && x < 228 && z > -371 && z < -309) {
     const [u, v] = toAxis(theatre, x, z)
     if (u > -13.14 && u < 13.552 && v < -0.66 && v > -31.05) raw = Math.min(raw, -2.376)
@@ -253,6 +288,13 @@ export function underDeck(x: number, z: number, raw: number) {
   for (const g of t.segments) {
     if (u < g[0] - 3.8 || u > g[1] + 3.8 || Math.abs(v) > g[5] + 3.8) continue
     const edge = Math.max(0, g[0] - u, u - g[1], Math.abs(v) - g[5])
+    if(t===gateway&&g[0]<175.8&&u<161.35){
+      if(u<149.475||Math.abs(v)>15.668)continue
+      y=Math.min(y,1.733)
+      continue
+    }
+    if(t===gateway&&u>174.3&&u<181.48&&Math.abs(v)>7.11&&Math.abs(v)<18)
+      y=Math.min(y,1.612+Math.max(0,u-180.21)*.421)
     const tread = Math.min(heightOn(g, u - 2.65), heightOn(g, u + 2.65))
     y = Math.min(y, tread - 0.086 + 0.05 * edge)
   }

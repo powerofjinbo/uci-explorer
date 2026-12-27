@@ -5,6 +5,7 @@ import { portraitMaterial, type Portraits } from './portraits'
 import { TAU, clamp } from './campus'
 import { via, onAxis, physical } from './terraces'
 import { footfall, kneePose, pelvisHeight } from './stride'
+import {ringSection} from './innerRing'
 import { canvas } from './paint'
 
 type Student = Point & {
@@ -13,6 +14,7 @@ type Student = Point & {
   pace: number
   start: number
   lane: number
+  ring:boolean
   height: number
   build: number
   bag: T.Color | null
@@ -263,7 +265,7 @@ export class People {
       (q) =>
         q.k === 'ring' || q.k === 'inner' || q.bridge || (q.k === 'walk' && Math.hypot(q.p[0], q.p[1]) < 470)
     )
-    const add = (p: number[], n: number, w: number) => {
+    const add = (p: number[], n: number, w: number,ring=false) => {
       const length = nearestOnLine(0, 0, p).len
       for (let i = 0; i < n; i++) {
         const start = (rng() > 0.5 ? 2 : 0) * length
@@ -278,7 +280,7 @@ export class People {
           path: p,
           length,
           start: pathStart,
-          lane: (rng() - 0.5) * w * 0.59,
+          lane: (rng() - 0.5) * w * 0.59, ring,
           height: 0.906 + rng() * 0.177,
           build: 0.875 + clothes() * 0.267,
           bag: clothes() < 0.83 ? new T.Color(pick(clothes, bags)) : null,
@@ -300,7 +302,7 @@ export class People {
     for (const q of lanes) {
       const l = nearestOnLine(0, 0, q.p).len
       if (l < 13) continue
-      if (q.k === 'inner') add(q.p, 13, q.w)
+      if (q.k === 'inner') add(q.p, 13, q.w,true)
       else if (q.k === 'ring' || q.bridge) add(q.p, Math.max(1, Math.floor(l / (q.bridge ? 38 : 24))), q.w)
       else if (l > 26 && rng() < 0.114) add(q.p, 1, q.w)
     }
@@ -344,6 +346,10 @@ export class People {
       const rightX = -Math.sin(a),
         rightZ = Math.cos(a)
       let offset = s.lane
+      if(s.ring){
+        const {white,outside}=ringSection(along)
+        offset=(outside+white)*.5+s.lane*(white-outside)*.153
+      }
       s.x = point.x + rightX * offset
       s.z = point.z + rightZ * offset
       const d = distance(s, player)

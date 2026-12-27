@@ -11,7 +11,7 @@ import { Cartography, type Overlay } from './cartography'
 import './hud.css'
 import './immersive.css'
 
-const sunny = (m: number) => m > 365 && m < 1200
+
 const vec = new Vector3()
 const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
 type Hint = { act: string; ico: Icon; title: string; k: string }
@@ -155,21 +155,21 @@ export class Hud {
     this.compassCache = deg
   }
   private clock() {
-    const { minutes, weather, live } = this.stage.sky
+    const { minutes, weather, live, orbit, date } = this.stage.sky
     const clock = timeStr(minutes),
-      tag = clock + weather + live
+      tag = clock + weather + live + date
     if (tag === this.skyCache) return
     this.skyCache = tag
     const name =
       weather === 'rain'
         ? 'CloudRain'
-        : !sunny(minutes)
+        : orbit.sun.y<-.009
           ? 'Moon'
           : weather === 'cloudy'
             ? 'CloudSun'
-            : minutes > 1070
+            : orbit.sun.y<.22&&orbit.sun.x<0
               ? 'Sunset'
-              : minutes < 480
+              : orbit.sun.y<.22
                 ? 'Sunrise'
                 : 'Sun'
     el('walk-time').innerHTML = icon(name) + '<span>' + clock + '</span>'

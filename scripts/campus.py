@@ -3,7 +3,6 @@ import json
 from shuttle import shuttle
 import math
 from collections import Counter, defaultdict
-from random import Random
 import numpy as np
 import shapely
 from shapely.geometry import box, LineString, Polygon, Point
@@ -269,7 +268,6 @@ def plant(nodes,buildings,paths,areas,elev,tops):
     # so that a tree with multiple branches gets one crown.
     import rasterio.features
     from affine import Affine
-    rng=Random(1965)
     shape=(DEPTH+1,WIDTH+1)
     tx=Affine(1,0,LEFT-.5,0,1,TOP-.5)
     hard=[p.buffer(1.6) for p,b in buildings]
@@ -283,9 +281,9 @@ def plant(nodes,buildings,paths,areas,elev,tops):
         j,i=round(x)-LEFT,round(z)-TOP
         if not (5<j<WIDTH-5 and 5<i<DEPTH-5) or mask[i,j]:return
         if kind is None:
-            v=rng.random()
-            kind='gum' if height>15 else 'palm' if v<.038 and height>6 else 'bloom' if v<.113 else 'pine' if v>.91 else 'oak'
-        if kind=='palm':height=max(6,height)
+            # A neutral envelope until the inventory and laser fits are
+            # available in forest.py. No random ornamentals or palm rows.
+            kind='gum' if height>14.7 else 'oak'
         result.append([round(x,1),round(z,1),round(height,1),kind])
         r=max(2,min(6,int(height*.32)))
         mask[i-r:i+r+1,j-r:j+r+1]=1
@@ -297,7 +295,7 @@ def plant(nodes,buildings,paths,areas,elev,tops):
         j,i=round(x)-LEFT,round(z)-TOP
         if not (5<j<WIDTH-5 and 5<i<DEPTH-5):continue
         h=float(np.max(heights[i-2:i+3,j-2:j+3]))
-        add(x,z,h if 4<h<25 else rng.uniform(5,11))
+        add(x,z,h if 4<h<28 else 7.5)
     heights[roof==1]=0
     peaks=ndi.gaussian_filter(ndi.maximum_filter(heights,size=2),.85)
     maxima=(peaks==ndi.maximum_filter(peaks,size=7)) & (peaks>4.6) & (peaks<32)
@@ -306,20 +304,6 @@ def plant(nodes,buildings,paths,areas,elev,tops):
         local=peaks[max(0,i-3):i+4,max(0,j-3):j+4]
         if np.std(local)<.46 or np.max(local)-np.median(local)<.42:continue
         add(float(j+LEFT),float(i+TOP),min(26,float(peaks[i,j])*1.04))
-    # Ring Mall trees, flagpole rows and jacarandas near the centre.
-    for p,b in paths:
-        if b['k']=='ring' and b['w']>8:
-            for d in np.arange(5,p.length,14):
-                x,z=p.interpolate(d).coords[0]
-                for side in [-1,1]:
-                    r=1+side*7.1/math.hypot(x,z)
-                    add(x*r,z*r,rng.uniform(6.5,10),rng.choice(['oak','oak','bloom']))
-    for step in np.arange(-37,39,8.7):
-        for side in (-1,1):add(119+.602*step+.799*side*9,-157-.799*step+.602*side*9,8.5,'oak')
-    for _ in range(25000):
-        x,z=rng.uniform(LEFT,LEFT+WIDTH),rng.uniform(TOP,TOP+DEPTH)
-        j,i=round(x)-LEFT,round(z)-TOP
-        if tops[i,j]<-80 and (abs(x)+abs(z))<1530:add(x,z,rng.uniform(5,12))
     return result
 
 
@@ -329,7 +313,8 @@ def main():
     grid=save_ground(g)
     nodes,ways,lines,polys=load()
     buildings=get_buildings(polys,g,s)
-    routes=list(paths(ways,lines))
+    from park import park_paths
+    routes=park_paths(list(paths(ways,lines)))
     regions=list(areas(polys))
     trees=plant(nodes,buildings,routes,regions,g,s)
     # Omitted tiny interior courtyards stay closed for collision and routing.

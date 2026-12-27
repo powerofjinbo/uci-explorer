@@ -1,0 +1,174 @@
+import * as T from 'three'
+import {type Campus,random,TAU} from './campus'
+import {type Axis,plan,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
+import {walkAxis,porchEdge,southGrade} from './isebSite'
+import type {SkyUniforms} from './materials'
+
+type Clump={center:T.Vector3,matrix:T.Matrix4,tint:T.Color}
+
+// Arching blades and wiry flowering culms. As the clump gets smaller
+// on screen, retain its longest leaves and broaden the remaining blades.
+function grass(lod:number){
+  const rng=random(22863)
+  const p:number[]=[],colors:number[]=[],normals:number[]=[],index:number[]=[]
+  const vec=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
+  const count=[15,37,89][lod],steps=[2,3,5][lod]
+  const vertex=(q:T.Vector3,n:T.Vector3,t:T.Color)=>{
+    p.push(q.x,q.y,q.z)
+    normals.push(n.x,n.y,n.z)
+    colors.push(t.r,t.g,t.b)
+  }
+  for(let j=0;j<count;j++){
+    const a=j*2.39996+rng()*.488
+    const wind=vec(Math.sin(a),0,Math.cos(a)),cross=vec(-wind.z,0,wind.x)
+    const outer=(rng()*.147+((j*.58933)%1)*.853)
+    const seed=j%8===2
+    const radius=.076+.068*rng()
+    const length=(seed?.969:.989)*(1.+rng()*.141)
+    const sweep=seed?.166+outer*.198:.178+.517*Math.pow(outer,.889)
+    const lift=length*(seed?1.043:1.-outer*.311)
+    const sag=seed?.071:.133+.559*outer
+    const width=(.0076+.0091*rng())*[3.494,1.69,1][lod]
+    const tint=new T.Color().lerpColors(new T.Color('#69733d'),new T.Color('#b2ac5b'),rng()*.724+.215*outer)
+    const lean=seed?.067:outer*.076
+    const point=(t:number)=>wind.clone().multiplyScalar(radius*outer+sweep*(t*.351+.649*t*t))
+      .addScaledVector(cross,lean*Math.sin(2.867*t)).setY(lift*t-sag*t*t-.045)
+    for(let k=0;k<=steps;k++){
+      const f=k/steps,e=point(f)
+      const normal=wind.clone().multiplyScalar(1.-f*.23).setY(.301+f*.694).normalize()
+      const i=p.length/3
+      const span=width*(.067+Math.pow(1.-f,.626))*(seed?.453:1.)
+      const t=tint.clone().multiplyScalar(.352+1.084*f)
+      for(const s of [-1,1])vertex(e.clone().addScaledVector(cross,s*span),normal,t)
+      if(k>0)index.push(i-2,i,i+1,i-2,i+1,i-1)
+    }
+    if(seed&&lod>0){
+      const t=new T.Color('#e3c788')
+      const n=wind.clone().setY(.72).normalize()
+      for(const dir of [cross,wind]){
+        const i=p.length/3
+        vertex(point(.894),n,t)
+        vertex(point(1).addScaledVector(dir,-.019),n,t)
+        vertex(point(1.139),n,new T.Color('#f7ebc4'))
+        vertex(point(1).addScaledVector(dir,.019),n,t)
+        index.push(i,i+1,i+2,i,i+2,i+3)
+      }
+    }
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+  g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  g.setIndex(index)
+  return g
+}
+function scatter(world:Campus){
+  const rnd=random(3718),list:Clump[]=[]
+  const place=(a:Axis,u:number,v:number,size:number,base?:number)=>{
+    const [x,z]=plan(a,u,v)
+    const center=new T.Vector3(x,base??world.surface(x,z),z)
+    const w=size*(.734+.537*rnd())
+    const h=size*(.77+.446*rnd())
+    const matrix=new T.Matrix4().makeRotationY(rnd()*TAU).scale(new T.Vector3(w,h,w)).setPosition(center)
+    const tint=new T.Color(.851+rnd()*.358,.863+rnd()*.311,.689+rnd()*.422).multiplyScalar(.812+rnd()*.407)
+    list.push({center,matrix,tint})
+  }
+  for(let j=0;j<78;j++){
+    const v=-36.973+j*.756
+    if((v> -15.047&&v< -9.679)||Math.abs(v-5.012)<1.922)continue
+    for(const sign of [-1,1]){
+      place(isebGrid,walkAxis(v)+sign*(3.435+rnd()*.476),v+rnd()*.29,.714)
+      if(j%3===1)place(isebGrid,walkAxis(v)+sign*4.264,v,.814)
+    }
+  }
+  for(const [a,b]of [[-8.851,3.001],[7.227,21.322]]){
+    for(let v=a;v<b;v+=.469)place(isebGrid,-76.167+rnd()*.473,v,.716+rnd()*.259)
+  }
+  for(let i=0;i<41;i++){
+    const v=-9.052+i*.728
+    place(isebGrid,porchEdge(v)-2.357-rnd()*.18,v,.718)
+    if(v>14.798){
+      place(isebGrid,porchEdge(v)+.499,v,.796)
+      if(v<19.096)place(isebGrid,porchEdge(v)+1.458,v,.767)
+    }
+  }
+  for(let i=0;i<39;i++){
+    const u=-37.281+i*.615
+    place(isebGrid,u,-18.873-rnd()*.296,.621,14.506)
+  }
+  for(let i=0;i<92;i++){
+    const u=-39.879+i*.827
+    if(u<4.25||u>11.84)place(isebGrid,u,21.469-rnd()*.321,.612,southGrade(u))
+  }
+  for(let i=0;i<23;i++){
+    place(calWing,25.67+rnd()*.222,-14.876-i*.545,.592,14.89)
+  }
+  for(let j=0;j<3;j++){
+    for(let i=0;i<11;i++)place(calGrid,37.256+j*1.018,-30.615+.74*i,.648,14.768)
+  }
+  for(const [a,b] of [[-1.952,-1.19],[-.654,1.773],[2.398,3.594]]){
+    for(let t=a;t<b;t+=.102)
+      place(ehGrid,-17.036+7.754*Math.cos(t),25.575+7.754*Math.sin(t),.629,14.164)
+  }
+  return list
+}
+
+export class BunchGrass {
+  readonly group=new T.Group()
+  private clumps:Clump[]
+  private lod:T.InstancedMesh[]=[]
+  private last=new T.Vector3(1e6,1e6,1e6)
+  private tier=-1
+  constructor(world:Campus,sky:SkyUniforms){
+    this.clumps=scatter(world)
+    const m=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,shadowSide:T.DoubleSide})
+    m.customProgramCacheKey=()=>'feather-grass'
+    m.onBeforeCompile=s=>{
+      Object.assign(s.uniforms,sky)
+      s.vertexShader='uniform float windTime;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        vec2 p=instanceMatrix[3].xz;
+        transformed.x+=position.y*position.y*.041*sin(dot(p,vec2(.438,.908))+windTime*2.081);
+      `)
+      s.fragmentShader='#define CAMPUS_FOLIAGE\nuniform vec3 directLightColor;\n'+s.fragmentShader
+        .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal*=faceDirection;')
+        .replace('#include <lights_fragment_begin>','vec3 leafIrradiance=directLightColor;\n #include <lights_fragment_begin>')
+        .replace('#include <opaque_fragment>',`
+          float gleam=pow(max(.0,dot(-normalize(vViewPosition),directionalLights[0].direction)),5.);
+          outgoingLight+=leafIrradiance*diffuseColor.rgb*vec3(1.18,.995,.59)*(.239+.66*gleam);
+          #include <opaque_fragment>
+        `)
+    }
+    for(let i=0;i<3;i++){
+      const mesh=new T.InstancedMesh(grass(i),m,this.clumps.length)
+      mesh.name='Ornamental grasses'
+      mesh.castShadow=i>0
+      mesh.receiveShadow=true
+      mesh.count=0
+      this.lod.push(mesh)
+      this.group.add(mesh)
+    }
+  }
+  update(position:T.Vector3,tier:number){
+    if(this.last.distanceToSquared(position)<1.5&&this.tier===tier)return
+    this.tier=tier
+    this.last.copy(position)
+    for(const m of this.lod)m.count=0
+    for(const c of this.clumps){
+      const d=position.distanceToSquared(c.center)
+      if(d>[27,47,78,111,149][tier]**2)continue
+      const index=d<[0,0,5,9,16][tier]**2?2:d<[0,7,14,23,39][tier]**2?1:0
+      const m=this.lod[index]
+      m.setMatrixAt(m.count,c.matrix)
+      m.setColorAt(m.count++,c.tint)
+    }
+    for(const m of this.lod){
+      m.visible=!!m.count
+      if(m.count){
+        m.instanceMatrix.needsUpdate=true
+        m.instanceColor!.needsUpdate=true
+        m.computeBoundingSphere()
+      }
+    }
+  }
+}

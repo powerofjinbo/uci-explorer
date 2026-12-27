@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Campus } from './campus'
-import { GLASS, WINDOWS, CLAD, SLITS, RIBS } from './mesh'
+import { GLASS, WINDOWS, CLAD, SLITS, RIBS, READING_GLASS, COATED_GLASS } from './mesh'
 import { roseU, roseV, plinthFloor } from './roseLayout'
 import { via } from './terraces'
 import type { Sky } from './sky'
@@ -9,30 +9,47 @@ import type { Sky } from './sky'
 // especially during the reflected pass, when the target cannot be sampled.
 export const mirrorUniforms = {
   mirrorView: { value: null as T.Texture | null },
-  mirrorPlane: { value: new T.Vector4(0, 0, 0, 0) },
-  mirrorMatrix: { value: new T.Matrix4() },
+  mirrorPlane: { value: Array.from({length:3},()=>new T.Vector4(0,0,0,0)) },
+  mirrorMatrix: { value: Array.from({length:3},()=>new T.Matrix4()) },
+  mirrorBounds: { value: Array.from({length:3},()=>new T.Vector4(0,0,1,1)) },
   mirrorOpacity: { value: 0 },
 }
 export const mirrorFunctions = `
  uniform sampler2D mirrorView;
- uniform mat4 mirrorMatrix;
- uniform vec4 mirrorPlane;
+ uniform mat4 mirrorMatrix[3];
+ uniform vec4 mirrorPlane[3];
+ uniform vec4 mirrorBounds[3];
  uniform float mirrorOpacity;
  vec3 planarReflection(vec3 p, vec3 normal, vec3 fallback, vec2 ripple, float lod){
-   float facing=dot(normal,mirrorPlane.xyz);
-   float dz=dot(mirrorPlane,vec4(p,1.));
-   float range=mix(8.1,.47,mirrorPlane.y);
-   float weight=smoothstep(.982,.9999,facing)*(1.-smoothstep(.23,range,abs(dz)))*mirrorOpacity;
+   if(mirrorOpacity<.001)return fallback;
+   float weight=.0;
+   vec2 hit=vec2(0.);
+   float bias=0.;
+   for(int i=0;i<3;i++){
+     vec4 plane=mirrorPlane[i];
+     float facing=dot(normal,plane.xyz);
+     if(facing<.982)continue;
+     float dz=dot(plane,vec4(p,1.));
+     float range=mix(8.1,.47,plane.y);
+     float k=smoothstep(.982,.9999,facing)*(1.-smoothstep(.23,range,abs(dz)));
+     if(k<=weight)continue;
+     float shift=mix(1.86,1.,plane.y);
+     vec4 proj=mirrorMatrix[i]*vec4(p-shift*dz*plane.xyz,1.);
+     if(proj.w<=.0)continue;
+     vec2 st=(.5/proj.w)*proj.xy + ripple;
+     k*=1.-smoothstep(.451,.496,max(abs(st.x),abs(st.y)));
+     vec2 border=min(.5+st-mirrorBounds[i].xy,mirrorBounds[i].zw-.5-st);
+     k*=smoothstep(.003,.022,min(border.x,border.y));
+     if(k<=weight)continue;
+     // One full-resolution frame and two smaller frames occupy a single
+     // 3:2 sheet. Each is cleared and cropped to the relevant panes.
+     vec2 uv=st+.5;
+     hit=i==0?uv*vec2(1.,2./3.):vec2((float(i-1)+uv.x)*.5,(2.+uv.y)/3.);
+     bias=min(1.3,.168*abs(dz));
+     weight=k;
+   }
    if(weight<.002)return fallback;
-   // Parallel glazing and deep doorways share the same reflected direction.
-   // A parallel shift in the surface moves the virtual eye by twice as much.
-   float shift=mix(1.86,1.,mirrorPlane.y);
-   vec4 proj=mirrorMatrix*vec4(p-shift*dz*mirrorPlane.xyz,1.);
-   if(proj.w<=.0)return fallback;
-   vec2 st=(.5/proj.w)*proj.xy + ripple;
-   weight*=1.-smoothstep(.451,.496,max(abs(st.x),abs(st.y)));
-   vec3 sampleRGB=textureLod(mirrorView,.5+st,lod+min(1.3,.168*abs(dz))).rgb;
-   return mix(fallback,sampleRGB,weight);
+   return mix(fallback,textureLod(mirrorView,hit,clamp(lod+bias,.0,2.5)).rgb,weight*mirrorOpacity);
  }
 `
 
@@ -52,6 +69,61 @@ type Cell = { center: T.Vector3; radius: number; walls: Wall[] }
 const width = 17,
   height = 11
 const EPS = 1e-4
+
+// Conservative bounds in the original camera texture. Clip before the
+// perspective divide because long ribbons of glass can straddle the camera.
+// Omit the near/far planes here. The oblique near plane clips the pane itself.
+function clipQuad(vertices: T.Vector4[]) {
+  for (const signedDistance of sides) {
+    let prev = vertices[vertices.length - 1]
+    let a = signedDistance(prev)
+    const clipped: T.Vector4[] = []
+    for (const next of vertices) {
+      const b = signedDistance(next)
+      if (a < 0 !== b < 0) clipped.push(new T.Vector4().lerpVectors(prev, next, a / (a - b)))
+      if (b >= 0) clipped.push(next)
+      prev = next
+      a = b
+    }
+    if (!clipped.length) return []
+    vertices = clipped
+  }
+  return vertices
+}
+const sides = [
+  (v: T.Vector4) => v.w - 0.04,
+  (v: T.Vector4) => v.x + v.w,
+  (v: T.Vector4) => v.w - v.x,
+  (v: T.Vector4) => v.y + v.w,
+  (v: T.Vector4) => v.w - v.y,
+]
+
+export function cropMirror(camera: T.PerspectiveCamera, rect: T.Vector4, width: number, height: number) {
+  const { x, y, z: w, w: h } = rect
+  if (w === width && h === height) return
+  // Map the same texel centres to a narrow frustum. With only a scissor
+  // rectangle, off-screen objects would still be submitted to the GPU.
+  const crop = new T.Matrix4().set(
+    width / w,
+    0,
+    0,
+    (width - 2 * x - w) / w,
+    0,
+    height / h,
+    0,
+    (height - 2 * y - h) / h,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1
+  )
+  camera.projectionMatrix.premultiply(crop)
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+}
 
 // Vertical building faces are registered once from the actual indexed geometry.
 // The cells include opaque walls as well as glazing so that an occluded core
@@ -101,7 +173,15 @@ export class FacadePlanes {
         if (h < 0.58 || w < 0.417 || h * w < 0.61) continue
         const m = material[a]
         const glass =
-          m === GLASS ? 1 : m === CLAD ? 0.61 : m === WINDOWS || m === RIBS ? 0.47 : m === SLITS ? 0.17 : 0
+          m === GLASS || m === READING_GLASS || m === COATED_GLASS
+            ? 1
+            : m === CLAD
+              ? 0.61
+              : m === WINDOWS || m === RIBS
+                ? 0.47
+                : m === SLITS
+                  ? 0.17
+                  : 0
         walls.push({
           nx,
           nz,
@@ -118,7 +198,66 @@ export class FacadePlanes {
         this.cells.push({ center: g.boundingSphere!.center.clone(), radius: g.boundingSphere!.radius, walls })
     }
   }
+  // Glazing on either side of a facade uses the displacement and the
+  // angular tolerance in planarReflection. Include every compatible pane,
+  // even if it lies between the samples used to choose the mirror.
+  aperture(eye: T.Vector3, n: T.Vector3, d: number, clip: T.Matrix4, width: number, height: number) {
+    const full = new T.Vector4(0, 0, width, height)
+    if (n.y > 0.5) return full
+    let x0 = 1,
+      y0 = 1,
+      x1 = 0,
+      y1 = 0
+    for (const cell of this.cells) {
+      if (Math.abs(n.dot(cell.center) - d) > cell.radius + 8.11) continue
+      for (const w of cell.walls) {
+        if (!w.glass || w.nx * n.x + w.nz * n.z <= 0.982 || w.nx * eye.x + w.nz * eye.z < w.d) continue
+        const { nx, nz, minU, maxU, minY, maxY } = w
+        const offset = (u: number) => n.x * (nx * w.d + nz * u) + n.z * (nz * w.d - nx * u) - d
+        const left = offset(minU),
+          right = offset(maxU)
+        if ((left > 8.11 && right > 8.11) || (left < -8.11 && right < -8.11)) continue
+        const vertex = (u: number, y: number, shift: number) =>
+          new T.Vector4(
+            nx * w.d + nz * u - 1.86 * shift * n.x,
+            y,
+            nz * w.d - nx * u - 1.86 * shift * n.z,
+            1
+          ).applyMatrix4(clip)
+        const points = clipQuad([
+          vertex(minU, minY, left),
+          vertex(maxU, minY, right),
+          vertex(maxU, maxY, right),
+          vertex(minU, maxY, left),
+        ])
+        for (const v of points) {
+          const x = 0.5 + (0.5 * v.x) / v.w,
+            y = 0.5 + (0.5 * v.y) / v.w
+          x0 = Math.min(x0, x)
+          y0 = Math.min(y0, y)
+          x1 = Math.max(x1, x)
+          y1 = Math.max(y1, y)
+        }
+        if (x0 <= 0 && y0 <= 0 && x1 >= 1 && y1 >= 1) return full
+      }
+    }
+    if (x0 >= x1 || y0 >= y1) return full
+    // Leave room for perturbation, filtering and mipmap generation.
+    const pad = 13 + 0.014 * Math.max(width, height)
+    const x = Math.max(0, 8 * Math.floor((x0 * width - pad) / 8))
+    const y = Math.max(0, 8 * Math.floor((y0 * height - pad) / 8))
+    return new T.Vector4(
+      x,
+      y,
+      Math.min(width, 8 * Math.ceil((x1 * width + pad) / 8)) - x,
+      Math.min(height, 8 * Math.ceil((y1 * height + pad) / 8)) - y
+    )
+  }
   choose(camera: T.PerspectiveCamera, reach: number) {
+    return this.rank(camera,reach)[0]
+  }
+  rank(camera:T.PerspectiveCamera,reach:number){
+
     const eye = camera.position
     const half = Math.tan((camera.fov * Math.PI) / 360) / camera.zoom
     this.x.set(half * camera.aspect, 0, 0).applyQuaternion(camera.quaternion)
@@ -178,13 +317,17 @@ export class FacadePlanes {
       if (match) match.score += weight
       else candidates.push({ p: w, score: weight })
     }
-    let best = width * height * 0.0171
-    let selected: Wall | undefined
-    for (const { p, score } of candidates)
-      if (score > best) {
-        best = score
-        selected = p
-      }
+    // Group ribbons on the same façade and give the opposite wings of a
+    // court a separate reflection. A narrow reveal can use its parent's
+    // projection. It should not take the place of the next visible wall.
+    candidates.sort((a,b)=>b.score-a.score)
+    const selected:Wall[]=[]
+    for(const {p,score} of candidates){
+      if(score<width*height*(selected.length?.0097:.0171))break
+      if(selected.some(w=>Math.abs(w.d-p.d)<3.41&&w.nx*p.nx+w.nz*p.nz>.99996))continue
+      selected.push(p)
+      if(selected.length===3)break
+    }
     return selected
   }
 }
@@ -233,7 +376,7 @@ export class MirrorView {
   private lastEye = new T.Vector3(1e7, 1e7, 1e7)
   private lastAngle = new T.Quaternion()
   private lastTime = -1e7
-  private lastMinute = -1e7
+  private lastInstant = -1e7
   private lastWeather = ''
   private lastFov = 0
   private lastEdge = 0
@@ -251,7 +394,8 @@ export class MirrorView {
     world: Campus,
     edge: number,
     software: boolean,
-    force: boolean
+    force: boolean,
+    prepare?:(eye:T.PerspectiveCamera)=>void
   ) {
     // Use the full lens for each of the overlapping UHD output tiles.
     if (cam.view?.enabled && (cam.view.offsetX > 0 || cam.view.offsetY > 0)) return
@@ -261,7 +405,7 @@ export class MirrorView {
     if (
       !force &&
       this.lastWeather === sky.weather &&
-      Math.abs(this.lastMinute - sky.minutes) < 1.9 &&
+      Math.abs(this.lastInstant - sky.utc) < 112000 &&
       this.lastEdge === edge &&
       this.lastAspect === cam.aspect &&
       this.lastFov === cam.fov &&
@@ -277,31 +421,27 @@ export class MirrorView {
     this.lastZoom = cam.zoom
     this.lastFov = cam.fov
     this.lastWeather = sky.weather
-    this.lastMinute = sky.minutes
+    this.lastInstant = sky.utc
     this.lastTime = now
     this.lastEdge = edge
     const state = mirrorUniforms
     state.mirrorOpacity.value = 0
-    const w = this.catalog.choose(cam, edge > 900 ? 51 : 33)
+    const walls = this.catalog.rank(cam, edge > 900 ? 69 : 53)
+    const w=walls[0]
     const wet = sky.weather === 'rain'
     const facing = cam.getWorldDirection(new T.Vector3())
     const nearFloor = world.deck(cam.position.x, cam.position.z)
     const floorDist = cam.position.y - nearFloor
-    let d: number
+    let horizontal:number|undefined
     // The small dark pedestal can fill the frame at eye height. It also
     // needs a reflection in dry weather, distinct from the lower pavement.
     const target = polishedBase.clone().sub(cam.position)
     if (target.lengthSq() < 9.1 ** 2 && target.y < -0.049 && target.normalize().dot(facing) > 0.61) {
-      this.normal.set(0, 1, 0)
-      d = polishedBase.y
+      horizontal=polishedBase.y
     } else if (wet && (!w || facing.y < 0.161) && facing.y < 0.396 && floorDist > 0.221 && floorDist < 9.85) {
-      this.normal.set(0, 1, 0)
-      d = nearFloor
-    } else if (w) {
-      this.normal.set(w.nx, 0, w.nz).normalize()
-      d = w.d
-    } else return
-    if (!reflectedCamera(cam, this.normal, d, this.reflected)) return
+      horizontal=nearFloor
+    }
+    if(horizontal===undefined&&!w)return
     if (!this.target) {
       const hdr = r.extensions.has('EXT_color_buffer_float') && r.extensions.has('OES_texture_float_linear')
       this.target = new T.WebGLRenderTarget(1, 1, {
@@ -312,21 +452,43 @@ export class MirrorView {
       })
     }
     const size = edge / Math.max(cam.aspect, 1)
-    this.target.setSize(Math.round(size * cam.aspect), Math.round(size))
-    const old = r.getRenderTarget()
-    state.mirrorView.value = null
-    try {
-      r.setRenderTarget(this.target)
-      r.render(scene, this.reflected)
-    } finally {
+    const width=2*Math.round(size*cam.aspect/2),height=2*Math.round(size/2)
+    this.target.setSize(width,height*1.5)
+    this.target.scissorTest=true
+    state.mirrorView.value=null
+    const old=r.getRenderTarget()
+    try{
+      for(let i=0;i<3;i++){
+        const plane=state.mirrorPlane.value[i]
+        plane.set(0,0,0,0)
+        let d:number
+        if(i===0&&horizontal!==undefined){
+          d=horizontal
+          this.normal.set(0,1,0)
+        }else{
+          const wall=walls[horizontal===undefined?i:i-1]
+          if(!wall)continue
+          this.normal.set(wall.nx,0,wall.nz).normalize()
+          d=wall.d
+        }
+        if(!reflectedCamera(cam,this.normal,d,this.reflected))continue
+        const matrix=state.mirrorMatrix.value[i]
+        matrix.multiplyMatrices(this.reflected.projectionMatrix,this.reflected.matrixWorldInverse)
+        const x0=i===2?width/2:0, y0=i?height:0, w=i?width/2:width, h=i?height/2:height
+        const rect=this.catalog.aperture(cam.position,this.normal,d,matrix,w,h)
+        state.mirrorBounds.value[i].set(rect.x/w,rect.y/h,(rect.x+rect.z)/w,(rect.y+rect.w)/h)
+        cropMirror(this.reflected,rect,w,h)
+        this.target.viewport.set(rect.x+x0,rect.y+y0,rect.z,rect.w)
+        this.target.scissor.set(x0,y0,w,h)
+        r.setRenderTarget(this.target)
+        prepare?.(this.reflected)
+        r.render(scene,this.reflected)
+        plane.set(this.normal.x,this.normal.y,this.normal.z,-d)
+      }
+    }finally{
       r.setRenderTarget(old)
     }
-    state.mirrorView.value = this.target.texture
-    state.mirrorMatrix.value.multiplyMatrices(
-      this.reflected.projectionMatrix,
-      this.reflected.matrixWorldInverse
-    )
-    state.mirrorPlane.value.set(this.normal.x, this.normal.y, this.normal.z, -d)
-    state.mirrorOpacity.value = 1
+    state.mirrorView.value=this.target.texture
+    state.mirrorOpacity.value=1
   }
 }

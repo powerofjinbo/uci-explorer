@@ -2,10 +2,14 @@
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import argparse
+import os
 import subprocess
 import time
 
-CACHE = Path('.cache')
+# Route large downloads and derived grids to a high-capacity volume.
+# All consumers share this root, including foliage.mjs and views.mjs.
+CACHE = Path(os.environ.get('UCI_DATA_CACHE') or '.cache').expanduser()
+CACHE.mkdir(parents=True, exist_ok=True)
 RAW = CACHE / 'raw'
 OSM_BOUNDS = [
     (-117.856,33.633,-117.842,33.646), (-117.842,33.633,-117.828,33.646),

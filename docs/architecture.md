@@ -1,0 +1,66 @@
+# 建筑校核记录
+
+几何坐标以米为单位，x 向东，z 向南，y 为相对项目高程基准的高度。楼号与 [UC Irvine 校园图](https://map.uci.edu/) 对照。各楼的局部坐标系、首层实体边界和标记位置集中在 [surveySites.ts](../src/world/surveySites.ts)。项目保留了原始地图轮廓，以便改进后的网格仍能和同一批测量点比较。
+
+## 工程与计算机科学区
+
+| 位置 | 实时三维画面 |
+| --- | --- |
+| ISEB，向东看庭院，`#view/iseb` | ![ISEB 的架空层和连桥](iseb.jpg) |
+| ISEB 西南角，`#view/samueli` | ![错层踏步、折墙和遮阳板](samueli.jpg) |
+| Calit2，`#view/calit2` | ![Calit2 入口和拱架](calit2.jpg) |
+| 工程学院，`#view/engineering-hall` | ![工程学院东侧入口](engineering-hall.jpg) |
+| 工程塔，`#view/engineering` | ![工程塔的十字形悬挑与交叉支撑](engineering.jpg) |
+| ICS，`#view/ics` | ![计算机科学楼入口和穿廊](ics.jpg) |
+| Donald Bren Hall，`#view/bren` | ![布伦楼屋顶的遮阳结构](bren.jpg) |
+| Aldrich Park，`#view/grove` | ![林下光照和树冠](grove.jpg) |
+
+### 同机位对照
+
+两张画面采用相同的视点、方向、日期、时间和视场角。右图的屋顶、楼梯、遮阳板和广场家具均来自场景几何。
+
+| 工程广场重建前 | 工程广场重建后 |
+| --- | --- |
+| ![原来的工程塔](engineering-prior.jpg) | ![校核后的工程塔](engineering-aerial.jpg) |
+
+### 来源与建模选择
+
+- **302、303、305**。从高处回波拟合工程塔的十字平面、四翼和高低屋盖。把 ICS 的环形楼板与首层穿廊分开。广场南梯分为两段，北侧台阶通往低处的公园。窗台、支架和拱廊参照 [Engineering Tower 西侧](https://commons.wikimedia.org/wiki/File:Engineering_Tower_2025.jpg)、[塔楼入口](https://commons.wikimedia.org/wiki/File:UCI-Engineering_Tower_Entrance.jpg)、[ICS](https://classrooms.uci.edu/classrooms/ics/) 与 [ELH](https://classrooms.uci.edu/classrooms/elh/) 的照片。
+- **308**。Engineering Hall 各段屋盖独立定高。玻璃楼梯间加入斜向梯段和中间平台，两层通高的穿廊连接弧形台阶与张拉遮阳篷。参照 [UCI 教室资料](https://classrooms.uci.edu/classrooms/eh/) 与 [Orange Coast 的楼梯间特写](https://orangecoast.com/news/in-plain-sight-the-glass-encased-stairwell-of-uc-irvines-engineering-hall)。
+- **314**。Donald Bren Hall 采用 L 形平面、内收的首层和屋顶设备屏。露台、支架和玻璃楼梯参考 [UCI 的楼体照片](https://classrooms.uci.edu/classrooms/dbh/)、[正立面](https://commons.wikimedia.org/wiki/File:UCI_Donald_Bren_Hall.jpg) 与 [项目图集](https://schooldesigns.com/Projects/university-of-california-irvine-donald-bren-hall/)。
+- **325**。Calit2 分别拟合实验室和转向的北翼。屋顶横截面采用二次曲线，局部坐标为 `y = 39.235 + 0.31486v − 0.019594v²`。玻璃中庭、拱架和遮阳构件参照 [Johnson Fain 项目页](https://www.johnsonfain.com/projects/architecture/education/cal-it2-university-of-california-irvine/) 与 [实景照片](https://commons.wikimedia.org/wiki/File:Calit2,_UCI.jpg)。
+- **419**。ISEB 两翼之间有上下错开的连桥和露台。西立面四个单元的间距约 4.95 米，折角约 15°。室外楼梯沿玻璃栏板上升。参照 [LMN 的建筑摄影和平面](https://lmnarchitects.com/project/interdisciplinary-science-engineering-building-university-of-california-irvine) 以及 [Vertex 的项目资料](https://vertexeng.com/projects/uc-irvine-interdisciplinary-science-and-engineering-building-iseb/)。
+- **树木和场地**。结合 [WCA 的树木清单](https://services2.arcgis.com/zzN1kKcv4jyJtkCg/arcgis/rest/services/WCA_UCIrvine_TreeInv_072623/FeatureServer/0)、近红外航片和点云估计树形、冠幅和位置。场地铺装、树池、檐下边界与 [Irvine 市航片](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer) 比对。高楼在斜视航片中会产生偏移，屋顶定位优先采用三维回波。
+
+### 高处回波拟合
+
+校核使用 [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) 的 CA_CaliforniaGaps_B23 点云。以原始平面向外扩展 6 米，选取相对楼基高度达到原始估计楼高 65% 的首回波。在水平半径 0.82 米、竖向半径 0.26 米的椭球邻域内，含自身至少有 5 个点才保留。随后从每个平面坐标向下投射一条射线，在建筑和广场三角网格中寻找第一处交点。无交点时以楼基高度代替。
+
+| 楼号及名称 | 样本数 | 高度绝对误差中位数，米 | 高度差不超过 1 米 | 模型覆盖率 |
+| --- | ---: | ---: | ---: | ---: |
+| 302 ICS | 11,787 | 0.350 → 0.051 | 87.82% → 97.17% | 96.23% → 98.92% |
+| 303 Engineering Tower | 10,611 | 4.030 → 0.036 | 25.85% → 82.79% | 80.81% → 99.21% |
+| 305 Engineering Lecture Hall | 5,172 | 0.120 → 0.109 | 87.92% → 92.36% | 88.17% → 92.34% |
+| 308 Engineering Hall | 18,980 | 0.380 → 0.049 | 70.67% → 92.70% | 96.58% → 98.45% |
+| 314 Donald Bren Hall | 22,494 | 3.660 → 0.048 | 7.63% → 90.26% | 93.26% → 95.84% |
+| 325 Calit2 | 22,273 | 5.050 → 0.041 | 22.70% → 94.25% | 95.54% → 99.39% |
+| 419 ISEB | 24,617 | 0.383 → 0.028 | 60.16% → 94.40% | 92.86% → 99.70% |
+
+表中左侧为重建前模型，右侧为该组建筑第一次精细重建后的结果。七栋合计 115,934 个点，按点数加权的 1 米内比例约为 45.4% → 92.4%。覆盖率表示在这些样本的平面位置上，网格交点也达到了对应的高度门槛。
+
+本项检验复用了建模数据，反映屋面和其他高处结构的拟合程度，无法推断整栋建筑的定位误差或校园还原百分比。邻楼、女儿墙、树冠和细窄设备会影响统计。建筑外观、材料、室内布置与花木有部分艺术推断。照片仅用于核对外形，三维场景没有把照片铺到立面上。
+
+### 光线
+
+静态网格按面生成采样坐标。天空可见度使用 4096 × 4096 图集，间接光使用四块 2048 × 2048 图集，分别存储三个颜色通道和天空投影。射线命中近处墙面、铺装或屋顶后，估计其漫反射贡献。实时日光使用两级阴影图，根据遮挡距离调整半影宽度。架空层灯具按局部坐标照亮台阶与桌面，玻璃反射最多使用三组平面投影。树冠透光和空气散射受太阳方向与遮挡控制。间接光与室内灯具均为近似计算。
+
+### 在本地复核
+
+按照[数据说明](data.md)安装 Python 依赖并准备原始点云。以下操作只写入本地缓存和校核报告。
+
+```bash
+export BAKE_DIR="$(mktemp -d)"
+EXPORT_SCENE=1 node scripts/skylight.mjs
+python scripts/check_roofs.py "$BAKE_DIR" 302 303 305 308 314 325 419 --save "$BAKE_DIR/engineering.json"
+node --test tests/survey.test.mjs tests/lighting.test.mjs
+```

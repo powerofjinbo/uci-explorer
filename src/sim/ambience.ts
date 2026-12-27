@@ -64,7 +64,7 @@ export class Ambience {
     if (!this.enabled || !this.ctx || !this.mixer || this.inputs.length !== 2) return
     const { sky, motion: m, interior } = stage
     const rain = sky.weather === 'rain'
-    const day = sky.minutes > 360 && sky.minutes < 1210
+    const day = sky.orbit.sun.y>-.063
     const height = m.flying ? clamp(Math.round(m.altitude / 4) / 47) : 0
     const key = [rain, day, height, !!interior, level].join()
     if (this.last === key) return

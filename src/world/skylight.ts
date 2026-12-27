@@ -22,29 +22,54 @@ export async function daylightData() {
 export function applyDaylight(buffer: ArrayBuffer | undefined, objects: T.Group[]) {
   if (!buffer) return 0
   const row = new Uint32Array(buffer, 0, 4)
-  if (row[0] !== 0x34494355 || row[1] !== 4096) throw new Error('Unknown daylight atlas')
+  const indirect = row[0] === 0x35494355
+  if ((!indirect && row[0] !== 0x34494355) || row[1] !== 4096 || row[2] !== 4096)
+    throw new Error('Unknown daylight atlas')
   const [, w, h, count] = row
-  const pixels = new Uint8Array(buffer, 16, w * h)
-  const slots = new Map<number, T.Uint16BufferAttribute>()
+  const sky = new Uint8Array(buffer, 16, w * h)
+  let pixels = sky
+  const slots = new Map<number, { sky: T.BufferAttribute, bounce?: T.BufferAttribute }>()
   let start = 16 + w * h
+  if (indirect) {
+    // R holds the fine visibility charts. Four quadrants of G store
+    // the slower-varying diffuse transfer, sharing one texture unit.
+    const next = new Uint8Array(buffer, start, w * h)
+    pixels = new Uint8Array(2 * w * h)
+    for (let i = 0; i < sky.length; i++) {
+      pixels[i * 2] = sky[i]
+      pixels[i * 2 + 1] = next[i]
+    }
+    start += w * h
+  }
   for (let i = 0; i < count; i++) {
     const [stamp, size] = new Uint32Array(buffer, start, 2)
     start += 8
-    slots.set(stamp, new T.Uint16BufferAttribute(new Uint16Array(buffer, start, 2 * size), 2))
-    start += size * 4
+    const entry = () => {
+      const attribute = new T.BufferAttribute(new Uint16Array(buffer, start, 2 * size), 2)
+      start += size * 4
+      return attribute
+    }
+    slots.set(stamp, { sky: entry(), bounce: indirect ? entry() : undefined })
   }
-  const map = new T.DataTexture(pixels, w, h, T.RedFormat)
+  if (start !== buffer.byteLength) throw new Error('Incomplete daylight atlas')
+  const map = new T.DataTexture(pixels, w, h, indirect ? T.RGFormat : T.RedFormat)
   map.minFilter = map.magFilter = T.LinearFilter
   map.needsUpdate = true
   ambientMap.value = map
   const matched = new Set<number>()
+  // District chunks share the same position buffers and differ only in
+  // their indices. Hash each unique stream once.
+  const seen=new Map<unknown, number>()
   for (const obj of objects)
     for (const m of obj.children) {
       if (!(m instanceof T.Mesh) || !['Buildings', 'Plaza'].includes(m.name)) continue
-      const key = meshStamp(m.geometry),
-        coord = slots.get(key)
-      if (!coord || coord.count !== m.geometry.attributes.position.count) continue
-      m.geometry.setAttribute('dayTexel', coord)
+      const pos=m.geometry.attributes.position
+      let key=seen.get(pos)
+      if (key==null){key=meshStamp(m.geometry);seen.set(pos,key)}
+      const coord=slots.get(key)
+      if (!coord || coord.sky.count !== m.geometry.attributes.position.count) continue
+      m.geometry.setAttribute('dayTexel', coord.sky)
+      if (coord.bounce) m.geometry.setAttribute('bounceTexel', coord.bounce)
       matched.add(key)
     }
   return matched.size

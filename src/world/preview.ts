@@ -1,6 +1,10 @@
+import { soilCode } from './soil'
+import { ambientMap } from './skylight'
+import { fieldFunctions, siteField } from './siteField'
 import * as T from 'three'
 import type { SkyUniforms } from './materials'
 import { atlas, groundMaps } from './textures'
+import { contoursGLSL,type contourField } from './terrainGrid'
 import { type PathCover, pathCode } from './paths'
 import { contactUniforms, contactFunctions } from './contact'
 
@@ -26,41 +30,53 @@ export class TravelLight {
   }
 }
 const shadowCode = `
-  uniform highp sampler2DShadow lastSun;
+  uniform highp sampler2D lastSun;
   uniform mat4 lastProjection;
   uniform float sunWeight;
-  float sunAt(vec3 p){
-    vec3 q=(lastProjection*vec4(p,1.)).xyz;
+  float sunAt(vec3 point){
+    vec3 q=(lastProjection*vec4(point,1.)).xyz;
     float edgeDistance=max(abs(q.x-.5),abs(q.y-.5));
     float strength=sunWeight*(1.-smoothstep(.36,.498,edgeDistance));
-    return mix(1.,texture(lastSun,q-vec3(0.,0.,.000063)),strength);
+    if(strength<=.0001)return 1.;
+    vec2 wh=vec2(textureSize(lastSun,0));
+    vec2 ij=q.xy*wh-.5;
+    vec2 p=(floor(ij)+.5)/wh,f=fract(ij);
+    vec4 z=vec4(texture(lastSun,p).x,texture(lastSun,p+vec2(1./wh.x,0.)).x,
+       texture(lastSun,p+vec2(0.,1./wh.y)).x,texture(lastSun,p+1./wh).x);
+    vec4 lit=step(vec4(q.z-.000063),z);
+    return mix(1.,mix(mix(lit.x,lit.y,f.x),mix(lit.z,lit.w,f.x),f.y),strength);
   }
 `
 
 // Keep the signed distance path boundaries, slab seams and the photographed
 // grain even while steering. Bump mapping and reflection rays return on rest.
-export function travelGround(sky: SkyUniforms, paths: PathCover, light: TravelLight) {
+export function travelGround(sky: SkyUniforms, paths: PathCover, light: TravelLight,field:ReturnType<typeof contourField>,grain:T.Texture) {
   return new T.ShaderMaterial({
     uniforms: {
       ...sky,
+      ...field,
       ...groundMaps,
       ...paths.uniforms,
       ...light.uniforms,
       ...contactUniforms,
+      ambientMap,
+      siteMap: siteField,
+      noiseMap: { value: grain },
       base: { value: atlas.basepaths },
       core: { value: atlas.subsoil },
     },
-    vertexShader: `
+    vertexShader: contoursGLSL+`
       varying vec2 st;
       varying vec3 geoPos;
       varying float sun;
-      uniform vec3 sunDir;
-      uniform float cloud;
+      uniform vec3 lightDir;
       void main(){
-        st=uv;
-        geoPos=position;
-        sun=max(0.,dot(normal,sunDir))*(1.-cloud*.882);
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        st=landUV(position.xz);
+        ivec2 k=gridCell(position.xz);
+        vec3 p=vec3(position.x,landY(k),position.z);
+        geoPos=p+modelMatrix[3].xyz;
+        sun=max(0.,dot(landNormal(k),lightDir));
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }
     `,
     fragmentShader: `
@@ -70,42 +86,22 @@ export function travelGround(sky: SkyUniforms, paths: PathCover, light: TravelLi
       varying vec2 st;
       varying vec3 geoPos;
       varying float sun;
-      uniform sampler2D base,core,survey,turfMap,roadMap,pavingMap;
-      uniform vec3 fogTint;
-      uniform float daylight,cloud;
+      uniform sampler2D base;
+      uniform vec3 fogTint,skyFill,directLightColor;
+      uniform float daylight,cloud,night,airDensity;
+      ${fieldFunctions}
+      ${soilCode}
       void main(){
         vec2 p=geoPos.xz;
-        vec3 c=texture2D(base,st).rgb;
-        vec3 a=texture2D(survey,st).rgb;
-        float d=length(cameraPosition-geoPos);
-        float haze=clamp(d*.000573,.0,.87);
-        float allGrass=greenSurface(c);
-        float k=1.-smoothstep(68.,102.,d);
-        c*=mix(vec3(1.),vec3(.643,.667,.795),allGrass);
-        float lum=dot(a,vec3(.23,.58,.19));
-        c=mix(c,a*a*1.18,(.108+.33*allGrass)*smoothstep(40.,236.,d));
-        vec2 pixel=abs(fwidth(p));
-        if(k>.0){
-          float green,road,walk,margin;
-          vec3 local=pathsAt(p,texture2D(core,st).rgb,green,road,walk,margin);
-          local*=1.-vec3(.354,.307,.206)*green-.138*road;
-          vec2 stone=mat2(.7986,-.6018,.6018,.7986)*p;
-          vec2 line=abs(fract(stone/1.84-.5)-.5);
-          vec2 joint=1.-smoothstep(vec2(.0011),vec2(.0027)+pixel*.345,line);
-          float jointFade=1.-smoothstep(.041,.226,max(pixel.x,pixel.y));
-          local*=1.-.425*walk*(1.-margin)*max(joint.x,joint.y)*jointFade;
-          float grass=dot(texture2D(turfMap,p*.572).rgb,vec3(.92,1.84,.51));
-          float gravel=dot(texture2D(roadMap,p*.501).rgb,vec3(1.33,1.88,.91));
-          float paving=dot(texture2D(pavingMap,stone*.385).rgb,vec3(.71,1.45,.46));
-          float grain=green*grass+road*gravel+walk*paving;
-          local*=contactAt(p)*(1.+(grain-1.)*(.86+green*.54));
-          c=mix(c,local,k);
-        }
-        c*=clamp(.951+(.25+(1.-k)*.78)*(lum-.44),.55,1.28);
+        float dist=length(cameraPosition-geoPos);
+        Soil soil=soilAt(p,st,texture2D(base,st).rgb,dist);
         float direct=sun*sunAt(geoPos+vec3(0.,.049,0.));
-        vec3 light=mix(vec3(.048,.069,.114),vec3(.291,.372,.458)+cloud*.148+
-            direct*vec3(.759,.675,.574),daylight);
-        gl_FragColor=vec4(mix(max(c*light,vec3(.001)),fogTint,haze*haze),1.);
+        vec3 light=skyFill*groundShade(p)+direct*directLightColor;
+        vec3 color=soil.color*light+lampLight(geoPos,soil.color);
+        float skyAmount=1.-clamp((cameraPosition.y-geoPos.y)/max(.01,dist),.0,1.);
+        color+=fogTint*(.123+.58*pow(skyAmount,4.))*soil.wet;
+        float haze=1.-exp(-dist*dist*airDensity*airDensity);
+        gl_FragColor=vec4(mix(max(color,vec3(.001)),fogTint,haze),1.);
         #include <colorspace_fragment>
       }
     `,
@@ -128,7 +124,8 @@ export function travelMaterial(sky: SkyUniforms, light: TravelLight) {
     vertexColors: true,
     vertexShader: `
       attribute float finish;
-      uniform vec3 sunDir,topColor,fogTint;
+      uniform vec3 lightDir,topColor,fogTint,skyFill,earthFill,directLightColor;
+      uniform float airDensity;
       uniform float daylight,night,cloud;
       varying vec3 albedo,tint,geoPos,nrm,direct;
       varying vec2 repeats;
@@ -142,20 +139,20 @@ export function travelMaterial(sky: SkyUniforms, light: TravelLight) {
           n=mat3(instanceMatrix)*normal;
         #endif
         vec3 eye=p.xyz-cameraPosition;
-        float sun=max(0.,dot(n,sunDir))*(1.-cloud*.81);
-        vec3 fill=mix(vec3(.343,.318,.294),vec3(.362,.41,.511),n.y*.5+.5);
-        vec3 light=mix(vec3(.044,.063,.117),fill+sun*vec3(.745,.668,.56),daylight);
+        n=normalize(n);
+        float sun=max(0.,dot(n,lightDir));
+        vec3 fill=mix(earthFill,skyFill,n.y*.5+.5);
         geoPos=p.xyz;
         nrm=n;
-        direct=sun*vec3(.745,.668,.56)*daylight*color;
-        albedo=light*color;
+        direct=sun*directLightColor*color;
+        albedo=fill*color+direct;
         if(finish==8.)albedo+=night*vec3(1.,.637,.29);
         float angle=reflect(normalize(eye),n).y;
         tint=mix(vec3(.019,.062,.082),.44*mix(fogTint,topColor,max(.0,angle)),smoothstep(-.06,.37,angle));
         tint*=.25+.75*daylight;
         repeats=uv;
         matId=finish;
-        haze=clamp(length(eye)*.000412,.0,.7);
+        haze=1.-exp(-dot(eye,eye)*airDensity*airDensity);
         gl_Position=projectionMatrix*viewMatrix*p;
       }
     `,
@@ -203,7 +200,7 @@ export function travelMaterial(sky: SkyUniforms, light: TravelLight) {
           float grain=texture2D(concrete,uv*.253).g;
           c*=.576+.673*grain;
         }
-        gl_FragColor=vec4(mix(c,fogTint,haze*haze),1.);
+        gl_FragColor=vec4(mix(c,fogTint,haze),1.);
         #include <colorspace_fragment>
       }
     `,
@@ -215,7 +212,8 @@ export function travelMaterial(sky: SkyUniforms, light: TravelLight) {
 export function travelIndex(geometry: T.BufferGeometry, area: number) {
   const src = geometry.getIndex()!.array
   const p = geometry.attributes.position.array
-  const kept: number[] = []
+  const kept = src instanceof Uint16Array?new Uint16Array(src.length):new Uint32Array(src.length)
+  let n=0
   const limit = 4 * area * area
   for (let i = 0; i < src.length; i += 3) {
     const a = src[i] * 3,
@@ -230,9 +228,11 @@ export function travelIndex(geometry: T.BufferGeometry, area: number) {
     const nx = uy * vz - uz * vy,
       ny = uz * vx - ux * vz,
       nz = ux * vy - vx * uy
-    if (nx * nx + ny * ny + nz * nz > limit) kept.push(src[i], src[i + 1], src[i + 2])
+    if (nx * nx + ny * ny + nz * nz > limit){
+      kept[n++]=src[i]
+      kept[n++]=src[i+1]
+      kept[n++]=src[i+2]
+    }
   }
-  return src instanceof Uint16Array
-    ? new T.Uint16BufferAttribute(kept, 1)
-    : new T.Uint32BufferAttribute(kept, 1)
+  return n===src.length?geometry.index!:new T.BufferAttribute(kept.slice(0,n),1)
 }

@@ -1,5 +1,9 @@
+import { beds } from '../world/pineCourt'
+import {parkObstacles} from '../world/parkSite'
+import {bankLines} from '../world/flowerBanks'
+import { plazaLip } from '../world/parkApproach'
 import { watsonRoute } from './watsonPath'
-import { gateway, physical, onAxis, toAxis } from '../world/terraces'
+import { gateway, physical, onAxis, toAxis,via } from '../world/terraces'
 import { type Campus, type Point, LIMIT, distance, clamp, nearestOnLine } from '../world/campus'
 
 const { west, east, north, south } = LIMIT
@@ -77,7 +81,11 @@ export class Pathfinder {
     }
     for (const p of world.data.paths) {
       const price = minCosts[p.k] ?? 30
-      this.stroke(p.p, p.w * 0.5 + 0.1, price, false)
+      if(p.widths) {
+        for(let i=1;i<p.widths.length;i++){
+          this.stroke(p.p.slice(2*i-2,2*i+2),(p.widths[i-1]+p.widths[i])*.25+.1,price,false)
+        }
+      } else this.stroke(p.p, p.w * 0.5 + 0.1, price, false)
     }
     for (const b of world.structures) {
       this.fill(b.p, b.holes, 255)
@@ -86,6 +94,14 @@ export class Pathfinder {
     for (const [x, z] of world.data.trees) {
       const i = row(z) * nx + col(x)
       if (this.cost[i] < 255) this.cost[i] = Math.max(this.cost[i], 55)
+    }
+    parkObstacles((a,b,r,c,d)=>this.stroke([a,b,c,d],r+.331,255,false))
+    for(const {r,line} of bankLines)this.stroke(line.flat(),r+.379,255,false)
+    this.stroke(plazaLip.flatMap(([u,v])=>via(u,v)),1.147,255,false)
+    for(const b of beds)for(const sign of [-1,1]){
+      const a=b.u[0],d=b.u.at(-1)!
+      const l=b.v0*sign,r=b.v1*sign
+      this.fill([...via(a,l),...via(a,r),...via(d,r),...via(d,l)],[],255)
     }
     this.bridgeEdges()
   }
@@ -138,6 +154,10 @@ export class Pathfinder {
     // cannot be used to step onto the upper balcony from below.
     for (let i = col(79); i <= col(262); i++)
       for (let j = row(-344); j <= row(-205); j++) cells.add(j * nx + i)
+    // Engineering and ICS share an elevated slab above the lower walk.
+    // Only the actual flights and ramps connect it to ground level.
+    for (let i = col(43); i <= col(209); i++)
+      for (let j = row(98); j <= row(239); j++) cells.add(j * nx + i)
     for (const k of cells) {
       const from = coords(k)
       for (const i of [1, 2, 4, 5]) {

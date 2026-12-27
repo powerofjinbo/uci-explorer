@@ -1,8 +1,14 @@
+import { isebTrees } from './isebSite'
+import { calitTrees } from './calitSite'
+import { registerBuilding, outlineAt } from './surveySites'
+import { decodeContours } from './contours'
+import { approaches,edgeSite,smoothApproach } from './parkApproach'
+import { libraryLimits } from './libraryPlan'
 import { round, spans, onWatson, nearWatson, watsonLevel, onStructure } from './watsonSite'
 import { roseU, roseV, plantings } from './roseLayout'
-import { barVia, barBorders, offsite, paved, via, physical, onAxis, heightAt } from './terraces'
+import { gateway,toAxis,barVia, barBorders, offsite, paved, underDeck, via, physical, onAxis, heightAt } from './terraces'
 export type Point = { x: number; z: number }
-export type Path = { k: string; w: number; p: number[]; n?: string; bridge?: boolean; id?: number }
+export type Path = { k: string; w: number; p: number[]; n?: string; bridge?: boolean; id?: number; park?: boolean; widths?: number[] }
 export type Area = { k: string; p: number[]; r?: number[]; id?: number }
 export type Building = Point & {
   id: number
@@ -18,13 +24,10 @@ export type Building = Point & {
   rooftop?: [x: number, z: number, w: number, d: number, angle: number, height: number, kind: number][]
 }
 export type Tree = [
-  number,
-  number,
-  number,
-  'gum' | 'oak' | 'bloom' | 'pine' | 'palm',
-  number?,
-  number?,
-  number?,
+  x:number, z:number, height:number,
+  kind:'gum' | 'oak' | 'bloom' | 'pine' | 'palm',
+  width?:number, depth?:number, axis?:number, habit?:number, diameterCm?:number,
+  profile?:number, radii0?:number, radii1?:number,
 ]
 export type Data = {
   origin: [number, number]
@@ -115,6 +118,7 @@ export type Bridge = Path & { height: (at: number) => number; len: number }
 export const LIMIT = { west: -1160, east: 1670, north: -1040, south: 1010 }
 type Obstacle = { p: number[]; holes: number[][]; top: number; building?: Building }
 export class Campus {
+  static decodeContours=decodeContours
   readonly index = new Map<number, Obstacle[]>()
   readonly bridges: Bridge[] = []
   readonly structures: Obstacle[] = []
@@ -122,6 +126,7 @@ export class Campus {
   readonly byNumber = new Map<string, Building>()
   readonly left: number
   readonly top: number
+  readonly spacing:1|4
   readonly width: number
   readonly depth: number
   constructor(
@@ -130,20 +135,42 @@ export class Campus {
     readonly mountains: Int16Array
   ) {
     ;[this.left, this.top, this.width, this.depth] = data.extent
-    if (relief.length !== (this.width / 4 + 1) * (this.depth / 4 + 1))
+    this.spacing=relief.length===(this.width+1)*(this.depth+1)?1:4
+    if (relief.length !== (this.width / this.spacing + 1) * (this.depth / this.spacing + 1))
       throw new Error('Invalid elevation grid')
+    if(this.width>1400){
+      if(data.buildings.some(b=>b.c==='325'))calitTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='419'))isebTrees(data.trees)
+      const w=this.width/this.spacing+1
+      for(let z=-170;z< -71;z+=this.spacing){
+        for(let x=43;x<139;x+=this.spacing){
+          const a=Math.round((x-this.left)/this.spacing),b=Math.round((z-this.top)/this.spacing)
+          const [u,v]=toAxis(gateway,this.left+a*this.spacing,this.top+b*this.spacing)
+          relief[b*w+a]=Math.round(100*smoothApproach(u,v,relief[b*w+a]*.01))
+        }
+      }
+      // These asphalt arcs run below trees. Add them to both the road
+      // material mask and the route graph, once per campus dataset.
+      for(const b of approaches){
+        const id=-40100-b.sign
+        if(data.paths.some(p=>p.id===id))continue
+        const p:number[]=[]
+        for(let k=0;k<=41;k++)p.push(...via(...edgeSite(b,k/41)))
+        data.paths.push({k:'bike',w:b.width,p,id})
+      }
+    }
     for (const b of data.buildings) {
+      const survey=registerBuilding(b)
       this.byId.set(b.id, b)
       if (b.c && !this.byNumber.has(b.c)) this.byNumber.set(b.c, b)
       const extra =
         b.id === 781126068 ? 24 : b.id === 781125197 ? 23 : b.c === '111' ? 7.2 : b.c === '113' ? 10 : 2.8
       const equipment = b.rooftop?.reduce((max, f) => Math.max(max, f[5] + 0.5), 0) ?? 0
-      let footprint = b.p
+      let footprint = survey?.plinth ? outlineAt(survey.axis,survey.plinth) : b.p
       // The original footprints include the open balconies. Keep the passage
       // between the door and parapet accessible to a first-person visitor.
       if (b.c === '102' || b.c === '101') {
-        const [u0, u1, v0, v1] =
-          b.c === '102' ? [167.1, 230.5, 20.11, 61.24] : [166.92, 211.38, -44.88, -18.45]
+        const [u0, u1, v0, v1] = libraryLimits(b.c === '102')
         footprint = [...via(u0, v0), ...via(u1, v0), ...via(u1, v1), ...via(u0, v1)]
       }
       if (b.c === '1') {
@@ -210,10 +237,15 @@ export class Campus {
           ...b.p.slice(44),
         ]
       }
+      if (survey?.groundWalls) {
+        for (const ring of survey.groundWalls)
+          this.block({p:outlineAt(survey.axis,ring),holes:[],top:survey.top+.24,building:b})
+        continue
+      }
       this.block({
         p: footprint,
         holes: b.holes,
-        top: b.base + b.h + Math.max(extra, equipment),
+        top: survey ? survey.top + .24 : b.base + b.h + Math.max(extra, equipment),
         building: b,
       })
     }
@@ -333,14 +365,36 @@ export class Campus {
     }
     return { x: 0, z: 0 }
   }
-  ground(x: number, z: number) {
-    const w = this.width / 4 + 1
-    const i = clamp((x - this.left) / 4, 0, w - 1.000001),
-      j = clamp((z - this.top) / 4, 0, this.depth / 4 - 0.000001)
+  private surveyedRelief?: Int16Array
+  // The exposed substrate is cut back along landings and retaining walls.
+  // Surface detail must use the same centimetre vertices and triangle
+  // diagonal as the terrain renderer, even where several decks overlap.
+  get substrate(){
+    if(this.surveyedRelief)return this.surveyedRelief
+    const {left,top,width,depth,spacing}=this
+    const w=width/spacing+1
+    const h=this.relief.slice()
+    const firstRow=Math.max(0,Math.ceil((-505-top)/spacing))
+    const lastRow=Math.min(depth/spacing,Math.floor((454-top)/spacing))
+    const firstCol=Math.max(0,Math.ceil((-254-left)/spacing))
+    const lastCol=Math.min(width/spacing,Math.floor((421-left)/spacing))
+    for(let j=firstRow;j<=lastRow;j++)for(let i=firstCol;i<=lastCol;i++){
+      const k=j*w+i
+      h[k]=Math.round(underDeck(left+i*spacing,top+j*spacing,h[k]*.01)*100)
+    }
+    return this.surveyedRelief=h
+  }
+  surface(x:number,z:number){
+    return this.ground(x,z,this.substrate)
+  }
+  ground(x: number, z: number, field=this.relief) {
+    const w=this.width/this.spacing+1
+    const i=clamp((x-this.left)/this.spacing,0,w-1.000001),
+          j=clamp((z-this.top)/this.spacing,0,this.depth/this.spacing-.000001)
     const a = Math.floor(i),
       b = Math.floor(j),
       k = b * w + a,
-      h = this.relief
+      h = field
     const u = i - a,
       v = j - b
     // Matches the terrain triangle diagonal, including on embankments.
@@ -402,10 +456,18 @@ export async function readCampusFile(file: string) {
 export async function loadCampus() {
   const read = readCampusFile
   const buffer = async (file: string) => new Int16Array(await (await read(file)).arrayBuffer())
-  const [data, relief, horizon] = await Promise.all([
+  const fine=async()=>{
+    if(typeof DecompressionStream==='undefined')return
+    const file=await read('contours.bin')
+    if(!file.ok||!file.body)return
+    const inflated=file.body.pipeThrough(new DecompressionStream('deflate'))
+    return new Uint8Array(await new Response(inflated).arrayBuffer())
+  }
+  const [data, grid, horizon] = await Promise.all([
     read('campus.json').then((res) => res.json() as Promise<Data>),
-    buffer('relief.bin'),
+    fine().catch(()=>undefined),
     buffer('horizon.bin'),
   ])
+  const relief=grid?decodeContours(grid,data.extent[2],data.extent[3]):await buffer('relief.bin')
   return new Campus(data, relief, horizon)
 }

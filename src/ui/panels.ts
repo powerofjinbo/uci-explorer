@@ -1,3 +1,4 @@
+import {dayWheel,wireDayWheel} from './daylight'
 import { campusImage, vistas, vistaName, nearestVista, collections, collectionOf } from '../content/vistas'
 import { closestPanorama, panoramas } from '../content/panoramas'
 import { busMap } from '../content/transit'
@@ -6,7 +7,7 @@ import { categories, type Kind, kindLabel, metres, type Place, tours } from '../
 import { roomFor, roomTitle } from '../content/rooms'
 import { distance } from '../world/campus'
 import type { Quality } from '../world/render'
-import { irvineMinutes, type Weather } from '../world/sky'
+import { type Weather } from '../world/sky'
 import { at, button, credit, el, esc, icon, type Icon, key, kindIcon, link, timeStr, tool } from './shared'
 import './panels.css'
 
@@ -330,8 +331,6 @@ export class Panels {
     const press = (yes: boolean) => 'aria-pressed="' + yes + '"'
     const weather = (id: Weather, i: Icon, title: string) =>
       button('weather:' + id, icon(i) + title, '', '', press(sky.weather === id))
-    const day = (m: number, title: string, i: Icon) =>
-      button('day:' + m, icon(i) + title, '', '', press(!sky.live && !sky.rate && sky.minutes === m))
     const speed = (v: number, title: string) =>
       button('rate:' + v, title, '', '', press(!sky.live && sky.rate === v))
     this.open(
@@ -339,11 +338,7 @@ export class Panels {
       t('时间与天气', 'Time & weather'),
       'Sun',
       `
-      <div class="dial-head"><b id="time-value">${timeStr(sky.minutes)}</b>${button('live', icon('Clock3') + t('尔湾当地时间', 'Irvine time'), '', 'toggle', press(sky.live))}</div>
-      <input id="minutes" aria-label="${t('时间', 'Time of day')}" type="range" min="0" max="1439" value="${Math.round(sky.minutes)}">
-      <div class="options times">
-        ${day(425, t('清晨', 'AM'), 'Sunrise')}${day(870, t('午后', 'PM'), 'Sun')}${day(1181, t('日落', 'Dusk'), 'Sunset')}${day(1280, t('夜晚', 'Night'), 'Moon')}
-      </div>
+      ${dayWheel(sky,t)}
       <h4>${t('时间流速', 'Time flow')}</h4>
       <div class="options">${speed(0, t('固定', 'Fixed'))}${speed(1, '60×')}${speed(6, '360×')}${speed(24, '1440×')}</div>
       <h4>${t('天气', 'Weather')}</h4>
@@ -354,17 +349,7 @@ export class Panels {
       true,
       'time-panel'
     )
-    const range = el<HTMLInputElement>('minutes')
-    range.oninput = () => {
-      sky.live = false
-      sky.rate = 0
-      sky.minutes = Number(range.value)
-      el('time-value').textContent = timeStr(sky.minutes)
-      document
-        .querySelectorAll('[data-action^="day:"],[data-action="live"],[data-action^="rate:"]')
-        .forEach((e) => e.setAttribute('aria-pressed', String(e.getAttribute('data-action') === 'rate:0')))
-      this.game.invalidate()
-    }
+    wireDayWheel(sky,t,()=>this.time(),()=>this.game.invalidate())
   }
   private views() {
     const t = this.t
@@ -845,7 +830,7 @@ export class Panels {
         this.time()
         break
       case 'live':
-        sky.minutes = irvineMinutes()
+        if(!sky.live)sky.setInstant(Date.now())
         sky.live = !sky.live
         sky.rate = 0
         this.time()

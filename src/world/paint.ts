@@ -1,3 +1,4 @@
+import { drawPark } from './parkSite'
 import { drawCentre } from './centreSite'
 import { drawCourt } from './courtSites'
 import { type Campus, type Area, type Path, random, pick, nearestOnLine, sampleLine, TAU } from './campus'
@@ -208,6 +209,18 @@ function pathPaint(c: Paint, path: Path, chart: boolean) {
     )
     return
   }
+  if(path.park) {
+    // Keep the low-resolution, distant path mask aligned with the near
+    // field, including the widening at the southeastern part of the loop.
+    const color = k==='inner'?'#626364':k==='dirt'?'#d5b692':'#88807c'
+    if(!path.widths) stroke(c,color,w)
+    else for(let i=2;i<p.length;i+=2){
+      c.beginPath()
+      c.moveTo(p[i-2],p[i-1]);c.lineTo(p[i],p[i+1])
+      stroke(c,color,(path.widths[i/2-1]+path.widths[i/2])*.5)
+    }
+    return
+  }
   if (k === 'street' || k === 'road') {
     stroke(c, '#bdb4a1', w + 1)
     stroke(c, k === 'street' ? '#565962' : '#686b6b', w)
@@ -330,8 +343,9 @@ export function drawSurface(c: Paint, world: Campus, chart: boolean, soil = fals
   const priority = ['street', 'road', 'walk', 'dirt', 'bike', 'stairs', 'ring', 'inner']
   for (const k of priority)
     for (const p of data.paths)
-      if (p.k === k && (!p.bridge || chart) && (!soil || k === 'dirt' || k === 'stairs'))
+      if (p.k === k && (!p.bridge || chart) && (!soil || (k === 'dirt'&&!p.park) || k === 'stairs'))
         pathPaint(c, p, chart)
+  if(!soil)drawPark(c,chart)
   drawCourt(c, chart)
   drawCentre(c, chart)
   if (chart) {

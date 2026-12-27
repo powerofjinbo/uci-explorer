@@ -16,6 +16,7 @@ function map(panorama = false, repeat = true) {
 export const atlas = {
   basepaths: map(true, false),
   subsoil: map(true, false),
+  moon:map(true),
   cumulus: map(true),
   dusk: map(true),
   stratus: map(true),
@@ -33,8 +34,15 @@ export const atlas = {
   'walkway-n': map(),
   formwork: map(),
   bark: map(),
-  'bark-dark': map(),
+  'bark-dark':map(),
+  'bark-pine':map(),
+  'bark-palm':map(),
+  'bark-n':map(),
+  'bark-dark-n':map(),
+  'bark-pine-n':map(),
+  'bark-palm-n':map(),
   aerial: map(false, false),
+  meadow: map(false,false),
   leaves: map(true, false),
   portraits: map(true, false),
   bear: map(true, false),
@@ -53,7 +61,7 @@ async function read(name: Name, small: boolean) {
   const width = small
     ? name === 'aerial' || name === 'basepaths'
       ? 2048
-      : name === 'subsoil'
+      : name === 'meadow'?768:name === 'subsoil'
         ? 1536
         : tex.colorSpace === T.SRGBColorSpace
           ? 1792
@@ -75,11 +83,12 @@ async function read(name: Name, small: boolean) {
   tex.needsUpdate = true
 }
 
-// These three normal maps have the same texel density. An RG array keeps
+// These six normal maps have the same texel density. An RG array keeps
 // the original XY relief without using three separate texture units.
 export const finishNormals = { value: new T.DataArrayTexture() }
 function packRelief() {
-  const layers = [atlas['aggregate-n'], atlas['terra-n'], atlas['mulch-n']]
+  const layers = [atlas['aggregate-n'], atlas['terra-n'], atlas['mulch-n'],
+    atlas['turf-n'],atlas['walkway-n'],atlas['bitumen-n']]
   const size = (layers[0].image as HTMLImageElement).width
   const buffer = new Uint8Array(2 * size * size * layers.length)
   const a = document.createElement('canvas')
@@ -106,9 +115,54 @@ function packRelief() {
   finishNormals.value = tex
 }
 
+
+// One row of the soil response map covers the campus centre at a
+// quarter metre per pixel. The second covers the extended campus.
+// This texture is single-channel, with +Z (south) increasing downwards.
+const meadow = {value:new T.DataTexture()}
+const groundColor = {value:new T.DataArrayTexture()}
+function packSoil(small:boolean){
+  const side=small?768:1536
+  const a=document.createElement('canvas')
+  a.width=side
+  a.height=side*2
+  const c=a.getContext('2d',{willReadFrequently:true})!
+  c.drawImage(atlas.meadow.image as CanvasImageSource,0,0,side,side*2)
+  const pixels=c.getImageData(0,0,side,side*2).data
+  const values=new Uint8Array(side*side*2)
+  for(let j=0;j<values.length;j++)values[j]=pixels[4*j]
+  const tex=new T.DataTexture(values,side,side*2,T.RedFormat)
+  tex.generateMipmaps=true
+  tex.magFilter=T.LinearFilter
+  tex.minFilter=T.LinearMipmapLinearFilter
+  tex.needsUpdate=true
+  meadow.value=tex
+
+  // Keep colour and relief in separate arrays. This leaves texture
+  // units free for both independent sun cascades and the path field.
+  const colors=[atlas.turf,atlas.walkway,atlas.bitumen,atlas.mulch]
+  const size=small?512:1024
+  const array=new Uint8Array(size*size*4*colors.length)
+  a.width=a.height=size
+  c.scale(1,-1)
+  for (let i=0;i<colors.length;i++){
+    c.drawImage(colors[i].image as CanvasImageSource,0,-size,size,size)
+    array.set(c.getImageData(0,0,size,size).data,i*size*size*4)
+  }
+  const layers=new T.DataArrayTexture(array,size,size,colors.length)
+  layers.generateMipmaps=true
+  layers.magFilter=T.LinearFilter
+  layers.minFilter=T.LinearMipmapLinearFilter
+  layers.wrapS=layers.wrapT=T.RepeatWrapping
+  layers.anisotropy=small?2:8
+  layers.needsUpdate=true
+  groundColor.value=layers
+}
+
 export async function loadMaterials(small: boolean) {
   await Promise.all((Object.keys(atlas) as Name[]).map((n) => read(n, small)))
   packRelief()
+  packSoil(small)
 }
 export const skyMaps = {
   fairSky: { value: atlas.cumulus },
@@ -117,10 +171,7 @@ export const skyMaps = {
 }
 export const groundMaps = {
   survey: { value: atlas.aerial },
-  turfMap: { value: atlas.turf },
-  roadMap: { value: atlas.bitumen },
-  pavingMap: { value: atlas.walkway },
-  turfNormal: { value: atlas['turf-n'] },
-  roadNormal: { value: atlas['bitumen-n'] },
-  pavingNormal: { value: atlas['walkway-n'] },
+  groundColor,
+  meadow,
+  finishNormals,
 }

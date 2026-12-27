@@ -103,23 +103,30 @@ export function parkedBike(g: Batch, x: number, y: number, z: number, theta: num
   }
 }
 
-export function bikeBank(g: Batch, center: XYZ, theta: number, n: number) {
+export function bikeBank(g: Batch, center: XYZ, theta: number, n: number, slope = 0) {
   const [x, y, z] = center
   const p = placement(x, y, z, theta)
   const b = g.frame(x, y, z, theta)
   const rng = random(Math.floor(x * 9 + z * 129))
-  b(0, -0.029, 0, n * 0.88 + 0.196, 0.106, 0.54, '#aaa497', AGGREGATE)
+  if(!slope)b(0, -0.029, 0, n * 0.88 + 0.196, 0.106, 0.54, '#aaa497', AGGREGATE)
+  else{
+    const e=n*.44+.098
+    const cap=(u:number,v:number,h:number)=>p(u,slope*u+h,v)
+    g.quad(cap(-e,-.27,.024),cap(-e,.27,.024),cap(e,.27,.024),cap(e,-.27,.024),'#aaa497',AGGREGATE)
+    for(const s of [-1,1])g.quad(cap(-s*e,s*.27,.024),cap(-s*e,s*.27,-.111),cap(s*e,s*.27,-.111),cap(s*e,s*.27,.024),'#9e978a')
+  }
   for (let i = 0; i < n; i++) {
     const u = (i - (n - 1) * 0.5) * 0.88
-    b(u, 0.046, 0, 0.165, 0.036, 0.14, tube)
-    g.rod(p(u, 0.064, 0), p(u, 1.062, 0), 0.033, tube, 7)
-    circle(g, p, u, 0.818, 0, 0.244, 0.024, tube, 12)
+    const dh=u*slope
+    b(u, dh+0.046, 0, 0.165, 0.036, 0.14, tube)
+    g.rod(p(u, dh+0.064, 0), p(u, dh+1.062, 0), 0.033, tube, 7)
+    circle(g, p, u, dh+0.818, 0, 0.244, 0.024, tube, 12)
     if (i % 4 === 1 || (i === 0 && rng() > 0.63)) {
       const [a, , c] = p(u + 0.215, 0, (rng() - 0.5) * 0.54)
       parkedBike(
         g,
         a,
-        y + 0.018,
+        y + dh + 0.018,
         c,
         theta + 1.56 + (rng() - 0.5) * 0.3,
         pick(rng, ['#406583', '#4f7970', '#b3523b', '#aab6bc', '#c49b38', '#495059'])

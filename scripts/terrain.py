@@ -68,21 +68,45 @@ def sample(elev,x,z):
     return float(elev[int(np.clip(round(z)-TOP,0,DEPTH)),int(np.clip(round(x)-LEFT,0,WIDTH))])
 
 
-def save_ground(elev):
-    # Eight independent 12-bit-ish absolute samples per 32 m are enough
-    # outside the academic core. The grid is continuous at chunk boundaries.
-    grid=gaussian_filter(elev,1.7)[::4,::4]
+def soften_bridge(z,x,samples):
     # A pedestrian bridge near West Peltason appears as a second surface
     # within the DEM. Interpolate the street between the unaffected samples
     # on its two approaches. Taper into the banks outside the road width.
-    z, x = np.mgrid[TOP:TOP+DEPTH+1:4, LEFT:LEFT+WIDTH+1:4]
     along = (x + 443.3) * .507 - (z + 172.6) * .862
     across = (x + 443.3) * .862 + (z + 172.6) * .507
     mask = np.clip((19 - abs(along))/6, 0, 1) * np.clip((16 - abs(across))/6, 0, 1)
     desired = -5.397 - .0154*along
-    grid = grid + mask*(desired - grid)
-    np.rint(grid*100).astype('<i2').tofile(OUT/'relief.bin')
-    return grid
+    return samples + mask*(desired - samples)
+
+
+def save_ground(elev):
+    import zlib
+    from scipy.ndimage import zoom
+    # Suppress isolated classification spikes against the neighbourhood,
+    # keeping the one metre posting of the USGS terrain surface.
+    base=gaussian_filter(elev,1.7)[::4,::4]
+    broad=zoom(base,[(DEPTH+1)/base.shape[0],(WIDTH+1)/base.shape[1]],order=1)
+    measured=gaussian_filter(elev,.581)
+    refined=broad+np.clip(measured-broad,-.779,.779)
+    # Preserve the registered engineering decks and multi-storey ramp.
+    z,x=np.ogrid[TOP:TOP+DEPTH+1,LEFT:LEFT+WIDTH+1]
+    u=.5988*x-.8009*z
+    v=.8009*x+.5988*z-1.5
+    keep=np.clip((u-274.)/12,0,1)*np.clip((525.-u)/15,0,1)*np.clip((55.-abs(v))/9,0,1)
+    refined+=keep*(broad-refined)
+    fine=soften_bridge(z,x,refined)
+    cm=np.rint(fine*100).astype('<i2')
+    cm[::4,::4].tofile(OUT/'relief.bin')
+    # Mixed finite differences are small on roads and slopes. Separate
+    # the two byte planes before DEFLATE. Round trip is bit-exact in cm.
+    residual=cm.copy()
+    residual[:,1:]-=cm[:,:-1]
+    residual[1:]-=residual[:-1].copy()
+    encoded=residual.view('u1').reshape(-1,2).T.copy()
+    payload=zlib.compress(encoded,9)
+    (OUT/'contours.bin').write_bytes(payload)
+    print('1 m elevations',cm.shape,'compressed',len(payload))
+    return fine[::4,::4]
 
 
 if __name__=='__main__':

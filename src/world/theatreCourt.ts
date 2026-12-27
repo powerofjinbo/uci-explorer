@@ -29,9 +29,8 @@ function slab(
   depth = 0
 ) {
   const q = [at(u, v, y), at(u, z, y), at(x, z, y), at(x, v, y)]
-  const k = g.uv.length
   g.quad(q[0], q[1], q[2], q[3], tone, mode)
-  g.uv.splice(k, 8, u, v, u, z, x, z, x, v)
+  g.mapUV(u, v, u, z, x, z, x, v)
   if (depth)
     for (let i = 0; i < 4; i++) {
       const p = q[i],

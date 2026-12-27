@@ -64,6 +64,19 @@ vec3 glazing(vec3 pos,vec3 normal,vec3 eye,vec3 dye,vec2 maskUV,vec2 fw,float se
   vec2 distEdge=max(vec2(0.),vec2(1.)-abs(maskUV));
   float surround=smoothstep(.0,.19,min(distEdge.x,distEdge.y));
   behind*=mix(.46,1.,surround);
+  if(mode==22.){
+    // Hall-height glazing. The illuminated soffit continues across bays
+    // and is visible from the upper plaza through the screen of piers.
+    vec3 hallDir=normalize(vec3(dir.x*2.37,dir.y*.71,dir.z));
+    vec3 hall=interiorView(maskUV,hallDir,.517+seed*.041,.96*night);
+    float lum=.788+.134*maskUV.y+.082*seed;
+    float high=smoothstep(.13,.298,maskUV.y);
+    vec3 wash=vec3(1.,.555,.193)*(.56+.52*high+.106*seed);
+    float strip=1.-smoothstep(.058,.119+width,abs(maskUV.y-.795));
+    behind=hall*vec3(.853,.631,.39)+vec3(.021,.028,.027)*daylight;
+    behind+=night*lum*wash*(.93+strip*.94);
+    behind*=mix(.78,1.,surround);
+  }
   vec3 transmission=behind*mix(vec3(.58,.76,.84),vec3(1.),night*.76);
   float tone=clamp(dot(dye,vec3(.23,.62,.15)),.05,.48);
   float tintStrength=mix(.27,.46,step(.225,tone));

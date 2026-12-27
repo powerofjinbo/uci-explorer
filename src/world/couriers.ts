@@ -80,7 +80,7 @@ class Coachwork {
     this.pos.push(...h.pos)
     this.col.push(...h.col)
     norm.push(...h.normals)
-    this.shine.push(...h.surface.map((k) => (k === 1 ? 0.94 : k === 2 ? 1.35 : 0.377)))
+    this.shine.push(...Array.from(h.surface,(k) => (k === 1 ? 0.94 : k === 2 ? 1.35 : 0.377)))
     g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3))
     g.setAttribute('normal', new T.Float32BufferAttribute(norm, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3))

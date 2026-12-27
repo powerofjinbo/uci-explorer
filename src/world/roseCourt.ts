@@ -46,9 +46,8 @@ function approach(g: Batch, world: Campus) {
         b = tile(j + 1, i),
         c = tile(j + 1, i + 1),
         d = tile(j, i + 1)
-      const index = g.uv.length
       g.quad(a.p, b.p, c.p, d.p, walk, CONCRETE)
-      g.uv.splice(index, 8, ...a.uv, ...b.uv, ...c.uv, ...d.uv)
+      g.mapUV(...a.uv, ...b.uv, ...c.uv, ...d.uv)
     }
   // Granite expansion joints and the darker band along the outer walks.
   for (const a of [-15.247, 16.394, 21.082, 25.72, 29.08]) {

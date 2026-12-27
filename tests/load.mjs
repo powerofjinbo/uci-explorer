@@ -1,3 +1,4 @@
+import { inflateSync } from 'node:zlib'
 import { createServer } from 'vite'
 import { readFileSync } from 'node:fs'
 
@@ -17,5 +18,7 @@ export async function modules(...files) {
 export function createCampus(Campus) {
   const raw = (file) => readFileSync(new URL('../public/data/' + file, import.meta.url))
   const i16 = (file) => new Int16Array(Uint8Array.from(raw(file)).buffer)
-  return new Campus(JSON.parse(raw('campus.json')), i16('relief.bin'), i16('horizon.bin'))
+  const data=JSON.parse(raw('campus.json'))
+  const heights=Campus.decodeContours(inflateSync(raw('contours.bin')),data.extent[2],data.extent[3])
+  return new Campus(data, heights,i16('horizon.bin'))
 }

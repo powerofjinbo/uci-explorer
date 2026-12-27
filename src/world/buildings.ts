@@ -1,3 +1,10 @@
+import { iseb } from './iseb'
+import { calit } from './calit'
+import { engineeringHall } from './engineeringHall'
+import { brenHall } from './brenHall'
+import { lectureHall } from './lectureHall'
+import { informatics } from './informatics'
+import { engineeringTower } from './engineeringTower'
 import { marqueeText } from './theatreCourt'
 import { barclay } from './barclay'
 import { clearGlazing } from './clearGlass'
@@ -81,49 +88,6 @@ const facade: Record<string, [string, number, number?]> = {
   '856': ['#bec3bc', CLAD],
   '900': ['#abb8b9', WALL],
   '901': ['#e9d8b3', WALL],
-}
-
-function engineering(g: Batch, b: Building) {
-  const theta = -0.66,
-    h = clamp(b.h, 35, 42),
-    f = g.frame(b.x, b.base, b.z, theta)
-  f(0, -0.4, 0, 38, 7.5, 21, '#bcb5a6')
-  f(0, 5, 0, 32, 7, 17, '#416578', GLASS, 15, 2)
-  f(0, 4, 0, 41, 0.9, 24, bone)
-  f(0, 6.6, 0, 36, 2, 20, '#bdb3a5')
-  f(0, (h + 9) / 2, 0, 38, h - 9, 21, '#314c60', GLASS, 16, 6)
-  for (const sign of [-1, 1]) {
-    f(0, 13.6, sign * 16, 21, 30, 11, '#d2c2af')
-    f(0, 28.75, sign * 16, 21.6, 0.48, 11.3, '#ded2c0')
-    f(0, 29.1, sign * 16, 20, 0.27, 9.6, '#a99f93')
-    const rot = theta + sign * Math.PI * 0.5
-    const side = g.frame(b.x, b.base, b.z, rot)
-    side(0, 19, 19, 4.4, 37.6, 0.4, '#415768', GLASS, 3, 8)
-    for (const wing of [-1, 1]) {
-      side(wing * 6.6, 8.82, 19, 8.8, 1, 0.9, bone)
-      for (let i = 0; i <= 6; i++) side(wing * (2.1 + i * 1.42), (h + 9) / 2, 19, 0.34, h - 8, 1.64, bone)
-      for (let row = 0; row < 6; row++) {
-        const y = 9 + (row * (h - 9)) / 6
-        side(wing * 6.34, y + 0.53, 19, 8.82, 1.24, 1.63, bone)
-        side(wing * 6.34, y + 1.29, 18.79, 8.82, 0.26, 1.14, '#e2d6be')
-      }
-      const tr = local(b.x, b.z, rot)
-      const [x1, z1] = tr(wing * 5.4, 14),
-        [x2, z2] = tr(wing * 8.9, 18)
-      g.rod([x1, b.base + 3, z1], [x2, b.base + 9, z2], 1.3, limestone, 4, 2.2)
-    }
-    const tr = local(b.x, b.z, rot)
-    for (let k = 0; k < 3; k++)
-      for (const dir of [-1, 1]) {
-        const [x1, z1] = tr(dir * 2.05, 19.38),
-          [x2, z2] = tr(-dir * 2.05, 19.38)
-        g.rod([x1, b.base + h - 4.5 * k, z1], [x2, b.base + h - 4.5 * k - 4.5, z2], 0.17, '#b7b5b0', 5)
-      }
-  }
-  f(0, h - 0.34, 0, 40, 1, 22.6, bone)
-  f(0, h + 0.22, 0, 39.2, 0.2, 21.7, '#a9a6a1')
-  f(-5, h + 1.25, 2, 12, 2, 8, '#868881', LOUVER)
-  f(10, h + 3, 2, 0.23, 6, 0.23, metal)
 }
 
 function towers(g: Batch, b: Building) {
@@ -233,22 +197,14 @@ function special(g: Batch, b: Building) {
       t(i * 4, 4.35, 7, 3.95, 1.2, 0.3, i % 2 !== 0 ? navy : '#dcad41')
     }
   }
-  if (b.c === '314' || b.c === '419' || b.c === '605' || b.c === '325') {
-    const a = b.c === '314' ? -0.21 : b.c === '419' ? 0.43 : b.c === '605' ? 0.53 : -0.62
-    const o = g.frame(b.x, y, b.z, a)
-    const w = b.c === '605' ? 34 : 43,
-      d = b.c === '605' ? 19 : 23
-    const shift = b.c === '314' ? -10 : 0
-    for (let i = -w / 2; i <= w / 2; i += 7) {
-      for (const r of [-1, 1]) o(i + shift, h + 1, r * (d / 2 - 2), 0.22, 2.4, 0.25, dark)
-      o(i + shift, h + 2.4, 0, 0.23, 0.43, d + 4, dark)
+  if (b.c === '605') {
+    const o = g.frame(b.x, y, b.z, 0.53)
+    for (let i=-17;i<=17;i+=7){
+      for(const r of [-1,1])o(i,h+1,r*7.5,.22,2.4,.25,dark)
+      o(i,h+2.4,0,.23,.43,23,dark)
     }
-    o(shift, h + 2.73, 0, w + 4, 0.34, d + 3, '#d4d4c9')
-    o(shift, h + 2.97, 0, w, 0.13, d - 1, '#4d5362', SOLAR)
-    if (b.c === '314') {
-      o(10, h / 2, 11, 18, h, 11, glass, GLASS, 9, 6)
-      o(15, h + 1.6, 11, 24, 0.45, 15, zinc)
-    }
+    o(0,h+2.73,0,38,.34,22,'#d4d4c9')
+    o(0,h+2.97,0,34,.13,18,'#4d5362',SOLAR)
   }
   if (b.c === '901') {
     const t = g.frame(b.x, y, b.z, 0.544)
@@ -273,48 +229,40 @@ function special(g: Batch, b: Building) {
 
 // These rectangular groups come from contiguous elevated laser returns or
 // blue-grey panel runs in the corresponding orthophoto.
-function roofscape(g: Batch, b: Building) {
-  if (!b.rooftop) return
-  const y = b.base + b.h
-  for (const [x, z, w, d, angle, height, kind] of b.rooftop) {
-    const o = g.frame(x, y, z, angle)
-    const h = Math.max(0.31, height)
-    o(0, 0.016, 0, w + 0.33, 0.054, d + 0.33, '#777671')
-    if (kind === 2) {
-      o(0, h * 0.47, 0, w - 0.22, h * 0.91, d - 0.22, '#495763', LOUVER)
-      o(
-        0,
-        h,
-        0,
-        w,
-        0.14,
-        d,
-        '#193055',
-        SOLAR,
-        Math.max(1, Math.round(w / 1.2)),
-        Math.max(1, Math.round(d / 1.65))
-      )
+// These rectangular groups come from contiguous elevated laser returns or
+// blue-grey panel runs in the corresponding orthophoto.
+// These rectangular groups come from contiguous elevated laser returns or
+// blue-grey panel runs in the corresponding orthophoto.
+function roofscape(g:Batch,b:Building) {
+  if(!b.rooftop)return
+  const y=b.base+b.h
+  for(const [x,z,w,d,angle,height,kind] of b.rooftop){
+    const o=g.frame(x,y,z,angle)
+    const h=Math.max(.31,height)
+    o(0,.016,0,w+.33,.054,d+.33,'#777671')
+    if(kind===2){
+      o(0,h*.47,0,w-.22,h*.91,d-.22,'#495763',LOUVER)
+      o(0,h,0,w,.14,d,'#193055',SOLAR,Math.max(1,Math.round(w/1.2)),Math.max(1,Math.round(d/1.65)))
       continue
     }
-    o(0, 0.11, 0, w, 0.18, d, metal)
-    const wall = kind === 0 ? '#c6c5ba' : '#c3bcae'
-    o(0, h * 0.5 + 0.083, 0, w, h - 0.165, d, wall, kind === 0 ? LOUVER : WALL)
-    o(0, h, 0, w + 0.115, 0.107, d + 0.115, '#ced0ca')
-    if (kind === 0) {
-      const count = clamp(Math.round(w / 2.25), 1, 4),
-        r = Math.min(w / count, d) * 0.34
-      for (let i = 0; i < count; i++) {
-        const sx = ((i + 0.5) * w) / count - w * 0.5
-        const [cx, cz] = local(x, z, angle)(sx, 0)
-        g.cylinder(cx, y + h + 0.045, cz, r, 0.08, '#7c8385', 10)
-        g.cylinder(cx, y + h + 0.118, cz, r * 0.914, 0.045, '#354046', 10)
-        g.cylinder(cx, y + h + 0.16, cz, r * 0.215, 0.038, '#788283', 7)
+    o(0,.11,0,w,.18,d,metal)
+    const wall=kind===0?'#c6c5ba':'#c3bcae'
+    o(0,h*.5+.083,0,w,h-.165,d,wall,kind===0?LOUVER:WALL)
+    o(0,h,0,w+.115,.107,d+.115,'#ced0ca')
+    if(kind===0){
+      const count=clamp(Math.round(w/2.25),1,4),r=Math.min(w/count,d)*.34
+      for(let i=0;i<count;i++){
+        const sx=(i+.5)*w/count-w*.5
+        const [cx,cz]=local(x,z,angle)(sx,0)
+        g.cylinder(cx,y+h+.045,cz,r,.08,'#7c8385',10)
+        g.cylinder(cx,y+h+.118,cz,r*.914,.045,'#354046',10)
+        g.cylinder(cx,y+h+.16,cz,r*.215,.038,'#788283',7)
       }
-    } else {
-      for (const sign of [-1, 1]) {
-        o(0, h + 0.132, sign * (d * 0.5 - 0.083), w, 0.185, 0.18, '#eeeadf')
-        o(sign * (w * 0.5 - 0.09), h + 0.132, 0, 0.18, 0.185, d, '#eeeadf')
-        o(0, h * 0.55, sign * (d * 0.5 + 0.02), w * 0.7, h * 0.54, 0.081, '#848680', LOUVER)
+    }else{
+      for(const sign of [-1,1]){
+        o(0,h+.132,sign*(d*.5-.083),w,.185,.18,'#eeeadf')
+        o(sign*(w*.5-.09),h+.132,0,.18,.185,d,'#eeeadf')
+        o(0,h*.55,sign*(d*.5+.02),w*.7,h*.54,.081,'#848680',LOUVER)
       }
     }
   }
@@ -423,6 +371,13 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
   }
   if (b.c !== '900' && b.c !== '901' && b.id !== 781126068 && b.id !== 781125197) roofscape(g, b)
 }
+// Keep both levels of detail on each surveyed plan. A missing distant
+// branch used to replace a detailed roof with a generic extrusion.
+type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
+const models:Partial<Record<string,Builder>>={
+  '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
+  '308':engineeringHall,'314':brenHall,'325':calit,'419':iseb,
+}
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()
   group.name = 'Architecture'
@@ -445,10 +400,13 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
         '111',
         '400',
         '401',
+        '302',
         '303',
+        '305',
         '113',
         '314',
         '308',
+        '325',
         '611',
         '605',
         '419',
@@ -465,15 +423,15 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
     const g = new Batch()
     const film = new Batch()
     for (const b of buildings) {
-      if (b.c === '1') {
-        barclay(g, text, film)
+      const authored=models[b.c]
+      if (authored) {
+        authored(g, text, film)
         continue
       }
       if (b.c === '101' || b.c === '102') library(g, b.c === '102', text)
       else if (b.c === '111') administration(g, text)
       else if (b.c === '400') rowland(g, text)
       else if (b.c === '401') reines(g, text)
-      else if (b.c === '303') engineering(g, b)
       else if (b.id === towerID) universityTower(g, b, text)
       else if (shop(b.id)) shops(g, b, text)
       else {
@@ -487,8 +445,9 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
       buildings.length === 1 && (!!buildings[0].c || buildings[0].id === towerID || shop(buildings[0].id))
     const far = new Batch()
     for (const b of buildings) {
-      if (b.c === '1') {
-        barclay(far)
+      const authored=models[b.c]
+      if (authored) {
+        authored(far)
         continue
       }
       if (b.id === towerID) {

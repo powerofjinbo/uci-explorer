@@ -1,15 +1,30 @@
 // Bake a deterministic set of transparent branch sprays. Each blade is
 // shaded independently. No images are fetched during this step.
 import { chromium } from 'playwright'
-import { writeFile } from 'node:fs/promises'
+import { writeFile, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+const cache = process.env.UCI_DATA_CACHE || fileURLToPath(new URL('../.cache/', import.meta.url))
+// Run python scripts/nursery.py once to populate these CC0 channels.
+const types = ['pine_tree_01', 'fir_tree_01', 'island_tree_03', 'tree_small_02', 'jacaranda_tree', 'shrub_03']
+const scans = await Promise.all(
+  types.map((type) =>
+    Promise.all(
+      ['diff', 'alpha'].map(async (channel) =>
+        (
+          await readFile(join(cache, 'botany', 'spray-' + type + '-' + channel + '.jpg'))
+        ).toString('base64')
+      )
+    )
+  )
+)
 const browser = await chromium.launch({ args: ['--disable-dev-shm-usage', '--no-sandbox'] })
 try {
   const page = await browser.newPage()
-  const png = await page.evaluate(() => {
-    const n = 704
+  const png = await page.evaluate(async (channels) => {
+    const n = 640
     const target = document.createElement('canvas')
-    target.width = target.height = 4 * n
+    target.width = target.height = 6 * n
     const ctx = target.getContext('2d')
     const tiles = []
     let seed = 1805
@@ -263,11 +278,156 @@ try {
       }
       tiles.push(c.canvas)
     }
+    // Generate the finer, compound branch textures by arranging measured
+    // cutouts along curved twigs. The high-detail geometry also uses the
+    // individual tips around each spray. These are rendered together so
+    // every LOD and the shadow pass can use the same texture sampler.
+    const sources = await Promise.all(
+      channels.map(async ([diffuse, opacity]) => {
+        async function image(src) {
+          const i = new Image()
+          i.src = 'data:image/jpeg;base64,' + src
+          await i.decode()
+          return i
+        }
+        const [colour, mask] = await Promise.all([image(diffuse), image(opacity)])
+        const c = document.createElement('canvas')
+        c.width = c.height = 1024
+        const g = c.getContext('2d', { willReadFrequently: true })
+        g.drawImage(colour, 0, 0)
+        const out = g.getImageData(0, 0, 1024, 1024)
+        g.drawImage(mask, 0, 0)
+        const a = g.getImageData(0, 0, 1024, 1024).data
+        for (let i = 0; i < a.length; i += 4) out.data[i + 3] = a[i]
+        g.putImageData(out, 0, 0)
+        return c
+      })
+    )
+    // Source, UV bounds, anchor at the petiole and axis at the tip.
+    const needle = [0, 24, 30, 214, 434, 126, 451, -Math.PI / 2]
+    const feather = [1, 312, 400, 357, 406, 510, 791, -Math.PI / 2]
+    const wax = [2, 13, 16, 139, 522, 59, 521, -Math.PI / 2]
+    const smooth = [2, 163, 13, 187, 404, 252, 400, -Math.PI / 2]
+    const heart = [5, 23, 314, 299, 357, 154, 655, -Math.PI / 2]
+    const round = [5, 47, 31, 236, 279, 160, 301, -Math.PI / 2]
+    const pair = [3, 16, 703, 251, 178, 254, 796, Math.PI]
+    const compound = [4, 158, 22, 853, 452, 164, 249, 0]
+    const maple = [2, 218, 573, 149, 449, 310, 1002, -Math.PI / 2]
+    function leaf(c, reference, x, y, d, length, aspect) {
+      const [k, u, v, w, h, p, q, angle] = reference
+      const horizontal = angle === 0 || angle === Math.PI
+      const gain = length / (horizontal ? w : h)
+      c.save()
+      c.translate(x, y)
+      c.rotate(d - angle)
+      c.scale(gain * (horizontal ? 1 : aspect), gain * (horizontal ? aspect : 1))
+      c.drawImage(sources[k], u, v, w, h, u - p, v - q, w, h)
+      c.restore()
+    }
+    function limb(c, x, y, x1, y1, thickness, t) {
+      const dx = x1 - x,
+        dy = y1 - y
+      c.lineWidth = thickness
+      c.beginPath()
+      c.moveTo(x, y)
+      c.quadraticCurveTo(x + dx * 0.57 + dy * 0.052, y + dy * 0.529 - dx * 0.076, x1, y1)
+      c.strokeStyle = color([90, 78, 52], t)
+      c.stroke()
+      c.lineWidth = thickness * 0.257
+      c.strokeStyle = color([126, 111, 82], t)
+      c.stroke()
+    }
+    function attach(c, x, y, dir, length, index, light, thin) {
+      const long = index === 3 || index === 2
+      const fall = index === 3
+      const pine = index === 7 || index === 6
+      const fern = index === 4
+      const count = pine ? (thin ? 9 : 13) : fern ? 6 : thin ? 8 : 15
+      const dx = length * Math.cos(dir),
+        dy = length * Math.sin(dir)
+      const kink = r(-0.16, 0.17)
+      const ox = (t) => x + t * (dx + dy * (kink * (1 - t)))
+      const oy = (t) => y + t * (dy - dx * (kink * (1 - t)))
+      const ref = [smooth, heart, wax, maple, compound, pair, feather, needle][index]
+      const strength = light * r(0.972, 1.051)
+      const arc = r(0.331, 0.613)
+      for (let j = 0; j < count; j++) {
+        const t = (j + 1) / count
+        const q = j / count
+        const widen = (1 - t) * 0.667 + 0.85
+        const twig = thin ? 8.6 : 4.4
+        limb(c, ox(q), oy(q), ox(t), oy(t), widen * twig, strength)
+        const sign = j % 2 === 0 ? 1 : -1
+        let angle = dir + sign * (arc + r(0.13, 0.74))
+        if (fall) angle += (Math.PI / 2 - angle) * 0.14
+        if (j === count - 1) angle = dir + r(-0.14, 0.14)
+        const spread = pine ? r(0.482, 0.765) : fern ? r(0.483, 0.753) : r(0.238, 0.478)
+        const len = spread * length * (0.939 + 0.189 * Math.sin(t * 3.14))
+        const w = (long ? r(0.493, 1.074) : r(0.632, 1.188)) * signed()
+        leaf(c, ref, ox(t), oy(t), angle, len, w)
+        if (!pine && !fern && rnd() < 0.36)
+          leaf(
+            c,
+            [smooth, round, wax, wax, compound, heart][index],
+            ox(t),
+            oy(t),
+            angle - sign * r(0.328, 1.02),
+            len * r(0.69, 0.94),
+            w * 0.67
+          )
+      }
+    }
+    for (let j = 0; j < 16; j++) {
+      const c = surface()
+      c.scale(n / 1000, n / 1000)
+      const i = j % 8,
+        fine = j >= 8
+      const count = fine ? 6 : 13
+      const root = 955
+      const mainY = fine ? 279 : 237
+      const lean = r(-62, 61)
+      limb(c, 500, root, 500 + lean, mainY, fine ? 11 : 12, 1.12)
+      for (let a = 0; a < count; a++) {
+        const t = (a + r(0.18, 0.705)) / count
+        const sign = a % 2 === 0 ? -1 : 1
+        const baseX = 500 + lean * t - 18 * Math.sin(Math.PI * t)
+        const baseY = root + (mainY - root) * t
+        const f = sign * (1 - t)
+        const tilt = -(Math.PI / 2) + f * 1.3 + sign * r(-0.036, 0.36)
+        const len = (fine ? 331 : 321) * (.92 - 0.34 * t) * r(.828,.981)
+        attach(c, baseX, baseY, tilt, len, i, 0.704 + t * 0.512, fine)
+        if (!fine && a % 3 !== 2)
+          attach(c, baseX, baseY, tilt + sign * 0.386, len * 0.834, i, r(0.91, 1.16), true)
+      }
+      tiles.push(c.canvas)
+    }
+    for (const [i, radius] of [
+      [22, 0.32],
+      [19, 0.263],
+      [16, 0.294],
+      [23, 0.297],
+    ]) {
+      const c = surface()
+      for (let k = 0; k < 37; k++) {
+        const a = k * 2.399916
+        const d = Math.sqrt((k + 0.035) / 37) * radius
+        const x = 0.5 + d * Math.cos(a)
+        const y = 0.48 + d * Math.sin(a) * (i === 23 ? 0.921 : 1)
+        const scale = r(.324, .462)
+        c.save()
+        c.translate(x * n, y * n)
+        c.rotate(a + Math.PI*.5 + r(-.34,.34))
+        c.drawImage(tiles[i], -0.5 * scale * n, -0.411 * scale * n, scale * n, scale * n)
+        c.restore()
+      }
+      tiles.push(c.canvas)
+    }
+
     for (let i = 0; i < tiles.length; i++) {
-      ctx.drawImage(tiles[i], n * (i % 4), n * Math.floor(i / 4))
+      ctx.drawImage(tiles[i], n * (i % 6), n * Math.floor(i / 6))
     }
     return target.toDataURL('image/webp', 0.88).split(',')[1]
-  })
+  }, scans)
   const path = fileURLToPath(new URL('../public/data/leaves.webp', import.meta.url))
   const data = Buffer.from(png, 'base64')
   await writeFile(path, data)

@@ -100,9 +100,9 @@
       -165.0
     ],
     "alias": "Langson Library (LLIB) Main Library LLIB Langston 图书馆 主图",
-    "en": "Once called the Main Library, this is one of the eight buildings William Pereira designed for UCI's 1965 opening.",
-    "zh": "这是威廉·佩雷拉为 1965 年开校设计的八栋建筑之一，原名主图书馆。试着找找立面上细长的窗肋。",
-    "source": "https://www.lib.uci.edu/locations-hours/langson-library"
+    "en": "William Pereira designed the library for UCI’s opening in 1965. This view shows the entrance before the ramp project scheduled for Dec 2026 to May 2027.",
+    "zh": "威廉·佩雷拉为 1965 年开校设计了这座图书馆。这里保留了正门坡道改造前的样貌，工程计划于 2026 年 12 月至 2027 年 5 月进行。",
+    "source": "https://www.lib.uci.edu/about-us/about-uc-irvine-libraries/projects-initiatives"
   },
   {
     "id": "gateway-plaza",
@@ -418,8 +418,8 @@
     "no": "302",
     "ref": "302",
     "entry": [
-      78.0,
-      152.0
+      110.17,
+      167.17
     ],
     "alias": "Information & Computer Science (ICS)",
     "en": "This 1971 building and neighboring Engineering Tower are a year apart, both from UCI's era of exposed concrete.",
@@ -450,8 +450,8 @@
     "no": "419",
     "ref": "419",
     "entry": [
-      -70.0,
-      305.0
+      -108.59,
+      315.97
     ],
     "alias": "Interdisciplinary Science & Engineering Building (ISEB)",
     "en": "Six stories of glass, steel and concrete bring engineers, computer scientists and physical scientists under one roof.",

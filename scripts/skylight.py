@@ -9,7 +9,8 @@ Run via node scripts/skylight.mjs. Requires numpy and embreex (Embree 4).
 
 from pathlib import Path
 from time import monotonic
-import json, multiprocessing, sys, os, zlib, struct
+import json, sys, os, zlib, struct
+from ray_batches import trace_batches, fingerprint
 import numpy as np
 from embreex import rtcore_scene, mesh_construction
 
@@ -117,7 +118,7 @@ for i in range(6):
     dims = dimensions(density)
 
 
-def pack(dimensions):
+def pack(dimensions, extent=edge, inset=reserve):
     # Try the actual ordered shelves. The area estimate cannot account for
     # the last (partial) row above the ground survey or for many identical
     # narrow mullions wrapping at once.
@@ -125,15 +126,15 @@ def pack(dimensions):
     swapped = dims[:, 1] > dims[:, 0]
     dims[swapped] = dims[swapped, ::-1]
     order = np.lexsort((-dims[:, 0], -dims[:, 1]))
-    x = reserve
+    x = inset
     y = 0
     line = 0
     origins = np.empty_like(dims)
     for k in order:
         w, h = map(int, dims[k])
-        if x + w > edge:
+        if x + w > extent:
             y += line
-            x = reserve if y < reserve else 0
+            x = inset if y < inset else 0
             line = 0
         origins[k] = (x, y)
         x += w
@@ -278,15 +279,21 @@ def run(bounds):
     return (y * edge + x).astype("i"), trace(points, normal)
 
 
-def write():
+def write(transfer=None):
     # Keep samples linear. Six-bit visibility preserves soft falloffs and
     # compresses well on large exposed roofs. Texel zero in a UV is reserved.
-    data = bytearray(struct.pack("<4I", 0x34494355, edge, edge, len(meshes)))
+    kind = 0x35494355 if transfer is not None else 0x34494355
+    data = bytearray(struct.pack("<4I", kind, edge, edge, len(meshes)))
     data.extend(np.round(image.astype("f") * (255.0 / 63)).astype("u1").tobytes())
+    if transfer is not None:
+        pixels, diffuse_uv = transfer
+        data.extend(pixels.tobytes())
     j = 0
     for m in meshes:
         data.extend(struct.pack("<II", m["stamp"], m["size"]))
         data.extend(uv[j : j + m["size"]].tobytes())
+        if transfer is not None:
+            data.extend(diffuse_uv[j : j + m["size"]].tobytes())
         j += m["size"]
     out = zlib.compress(data, 7)
     path = target.with_suffix(".pending")
@@ -311,17 +318,11 @@ log(
     "workers",
 )
 if __name__ == "__main__":
-    if "fork" not in multiprocessing.get_all_start_methods():
-        jobs = 1
-    if jobs == 1:
-        for indices, values in map(run, work):
-            image.flat[indices] = values
-    else:
-        with multiprocessing.get_context("fork").Pool(jobs) as pool:
-            for i, (indices, values) in enumerate(
-                pool.imap_unordered(run, work, chunksize=3)
-            ):
-                image.flat[indices] = values
-                if i % 175 == 0:
-                    log("batch", i + 1, "of", len(work))
-    write()
+    key = fingerprint('visibility-1', rays, P, F, uv, Q, ground)
+    image = trace_batches("sky", key, run, work, image, jobs, log)
+    result = None
+    if os.getenv('SKY_BOUNCE', '1') != '0':
+        from irradiance import diffuse_light
+        result = diffuse_light(root, meshes, P, F, Q, N, weight, vertices, swapped, pack,
+                               image, uv, key, jobs, log)
+    write(result)

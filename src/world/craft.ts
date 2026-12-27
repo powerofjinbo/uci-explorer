@@ -20,9 +20,10 @@ export class Inscriptions {
     height: number
     ink: string
     tilt: number
+    roll: number
   }[] = []
-  put(pose: XYZ, theta: number, text: string, width: number, height: number, ink = '#263847', tilt = 0) {
-    this.items.push({ pose, theta, text, width, height, ink, tilt })
+  put(pose: XYZ, theta: number, text: string, width: number, height: number, ink = '#263847', tilt = 0, roll = 0) {
+    this.items.push({ pose, theta, text, width, height, ink, tilt, roll })
   }
   mesh() {
     const length = this.items.length,
@@ -37,7 +38,7 @@ export class Inscriptions {
       uv: number[] = [],
       indices: number[] = []
     for (let i = 0; i < length; i++) {
-      const { pose, theta, text, width, height, ink, tilt } = this.items[i]
+      const { pose, theta, text, width, height, ink, tilt, roll } = this.items[i]
       const col = i % columns,
         row = Math.floor(i / columns)
       c.save()
@@ -55,9 +56,9 @@ export class Inscriptions {
         [1, 1],
         [0, 1],
       ]) {
-        points.push(
-          ...f((x - 0.5) * width, (y - 0.5) * height * Math.cos(tilt), -(y - 0.5) * height * Math.sin(tilt))
-        )
+        const u=(x-.5)*width,h=(y-.5)*height
+        const a=u*Math.cos(roll)-h*Math.sin(roll),b=u*Math.sin(roll)+h*Math.cos(roll)
+        points.push(...f(a,b*Math.cos(tilt),-b*Math.sin(tilt)))
         uv.push((col + 0.005 + 0.99 * x) / columns, 1 - (row + 0.975 - 0.95 * y) / rows)
       }
       const k = i * 4

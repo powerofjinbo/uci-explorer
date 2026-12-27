@@ -17,7 +17,8 @@ import io, os, re, struct
 import numpy as np
 from PIL import Image
 
-root = Path(os.environ.get("CAMPUS_ASSET_CACHE", ".cache/portraits"))
+root = Path(os.environ.get("CAMPUS_ASSET_CACHE") or
+            Path(os.environ.get("UCI_DATA_CACHE") or ".cache") / "portraits").expanduser()
 root.mkdir(exist_ok=True, parents=True)
 out = Path("public/data")
 base = root

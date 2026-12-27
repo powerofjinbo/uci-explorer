@@ -1,3 +1,4 @@
+import { engineeringTrees } from './engineeringBeds'
 import { streetTrees } from './centreSite'
 import { via, offsite, onAxis, physical } from './terraces'
 import type { Tree } from './campus'
@@ -18,21 +19,22 @@ export const shrubs: Tree[] = planters.map((u, i) => [
   'oak',
   2.48 + i * 0.046,
   2.37,
-  i * 2.43,
+  i * 2.43,1,12,
 ])
 
 // Trunk locations sit under three joined high returns east of the stair.
 export const figRow: Tree[] = [
-  [...offsite(9.64, 31.16), 12.14, 'oak', 13.103, 12.14, 0.421],
-  [...offsite(19.23, 31.25), 12.61, 'oak', 13.21, 12.03, -2.07],
-  [...offsite(28.84, 31.34), 13.24, 'oak', 12.57, 11.65, 1.31],
+  ...engineeringTrees,
+  [...offsite(9.64, 31.16), 12.14, 'oak', 13.103, 12.14, 0.421,10,85],
+  [...offsite(19.23, 31.25), 12.61, 'oak', 13.21, 12.03, -2.07,10,85],
+  [...offsite(28.84, 31.34), 13.24, 'oak', 12.57, 11.65, 1.31,10,85],
   ...streetTrees.map(([u, v], i): Tree => [
     ...via(u, v),
     [6.12, 6.55, 6.4, 8.31, 8.6][i],
     'oak',
     [3.21, 3.36, 3.62, 4.35, 5.384][i],
     i < 3 ? 2.96 : 4.27,
-    i * 1.742,
+    i * 1.742, i<3?1:4,i<3?17:22,
   ]),
 ]
 export function patioBounds(add: (x: number, z: number, r: number) => void) {

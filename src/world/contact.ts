@@ -1,3 +1,5 @@
+import {Habit} from './species'
+import {bankPlants} from './flowerBanks'
 import { roseU, roseV, clipped, tablet } from './roseLayout'
 import { pots, hedged, cafe, waiting, bay } from './centreSite'
 import { courtPots, plantedEnds, deliveries } from './courtSites'
@@ -18,11 +20,12 @@ export const contactUniforms = {
 export const contactFunctions = `
 uniform sampler2D contactMap;
 uniform vec2 contactCentre;
-float contactAt(vec2 p) {
+vec3 contactField(vec2 p) {
   vec2 uv=(p-contactCentre)/136.;
   float keep=1.-smoothstep(.335,.495,max(abs(uv.x),abs(uv.y)));
-  return mix(1.,texture2D(contactMap,vec2(.5)+uv).r,keep);
+  return mix(vec3(1.,0.,0.),texture2D(contactMap,vec2(.5)+uv).rgb,keep);
 }
+float contactAt(vec2 p){return contactField(p).r;}
 `
 
 // Soft skylight occlusion at a finer scale than the one-metre site survey.
@@ -32,6 +35,8 @@ export class ContactField {
   private c: CanvasRenderingContext2D
   private tex: T.CanvasTexture
   private pad: HTMLCanvasElement
+  private roots: HTMLCanvasElement
+  private litter: HTMLCanvasElement
   constructor(
     private world: Campus,
     private lamps: Luminaire[],
@@ -58,6 +63,16 @@ export class ContactField {
     c.fillStyle = fog
     c.fillRect(0, 0, 96, 96)
     this.pad = c.canvas
+    const channel=(color:string)=>{
+      const result=canvas(96)
+      result.drawImage(this.pad,0,0)
+      result.globalCompositeOperation='source-in'
+      result.fillStyle=color
+      result.fillRect(0,0,96,96)
+      return result.canvas
+    }
+    this.roots=channel('#00ff00')
+    this.litter=channel('#0000ff')
   }
   update(x: number, z: number) {
     const center = contactUniforms.contactCentre.value
@@ -69,7 +84,10 @@ export class ContactField {
       res = c.canvas.width
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.globalAlpha = 1
-    c.fillStyle = '#fff'
+    // R is skylight visibility. Add two independent, soft masks for
+    // bare roots (G) and the much broader fall of leaf litter (B).
+    c.globalCompositeOperation='source-over'
+    c.fillStyle = '#ff0000'
     c.fillRect(0, 0, res, res)
     c.scale(res / 136, res / 136)
     c.translate(68 - x0, 68 - z0)
@@ -86,22 +104,29 @@ export class ContactField {
         stroke(c, '#00000047', 0.195)
       }
     }
-    const blob = (x: number, z: number, rx: number, rz: number, theta: number, opacity: number) => {
+    const blob = (x: number, z: number, rx: number, rz: number, theta: number, opacity: number, stamp=this.pad) => {
       if (Math.abs(x - x0) > 68 + rx + rz || Math.abs(z - z0) > 68 + rx + rz) return
       c.save()
       c.translate(x, z)
       if (theta) c.rotate(theta)
       c.globalAlpha = opacity
-      c.drawImage(this.pad, -rx, -rz, 2 * rx, 2 * rz)
+      c.drawImage(stamp, -rx, -rz, 2 * rx, 2 * rz)
       c.restore()
     }
-    for (const [x, z, h, kind, w, d, angle] of [...this.world.data.trees, ...figRow]) {
+    const trees=[...this.world.data.trees, ...figRow].filter(
+      ([x,z])=>Math.abs(x-x0)<92&&Math.abs(z-z0)<92
+    )
+    for (const [x,z,h,kind,w,d,angle,,dbh] of trees) {
       if (Math.abs(x - x0) > 92 || Math.abs(z - z0) > 92) continue
       const r = w ?? h * 0.825
-      const h0 = Math.max(0.316, r * 0.055)
+      const h0 = Math.max(.222,dbh ? dbh*.00962 : r*.055)
       blob(x, z, r * 0.723, (d ?? r) * 0.723, angle ?? 0, kind === 'palm' ? 0.113 : 0.252)
       blob(x, z, h0 * 3.1, h0 * 3.1, 0, 0.374)
       blob(x, z, h0 * 1.63, h0 * 1.63, 0, 0.785)
+    }
+    for(const p of bankPlants) {
+       blob(p.x,p.z,p.w*.779,p.d*.779,p.yaw,.453)
+       blob(p.x,p.z,p.w*.373,p.d*.373,p.yaw,.547)
     }
     for (const { x, z, yaw } of this.seats) {
       if (Math.abs(x - x0) > 71 || Math.abs(z - z0) > 71) continue
@@ -197,6 +222,17 @@ export class ContactField {
         blob(...onAxis(physical, j, k * 3.377), 1.07, 1.16, 0, 0.312)
       }
     }
+    c.globalCompositeOperation='lighter'
+    for (const [x,z,h,kind,w,d,angle,form,dbh] of trees) {
+      const r=w??h*.825,rx=d??r
+      const thick=dbh?dbh*.01:h*.039
+      const fig=form===Habit.Fig
+      const width=Math.min(r*.532,Math.max(.783,thick*(fig?3.98:2.437)+.579))
+      blob(x,z,width,width*.941,angle??0,.964,this.roots)
+      blob(x,z,r*.716,rx*.722,angle??0,kind==='palm'?.121:fig?.881:.662,this.litter)
+    }
+    for(const p of bankPlants)blob(p.x,p.z,p.w*.758,p.d*.753,p.yaw,.868,this.roots)
+    c.globalCompositeOperation='source-over'
     this.tex.needsUpdate = true
   }
 }

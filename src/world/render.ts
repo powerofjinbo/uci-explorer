@@ -1,6 +1,9 @@
+import { connectSunlight } from './sunlight'
 import { gardenBronze } from './bronze'
 import { Couriers } from './couriers'
 import { Hedges } from './hedges'
+import { BunchGrass } from './bunchgrass'
+import { Brush } from './brush'
 import { applyDaylight, daylightData } from './skylight'
 import { MirrorView } from './reflection'
 import { CampusClock } from './administration'
@@ -51,6 +54,8 @@ export class Scene {
   groves!: Groves
   flags!: FlagCourt
   hedges!: Hedges
+  brush!: Brush
+  bunches!: BunchGrass
   couriers!: Couriers
   gardens!: Gardens
   contacts!: ContactField
@@ -131,7 +136,7 @@ export class Scene {
     this.software = !!(
       vendor && /swiftshader|llvmpipe|software/i.test(gl.getParameter(vendor.UNMASKED_RENDERER_WEBGL))
     )
-    this.renderer.shadowMap.type = T.PCFShadowMap
+    this.renderer.shadowMap.type = T.BasicShadowMap
     this.sky = new Sky(this.scene)
     this.optics = new Optics(this.renderer, this.sky, this.software)
     this.preview = travelMaterial(this.sky.uniforms, this.travelLight)
@@ -159,11 +164,14 @@ export class Scene {
     this.groves = new Groves(this.world, this.sky.uniforms)
     this.gardens = new Gardens(this.sky.uniforms)
     this.hedges = new Hedges(this.world, this.sky.uniforms)
+    this.brush=new Brush(this.world,this.sky.uniforms)
+    this.bunches=new BunchGrass(this.world,this.sky.uniforms)
+    this.scene.add(this.brush.group,this.bunches.group)
     this.couriers = new Couriers(this.world, this.sky.uniforms)
     this.scene.add(this.hedges.group, this.couriers.group)
     this.flags = new FlagCourt(this.world, this.sky.uniforms)
     this.scene.add(this.gardens.group, this.flags.group, gardenBronze(this.sky.uniforms))
-    this.cover = new GroundCover(this.world, this.paths, this.sky.uniforms)
+    this.cover = new GroundCover(this.world, this.paths, this.sky.uniforms, this.grain)
     this.scene.add(this.groves.group, this.cover.group)
     await progress(74, '放置路牌和长椅', 'Placing signs and benches')
     this.bus = new BusView(new Shuttle(this.guide), this.scene)
@@ -192,6 +200,7 @@ export class Scene {
     this.walkway = this.motion.walkway = new Walkway(this.world, this.motion.carts, this.seats, details.lamps)
     this.contacts = new ContactField(this.world, details.lamps, this.seats, this.mobile)
     this.outdoor.add(details.group)
+    connectSunlight(this.scene)
     this.litBatches = applyDaylight(await patches, [architecture, details.group])
     await assets
     if (!this.mobile) this.paths.register(this.world, atlas.subsoil.image as HTMLImageElement)
@@ -214,7 +223,7 @@ export class Scene {
           if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere()
           this.visibleChunks.push({
             mesh,
-            bounds: mesh.geometry.boundingSphere,
+            bounds: mesh.userData.worldBounds??mesh.geometry.boundingSphere,
             name: group.name,
             shadow: mesh.receiveShadow,
           })
@@ -241,7 +250,7 @@ export class Scene {
     const [rw, rh] = level === 'ultra' ? uhdFrame(w, h) : [Math.round(w * factor), Math.round(h * factor)]
     this.renderer.setSize(Math.max(1, rw), Math.max(1, rh), false)
     this.renderer.shadowMap.enabled = size > 0 && hi
-    if (size > 0) this.sky.quality(size)
+    if (size > 0) this.sky.quality(this.mobile?Math.min(size,2048):size)
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
     if (hi) this.sky.light.shadow.needsUpdate = true
@@ -412,10 +421,12 @@ export class Scene {
       this.paths.update(x, z)
       this.contacts.update(x, z)
     }
-    if (adapt) this.travelLight.sync(this.sky.light.shadow, this.sky.uniforms.sunDir.value)
+    if (adapt) this.travelLight.sync(this.sky.light.shadow, this.sky.uniforms.lightDir.value)
     this.cover.update(this.camera.position, tier)
     this.gardens.update(this.camera.position, tier)
     this.hedges.update(this.camera.position, tier)
+    this.brush.update(this.camera.position,tier)
+    this.bunches.update(this.camera.position,tier)
     this.couriers.update(this.camera.position, tier, this.pedestrians)
     this.posts.update(x, z, tier)
     for (const { mesh, bounds, name, shadow } of this.visibleChunks) {
@@ -428,7 +439,9 @@ export class Scene {
       } else if (name === 'University terrain') {
         mesh.visible = !adapt || d < (air ? 1190 : 550)
         mesh.material = adapt ? mesh.userData.lite : mesh.userData.main
-        mesh.geometry.setIndex(d > ground ? mesh.userData.farIndex : mesh.userData.fullIndex)
+        const fine=adapt?8:air?31:tier===4?108:tier===3?69:45
+        const g=mesh.userData
+        mesh.geometry.setIndex(d<fine?g.preciseIndex:d>ground+62?g.farIndex:g.fullIndex)
       } else if (mesh.name === 'Buildings') {
         mesh.visible = d < range
         const localDetail =
@@ -447,6 +460,7 @@ export class Scene {
       this.sky.light.shadow.needsUpdate = true
       this.shadowTime = now
     }
+    this.sky.closeSun.shadow.needsUpdate=this.sky.light.shadow.needsUpdate
     if (high && !adapt && !air) {
       const edge =
         this.active === 'ultra' ? (this.mobile ? 1008 : 1536) : this.software ? 640 : this.mobile ? 576 : 1008
@@ -458,9 +472,11 @@ export class Scene {
         this.world,
         edge,
         this.software,
-        force
+        force,
+        eye=>this.groves.prepare(eye,this.sky.light,this.sky.closeSun)
       )
     } else this.mirror.hide()
+    this.groves.prepare(this.camera,this.sky.light,this.sky.closeSun)
     if (high && !adapt)
       this.optics.draw(
         this.scene,
@@ -471,7 +487,7 @@ export class Scene {
       )
     else this.renderer.render(this.scene, this.camera)
     if (!adapt && this.renderer.shadowMap.enabled)
-      this.travelLight.save(this.sky.light.shadow, this.sky.uniforms.sunDir.value)
+      this.travelLight.save(this.sky.light.shadow, this.sky.uniforms.lightDir.value)
     if (!this.software && this.quality === 'auto' && moving && this.lastDraw > 0) {
       const d = now - this.lastDraw
       if (d < 480) {

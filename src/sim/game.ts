@@ -1,3 +1,4 @@
+import {galleryDate} from '../world/ephemeris'
 import { WalkTo } from './walkTo'
 import { vistas, type Vista } from '../content/vistas'
 import { Replay } from '../play/replay'
@@ -146,7 +147,7 @@ export class Game {
     else if (/^play\/(ring|sky|hunt|cafe|shoot|quiz)$/.test(id)) this.act('play:' + id.slice(5))
     else if (id === 'sunset') {
       this.motion.home()
-      this.stage.sky.minutes = 1181
+      this.stage.sky.minutes = this.stage.sky.day.daylight.set
       this.stage.sky.live = false
       this.stage.sky.rate = 0
     } else if (id === 'rain') {
@@ -336,8 +337,16 @@ export class Game {
     const station = this.shuttle.nearest(m).place
     if (m.mode === 'walk' && !m.seated && distance(m, station.entry) < 7) this.stop = station
     this.near = !m.flying ? this.guide.nearest(m, 25) : undefined
-    this.seat =
-      m.mode === 'walk' && !m.seated ? this.stage.seats.find((s) => distance(s, m) < 2.7) : undefined
+    this.seat = undefined
+    if(m.mode==='walk'&&!m.seated){
+      let best=2.7
+      for(const s of this.stage.seats){
+        const d=distance(s,m)
+        if(d>=best)continue
+        best=d
+        this.seat=s
+      }
+    }
     if (this.near !== previous || this.seat !== priorSeat) this.invalidate()
     if (m.flying || m.photo) return
     const match = this.guide.nearest(m, 8.5)
@@ -771,7 +780,7 @@ export class Game {
     this.near = this.stop = undefined
     this.seat = undefined
     this.motion.teleport({ ...v, y: 0, mode: 'walk' })
-    if (light) Object.assign(this.stage.sky, { minutes: v.time, weather: v.weather, rate: 0, live: false })
+    if (light) Object.assign(this.stage.sky, { date: galleryDate,minutes: v.time, weather: v.weather, rate: 0, live: false })
     this.immerse(true, intro)
     if (!intro) this.hud.arrival()
   }

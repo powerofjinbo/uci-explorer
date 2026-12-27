@@ -72,9 +72,8 @@ function hip(g: Batch, out: XY[], inner: XY[], y: number, h: number, detail: boo
     const m = slope(a, b)
     const toward = (c: XY) => (c[0] - a[0]) * Math.cos(m) + (c[1] - a[1]) * Math.sin(m)
     const deep = Math.hypot((d[1] - a[1]) * Math.cos(m) - (d[0] - a[0]) * Math.sin(m), h - y)
-    const k = g.uv.length
     g.quad(at(a, y), at(d, h), at(c, h), at(b, y), warm ? riser : clay, PANTILES)
-    g.uv.splice(k, 8, 0, 0, toward(d), deep, toward(c), deep, dist(a, b), 0)
+    g.mapUV(0, 0, toward(d), deep, toward(c), deep, dist(a, b), 0)
     g.rod(at(a, y + 0.018), at(d, h + 0.023), 0.066, '#874838', detail ? 9 : 5)
     if (detail) g.rod(at(a, y - 0.023), at(b, y - 0.023), 0.038, '#703932', 7)
   }

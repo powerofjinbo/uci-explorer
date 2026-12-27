@@ -6,3 +6,4 @@ pyproj>=3.5
 laspy[lazrs]>=2.5
 pillow>=10
 embreex>=4.4.0
+scikit-learn==1.6.1

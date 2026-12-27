@@ -1,3 +1,4 @@
+import { plan, brenGrid } from './surveySites'
 import * as T from 'three'
 import { type Campus, pick, random, TAU } from './campus'
 import { hedged } from './centreSite'
@@ -127,6 +128,18 @@ export class Hedges {
   private tier = -1
   constructor(world: Campus, sky: SkyUniforms) {
     this.group.name = 'Clipped hedges'
+    // The entrance walk at Bren Hall is lined by a rising hedge.
+    for(const [u,v,x,z,d,h] of [
+      [11.41,-33.792,11.41,-20.86,1.048,1.195],
+      [11.417,-20.86,11.42,-11.347,1.049,1.242],
+      [11.398,-33.603,24.62,-33.739,.983,.921],
+      [18.32,-6.153,33.642,-6.147,1.432,1.195],
+      [4.721,-40.872,5.633,-47.034,1.412,.807],
+      [11.249,-40.376,11.116,-47.836,1.491,.826],
+      [-6.52,-39.678,5.423,-40.463,1.41,.905],
+      [11.233,-40.436,22.714,-41.254,1.294,.85]
+    ])this.row(world,plan(brenGrid,u,v),plan(brenGrid,x,z),d,h,undefined,true)
+    this.row(world,via(149.432,-13.917),via(149.432,13.92),.966,.63,undefined,true)
     for (const [u, a, b] of plantedEnds) {
       this.row(world, via(u + 0.668, a), via(u + 0.668, b), 1.522, 0.891, 3.146)
     }

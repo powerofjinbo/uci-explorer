@@ -19,6 +19,10 @@ import {
   physical,
 } from '../world/terraces'
 import type { Seat } from '../world/streets'
+import {parkObstacles} from '../world/parkSite'
+import {bankLines} from '../world/flowerBanks'
+import { plazaLip } from '../world/parkApproach'
+import { beds } from '../world/pineCourt'
 import { Queue } from './pathfinder'
 
 type Capsule = { x: number; z: number; dx: number; dz: number; inv: number; r: number }
@@ -58,14 +62,22 @@ export class Walkway {
       this.add(...offsite(u, 26.113), 0.061, ...offsite(u, 32.731))
     }
     for (const h of [-1.541, 3.941]) this.add(...offsite(-46.25, h), 0.121, ...offsite(-38.93, h))
+    for(let i=1;i<plazaLip.length;i++){
+      const [a,b]=plazaLip[i-1],[c,d]=plazaLip[i]
+      this.add(...via(a,b),.234,...via(c,d))
+    }
+    this.add(...via(152.6,-12.88),.925)
+    parkObstacles((a,b,r,c,d)=>this.add(a,b,r,c,d))
+    for(const {r,line} of bankLines)
+      for(let i=1;i<line.length;i++)this.add(...line[i-1],r,...line[i])
     for (const [u, v] of [
       [9.64, 31.16],
       [19.23, 31.25],
       [28.84, 31.34],
     ])
       this.add(...offsite(u, v), 0.396)
-    for (const [x, z, h, kind] of world.data.trees) {
-      this.add(x, z, clamp(h * (kind === 'palm' ? 0.013 : 0.024), 0.096, 0.53))
+    for (const [x,z,h,kind,,,,,dbh] of world.data.trees) {
+      this.add(x, z, clamp(dbh ? dbh*.00545 : h*(kind==='palm'?.013:.024),.096,.655))
     }
     for (const { x, z } of lamps) this.add(x, z, 0.095)
     for (const { x, z, yaw } of seats) {
@@ -94,8 +106,11 @@ export class Walkway {
         this.add(...via(u, e.start * e.sign), 0.171, ...via(u, e.end * e.sign))
       }
     for (const k of [-1, 1]) {
-      this.add(...via(175.8, k * 8), 0.11, ...via(175.8, k * 16.6))
-      this.add(...via(175.8, k * 8), 0.11, ...via(185.51, k * 8))
+      for(const b of beds){
+        const a=b.u[0],d=b.u.at(-1)!
+        for(const u of [a,d])this.add(...via(u,k*b.v0),.115,...via(u,k*b.v1))
+        for(const v of [b.v0,b.v1])this.add(...via(a,k*v),.115,...via(d,k*v))
+      }
       this.add(
         ...onAxis(physical, -15.247 + k * 1.485, -6.723),
         0.1,

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 
-const [{ Campus }, { createBuildings }, { plazas }, { Batch }, { meshStamp }, { underDeck, paved }] =
+const [{ Campus }, { createBuildings }, { plazas }, { Batch }, { meshStamp }, { paved }] =
   await modules(
     'world/campus',
     'world/buildings',
@@ -32,7 +32,7 @@ try {
     if (!['Plaza', 'Buildings'].includes(m.name)) continue
     const g = m.geometry,
       id = entries.length
-    const { position, normal, finish } = g.attributes
+    const { position, normal, finish, color } = g.attributes
     const pos = position.array,
       n = normal.array,
       j = new Uint32Array(g.index.array)
@@ -48,21 +48,26 @@ try {
             : distance < 790
               ? 'outer'
               : 'periphery'
-    for (const [key, arr] of Object.entries({ pos, n, j, f: finish.array })) {
+    for (const [key, arr] of Object.entries({ pos, n, j, f: finish.array, color: color.array })) {
       writeFileSync(join(dir, id + '.' + key), Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength))
     }
     entries.push({ id, stamp: meshStamp(g), group, size: position.count, nFaces: j.length / 3 })
   }
   writeFileSync(join(dir, 'meshes.json'), JSON.stringify(entries))
   const field = new Float32Array(1024 * 1024)
+  const substrate = new Float32Array(1024 * 1024)
   for (let j = 0; j < 1024; j++)
     for (let i = 0; i < 1024; i++) {
       const x = i - 511.5,
         z = j - 511.5
-      field[i + 1024 * j] = paved(x, z) ?? underDeck(x, z, w.ground(x, z))
+      const level = w.surface(x, z)
+      substrate[i + 1024 * j] = level
+      field[i + 1024 * j] = paved(x, z) ?? level
     }
   writeFileSync(join(dir, 'ground.bin'), Buffer.from(field.buffer))
-  execFileSync(process.env.PYTHON || 'python3', ['scripts/skylight.py', dir, 'public/data/skylight.bin'], {
+  writeFileSync(join(dir, 'substrate.bin'), Buffer.from(substrate.buffer))
+  if (process.env.EXPORT_SCENE !== '1' || !process.env.BAKE_DIR)
+    execFileSync(process.env.PYTHON || 'python3', ['scripts/skylight.py', dir, 'public/data/skylight.bin'], {
     stdio: 'inherit',
   })
 } finally {

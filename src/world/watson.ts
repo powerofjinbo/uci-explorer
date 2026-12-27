@@ -43,14 +43,13 @@ function slab(g: Batch, run: Run, i: number) {
   const start = run.chain[i],
     end = run.chain[i + 1]
   const depth = run === span ? 0.612 : 0.471
-  const index = g.uv.length
   if (run === ramp) {
     g.quad(p, pt(a), pt(b), s, paving, CONCRETE)
     g.quad(pt(a), q, r, pt(b), paving, CONCRETE)
-    g.uv.splice(index, 16, start, -a.r, start, 0, end, 0, end, -b.r, start, 0, start, a.r, end, b.r, end, 0)
+    g.mapUV(start, -a.r, start, 0, end, 0, end, -b.r, start, 0, start, a.r, end, b.r, end, 0)
   } else g.quad(p, q, r, s, run.steps ? tread : paving, run.steps ? AGGREGATE : CONCRETE)
   if (!run.steps) {
-    if (run !== ramp) g.uv.splice(index, 8, start, -a.r, start, a.r, end, b.r, end, -b.r)
+    if (run !== ramp) g.mapUV(start, -a.r, start, a.r, end, b.r, end, -b.r)
     if (i > 0 && i % (run === span ? 11 : 22) === 0) {
       const frame = g.frame(...pt(a), axis + Math.atan2(a.s, a.c))
       frame(0, -0.011, 0, 0.057, 0.029, a.r * 2 - 0.619, pewter)
@@ -128,14 +127,13 @@ function parapet(g: Batch, a: End, b: End, sign: number, long: boolean, start: n
       v = b(d0, h0),
       w = b(d, h),
       x = a(d, h)
-    const at = g.uv.length
     if (sign > 0) g.quad(u, v, w, x, tint, mat ?? 0)
     else g.quad(v, u, x, w, tint, mat ?? 0)
     if (mat === GLAZED_TILE) {
       let l = start / 0.1024,
         r = end / 0.1024
       if (sign < 0) [l, r] = [r, l]
-      g.uv.splice(at, 8, l, 0, r, 0, r, 1, l, 1)
+      g.mapUV(l, 0, r, 0, r, 1, l, 1)
     }
   }
   g.rod(a(0.39, 0.858), b(0.39, 0.858), 0.026, pipe, 10)

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
-import { Group, MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three'
+import { Group, MeshBasicMaterial, PerspectiveCamera, RGFormat, Vector3 } from 'three'
 import { modules, createCampus } from './load.mjs'
 
 const [
@@ -11,7 +11,7 @@ const [
   { createBuildings },
   { plazas },
   { applyDaylight, ambientMap },
-  { FacadePlanes, reflectedCamera },
+  { FacadePlanes, reflectedCamera, cropMirror },
 ] = await modules(
   'world/campus',
   'world/mesh',
@@ -52,7 +52,26 @@ test('the daylight bake matches all static architecture and plaza positions', ()
   }
   assert.ok(mapped > 850000)
   const field = ambientMap.value.image.data
-  const at = (x, z) => field[(z + 512) * 4096 + x + 512]
+  const channels = ambientMap.value.format === RGFormat ? 2 : 1
+  const at = (x, z) => field[channels * ((z + 512) * 4096 + x + 512)]
+  if (channels === 2) {
+    let lit = 0, bounced = 0
+    for (const m of group.children) {
+      const { position, bounceTexel } = m.geometry.attributes
+      assert.equal(position.count, bounceTexel.count)
+      const uv = bounceTexel.array
+      for (let i = 0; i < uv.length; i += 2) {
+        if (!uv[i]) continue
+        const x = uv[i] - 1, z = uv[i + 1] - 1
+        if (x > 2047 || z > 2047 || z < 0) assert.fail('invalid transfer coordinates')
+        const offset = 2 * (4096 * z + x) + 1
+        if (field[offset + 2 * (2048 * 4096 + 2048)] > 32) lit++
+        if (field[offset] > 16) bounced++
+      }
+    }
+    assert.ok(lit > 40000)
+    assert.ok(bounced > 40000)
+  }
   assert.ok(at(-2, 23) > at(140, -275) + 57)
 })
 test('opaque walls occlude panes when choosing a surface for reflections', () => {
@@ -74,6 +93,23 @@ test('opaque walls occlude panes when choosing a surface for reflections', () =>
   assert.equal(make(true).choose(c, 40), undefined)
   c.rotateY(Math.PI)
   assert.equal(make(false).choose(c, 40), undefined)
+})
+test('a glazed court allocates distinct projections to its visible wings', () => {
+  const g=new Batch()
+  // One reflected wall with a narrow reveal, and two side walls.
+  g.box(-1.51,2,0,3,6,.15,'white',0,GLASS,2)
+  g.box(1.51,2,.08,3,6,.15,'white',0,GLASS,2)
+  for (const sign of [-1,1]) g.box(sign*3.18,2,3.2,.15,6,6.35,'white',0,GLASS,3)
+  const m=g.mesh(mat)
+  m.name='Buildings'
+  const f=new FacadePlanes()
+  f.survey(new Group().add(m))
+  const c=new PerspectiveCamera(65,1.78,.08,400)
+  c.position.set(.18,1.62,7.1)
+  const list=f.rank(c,60)
+  assert.equal(list.length,3)
+  assert.deepEqual(list.map(w=>Math.round(w.nx)||0).sort((a,b)=>a-b),[-1,0,1])
+  assert.equal(f.rank(c,.6).length,0)
 })
 test('a single mirror projection covers all UHD tiles and clips the space behind the pane', () => {
   for (const normal of [new Vector3(0, 1, 0), new Vector3(0.8, 0, 0.6)]) {
@@ -100,4 +136,52 @@ test('a single mirror projection covers all UHD tiles and clips the space behind
     }
     assert.ok(projections.every((m) => m.equals(projections[0])))
   }
+})
+
+test('the mirror crops to all compatible windows without moving reflected samples', () => {
+  const group = new Group()
+  const b = new Batch()
+  b.box(-3, 2, 0, 2.2, 2, 0.16, 'white', 0, GLASS)
+  b.box(0.75, 3.5, -0.7, 2.7, 2, 0.16, 'white', 0, GLASS)
+  b.box(0, 3, 55, 55, 45, 0.2, 'white', 0, GLASS)
+  const mesh = b.mesh(mat)
+  mesh.name = 'Buildings'
+  group.add(mesh)
+  const f = new FacadePlanes()
+  f.survey(group)
+  const a = new PerspectiveCamera(61, 1.8, 0.08, 1e4),
+    r = new PerspectiveCamera()
+  a.position.set(0, 2, 15)
+  const n = new Vector3(0, 0, 1)
+  assert.ok(reflectedCamera(a, n, 0.08, r))
+  const clip = r.projectionMatrix.clone().multiply(r.matrixWorldInverse)
+  const width = 1374,
+    height = 763
+  const rect = f.aperture(a.position, n, 0.08, clip, width, height)
+  assert.ok(rect.x > 0 && rect.y > 0 && rect.z < width * 0.44 && rect.w < height * 0.42)
+  const eye = r.clone()
+  cropMirror(r, rect, width, height)
+  for (const [x, y, z] of [
+    [-4.1, 1, 0.08],
+    [-1.9, 3, 0.08],
+    [-0.6, 2.5, -0.62],
+    [2.1, 4.5, -0.62],
+    [-1, 3, 9],
+  ]) {
+    const p = new Vector3(x, y, z <= 1 ? z - 1.86 * (z - 0.08) : z)
+    const full = p.clone().project(eye)
+    const partial = p.clone().project(r)
+    assert.ok(Math.abs(partial.x) < 1 && Math.abs(partial.y) < 1)
+    assert.ok(Math.abs(rect.x + (partial.x + 1) * 0.5 * rect.z - (full.x + 1) * width * 0.5) < 1e-8)
+    assert.ok(Math.abs(rect.y + (partial.y + 1) * 0.5 * rect.w - (full.y + 1) * height * 0.5) < 1e-8)
+    assert.ok(Math.abs(full.z - partial.z) < 1e-10)
+  }
+  assert.ok(reflectedCamera(a, n, 0.08, r))
+  assert.ok(eye.projectionMatrix.equals(r.projectionMatrix))
+  assert.deepEqual(f.aperture(a.position, new Vector3(0, 1, 0), 0.08, clip, width, height).toArray(), [
+    0,
+    0,
+    width,
+    height,
+  ])
 })

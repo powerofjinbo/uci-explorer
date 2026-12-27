@@ -1,0 +1,37 @@
+import type {XY} from './surveySites'
+
+// The survey found a 14 ft floor interval. The same levels continue
+// from the laboratory bar to the two links and stepped glazing.
+export const levels=[14.372,18.639,22.906,27.173,31.44,35.707,39.974]
+export const slab=levels[0], terrace=levels[3]
+export const yDeck=40.311, parapet=40.527, ridge=41.408
+export const west=-41.419,east=38.398,north=-9.676,south=19.974
+export const fold=-45.393,foldStart=-7.167,pitch=4.954,foldDepth=1.328
+export const lastFold=foldStart+4*pitch
+export const stairFront=-43.861
+export const annexLeft=3.251,annexRight=30.621,annexBack=-35.481,annexFace=-18.121
+export const links=[6.921,11.922,22.621,27.951]
+export const innerCourt:XY[]=[
+  [12.121,-17.512],[12.121,-10.229],[22.416,-10.229],[22.416,-17.512],
+]
+
+export const folded:XY[]=Array.from({length:4},(_,j)=>{
+  const a=foldStart+j*pitch
+  return [[fold,a],[fold+foldDepth,a+pitch]] as XY[]
+}).flat()
+
+export const outline:XY[]=[
+  [west,north],[links[0],north],[links[0],-18.009],[-.037,-18.009],
+  [-.037,-21.669],[2.934,-21.669],[2.934,annexBack],[annexRight,annexBack],
+  [annexRight,-18.629],[33.338,-18.629],[33.338,-15.111],[links[3],-15.111],[links[3],north],[east,north],[east,south],
+  [stairFront,south],[stairFront,lastFold],...folded.slice().reverse(),[west,foldStart],
+]
+export const returnGlass=-6.127
+export const groundEnvelope:XY[]=[
+  [west,returnGlass],[links[0],returnGlass],[links[0],annexFace],[annexLeft,annexFace],
+  [annexLeft,annexBack],[30.171,annexBack],[30.171,-18.164],[links[3],-18.164],
+  [links[3],north],[37.783,north],[37.783,19.557],[west,19.557],
+]
+export const steel='#898f90', zinc='#b7bdbf',dark='#363f45',light='#fff2d7',grate='#575c61'
+export const stone='#d2c1a9', cement='#b6b2a7',bone='#e6daca', worktop='#b4b9b6'
+export const glass='#49788c',border='#3e535d',visor='#526875',onix='#4c5a66'

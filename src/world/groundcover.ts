@@ -1,3 +1,6 @@
+import { contactFunctions, contactUniforms } from './contact'
+import { groundMaps } from './textures'
+import { meadowCode } from './soil'
 import { nearWatson, watsonLevel } from './watsonSite'
 import { paved } from './terraces'
 import { siteField } from './siteField'
@@ -14,19 +17,19 @@ const hash = (x: number, z: number) => {
   return ((h ^ (h >>> 15)) >>> 0) / 4294967296
 }
 
-function blades(sky: SkyUniforms) {
+function blades(sky: SkyUniforms, grain:T.Texture) {
   const g = new T.BufferGeometry()
   const pos: number[] = [],
     colors: number[] = [],
     normals: number[] = []
   const rng = random(1998)
-  for (let j = 0; j < 6; j++) {
+  for (let j = 0; j < 9; j++) {
     const a = j * 2.4
     const dx = Math.cos(a),
       dz = Math.sin(a)
-    const size = 0.008 + rng() * 0.012
+    const size = 0.0034 + rng() * 0.0059
     const radius = rng() * 0.115
-    const tip = 0.022 + rng() * 0.039
+    const tip = 0.027 + rng() * 0.048
     const x = dx * radius,
       z = dz * radius
     pos.push(
@@ -59,31 +62,43 @@ function blades(sky: SkyUniforms) {
   g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
   const m = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
   m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, contactUniforms, { meadow: groundMaps.meadow, bloomCycle: sky.bloomCycle })
+    s.uniforms.noiseMap = { value:grain }
     s.uniforms.windTime = sky.windTime
+    s.uniforms.sunDir = sky.sunDir
     s.uniforms.siteMap = siteField
     s.uniforms.night = sky.night
     s.vertexShader =
-      'uniform float windTime;varying vec2 lawnPos;\n' +
+      meadowCode + contactFunctions + 'uniform float windTime;varying vec2 lawnPos;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
       vec3 origin=instanceMatrix[3].xyz;
       lawnPos=origin.xz;
+      float cover=lawnCover(lawnPos);
+      vec3 site=contactField(lawnPos);
+      float bare=clamp(1.31*site.g+site.b*(.24+.46*(1.-cover)),0.,1.);
+      vColor.rgb*=turfTone(lawnPos,cover)*vec3(.988,1.,1.058);
+      vColor.rgb*=site.r*(1.-.385*bare);
       float follow=length(origin-cameraPosition);
       float tip=max(position.y,.0);
       transformed.x+=tip*.12*sin(2.1*windTime+origin.z+origin.x*1.3);
-      transformed.y-=tip*(1.17*smoothstep(6.,12.,follow));
+      float clipping=max(smoothstep(6.,12.,follow),smoothstep(.21,.89,bare));
+      transformed.y-=tip*mix(.27*(1.-cover),1.17,clipping);
     `
       )
     s.fragmentShader =
-      'varying vec2 lawnPos;uniform sampler2D siteMap; uniform float night;\n' +
+      'varying vec2 lawnPos;uniform sampler2D siteMap; uniform float night; uniform vec3 sunDir;\n' +
       s.fragmentShader
         .replace(
           '#include <opaque_fragment>',
           `
       float pool=texture2D(siteMap,(lawnPos+vec2(1280.,1152.))/vec2(3072.,2304.)).b;
       outgoingLight+=diffuseColor.rgb*vec3(1.,.62,.29)*pool*night*1.52;
+      vec2 line=lawnPos-cameraPosition.xz;
+      float glow=max(.0,dot(line,sunDir.xz)*inversesqrt(.007+dot(line,line)));
+      outgoingLight+=reflectedLight.directDiffuse*vec3(.797,.717,.35)*glow*glow;
       #include <opaque_fragment>
     `
         )
@@ -148,14 +163,15 @@ export class GroundCover {
   constructor(
     private world: Campus,
     private paths: PathCover,
-    sky: SkyUniforms
+    sky: SkyUniforms,
+    grain:T.Texture
   ) {
-    this.lawn = blades(sky)
+    this.lawn = blades(sky,grain)
     this.group.add(this.lawn, this.litter)
   }
   update(p: T.Vector3, tier: number) {
     const { world, paths, lawn, litter } = this
-    this.group.visible = tier >= 2 && p.y - world.ground(p.x, p.z) < 12
+    this.group.visible = tier >= 2 && p.y - world.surface(p.x, p.z) < 12
     if (!this.group.visible) return
     const x0 = Math.round(p.x / 1.5) * 1.5,
       z0 = Math.round(p.z / 1.5) * 1.5
@@ -176,7 +192,7 @@ export class GroundCover {
         if (nearWatson(x, z) && watsonLevel(x, z) != null) continue
         if (lawn.count === lawn.instanceMatrix.count) break
         const key = hash(i - 67, j + 119)
-        const y = world.ground(x, z)
+        const y = world.surface(x, z)
         obj.position.set(x, y + 0.002, z)
         obj.rotation.set(0, key * TAU, 0)
         const dry = hash(i * 2, j) * 0.15
@@ -209,9 +225,9 @@ export class GroundCover {
             z = pz + Math.sin(angle) * r
           if ((x - p.x) ** 2 + (z - p.z) ** 2 > 22 * 22 || litter.count === litter.instanceMatrix.count)
             continue
-          const y = paved(x, z) ?? world.ground(x, z)
-          const rx = (world.ground(x, z - 0.09) - world.ground(x, z + 0.09)) / 0.18
-          const rz = (world.ground(x + 0.09, z) - world.ground(x - 0.09, z)) / 0.18
+          const y = paved(x, z) ?? world.surface(x, z)
+          const rx = (world.surface(x, z - 0.09) - world.surface(x, z + 0.09)) / 0.18
+          const rz = (world.surface(x + 0.09, z) - world.surface(x - 0.09, z)) / 0.18
           obj.position.set(x, y + 0.006, z)
           obj.rotation.set(rx, rand() * TAU, rz, 'XZY')
           const length = 0.43 + rand() * 0.94

@@ -74,16 +74,24 @@ test('flight, camera drag, all four travel modes, sitting and photo download', a
   expect((await pose(page)).mode).toBe('cart')
   await page.keyboard.press('e')
   expect((await pose(page)).mode).toBe('walk')
-  await page.evaluate(() => {
-    const { stage, motion: m, world } = window.game
-    const seat = stage.seats.find((s) => world.free(s.x, s.z, 1.2) && Math.hypot(s.x, s.z) < 175)!
-    m.lookAt(seat, { x: 0, z: 0 })
+  const target=await page.evaluate(() => {
+    const { stage, motion: m } = window.game
+    // Both benches here are within reach. The nearer one follows its
+    // neighbour in the seat table, so a first-match search gets it wrong.
+    const seat = stage.seats.find((s)=>s.x===.354&&s.z===80.798)!
+    m.lookAt({x:seat.x+.88,z:seat.z+.36},seat)
     window.game.invalidate()
+    return {x:seat.x,z:seat.z,yaw:seat.yaw}
   })
   await page.waitForFunction(() => document.querySelector('#hints')?.textContent?.includes('坐'))
   await page.keyboard.press('e')
   expect(await page.evaluate(() => window.game.motion.seated)).toBe(true)
+  expect(await pose(page)).toMatchObject(target)
   await page.keyboard.press('e')
+  expect(await page.evaluate(()=>window.game.motion.seated)).toBe(false)
+  await page.keyboard.down('w')
+  await expect.poll(async () => (await pose(page)).x).toBeGreaterThan(target.x+.86)
+  await page.keyboard.up('w')
   await page.keyboard.press('p')
   await click(page, 'zoom-in')
   await expect(page.locator('#zoom-value')).toHaveText('1.3×')
@@ -177,12 +185,20 @@ test('clock, rain, local music, activity records and playback controls', async (
   await page.keyboard.press('i')
   await expect(page.locator('#room-name')).toBeHidden()
   await page.keyboard.press('t')
-  await click(page, 'day:1181')
+  const date=page.locator('#scene-date')
+  await date.fill('2026-12-21')
+  await expect(page.locator('#time-zone')).toHaveText('PST')
+  await click(page,'day:1007')
+  await expect(page.locator('#time-value')).toHaveText('16:47')
+  await expect(page.locator('#minutes')).toHaveValue('1007')
+  await date.fill('2026-05-06')
+  await expect(page.locator('#time-zone')).toHaveText('PDT')
+  await click(page, 'day:1179')
   await click(page, 'ambience')
   await expect(action(page, 'ambience')).toHaveAttribute('aria-checked', 'true')
   await click(page, 'weather:rain')
   await click(page, 'close')
-  await expect(page.locator('#clock')).toContainText('19:41')
+  await expect(page.locator('#clock')).toContainText('19:39')
   expect(await page.evaluate(() => window.game.stage.sky.weather)).toBe('rain')
   await click(page, 'music')
   await expect(action(page, 'music')).toHaveAttribute('aria-pressed', 'true')

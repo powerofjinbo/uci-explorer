@@ -119,7 +119,6 @@ function bands(world: Campus, g: Batch) {
     for (let i = 0; i < n; i++) {
       const start = i / n,
         end = (i + 1) / n
-      const k = g.uv.length
       g.quad(
         row(start, -width * 0.5),
         row(start, width * 0.5),
@@ -128,7 +127,7 @@ function bands(world: Campus, g: Batch) {
         tone,
         TILES
       )
-      g.uv.splice(k, 8, len * start, 0, len * start, width, len * end, width, len * end, 0)
+      g.mapUV(len * start, 0, len * start, width, len * end, width, len * end, 0)
     }
   }
   kerb(

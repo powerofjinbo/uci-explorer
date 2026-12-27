@@ -48,19 +48,45 @@ vec3 lightSky(vec3 d, float lod) {
 `
 export const skyFragment = `
 varying vec3 dir;
+uniform vec3 moonDir;
+uniform float sunRadius,moonRadius;
+uniform mat3 worldToMoon;
+uniform sampler2D moonAlbedo;
 ${skyFunctions}
 void main(){
   vec3 d=normalize(dir);
   vec3 c=lightSky(d,0.);
   float sd=clamp(dot(d,sunDir),0.,1.);
-  vec3 glow=mix(vec3(1.,.28,.039),vec3(1.,.906,.68),smoothstep(-.015,.21,sunDir.y));
-  float atten=daylight*(1.-.96*cloud)*smoothstep(-.031,.019,sunDir.y);
-  // A small hot disc with a wide aureole. The HDR pass blooms bright sources.
-  c+=glow*(smoothstep(.999942,.999978,sd)*10.+pow(sd,1484.)*1.75+pow(sd,33.)*.29)*atten;
-  vec3 moon=normalize(vec3(-sunDir.x,-sunDir.y,-sunDir.z+.25));
-  float md=clamp(dot(d,moon),0.,1.);
-  c+=vec3(.72,.84,1.)*night*(1.-cloud)*(
-       2.5*smoothstep(.999935,.999973,md)+pow(md,420.)*.26+pow(md,36.)*.04);
+  vec3 glow=mix(vec3(1.,.23,.032),vec3(1.,.904,.681),smoothstep(-.013,.212,sunDir.y));
+  float atten=daylight*(1.-.82*cloud)*smoothstep(-.012,.021,sunDir.y);
+  float sunDistance=length(d-sunDir);
+  float halfPixel=max(.000004,.5*fwidth(sunDistance));
+  float disc=1.-smoothstep(sunRadius-halfPixel,sunRadius+halfPixel,sunDistance);
+  c+=glow*(disc*19.7*(1.-smoothstep(.32,.81,cloud))+pow(sd,1484.)*1.641+pow(sd,33.)*.295)*atten;
+
+  // Draw a sphere in the sky at its current angular radius. Longitude
+  // zero is centred in the equirectangular LROC mosaic.
+  float md=clamp(dot(d,moonDir),0.,1.);
+  float distanceToMoon=length(d-moonDir);
+  halfPixel=max(.000004,.51*fwidth(distanceToMoon));
+  float alpha=1.-smoothstep(moonRadius-halfPixel,moonRadius+halfPixel,distanceToMoon);
+  float moonlight=.5-.5*dot(moonDir,sunDir);
+  float air=smoothstep(-.012,.178,d.y);
+  float shade=(1.-cloud)*air;
+  if(alpha>0.&&shade>0.){
+    vec3 q=(d-md*moonDir)/moonRadius;
+    vec3 n=normalize(q-moonDir*sqrt(max(0.,1.-dot(q,q))));
+    vec3 uvn=worldToMoon*n;
+    vec2 uv=vec2(.5+atan(uvn.y,uvn.x)*.159154943,.5+asin(clamp(uvn.z,-1.,1.))*.318309886);
+    float px=256.*halfPixel/moonRadius;
+    vec3 albedo=textureLod(moonAlbedo,uv,clamp(log2(max(1.,px)),.0,7.)).rgb;
+    float incidence=max(0.,dot(n,sunDir));
+    float earthshine=.013+.074*(1.-moonlight);
+    float lunar=incidence/(incidence+max(.0,-dot(n,d))+.03);
+    vec3 light=albedo*vec3(1.059,1.045,.997)*(earthshine+lunar*(2.93+2.59*night));
+    c=mix(c,c*(.043+.927*daylight)+light,shade*alpha);
+  }
+  c+=vec3(.786,.869,.978)*night*shade*moonlight*(pow(md,4819.)*.042+pow(md,139.)*.009);
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
 }

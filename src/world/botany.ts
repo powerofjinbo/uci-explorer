@@ -1,368 +1,310 @@
 import * as T from 'three'
-import { random, TAU, clamp } from './campus'
+import { random, TAU, clamp, lerp } from './campus'
+import { standardMyrtle } from './myrtle'
+import { Habit,species } from './species'
+import { Geometry, at, along } from './branch'
 
-type V = T.Vector3
-const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
-const at = (a: number, d: number, y: number) => vec(Math.cos(a) * d, y, Math.sin(a) * d)
-const along = (p: V, a: number, d: number, y: number) => p.clone().add(at(a, d, y))
-
-class Geometry {
-  private points: number[] = []
-  private normals: number[] = []
-  private colors: number[] = []
-  private uv: number[] = []
-  private indices: number[] = []
-  private grid(rows: number, cols: number) {
-    const start = this.points.length / 3
-    for (let i = 0; i < rows; i++)
-      for (let j = 0; j < cols; j++) {
-        const a = start + i * (cols + 1) + j,
-          b = a + cols + 1
-        this.indices.push(a, b, b + 1, a, b + 1, a + 1)
-      }
-  }
-  private add(p: V, n: V, c: T.Color, u: number, v: number, k: number) {
-    this.points.push(p.x, p.y, p.z)
-    this.normals.push(n.x, n.y, n.z)
-    this.uv.push(u, v)
-    this.colors.push(c.r * k, c.g * k, c.b * k)
-  }
-  // Consecutive cross sections share normals and a continuous bark mapping.
-  limb(path: V[], radii: number[], segments: number, color: T.Color, seed: number) {
-    this.grid(path.length - 1, segments)
-    const ref = vec(0.87, 0.12, 0.23).normalize()
-    let v = seed
-    for (let i = 0; i < path.length; i++) {
-      const p = path[i],
-        end = path[Math.min(i + 1, path.length - 1)],
-        prev = path[Math.max(i - 1, 0)]
-      const axis = end.clone().sub(prev).normalize()
-      const cross = vec().crossVectors(ref, axis).normalize()
-      ref.crossVectors(axis, cross).normalize()
-      if (i) v += p.distanceTo(prev) * 3.53
-      for (let j = 0; j <= segments; j++) {
-        const t = (TAU * j) / segments + seed + i * 0.053
-        const n = cross.clone().multiplyScalar(Math.cos(t)).addScaledVector(ref, Math.sin(t))
-        const rib = Math.sin(t * 4.0 + i * 0.1 + seed * 17) + 0.46 * Math.sin(t * 9 - i * 0.3)
-        const x = p.clone().addScaledVector(n, radii[i] * (1 + 0.083 * rib))
-        this.add(x, n, color, j / segments, v, (0.51 + 0.49 * clamp(p.y * 11, 0.0, 1)) * (0.94 + 0.066 * rib))
-      }
-    }
-  }
-  // Model a twig as a bent blade with a curved cross-section. Lighting is
-  // distributed across the crown instead of switching at billboard edges.
-  spray(
-    origin: V,
-    end: V,
-    width: number,
-    roll: number,
-    index: number,
-    tint: T.Color,
-    steps: number,
-    curve: number
-  ) {
-    this.grid(steps, steps)
-    const main = end.clone().sub(origin)
-    const side = vec(main.z, 0.0, -main.x)
-    if (side.lengthSq() < 1e-5) side.set(1, 0, 0)
-    side.normalize().applyAxisAngle(main.clone().normalize(), roll)
-    const facing = vec().crossVectors(side, main).normalize()
-    for (let j = 0; j <= steps; j++) {
-      const y = j / steps
-      for (let i = 0; i <= steps; i++) {
-        const x = i / steps
-        const bend = (1 - Math.pow(2 * x - 1, 2)) * Math.sin(y * Math.PI)
-        const p = origin
-          .clone()
-          .addScaledVector(main, y)
-          .addScaledVector(side, (x - 0.5) * width)
-        p.addScaledVector(facing, bend * width * 0.093)
-        p.y += 4 * curve * y * (1 - y)
-        const normal = vec(p.x * 1.22, 0.218 + (p.y - 0.51) * 0.84, p.z * 1.22)
-          .addScaledVector(side, (x - 0.5) * 0.25)
-          .addScaledVector(facing, 0.086 * bend)
-          .normalize()
-        const gain = clamp(
-          0.73 + (y - 0.4) * 0.23 + (p.y - 0.6) * 0.8 + Math.hypot(p.x, p.z) * 0.47,
-          0.42,
-          1.33
-        )
-        this.add(
-          p,
-          normal,
-          tint,
-          ((index % 4) + 0.011 + 0.978 * x) / 4,
-          1 - (Math.floor(index / 4) + 0.011 + 0.978 * (1 - y)) / 4,
-          gain
-        )
-      }
-    }
-  }
-  finish() {
-    const geo = new T.BufferGeometry()
-    geo.setAttribute('position', new T.Float32BufferAttribute(this.points, 3))
-    geo.setAttribute('normal', new T.Float32BufferAttribute(this.normals, 3))
-    geo.setAttribute('color', new T.Float32BufferAttribute(this.colors, 3))
-    geo.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
-    geo.setIndex(this.indices)
-    return geo
-  }
+type V=T.Vector3
+type Range=(min:number,max:number)=>number
+function stream(seed:number):Range {
+  const rng=random(seed)
+  return (min,max)=>min+(max-min)*rng()
 }
 
-// Tree height is one unit. Separate horizontal and vertical instance scales
-// follow the measured height and the growth habit of each species.
-export function treeTemplate(tile: number, lod: number) {
-  const rng = random(5117 + tile * 11)
-  const r = (a: number, b: number) => a + (b - a) * rng()
-  const gum = tile === 2 || tile === 3,
-    palm = tile === 7,
-    pine = tile === 6,
-    umbrella = tile === 8
-  const wood = new Geometry(),
-    canopy = new Geometry()
-  const bark = new T.Color(
-    palm ? '#81715c' : gum ? '#beb4a3' : pine || umbrella ? '#8f745e' : tile === 1 ? '#948a78' : '#94816c'
-  )
-  const white = new T.Color(1, 1, 1)
-  const tint = (gain = 1) => new T.Color(r(0.87, 1.06), r(0.92, 1.04), r(0.88, 1.04)).multiplyScalar(gain)
-  const limb = (points: V[], radii: number[], sides: number) =>
-    wood.limb(points, radii, sides, bark, r(0, 0.76))
-  const near = lod === 0
-  const base = palm ? 0.86 : umbrella ? 0.37 : pine ? 0.16 : gum ? 0.396 : 0.245
-  const radius = pine ? 0.033 : umbrella ? 0.0174 : palm ? 0.031 : gum ? 0.019 : 0.0202
-  const bend = r(0.021, 0.064)
-  const axis = r(0, TAU)
-  const trunk = (h: number) => at(axis + Math.sin(h * 8) * 0.61, bend * h * (1 + 0.32 * Math.sin(h * 13)), h)
-  const top = palm ? 0.855 : umbrella ? 0.822 : pine ? 0.95 : gum ? 0.852 : 0.731
-  if (lod === 2) {
-    const h = palm ? 0.36 : umbrella ? 0.48 : pine ? 0.98 : gum ? 0.69 : 0.76
-    const y = palm ? 0.86 : umbrella ? 0.716 : pine ? 0.54 : gum ? 0.681 : 0.633
-    for (let i = 0; i < 3; i++) {
-      const a = i * 1.04719
-      const v = at(a, i === 1 ? 0.106 : -0.065, 0)
-      canopy.spray(
-        trunk(y - h * 0.5).sub(v),
-        trunk(y + h * 0.5).add(v),
-        1.12,
-        0,
-        umbrella ? 9 : tile + 8,
-        white,
-        1,
-        0
-      )
-    }
-    if (!pine)
-      canopy.spray(
-        vec(-0.524, y + 0.053, 0.0),
-        vec(0.522, y + 0.109, 0.0),
-        1.03,
-        0,
-        umbrella ? 9 : tile + 8,
-        white,
-        1,
-        0
-      )
-    return { leaves: canopy.finish(), wood: undefined }
+const phi=TAU*.38196601125
+// The middle of every branch has a slight dogleg. Sample the same spine
+// in all the meshes, so a distant fork grows into the detailed scaffold.
+function joint(start:V,end:V,fraction:number,a:number,x:number,y:number) {
+  return start.clone().lerp(end,fraction).add(at(a,x,y))
+}
+
+export function treeTemplate(form:Habit,lod:number) {
+  const seed=5117+form*541
+  const r=stream(seed), detail=stream(seed+41), surface=stream(seed+94)
+  const {base,radius,leaf,twig,distant,trunk:bark}=species[form]
+  const trunk=new T.Color(bark)
+  const canopy=new Geometry(base)
+  const wood=new Geometry(base)
+  const near=lod===0,medium=lod===1,outer=lod===2
+  const palm=form===Habit.Palm,stone=form===Habit.StonePine,torrey=form===Habit.TorreyPine
+  const column=form===Habit.Column,whorls=form===Habit.Araucaria,canary=form===Habit.CanaryPine
+  const cone=column||canary||whorls||form===Habit.AfghanPine
+  const gum=form===Habit.Gum||form===Habit.Ironbark
+  const carob=form===Habit.Carob,fig=form===Habit.Fig,oak=form===Habit.LiveOak
+  const weeping=gum||form===Habit.Pepper
+  const plane=form===Habit.Sycamore
+  const airy=weeping||plane||form===Habit.Jacaranda||form===Habit.Redbud
+  const spacing=plane?.674:weeping?.759:fig?.978:airy?.741:oak?.896:carob?.887:.821
+  const flowers=leaf===4||leaf===5
+  const table=stone||torrey
+  const low=table ? (stone?.179:.236) : fig?.167 : carob?.217:gum ? base*.704:base*.731
+  const top=palm?.85:cone?.969:table?.824:gum?.831:.777
+  const axis=r(0,TAU), bend=r(.021,.057)*(cone?.469:gum?1.37:1)
+  const center=(h:number)=>at(axis+.58*Math.sin(h*8),h*bend*(1+.41*Math.sin(14*h)),h)
+  const tone=(scale=1)=>new T.Color(
+     surface(.896,1.079),surface(.92,1.06),surface(.869,1.083)
+  ).multiplyScalar(scale)
+  const limb=(line:V[],thickness:number[],sides:number,scale=1)=>{
+    wood.limb(line,thickness,sides,trunk.clone().multiplyScalar(scale*surface(.854,1.101)),surface(0,.93))
   }
-  const points = near
-    ? [-0.08, 0.0, 0.032, 0.095, base * 0.68, base, (base + top) * 0.48, top * 0.85, top]
-    : [-0.06, base, top]
-  // Order and taper the trunk sections even on the shortest conifers.
-  points.sort((a, b) => a - b)
-  limb(
-    points.map(trunk),
-    points.map(
-      (h) => radius * (h <= 0.001 ? 1.65 : h < 0.06 ? 1.19 : palm ? 0.96 : 1.08 - 0.89 * (h / top) ** 1.37)
-    ),
-    near ? 13 : 5
-  )
-  if (near && !palm) {
-    for (let j = 0; j < 7; j++) {
-      const a = j * 2.4
-      limb(
-        [
-          trunk(0.062),
-          at(a, radius * 1.35, 0.014),
-          at(a, radius * 3.5, -0.003),
-          at(a + 0.18, radius * 5, -0.031),
-        ],
-        [radius * 0.48, radius * 0.76, radius * 0.44, 0.0015],
-        5
-      )
+  const trunkRadius=(h:number)=>{
+    const taper=palm?(.951-.111*h+.185*Math.abs(h-.327)**2):1.038-.834*clamp((h-.084)/(top-.051))**1.069
+    const root=Math.max(0,1-h*12.3)
+    return radius*(taper+(fig?1.058:palm?.278:.584)*Math.min(1,root*root))
+  }
+  const stem=(ys:number[],sides:number)=>{
+    limb(ys.map(center),ys.map(trunkRadius),sides)
+  }
+  if(lod===3) {
+    stem([-.047,Math.min(top,base+.249)],3)
+    // Interlocking crown sections read correctly from both street and air.
+    for(let i=0;i<3;i++){
+      const a=axis+i*Math.PI/3
+      const offset=at(a,.118*Math.cos(i*2.22),0)
+      canopy.spray(center(base-.035).sub(offset),center(1.027).add(offset),1.093,0,distant,tone(1.055),1,0)
+    }
+    if(!cone){
+      const y=(1+base)*.5
+      canopy.spray(along(center(y),axis,-.499,-.031),along(center(y),axis,.5,.016),1.059,.091,distant,tone(1.06),1,0)
+    }
+    return {wood:wood.finish(),leaves:canopy.finish()}
+  }
+  if(form===Habit.CrapeMyrtle){
+    standardMyrtle(wood,canopy,lod,trunk)
+    return {wood:wood.finish(),leaves:canopy.finish()}
+  }
+  const levels=near?[-.075,0,.019,.043,.081,.127,low,lerp(low,top,.143),lerp(low,top,.291),
+     lerp(low,top,.445),lerp(low,top,.556),lerp(low,top,.734),lerp(low,top,.893),top]:
+     medium?[-.056,.016,.089,low,lerp(low,top,.319),lerp(low,top,.666),top]:[-.063,low,top]
+  levels.sort((a,b)=>a-b)
+  stem(levels.filter((a,i)=>!i||a-levels[i-1]>.0044),near?15:medium?7:4)
+  if(near&&!palm){
+    // Fluting follows the trunk down to the soil. Figs have longer fins.
+    const count=fig?10:cone?5:8
+    for(let i=0;i<count;i++){
+      const a=i*TAU/count+axis+detail(-.173,.173)
+      const l=radius*detail(2.813,fig?8.2:4.912)
+      const h=detail(.042,fig?.164:.093)
+      const s=radius*detail(.48,.789)
+      limb([center(h),along(center(h*.42),a,radius*.898,h*-.048),at(a,l*.46,.012),at(a+.128,l*.763,.001),at(a+.215,l,-.023)],
+       [s*.295,s,s*.79,s*.411,s*.11],7,.848)
     }
   }
-  if (palm) {
-    for (let j = 0; j < (near ? 32 : 16); j++) {
-      const a = j * 2.399,
-        dy = r(-0.14, 0.15)
-      const dir = along(trunk(top), a, (0.446 - 1.4 * dy) * r(0.77, 1.21), dy)
-      canopy.spray(
-        trunk(top),
-        dir,
-        r(0.2, 0.33),
-        r(-0.44, 0.44),
-        tile,
-        tint(1.08 + dy * 2),
-        near ? 4 : 2,
-        0.075
-      )
+  if(palm){
+    const shoot=center(top)
+    const count=near?39:medium?26:13
+    for(let i=0;i<count;i++){
+      const a=i*phi+r(-.168,.168)
+      const up=(i+.657)/count
+      const dy=lerp(-.137,.158,up)
+      const w=(.163+.326*Math.sin(up*2.798+.382))*r(.827,1.115)
+      const foot=along(shoot,a,.015,dy*.174)
+      const tip=along(shoot,a,w,dy)
+      if(near){
+        const collar=joint(foot,tip,.178,a,.008,.057)
+        const node=joint(foot,tip,.579,a,.004,.079)
+        limb([foot,collar,node,tip],[.011,.0065,.003,.00063],5,1.375)
+      }
+      canopy.spray(foot,tip,r(.213,.294)*(outer?1.35:1),r(-.486,.486),leaf,tone(.706+.625*up),near?5:medium?3:2,.082)
     }
-  } else if (umbrella) {
-    // Two umbrella pines above the lower terrace. The open lower limbs climb
-    // to a broad dome carried by secondary forks, well clear of the stair.
-    const arms = near ? 14 : 10
-    for (let i = 0; i < arms; i++) {
-      const a = i * 2.39996 + r(-0.14, 0.14)
-      const t = i / arms
-      const foot = trunk(0.182 + 0.488 * Math.sqrt(t))
-      const elbow = along(foot, a, r(0.061, 0.112), 0.084 + 0.164 * (1 - t))
-      const width = (0.375 - 0.261 * t * t) * r(0.79, 1.014)
-      const tip = at(a + r(-0.11, 0.11), width, 0.606 + 0.238 * t + r(-0.059, 0.033))
-      const joint = elbow
-        .clone()
-        .lerp(tip, 0.57)
-        .add(at(a + 1.6, 0.029, r(-0.031, 0.038)))
-      const thickness = (1 - 0.62 * t) * 0.011
-      if (near) {
-        limb([foot, elbow, joint, tip], [thickness, thickness * 0.817, 0.00555, 0.00262], 8)
-        for (let j = 0; j < 5; j++) {
-          const angle = a + (j - 2) * 0.819 + r(-0.3, 0.3)
-          const from = j === 2 ? tip : joint.clone().lerp(tip, r(0.12, 0.83))
-          const to = along(from, angle, r(0.041, 0.114), r(0.023, 0.162))
-          const ankle = from
-            .clone()
-            .lerp(to, 0.5)
-            .add(at(angle - 0.76, 0.008, 0.022))
-          limb([from, ankle, to], [0.00447, 0.00296, 0.001], 5)
-          for (let k = 0; k < 5; k++) {
-            const az = angle + (k - 2) * 1.34 + r(-0.54, 0.54)
-            const end = along(to, az, r(0.082, 0.159), r(0.038, 0.178))
-            const dx = Math.hypot(end.x, end.z)
-            end.y = Math.min(end.y, 1.031 - dx * dx * 1.14 + r(-0.016, 0.023))
-            canopy.spray(
-              to,
-              end,
-              r(0.143, 0.272),
-              r(-1.34, 1.36),
-              6,
-              tint(1.09 + 0.2 * t),
-              2,
-              r(-0.016, 0.054)
-            )
-          }
-        }
-      } else {
-        limb([foot, elbow, tip], [thickness, 0.0062, 0.001], 4)
-        for (let j = 0; j < 4; j++) {
-          const offset = at(a + 1.61 * j, r(0.087, 0.16), r(0.075, 0.15))
-          canopy.spray(
-            tip.clone().sub(offset),
-            tip.clone().addScaledVector(offset, 1.25),
-            0.468,
-            j * 1.377,
-            9,
-            tint(),
-            1,
-            0
-          )
-        }
+    if(!outer){
+      // Remnants of senescent fronds at the base of the living crown.
+      for(let i=0;i<17;i++){
+        const a=i*phi
+        const p=center(top-.039)
+        const q=along(p,a,detail(.038,.092),detail(-.088,-.043))
+        const c=new T.Color(.972,.587,.319).multiplyScalar(detail(.471,1.04))
+        canopy.spray(p,q,.078,detail(-1.19,1.07),7,c,2,.017)
       }
     }
-  } else if (pine) {
-    for (let j = 0; j < (near ? 11 : 6); j++) {
-      const h = 0.17 + j * (near ? 0.072 : 0.14)
-      const w = (1 - h) * 0.56 + 0.077
-      for (let i = 0; i < (near ? 7 : 4); i++) {
-        const a = j * 1.32 + (TAU * i) / (near ? 7 : 4) + r(-0.28, 0.23)
-        const end = along(trunk(h), a, w * r(0.84, 1.16), r(-0.03, 0.081))
-        if (near) limb([trunk(h), trunk(h).lerp(end, 0.63)], [(1 - h) * 0.009, 0.001], 4)
-        canopy.spray(
-          trunk(h),
-          end,
-          (near ? 0.96 : 1.44) * w,
-          r(-0.65, 0.65),
-          tile,
-          tint(1.31),
-          near ? 2 : 1,
-          -0.024
-        )
-        if (near) canopy.spray(trunk(h), end, 0.49 * w, 1.54, tile, tint(1.14), 2, 0.056)
-      }
-    }
-    canopy.spray(trunk(0.74), trunk(1.0), 0.28, 0.18, tile, tint(1.13), 2, 0.0)
-  } else {
-    const forks = gum ? 10 : 12
-    for (let j = 0; j < forks; j++) {
-      const t = (j + 0.4) / forks
-      const a = 2.39996 * j + axis + r(-0.25, 0.25)
-      const low = base * 0.839 + t * (gum ? 0.345 : 0.277)
-      const start = trunk(low)
-      const width = (1 - t * 0.47) * r(0.197, 0.318)
-      const tip = along(
-        trunk(low),
-        a,
-        width,
-        (gum ? 0.518 : 0.47) + t * (gum ? 0.302 : 0.334) + r(-0.047, 0.045) - low
-      )
-      const middle = start
-        .clone()
-        .lerp(tip, 0.61)
-        .add(at(a + r(-1.9, 1.9), r(0.011, 0.031), r(-0.026, 0.045)))
-      const thick = (1 - 0.43 * t) * radius
-      if (near) {
-        const half = start
-          .clone()
-          .lerp(middle, 0.43)
-          .add(at(a + 1.3, r(-0.024, 0.028), r(-0.017, 0.017)))
-        limb([start, half, middle, tip], [thick * 0.79, thick * 0.66, thick * 0.44, thick * 0.19], 7)
-      } else if (j < 5) limb([start, tip], [thick * 0.78, thick * 0.17], 4)
-      const twigs = near ? 5 : 1
-      for (let j2 = 0; j2 < twigs; j2++) {
-        const high = j2 === 0
-        const b = a + (high ? 0.05 : j2 === 1 ? 1.19 : j2 === 2 ? -1.36 : r(-0.29, 0.29))
-        const from = high ? tip : middle.clone().lerp(tip, r(0.0, 0.81))
-        const terminal = high
-          ? tip
-          : along(from, b, r(0.081, 0.141), j2 === 3 ? r(-0.057, 0.04) : r(0.026, 0.155))
-        if (near && !high) {
-          const elbow = from
-            .clone()
-            .lerp(terminal, 0.53)
-            .add(at(b - 0.9, 0.013, 0.022))
-          limb([from, elbow, terminal], [thick * 0.44, thick * 0.31, 0.0017], 5)
+  }else if(cone) {
+    const ranks=column?14:whorls?12:canary?9:11
+    const count=whorls?6:canary?7:8
+    for(let j=0;j<ranks;j++){
+      const f=j/(ranks-1)
+      const height=lerp(base-.016,.948,f)
+      const span=.034+.414*(column?(1-f)**.714:canary?(1-f**1.919)**.715:1-f)
+      for(let i=0;i<count;i++){
+        const a=axis+j*(whorls?.432:phi)+TAU*i/count+r(-.88,.88)*(whorls?.092:.347)
+        const h=height+r(-.022,.022)*(whorls?.181:1)
+        const from=center(h)
+        const spread=span*r(whorls?.922:.675,1.164)
+        const tilt=(whorls?.008:canary?.047:.026)+r(-.046,.051)*(1-f)
+        const to=along(from,a,spread,tilt)
+        if(outer&&(i%2||j%2))continue
+        if(medium&&i===3&&!whorls)continue
+        const elbow=joint(from,to,.539,a+.8,detail(-.023,.023),whorls?-.017:detail(-.047,.013))
+        const end=elbow.clone().lerp(to,.852)
+        const v=radius*(.258-.158*f)
+        if(near){
+          limb([from,elbow,end],[v,.65*v,.142*v],4)
+        }else if(medium&&j<3)limb([from,end],[v,v*.177],3)
+        const width=(.045+span*(whorls?.551:canary?.734:.769))*(outer?1.428:1)
+        if(outer){
+          const mid=joint(from,to,.612,a+1.,.013,.041)
+          const radial=whorls?.326:.557
+          canopy.spray(along(mid,a,-spread*.431,-.086),along(mid,a,spread*.415,.049),
+            span*.992+.057,detail(-1.059,.65),32,tone(1.15),1,0)
+          canopy.spray(along(mid,a,-spread*.45,-.037),along(mid,a,spread*.534,.033),
+            span*radial+.036,detail(.893,2.264),32,tone(1.09),1,0)
+          continue
         }
-        if (near) {
-          for (let l = 0; l < 5; l++) {
-            const a0 = b + l * 1.886 + r(-0.51, 0.46)
-            const height = l === 0 && j2 === 3 ? r(-0.064, 0.02) : r(0.056, 0.198)
-            const end = along(terminal, a0, r(0.066, 0.177), height)
-            end.y = Math.min(1.031 - (gum ? 0.61 : 0.972) * (end.x ** 2 + end.z ** 2), end.y)
-            const size = r(0.139, 0.251)
-            canopy.spray(
-              terminal,
-              end,
-              size,
-              l % 2 ? r(0.75, 1.95) : r(-0.95, 0.93),
-              tile,
-              tint(1.12),
-              l >= 3 ? 1 : 2,
-              r(-0.019, 0.035)
-            )
-          }
-        } else {
-          const attach = middle.clone().lerp(terminal, 0.6)
-          for (let i = 0; i < 2; i++) {
-            const dir = a + i * 1.75
-            const span = at(dir, 0.177, 0.195)
-            const x = attach.clone().sub(span),
-              y = attach.clone().add(span)
-            x.y += 0.022
-            y.y += 0.07
-            canopy.spray(x, y, 0.582, i * 1.42, tile + 8, tint(), 1, 0)
+        const roll=detail(-.687,.658)
+        const scale=1.136+.204*f
+        const live=from.clone().lerp(elbow,whorls?.161:.437)
+        canopy.spray(live,to,width,roll,leaf,tone(scale),medium?1:2,whorls?-.02:-.038)
+        if(!whorls)canopy.spray(live,along(to,a,.021,.022),width*.741,roll+1.567,leaf,tone(scale),near?2:1,-.009)
+        if(near)for (let k=0;k<5;k++){
+          const p=k===0?end:elbow.clone().lerp(end,detail(-.468,.847))
+          const d=a+(k===0?0:(k%2?1:-1)*detail(.654,1.383))
+          const length=(k===0?.238:.429)*span+.021
+          const q=along(p,d,length,detail(whorls?-.011:-.051,.05))
+          if(q.y>.992)q.y=.992
+          const joint=p.clone().lerp(q,.61)
+          joint.y-=.012
+          limb([p,joint,q],[v*.477,v*.248,v*.044],3)
+          canopy.spray(p,q,length*1.094,detail(-1.087,1.154),k<3?twig:twig+8,tone(1.192),k<3?2:1,.012)
+          if(k===0||k===3){
+            for(const side of [-1,1]){
+              const tuft=along(joint,d+side*.851,length*.57,detail(-.011,.039))
+              canopy.spray(joint,tuft,length*.655,detail(-.871,2.954),twig+8,tone(1.154),1,.011)
+            }
           }
         }
       }
     }
+    for(let k=0;k<4;k++)canopy.spray(center(.803),along(center(.998),k*1.62,.04,0),.178,k*1.41,leaf,tone(1.296),near?2:1,0)
+  }else {
+
+    const leaders=carob?5:stone?6:gum||plane?5:7
+    const total=leaders*2+1
+    const shoulders:V[]=[]
+    // Paired beams share a shoulder rather than all radiating from the
+    // same point. Preserve the main silhouette between the four meshes.
+    for(let i=0;i<total;i++){
+      const cap=i===total-1
+      const j=i%leaders
+      const high=i>=leaders
+      const t=(i+.149)/total
+      const turn=axis+phi*j+r(-.271,.27)
+      const a=turn+(high?r(.598,1.047):0)
+      const fork=cap?top:low+Math.sqrt(j/leaders)*(stone?.236:gum?.283:.172)
+      const foot=center(fork)
+      const pivot=along(foot,turn,stone?.124:.091,(stone?.179:gum?.174:.118)*(1-.277*j/leaders))
+      const h=cap?.823:base+(1-base)*((stone?.254:plane?.222:.179)+.621*t+r(-.123,.107))
+      const w=cap?.043:(.333-.139*t*t)*r(.673,1.128)
+      const tip=at(a,w,h)
+      const ankle=joint(foot,pivot,.338,turn+1.581,r(-.018,.016),r(-.014,.026))
+      const knuckle=joint(pivot,tip,.593,a+1.486,r(-.047,.042),r(-.052,.019))
+      const thick=radius*(.655-.305*t)*(carob?1.08:gum?.876:plane?.878:1)
+      // Locate the secondary beam precisely on its older sister.
+      if(!high)shoulders[j]=pivot
+      const join=high&&!cap?shoulders[j]:pivot
+      const elbow=high?joint(join,tip,.53,a+1.429,r(-.037,.043),r(-.05,.013)):knuckle
+      if(!cap){
+        if(near){
+          if(!high){
+            const crook=joint(ankle,join,.58,turn-.32,.006,-.006)
+            limb([foot,ankle,crook,join,elbow,tip],
+                [thick*1.113,thick,thick*.893,thick*.787,thick*.437,thick*.178],9)
+          }else{
+            const crotch=joint(join,elbow,.37,a+1.13,.017,-.01)
+            limb([join,crotch,elbow,tip],[thick*.945,thick*.767,thick*.474,thick*.156],7)
+          }
+        }else if(medium){
+          if(!high)limb([foot,join,elbow,tip],[thick,thick*.84,thick*.531,.0014],5)
+          else limb([join,elbow,tip],[thick*.773,thick*.48,.0021],4)
+        }else if(!high)limb([foot,tip],[thick,thick*.262],3)
+      }else if(!outer)limb([foot,tip],[radius*.31,radius*.068],4)
+
+      const endHeight=(end:V)=>{
+        const d=Math.hypot(end.x,end.z)
+        if(d>.531){
+          const k=.531/d
+          end.x*=k
+          end.z*=k
+        }
+        const ceiling=1.019-Math.min(.262,d*d)*(table?.849:weeping?.807:1.097)
+        end.y=clamp(end.y,base-(weeping?.067:.036),ceiling)
+        return end
+      }
+      if(outer){
+        const start=along(tip,a,-.134,-.118)
+        const end=endHeight(along(tip,a,.151,.168))
+        for(let k=0;k<2;k++)
+          canopy.spray(start,end,(k?.359:.426)*spacing,k*1.534+detail(-.353,.354),k?leaf:distant,tone(1.128),1,0)
+        const rising=endHeight(along(tip,a+.8,.037,.215))
+        canopy.spray(along(tip,a-.421,-.061,-.112),rising,.313*spacing,detail(-1.012,1.292),leaf,tone(1.076),1,0)
+        continue
+      }
+
+      const shoots=table?6:oak||fig||carob?5:weeping?6:5
+      const gain=(weeping?1.131:table?1.216:1.127)+.116*t
+      for(let k=0;k<shoots;k++){
+        const side=k%2?1:-1
+        const tipShoot=k===0
+        const b=a+(tipShoot?detail(-.31,.32):side*(k<3?detail(.821,1.619):detail(.243,1.097)))
+        const attachment=tipShoot||cap?tip:elbow.clone().lerp(tip,(k<3?0:.596)+detail(.026,.374))
+        const lowShoot=k===3||k===4
+        const len=detail(.059,.128)*(tipShoot?.702:1)
+        const rise=lowShoot?detail(-.039,.078):detail(.06,.137)
+        const end=endHeight(along(attachment,b,len,rise))
+        const endJoint=joint(attachment,end,.525,b+1.436,detail(-.024,.026),detail(-.018,.022))
+        if(near){
+          const rr=thick*(tipShoot?.294:k<3?.398:.324)
+          limb([attachment,endJoint,end],[rr,rr*.674,rr*.269],5,.92)
+        }else if(k===0||k===1)limb([attachment,end],[thick*.339,.0016],3)
+        if(medium){
+          // Unevenly spaced tips and opposing sub-branches leave gaps in
+          // the middle of a crown. A dense tile at every node merged the
+          // sycamores into large opaque circles and hid the forks.
+          const p=attachment.clone().lerp(end,.31)
+          const q=along(p,b,-.013,-.031)
+          const target=endHeight(along(end,b,.103,lowShoot&&weeping?-.089:.129))
+          const coverage=(weeping?.227:.239)*spacing
+          canopy.spray(q,target,coverage,detail(-1.638,1.904),k===3?twig:leaf,tone(gain),1,0)
+          const branch=endHeight(along(end,b+side*1.258,.109,detail(-.073,.111)))
+          canopy.spray(endJoint,branch,.189*spacing,detail(-1.818,1.949),k%2?twig:leaf,tone(gain*1.09),1,0)
+          if(k===0||!airy&&k===3){
+            const fork=endHeight(along(end,b-1.778,.147,detail(-.101,.133)))
+            canopy.spray(endJoint,fork,coverage,detail(-1.81,1.825),leaf,tone(gain*1.101),1,0)
+          }
+          continue
+        }
+        // Small shoots spring from successive nodes on the woody twig.
+        // Pair a branching silhouette with individual leaflets around its rim.
+        const branches=fig||table?9:carob||gum?7:8
+        for(let n=0;n<branches;n++){
+          const bearing=b+phi*n+detail(-.448,.462)
+          const point=n===0||n===1?end:(n%3?endJoint.clone().lerp(end,detail(.089,.974)):
+            attachment.clone().lerp(endJoint,detail(.215,.846)))
+          const sparse=n>=branches-2
+          const outermost=n===0||n===1||sparse
+          const reach=detail(.073,outermost?.159:.148)*(sparse?.739:1)
+          const down=(weeping&&(n===1||n===4||n===5))||lowShoot&&(n===1||n===3||n===7)
+          const up=down?detail(-.142,-.033):(n%3===0?detail(.067,.162):detail(.012,.122))
+          const target=endHeight(along(point,bearing,reach,up))
+          const len=Math.max(.084,point.distanceTo(target))
+          const broad=!sparse&&(n===0||n===2||n===5&&(!gum&&!carob))
+          const tile=sparse?twig+8:broad?leaf:twig
+          const width=clamp(len*detail(1.098,1.535),.091,broad?.249:.203)
+          const widthGain=spacing*(flowers&&broad?.867:table&&broad?1.061:carob?.966:.972)
+          const curve=weeping?.024:detail(-.019,.029)
+          canopy.spray(point,target,width*widthGain,detail(-1.587,1.609),tile,
+            tone(gain*(sparse?1.275:broad?.943:1.131)),sparse?1:2,curve)
+          if(broad&&!table){
+            // A woody tip and quieter offshoot originate at the same bud.
+            // Avoid exact overlaps with the main blade of the spray.
+            const foot=point.clone().lerp(target,.51)
+            foot.y+=curve
+            const branch=endHeight(along(foot,bearing+1.24,.052,detail(-.049,.054)))
+            const inner=thick*(k===0?.15:.118)
+            limb([point,foot,branch],[inner,.617*inner,.141*inner],3,.969)
+            canopy.spray(foot,branch,.091*spacing,detail(-1.11,2.281),twig+8,tone(1.219),1,.008)
+          }
+        }
+      }
+    }
   }
-  return { leaves: canopy.finish(), wood: wood.finish() }
+  return {wood:wood.finish(),leaves:canopy.finish()}
 }

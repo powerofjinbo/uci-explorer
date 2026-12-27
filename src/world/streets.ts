@@ -1,9 +1,13 @@
+import {laneMarkings} from './innerRing'
 import { nearWatson, onWatson, axes } from './watsonSite'
+import { gardenLights } from './pineCourt'
 import { arrival } from './arrival'
 import { lanterns as centreLanterns } from './centreSite'
 import { Neighbours } from './lampPosts'
 import { infinityFountain } from './infinity'
 import { plazas } from './plazas'
+import { parkFurniture } from './parkFurniture'
+import { parkLamps } from './parkSurvey'
 import { bench } from './fixtures'
 import { standards } from './flags'
 import { via, offsite, paved } from './terraces'
@@ -12,7 +16,6 @@ import * as T from 'three'
 import {
   Campus,
   type Point,
-  type Path,
   TAU,
   nearestOnLine,
   sampleLine,
@@ -30,33 +33,6 @@ const metal = '#465159',
   stone = '#d8c6aa',
   white = '#faf2da'
 export type Seat = Point & { yaw: number; y: number }
-
-// Shape the paint to the height field, keeping sub-metre stripes crisp at bicycle height.
-function lane(world: Campus, g: Batch, p: Path) {
-  const len = nearestOnLine(0, 0, p.p).len
-  const steps = Math.ceil(len / 0.5),
-    step = len / steps
-  const row = (v: number) => {
-    const t = sampleLine(p.p, v)
-    const a = sampleLine(p.p, (v + len - 0.52) % len),
-      b = sampleLine(p.p, (v + 0.52) % len)
-    const f = local(t.x, t.z, Math.atan2(b.z - a.z, b.x - a.x))
-    return (d: number, dy = 0.033): XYZ => {
-      const [x, z] = f(0, d)
-      return [x, world.ground(x, z) + dy, z]
-    }
-  }
-  let prev = row(0)
-  for (let i = 1; i <= steps; i++) {
-    const next = row(step * i)
-    // Inner Ring has two bicycle directions and one adjacent walking lane.
-    const stripe = (c: number, w: number, col: string) =>
-      g.quad(prev(c - w), prev(c + w), next(c + w), next(c - w), col)
-    stripe(0.68, 0.051, '#e8e3d0')
-    stripe(-0.96, 0.044, '#c99b3f')
-    prev = next
-  }
-}
 
 // A high-resolution edge and lane stripe for the streets on the tour.
 // These triangles sit on the same two terrain triangles used by the vehicle.
@@ -170,15 +146,9 @@ function pathNear(world: Campus, x: number, z: number) {
 }
 function benches(world: Campus, g: Batch) {
   const places: Seat[] = []
-  const list = [...world.data.benches]
-  const p = world.data.paths.find((p) => p.k === 'inner')!
-  const len = nearestOnLine(0, 0, p.p).len
-  for (let d = 14; d < len; d += 63) {
-    const q = sampleLine(p.p, d),
-      f = local(q.x, q.z, q.theta)
-    list.push(f(0, 5.2))
-  }
-  for (const [x, z] of list) {
+  parkFurniture(world,g,places)
+  for (const [x, z] of world.data.benches) {
+    if(Math.hypot(x,z)<180)continue
     if (!world.free(x, z, 0.7)) continue
     if (paved(x, z) != null) continue
     const yaw = pathNear(world, x, z)
@@ -288,14 +258,12 @@ function signs(world: Campus, guide: Guide, parent: T.Group) {
     for (const s of [-1, 1]) {
       const a = f(-w * 0.5 * s, 0.04 * s),
         b = f(w * 0.5 * s, 0.04 * s)
-      const q = g.uv.length
       g.quad([a[0], y, a[1]], [b[0], y, b[1]], [b[0], y + h, b[1]], [a[0], y + h, a[1]], '#ffffff')
-      g.uv.length = q
       const x0 = (u + 1) / 2048,
         x1 = (u + 511) / 2048,
         y0 = 1 - (v + 127) / 2048,
         y1 = 1 - (v + 1) / 2048
-      g.uv.push(x0, y0, x1, y0, x1, y1, x0, y1)
+      g.mapUV(x0, y0, x1, y0, x1, y1, x0, y1)
     }
     index++
   }
@@ -356,24 +324,8 @@ function lighting(world: Campus, g: Batch) {
     })
     return true
   }
-  for (const [u, v] of [
-    [174, 11],
-    [174, -11],
-    [186, 8],
-    [186, -8],
-    [226, 8],
-    [226, -8],
-    [238, 15],
-    [238, -14],
-    [273, 14],
-    [273, -13],
-    [286, 13],
-    [286, -13],
-    [296, 15],
-    [296, -14],
-  ]) {
-    place(0.5988 * u + 0.8009 * (v + 1.5), -0.8009 * u + 0.5988 * (v + 1.5), false, false, true)
-  }
+  for (const [x,z] of parkLamps) place(x,z,true,false,true)
+  for(const [u,v] of gardenLights)place(...via(u,v),false,false,true)
   for (const u of [-41.813, -38.312]) {
     for (const s of [-1, 1]) {
       const [x, z] = offsite(u, 1.2 + s * (u < -40 ? 2.761 : 4.244))
@@ -397,7 +349,7 @@ function lighting(world: Campus, g: Batch) {
       street = v.k === 'street'
     const central = Math.hypot(v.p[0], v.p[1]) < 172
     const len = nearestOnLine(0, 0, v.p).len
-    if (v.bridge || (walk && len < (central ? 14 : 51))) continue
+    if (v.park || v.bridge || (walk && len < (central ? 14 : 51))) continue
     for (
       let d = walk ? (central ? 9 : 15) : 10;
       d < len;
@@ -551,21 +503,36 @@ function chunks(
   name = 'Furniture',
   size = 130
 ) {
-  const cells = new Map<number, number[]>(),
-    src = batch.geo(),
-    pos = src.attributes.position
+  const cells = new Map<number, {n:number, indices?:Uint16Array|Uint32Array}>()
+  const src = batch.geo(false)
+  const pos=src.attributes.position
   const idx = batch.idx
-  for (let i = 0; i < idx.length; i += 3) {
+  const keys = new Int32Array(idx.length/3)
+  for (let i = 0,j=0; i < idx.length; i += 3,j++) {
     const x = pos.getX(idx[i]),
       z = pos.getZ(idx[i])
     const key = Math.floor(x / size) * 1000 + Math.floor(z / size)
-    if (!cells.has(key)) cells.set(key, [])
-    cells.get(key)!.push(idx[i], idx[i + 1], idx[i + 2])
+    keys[j]=key
+    const group=cells.get(key)
+    if(group)group.n+=3
+    else cells.set(key,{n:3})
   }
-  for (const list of cells.values()) {
+  for(const cell of cells.values()){
+     cell.indices=idx instanceof Uint16Array?new Uint16Array(cell.n):new Uint32Array(cell.n)
+     cell.n=0
+  }
+  for(let i=0,j=0;i<idx.length;i+=3,j++){
+    const cell=cells.get(keys[j])!,list=cell.indices!,n=cell.n
+    list[n]=idx[i]
+    list[n+1]=idx[i+1]
+    list[n+2]=idx[i+2]
+    cell.n+=3
+  }
+  for (const cell of cells.values()) {
+    const list=cell.indices!
     const geom = new T.BufferGeometry()
     for (const [name, attr] of Object.entries(src.attributes)) geom.setAttribute(name, attr)
-    geom.setIndex(list)
+    geom.setIndex(new T.BufferAttribute(list,1))
     const bounds = new T.Box3(),
       v = new T.Vector3()
     for (const i of list) bounds.expandByPoint(v.fromBufferAttribute(pos, i))
@@ -593,18 +560,7 @@ export function streets(world: Campus, material: T.Material, guide: Guide) {
   studentLife(world, street)
   chunks(street, material, group)
   roadPaint(world, group)
-  const markings = new Batch()
-  lane(
-    world,
-    markings,
-    world.data.paths.find((p) => p.k === 'inner')!
-  )
-  group.add(
-    markings.mesh(
-      new T.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 }),
-      false
-    )
-  )
+  group.add(laneMarkings(world,world.data.paths.find(p=>p.k==='inner')!))
   group.add(signs(world, guide, group).mesh(material))
   cars(world, group, material)
   return { group, seats, lamps }

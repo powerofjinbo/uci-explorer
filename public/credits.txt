@@ -23,10 +23,17 @@ https://registry.opendata.aws/terrain-tiles/
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 
 U.S. Department of Agriculture, National Agriculture Imagery Program.
-California, May 6, 2024. Source m_3311718_sw_11_060_20240506.tif, RGB bands.
-Cropped, resampled and aligned to the local terrain, for material variation.
+California, May 6, 2024. Source m_3311718_sw_11_060_20240506.tif, RGB and
+near-infrared bands. Cropped and resampled for ground materials, plant
+classification and canopy colour estimates.
 https://planetarycomputer.microsoft.com/dataset/naip
 https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip
+
+WCA UC Irvine tree inventory, 2023. Used to inform placement and
+species groups in the reconstructed forest.
+https://services2.arcgis.com/zzN1kKcv4jyJtkCg/arcgis/rest/services/WCA_UCIrvine_TreeInv_072623/FeatureServer/0
+City of Irvine aerial viewer, 2026, for visual comparison.
+https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer
 
 Map reference and building numbers
 https://map.uci.edu/
@@ -37,6 +44,27 @@ https://shuttle.uci.edu/wp-content/uploads/2025/10/all-routes.pdf#page=9
 Boarding locations and journey times are approximate.
 Furnishings, facades, trees and interiors are illustrative. The game is
 not a navigation service.
+
+ENGINEERING AND COMPUTER SCIENCE
+
+Architectural references for the models, with additional sources
+listed in docs/architecture.md. No facade photography is mapped
+onto the buildings.
+https://classrooms.uci.edu/classrooms/ics/
+https://classrooms.uci.edu/classrooms/elh/
+https://classrooms.uci.edu/classrooms/dbh/
+https://classrooms.uci.edu/classrooms/eh/
+https://commons.wikimedia.org/wiki/File:Engineering_Tower_2025.jpg
+https://www.johnsonfain.com/projects/architecture/education/cal-it2-university-of-california-irvine/
+https://lmnarchitects.com/project/interdisciplinary-science-engineering-building-university-of-california-irvine
+
+NIGHT SKY
+
+Bright Star Catalog, Fifth Revised Edition, Hoffleit & Warren.
+Filtered and transformed from the table hosted by NASA HEASARC.
+https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html
+Lunar colour map adapted from NASA/GSFC/Arizona State University.
+https://svs.gsfc.nasa.gov/4720/
 
 FLAG COURT
 
@@ -105,6 +133,15 @@ The following assets have been adapted for real-time rendering.
 https://creativecommons.org/publicdomain/zero/1.0/
 
 Poly Haven · https://polyhaven.com/license
+Bark and branch studies for the tree and understory atlases
+  https://polyhaven.com/a/pine_bark
+  https://polyhaven.com/a/palm_tree_bark
+  https://polyhaven.com/a/pine_tree_01
+  https://polyhaven.com/a/fir_tree_01
+  https://polyhaven.com/a/island_tree_03
+  https://polyhaven.com/a/tree_small_02
+  https://polyhaven.com/a/jacaranda_tree
+  https://polyhaven.com/a/shrub_03
 eye-candy.xyz
   https://polyhaven.com/a/wood_chips
 Amal Kumar
@@ -157,6 +194,31 @@ Original instrumental music and two nature ambience loops generated with
 Sound for this project. The soundscape is illustrative.
 
 THIRD-PARTY SOFTWARE
+Astronomy library for JavaScript (browser and Node.js).
+https://github.com/cosinekitty/astronomy
+
+MIT License
+
+Copyright (c) 2019-2023 Don Cross <cosinekitty@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 
 three
 

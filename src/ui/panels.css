@@ -1490,3 +1490,78 @@ input[type='range'] {
     padding: 3px 10px;
   }
 }
+
+.time-panel .date-line {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+}
+#scene-date{
+  display:block;
+  min-width:0;
+  width:100%;
+  height:36px;
+  background:#fff;
+  border:1px solid #c6dbea;
+  border-radius:11px;
+  color:#163b5d;
+  padding:0 9px;
+  font:inherit;
+  font-weight:670;
+  font-size:13px;
+  color-scheme:light;
+}
+#scene-date::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.67}
+.time-panel .dial-head{
+  margin:10px 0 7px;
+  flex-wrap:wrap;
+  gap:3px;
+  align-items:baseline;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+.time-panel .dial-head>div:first-child{white-space:nowrap}
+#time-zone,.solar-label{font-size:11px;font-weight:650;color:#506d85}
+.solar-label{margin-left:auto}
+.sun-track{position:relative;height:61px;border-radius:10px;overflow:hidden}
+.sun-track svg,.sun-track #minutes{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+}
+.sun-track #minutes{cursor:ew-resize;opacity:0;touch-action:none}
+.sun-track:focus-within{outline:3px solid #206ea9;outline-offset:2px}
+.time-panel .times{margin:8px 0 0}
+.time-panel .times button{
+  gap:3px;
+  padding:7px 2px 6px;
+  font-size:12px;
+  line-height:1.25;
+}
+.time-panel .times small{
+  font-size:11px;
+  font-weight:590;
+  font-variant-numeric:tabular-nums;
+  opacity:.85
+}
+.time-panel h4{margin:15px 0 7px}
+@media(max-width:366px){
+  .time-panel .panel-body{padding:12px}
+  .time-panel .date-line{gap:6px}
+  .time-panel .toggle{padding:0 7px;font-size:11px}
+  #scene-date{font-size:12px;padding:0 5px}
+  .time-panel .dial-head b{font-size:25px}
+  .solar-label{font-size:10px}
+}
+@media(max-height:670px){
+ .time-panel .panel-body{padding-top:11px;padding-bottom:13px}
+ .sun-track{height:48px}
+ .time-panel h4{margin:9px 0 4px}
+ .time-panel .times button{padding:5px 2px}
+ .time-panel .dial-head{margin:5px 0}
+ .time-panel .nature{margin-top:9px}
+}

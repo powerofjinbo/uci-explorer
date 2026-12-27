@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { Sky } from './sky'
+import { aerialComposite, aerialIntegral } from './aerialLight'
 
 const vertexShader = `
 varying vec2 uv0;
@@ -41,6 +42,7 @@ uniform float night;
 uniform float daylight;
 uniform float indoors;
 uniform float soft;
+${aerialComposite}
 float depthAt(vec2 p){
   float v=texture2D(zMap,p).x;
   return lens.x/(1.-v*lens.y);
@@ -68,12 +70,26 @@ float occlusion(float z){
   }
   return clamp(1.-dark*.171,.48,1.);
 }
+vec3 emulsion(vec3 x){
+  // Unit exposure is approximately diffuse white. The rational knee
+  // holds detail above white, including glints off metal and glazing.
+  return x*(7.24*x+.454)/(x*(7.08*x+2.184)+1.);
+}
 vec3 film(vec3 c){
-  // Linear toe and a soft, hue-preserving highlight shoulder.
   c=max(vec3(.0),c);
-  vec3 toe=c*mix(vec3(.92),vec3(1.045),smoothstep(.013,.17,c));
-  vec3 h=max(toe-.54,vec3(0.));
-  return min(toe,.54)+.46*(1.-exp(-h/.46));
+  const vec3 y=vec3(.2126,.7152,.0722);
+  float l=dot(c,y);
+  float sun=daylight*(1.-.42*cloud)*(1.-indoors);
+  float shade=1.-smoothstep(.032,.258,l);
+  // Preserve hue through midtones, allow bright exposures to approach
+  // white together, and keep a little colour in open shade.
+  vec3 stock=emulsion(c);
+  vec3 ratio=c*emulsion(vec3(l)).x/max(l,.00001);
+  stock=mix(stock,ratio,.396*(1.-smoothstep(.422,1.83,l)));
+  stock=mix(stock,c/(1.+.54*c),night*.34*(1.-smoothstep(.072,.33,l)));
+  stock*=1.+sun*mix(vec3(.017,.007,-.019),vec3(-.057,.016,.064),shade);
+  stock+=vec3(.0011,.00167,.00248)*(1.-smoothstep(.0,.144,l));
+  return clamp(stock,.0,1.);
 }
 // High resolution displays can exceed the memory budget of multisample
 // targets. For these frames blend only along strong, high-contrast edges.
@@ -101,15 +117,16 @@ void main(){
   vec3 c=sourceColor();
   float z=depthAt(uv0);
   float ao=occlusion(z);
-  c*=mix(vec3(ao),vec3(1.),.12);
+  c*=mix(vec3(ao),vec3(1.),.11);
+  c=throughAir(c,z);
   vec3 halo=texture2D(bloom,uv0).rgb*.078+texture2D(wideBloom,uv0).rgb*.152;
   float room=indoors;
   c+=halo*mix(.39,.96,night)*(1.-room*.62);
   float l=dot(c,vec3(.2126,.7152,.0722));
   float near=1.-smoothstep(160.,1700.,z);
-  vec3 reflected=vec3(.003,.006,.010)*near*(1.-smoothstep(.04,.27,l));
+  vec3 reflected=vec3(.00164,.00345,.0061)*near*(1.-smoothstep(.04,.27,l));
   c+=reflected*(.46+.54*daylight);
-  c*=mix(1.03+night*.56,1.08,room);
+  c*=mix(1.064+night*.68,1.066,room);
   vec3 color=film(c);
   color=mix(vec3(dot(color,vec3(.2126,.7152,.0722))),color,mix(.966,.995,room));
   vec2 edge=crop.xy+uv0*crop.zw-.5;
@@ -124,6 +141,8 @@ export class Optics {
   private image?: T.WebGLRenderTarget
   private small?: T.WebGLRenderTarget
   private wide?: T.WebGLRenderTarget
+  private atmosphere?: T.WebGLRenderTarget
+  private aerialLight: T.ShaderMaterial
   private triangle: T.Mesh<T.BufferGeometry, T.ShaderMaterial>
   private camera = new T.Camera()
   private down: T.ShaderMaterial
@@ -133,7 +152,7 @@ export class Optics {
   private msaa = 0
   constructor(
     private renderer: T.WebGLRenderer,
-    sky: Sky,
+    private sky: Sky,
     private software: boolean
   ) {
     this.type =
@@ -159,6 +178,22 @@ export class Optics {
         threshold: { value: 0.93 },
       },
     })
+    const shared = {
+      zMap: { value: null },
+      lens: { value: new T.Vector4() },
+      crop: { value: new T.Vector4(0, 0, 1, 1) },
+      eyeToWorld: { value: new T.Matrix4() },
+      cloud: sky.uniforms.cloud,
+    }
+    this.aerialLight = new T.ShaderMaterial({
+      ...base,
+      fragmentShader: aerialIntegral,
+      uniforms: {
+        ...shared,
+        sunMap: { value: null },
+        worldToSun: { value: sky.light.shadow.matrix },
+      },
+    })
     this.finish = new T.ShaderMaterial({
       ...base,
       fragmentShader: composite,
@@ -166,9 +201,12 @@ export class Optics {
         source: { value: null },
         bloom: { value: null },
         wideBloom: { value: null },
-        zMap: { value: null },
-        lens: { value: new T.Vector4() },
-        crop: { value: new T.Vector4(0, 0, 1, 1) },
+        ...shared,
+        atmosphere: { value: null },
+        aerial: { value: 0 },
+        sunDir: sky.uniforms.sunDir,
+        directLightColor: sky.uniforms.directLightColor,
+        fogTint: sky.uniforms.fogTint,
         stepUV: { value: new T.Vector2() },
         doAO: { value: 1 },
         indoors: { value: 0 },
@@ -199,6 +237,11 @@ export class Optics {
       })
       this.small ??= new T.WebGLRenderTarget(1, 1, options)
       this.wide ??= new T.WebGLRenderTarget(1, 1, options)
+      this.atmosphere ??= new T.WebGLRenderTarget(1, 1, {
+        ...options,
+        minFilter: T.NearestFilter,
+        magFilter: T.NearestFilter,
+      })
     }
     const frame = this.image
     frame.setSize(w, h)
@@ -244,6 +287,22 @@ export class Optics {
         view.height / view.fullHeight
       )
     else u.crop.value.set(0, 0, 1, 1)
+    const sun = this.sky.light.shadow
+    const depth = sun.map?.depthTexture
+    const air = !indoors && depth && r.shadowMap.enabled && this.sky.uniforms.daylight.value > .015
+    u.aerial.value = air ? 1 : 0
+    if (air) {
+      const target = this.atmosphere!
+      const divide = compact || w * h > 2680000 ? 4 : 3
+      target.setSize(Math.ceil(w / divide), Math.ceil(h / divide))
+      u.eyeToWorld.value.copy(camera.matrixWorld)
+      this.aerialLight.uniforms.sunMap.value = depth
+      this.triangle.material = this.aerialLight
+      r.setRenderTarget(target)
+      r.render(this.triangle, this.camera)
+      r.setRenderTarget(null)
+      u.atmosphere.value = target.texture
+    }
     u.soft.value = frame.samples === 0 ? 1 : 0
     u.stepUV.value.set(1 / w, 1 / h)
     u.bloom.value = small.texture

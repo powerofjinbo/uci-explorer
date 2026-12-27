@@ -1,12 +1,13 @@
 // Regenerate the small gallery previews from the actual 3D scene.
 // Requires Chromium (Playwright) and ImageMagick. Run from the repo root.
 import { createServer } from 'vite'
+import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
 const names = new Set(process.argv.slice(2))
-const out = '.cache/views'
+const out = join(process.env.UCI_DATA_CACHE || '.cache', 'views')
 mkdirSync(out, { recursive: true })
 const server = await createServer({ server: { host: '127.0.0.1', hmr: false, watch: null, port: 5347 } })
 await server.listen()
@@ -14,7 +15,11 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage', '--disable-gpu-watchdog'],
 })
 try {
-  const page = await browser.newPage({ viewport: { width: 2048, height: 1152 } })
+  // Gateway also provides the full-width opening image. Other gallery
+  // entries are 512 px thumbnails and can use a smaller source frame.
+  const width = names.size && !names.has('gateway') ? Number(process.env.VIEW_WIDTH || 2048) : 2048
+  if (!Number.isInteger(width) || width < 1024) throw Error('Expected VIEW_WIDTH >= 1024')
+  const page = await browser.newPage({ viewport: { width, height: Math.round(width * 9 / 16) } })
   page.setDefaultTimeout(150000)
   page.on('pageerror', (e) => console.error(e.message))
   page.on('console', (e) => {
@@ -36,6 +41,7 @@ try {
     if (names.size && !names.has(view.id)) continue
     const data = await page.evaluate((v) => {
       const s = window.stage
+      s.pedestrians = v.id === 'robots'
       s.motion.teleport({ ...v, mode: 'walk', y: 0 })
       s.motion.immersive = true
       s.motion.photo = true

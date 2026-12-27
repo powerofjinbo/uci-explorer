@@ -38,7 +38,7 @@ export const vistas: Vista[] = [
   vista('robots', 'Delivery Robots', '配送机器人', via(271.42, 24.68), -0.626, 0.094, 504),
   vista('watson', 'Watson Bridge', '沃森天桥', via(410.64, 1.548), 0.658, 0.018, 576),
   vista('langson', 'Langson Library', '兰森图书馆', via(205.1, 7.6), 2.16, -0.217, 885),
-  vista('study', 'Gateway Study Center', 'Gateway 自习中心', via(153.7, -15.61), -0.11, -0.23, 930),
+  vista('study', 'Gateway Study Center', 'Gateway 自习中心', via(154.91, -16.678), -0.122, -0.228, 930),
   vista('park', 'Aldrich Park', '奥德里奇公园', [-8, 71], -0.07, 0.015, 964),
   vista('inner-ring', 'Inner Ring Road', '公园内环道', [32, -136], 1.84, 0.03, 910),
   vista('rowland', 'Rowland Hall', '罗兰楼晨光', onAxis(physical, -38.2, -1.57), -2.17, -0.263, 586),
@@ -49,6 +49,14 @@ export const vistas: Vista[] = [
   vista('sunset', 'Gateway at Dusk', '广场暮色', via(154.2, 0.221), 0.642, -0.079, 1155),
   vista('twilight', 'Bridge at Twilight', '晚霞与天桥', via(442.36, 1.67), -2.444, 0.024, 1176),
   vista('lamps', 'Library Lights', '图书馆夜色', via(189.1, 0.33), 0.64, 0.017, 1280),
+  vista('samueli', 'ISEB west stairs', 'ISEB 西侧折墙', [-174.115, 327.051], 1.4601, -0.376, 892),
+  vista('iseb', 'Samueli courtyard', 'ISEB 连桥庭院', [-130.150, 302.949], 2.0506, -0.2227, 1037),
+  vista('engineering', 'Engineering Tower', '工程塔', [108.393, 168.551], 0.908, -0.393, 965),
+  vista('ics', 'ICS courtyard', '计算机科学楼中庭', [119.908, 158.380], -2.2583, -0.1243, 550),
+  vista('engineering-hall', 'Engineering Hall', '工程学院玻璃楼梯', [167.371, 211.124], -2.2331, -0.382, 996),
+  vista('calit2', 'Calit2 atrium', 'Calit2 拱顶', [165.993, 313.626], -1.9853, -0.431, 643),
+  vista('bren', 'Donald Bren Hall', '布伦楼', [81.331, 241.509], -2.832, -0.342, 651),
+  vista('grove', 'Aldrich Park canopy', '奥德里奇公园林下', [87, 23], -1.3308, -0.0636, 1087),
 ]
 export const collections = [
   { id: 'all', cn: '全部', name: 'All', tiny: 'All', compact: '全部' },
@@ -58,7 +66,7 @@ export const collections = [
   { id: 'light', cn: '光影与天气', name: 'Light & weather', tiny: 'Light', compact: '光影' },
 ] as const
 export function collectionOf(id: string) {
-  if (['promenade', 'park', 'roses', 'infinity', 'inner-ring'].includes(id)) return 'gardens'
+  if (['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'grove'].includes(id)) return 'gardens'
   if (['robots', 'watson', 'spiral', 'utc'].includes(id)) return 'life'
   if (['barclay', 'rain', 'sunset', 'twilight', 'lamps'].includes(id)) return 'light'
   return 'landmarks'

@@ -37,7 +37,7 @@ Social Sciences Plaza → Education Building → Law Building → Verano Place �
 | — | — | [Inner Ring](https://planningandsustainability.uci.edu/physical/pdf/UCI-Physical-Design-Framework.pdf#page=37) | 公园内环 | 景点 | — | `#inner` |
 | 111 | ALH | [Aldrich Hall](https://www.dfa.uci.edu/aldrich-hall/about/index.php) | 奥德里奇行政楼 | 教学 | — | `#aldrich` |
 | 101 | GC | [Gateway Study Center](https://special.lib.uci.edu/collections/anteater-chronicles/students/student-center) | Gateway 自习中心 | 教学 | 自习室 | `#gateway` |
-| 102 | LLIB | [Langson Library](https://www.lib.uci.edu/locations-hours/langson-library) | 兰森图书馆 | 教学 | 阅览室 | `#langson` |
+| 102 | LLIB | [Langson Library](https://www.lib.uci.edu/about-us/about-uc-irvine-libraries/projects-initiatives) | 兰森图书馆 | 教学 | 阅览室 | `#langson` |
 | — | — | [Gateway Plaza](https://studentcenter.uci.edu/events/venue-information/outdoor-plazas/) | Gateway 广场 | 景点 | — | `#gateway-plaza` |
 | 1 | — | [Irvine Barclay Theatre](https://www.arts.uci.edu/spaces/irvine-barclay-theatre) | 尔湾巴克利剧院 | 艺术 | 剧场 | `#barclay` |
 | — | — | [University Center](https://webapps.math.uci.edu/~mzeman/CMI-2023/cmi-2023.html) | 大学城商业区 | 生活 | — | `#utc` |

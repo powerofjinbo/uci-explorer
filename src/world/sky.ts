@@ -1,23 +1,14 @@
+import {flowering,springColor} from './season'
+import { aimSun, shadowSize,setSolarRadius } from './sunlight'
 import { skyFragment } from './atmosphere'
-import { skyMaps } from './textures'
+import { CampusTime,Ephemeris } from './ephemeris'
+import { starField } from './starfield'
+import { atlas,skyMaps } from './textures'
 import * as T from 'three'
-import { clamp, lerp, random, TAU } from './campus'
+import { clamp, lerp, random } from './campus'
 import { type SkyUniforms } from './materials'
 
 export type Weather = 'clear' | 'cloudy' | 'rain'
-const localTime = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'America/Los_Angeles',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-})
-export const irvineMinutes = () => {
-  const time = localTime.formatToParts(new Date())
-  return (
-    Number(time.find((t) => t.type === 'hour')?.value || 0) * 60 +
-    Number(time.find((t) => t.type === 'minute')?.value || 0)
-  )
-}
 const skyVertex = `
   varying vec3 dir;
   void main(){
@@ -26,11 +17,22 @@ const skyVertex = `
     gl_Position=p.xyww;
   }
 `
-export class Sky {
+export class Sky extends CampusTime {
+  readonly orbit=new Ephemeris()
+  private sunRadius={value:.00465}
+  private moonRadius={value:.00451}
+  private seasonDate=""
   uniforms: SkyUniforms = {
+    lightDir: { value: new T.Vector3(0,1,0) },
+    directLightColor: { value: new T.Color() },
+    skyFill: { value: new T.Color() },
+    earthFill: { value: new T.Color() },
+    airDensity: { value: 0.00054 },
+    bloomCycle:{value:new T.Vector4()},
+    springFlowers:{value:new T.Vector4()},
     daylight: { value: 1 },
     night: { value: 0 },
-    sunDir: { value: new T.Vector3() },
+    sunDir: { value: this.orbit.sun },
     fogTint: { value: new T.Color() },
     cloud: { value: 0 },
     windTime: { value: 0 },
@@ -38,23 +40,25 @@ export class Sky {
   }
   readonly topColor = this.uniforms.topColor.value
   readonly light = new T.DirectionalLight(0xffffff, 2.1)
+  readonly closeSun=new T.DirectionalLight(0xffffff,0)
   private readonly hemi = new T.HemisphereLight(0xdcecff, 0xc2af90, 1.85)
   private readonly sky: T.Mesh
-  private readonly stars: T.Points<T.BufferGeometry, T.PointsMaterial>
+  private readonly stars: ReturnType<typeof starField>
   private readonly rain: T.LineSegments<T.BufferGeometry, T.LineBasicMaterial>
   private readonly fog = new T.FogExp2('#c9dceb', 0.00076)
-  minutes = 910
   weather: Weather = 'clear'
   rate = 0
   live = false
   wind = 1
   clock = 0
-  private lastHour = -1
+  private lastInstant = -1e12
   private lastLight = new T.Vector3(10000, 0, 0)
   private shadowSpan = 500
   constructor(scene: T.Scene) {
+    super()
     const map = new T.ShaderMaterial({
-      uniforms: { ...this.uniforms, ...skyMaps },
+      uniforms: { ...this.uniforms, ...skyMaps, moonDir:{value:this.orbit.moon},sunRadius:this.sunRadius,
+      moonRadius:this.moonRadius,worldToMoon:{value:this.orbit.worldToMoon},moonAlbedo:{value:atlas.moon} },
       vertexShader: skyVertex,
       fragmentShader: skyFragment,
       side: T.BackSide,
@@ -66,26 +70,7 @@ export class Sky {
     this.sky.frustumCulled = false
     this.sky.renderOrder = 10
     const rng = random(1965)
-    const stars: number[] = []
-    for (let i = 0; i < 2700; i++) {
-      const th = TAU * rng(),
-        h = rng(),
-        r = 16000 * Math.sqrt(1 - h * h)
-      stars.push(Math.sin(th) * r, h * 16000, Math.cos(th) * r)
-    }
-    const dots = new T.BufferGeometry()
-    dots.setAttribute('position', new T.Float32BufferAttribute(stars, 3))
-    this.stars = new T.Points(
-      dots,
-      new T.PointsMaterial({
-        size: 1.65,
-        sizeAttenuation: false,
-        transparent: true,
-        fog: false,
-        depthWrite: false,
-      })
-    )
-    this.stars.renderOrder = 12
+    this.stars=starField(this.orbit)
     const drops = new T.BufferGeometry()
     const points: number[] = []
     for (let i = 0; i < 2000; i++) {
@@ -106,43 +91,41 @@ export class Sky {
     this.light.shadow.bias = -0.000038
     this.light.shadow.radius = 1.35
     this.light.shadow.autoUpdate = false
+    this.closeSun.castShadow=true
+    this.closeSun.shadow.autoUpdate=false
+    this.closeSun.shadow.mapSize.set(2048,2048)
     scene.fog = this.fog
-    scene.add(this.sky, this.hemi, this.light, this.light.target, this.stars, this.rain)
+    scene.add(this.sky, this.hemi, this.light, this.light.target,this.closeSun,this.closeSun.target, this.stars, this.rain)
   }
   quality(size: number) {
-    if (this.light.shadow.mapSize.width !== size) {
-      const s = this.light.shadow
-      s.mapSize.set(size, size)
-      s.map?.dispose()
-      s.map = null
-      s.needsUpdate = true
-    }
+    const outer=shadowSize(this.light,size===4096?3584:size)
+    const inner=shadowSize(this.closeSun,size===1536?1024:size)
+    if(inner||outer)this.shadowSpan=0
   }
   update(dt: number, camera: T.Camera, focus: T.Vector3, flyHeight: number, still = false, animate = true) {
     this.clock += dt
     if (!still) {
-      if (this.live) this.minutes = irvineMinutes()
-      else this.minutes = (this.minutes + dt * this.rate + 1440) % 1440
+      if (this.live) this.setInstant(Date.now())
+      else if(this.rate)this.setInstant(this.utc+dt*this.rate*60000)
       if (animate) this.uniforms.windTime.value += dt * this.wind
     }
     const u = this.uniforms
-    const t = ((this.minutes / 60 - 13) / 24) * TAU
-    // Irvine latitude with an illustrative late-spring solar declination.
-    const lat = (33.646 * Math.PI) / 180,
-      dec = (16 * Math.PI) / 180
-    const h = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(t)
-    const sun = u.sunDir.value
-      .set(
-        -Math.cos(dec) * Math.sin(t),
-        h,
-        Math.sin(lat) * Math.cos(dec) * Math.cos(t) - Math.cos(lat) * Math.sin(dec)
-      )
-      .normalize()
+    if(this.date!==this.seasonDate){
+      flowering(this.date,u.bloomCycle.value)
+      springColor(this.date,u.springFlowers.value)
+      this.seasonDate=this.date
+    }
+    this.orbit.update(this.utc)
+    this.sunRadius.value=this.orbit.sunRadius
+    this.moonRadius.value=this.orbit.moonRadius
+    const {sun,moon,illumination}=this.orbit
+    const h=sun.y
     const day = clamp((h + 0.145) * 5.05),
       dusk = clamp(1 - Math.abs(h - 0.025) * 3.25)
     const sky = clamp((h + 0.04) * 2.2),
       cloud = this.weather === 'rain' ? 1 : this.weather === 'cloudy' ? 0.69 : 0
     u.cloud.value = cloud
+    setSolarRadius(h<-.005?this.moonRadius.value:this.sunRadius.value,cloud)
     u.daylight.value = day
     u.night.value = clamp((0.18 - h) * 3.1)
     const tint = u.fogTint.value
@@ -169,44 +152,34 @@ export class Sky {
       .lerp(new T.Color('#ff8f43'), day)
       .lerp(new T.Color('#fff2db'), sky)
       .lerp(new T.Color('#dae7fd'), cloud * 0.85)
-    this.light.intensity = (day * (1.04 + 2.34 * sky) + (1 - day) * 0.33) * (1 - cloud * 0.94)
-    // Keep sun shadows stable until the camera leaves the inner rectangle.
-    const span = flyHeight > 20 ? Math.min(1250, Math.round((flyHeight * 3.5 + 226) / 64) * 64) : 146
-    if (
-      this.lastLight.distanceToSquared(focus) > Math.pow(span * 0.16, 2) ||
-      Math.abs(this.lastHour - this.minutes) > 1.7 ||
-      this.shadowSpan !== span
-    ) {
+    const solarDisc=T.MathUtils.smoothstep(h,-.005,.031)
+    const moonDisc=T.MathUtils.smoothstep(moon.y,-.004,.186)
+    if(h<-.005)this.light.color.set('#9eb9f2')
+    this.light.intensity=(h<-.005?.259*moonDisc*illumination*(1.-day):solarDisc*(.833+2.47*sky))*(1.-cloud*.964)
+    // The motion preview uses the same linear irradiance as Lambert shading
+    // on the static scene, including the change to moonlight after dusk.
+    u.lightDir.value.copy(h<-.005 ? moon : sun)
+    u.directLightColor.value.copy(this.light.color).multiplyScalar(this.light.intensity / Math.PI)
+    u.skyFill.value.copy(this.hemi.color).multiplyScalar(this.hemi.intensity / Math.PI)
+    u.earthFill.value.copy(this.hemi.groundColor).multiplyScalar(this.hemi.intensity / Math.PI)
+    u.airDensity.value = this.fog.density
+    // The short projection resolves leaf shadows across a plaza. The
+    // wider projection carries the same sun across Ring Mall and the park.
+    const span=flyHeight>20?Math.min(1430,Math.round((flyHeight*4.6+241)/64)*64):328
+    const width=flyHeight>20?Math.max(113,span*.418):53
+    if(this.lastLight.distanceToSquared(focus)>(width*.133)**2 ||
+        Math.abs(this.lastInstant-this.utc)>19250 || this.shadowSpan!==span) {
       this.lastLight.copy(focus)
-      this.lastHour = this.minutes
-      this.shadowSpan = span
-      const lightPos = sun.clone()
-      if (h < -0.08) lightPos.negate()
-      lightPos.y = Math.max(0.115, lightPos.y)
-      this.light.target.position.copy(focus)
-      const extent = span * 0.76 + 155
-      this.light.position.copy(lightPos.normalize().multiplyScalar(extent)).add(focus)
-      const metresPerTexel = span / this.light.shadow.mapSize.width
-      this.light.shadow.normalBias = clamp(metresPerTexel * 0.42, 0.017, 0.135)
-      this.light.shadow.bias = -clamp(metresPerTexel * 0.16, 0.008, 0.075) / (extent * 2)
-      this.light.shadow.radius = clamp(0.055 / metresPerTexel + 1.17, 0.95, 2.25)
-      const cam = this.light.shadow.camera
-      Object.assign(cam, {
-        left: -span / 2,
-        right: span / 2,
-        top: span / 2,
-        bottom: -span / 2,
-        near: 1,
-        far: extent * 2,
-      })
-      cam.updateProjectionMatrix()
-      this.light.shadow.needsUpdate = true
+      this.lastInstant=this.utc
+      this.shadowSpan=span
+      const direction=(h<-.005?moon:sun).clone()
+      direction.y=Math.max(.009,direction.y)
+      aimSun(this.light,focus,direction,span,false)
+      aimSun(this.closeSun,focus,direction,width,true)
     }
     this.stars.visible = h < 0.06 && cloud < 0.9
     if (this.stars.visible) {
-      this.stars.position.copy(camera.position)
-      this.stars.rotation.y = t
-      this.stars.material.opacity = clamp((0.04 - h) * 6) * 0.82 * (1 - cloud)
+      this.stars.material.uniforms.darkness.value=clamp((.01-h)*5.19)*.459*(1-cloud)*(1.-.44*moonDisc*illumination)
     }
     this.rain.visible = this.weather === 'rain'
     if (this.rain.visible) {

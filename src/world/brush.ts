@@ -1,0 +1,244 @@
+import * as T from 'three'
+import { bankPlants } from './flowerBanks'
+import { random, type Campus, TAU, pick } from './campus'
+import { Geometry, vec, at, along } from './branch'
+import type { SkyUniforms } from './materials'
+import { atlas } from './textures'
+
+type V=T.Vector3
+type Color=T.Color
+const goldenAngle=2.3999632297
+// Stem tips are reused at all levels of detail. A shoot either grows
+// beyond a branch fork, or droops over the side facing the path.
+function crown(i:number,low:boolean) {
+  const rng=random(93116^Math.imul(i+246,0x9e3779b9)^(low?518587:0))
+  const a=i*goldenAngle, t=((.341086132*i+.174)+.229*rng())%1
+  const z=1.-1.926*t
+  const d=Math.sqrt(1.-z*z)
+  const h=.529+.471*z+.124*(rng()-.5)
+  const spread=.441+.083*rng()+.032*Math.sin(a*3.1)
+  const end=at(a,spread*d,h)
+  const fork=end.clone().multiply(vec(.446,.774,.446))
+  fork.y+=.118-.122*h
+  return {a,end,fork}
+}
+function foliage(low:boolean,lod:number) {
+  const g=new Geometry(.14)
+  const rng=random(69120+(low?419:0))
+  for(let i=0;i<[20,51,97][lod];i++){
+    const {a,end,fork}=crown(i,low)
+    const width=[.716,.509,.438][lod]
+    const base=at(a+.218,.087,.161+i%5*.052)
+    const c=(low?new T.Color(1.223,1.316,1.758):new T.Color(1.013,1.034,.893))
+      .multiplyScalar(.611+.415*rng())
+    g.spray(base,end,width,rng()*2-.94,low?10:9,c,1,.021)
+    if(!lod)continue
+    const count=lod===1?1:4
+    for(let j=0;j<count;j++){
+      const tip=along(end,a+(rng()-.5)*2.463,rng()*.152-.046,.123*rng()-.039)
+      const tile=low?pick(rng,[19,21,26,18]):pick(rng,[16,17,24,16])
+      const clr=c.clone().multiplyScalar(1.016+.578*rng())
+      const w=(lod===2?.197:.313)*(.79+.497*rng())
+      g.spray(fork,tip,w,rng()*3.-1.59,tile,clr,lod,.094*(rng()-.262))
+      if(lod===2){
+        const side=along(tip,a+(rng()>.5?-1:1)*1.138,.068+.05*rng(),.053*(rng()-.4))
+        g.spray(fork.clone().lerp(tip,.52),side,w*.641,1.63-rng()*3.2,low?26:24,clr,1,.0373)
+      }
+    }
+  }
+  return g.finish(false)
+}
+
+function canes() {
+  const g=new Geometry(.14)
+  const rng=random(777)
+  const bark=new T.Color('#63513f')
+  for(let k=0;k<18;k++){
+    const a=k*goldenAngle
+    const base=at(a,.062*rng(),-.012)
+    const mid=at(a-.128,.127*rng(),.176)
+    const fork=at(a,.106+.123*rng(),.354+.151*rng())
+    const head=at(a,.337+.072*rng(),Math.min(.782,fork.y+.279*rng()))
+    g.limb([base,mid,fork,head],[.0084,.0062,.0046,.0019],4,bark,rng())
+    for(const s of [-1,1]){
+      g.limb([fork,along(head,a+s*1.463,.127,.142*rng())],[.003,.0016],3,bark,rng())
+    }
+  }
+  return g.finish(false)
+}
+
+// Clusters of three translucent, folded bracts. The centres in the near
+// model are pale florets, just a few millimetres across at walking scale.
+function blossom(lod:number) {
+  const xyz:number[]=[],rgb:number[]=[],idx:number[]=[]
+  const vertex=(v:V,c:Color,k:number)=>{
+    xyz.push(v.x,v.y,v.z)
+    rgb.push(c.r*k,c.g*k,c.b*k)
+    return xyz.length/3-1
+  }
+  const rng=random(4311023)
+  const scarlet=['#ac1530','#de2435','#fb3751','#8d1224','#d52542','#bf0f2a','#f0444e','#c11530'].map(s=>new T.Color(s))
+  const white=new T.Color('#ffde92')
+  for(let i=0;i<81;i++){
+    const {a,end}=crown(i,false)
+    if(end.y<.261||Math.sin(a*1.271+end.y*6.1)<(end.y<.52?-.13:-.93))continue
+    const count=[2,8,19][lod]
+    const tint=pick(rng,scarlet)
+    for(let j=0;j<count;j++){
+      const r=Math.sqrt((j+.41)/count)
+      const az=j*goldenAngle+a
+      const h=(.036+rng()*.025)*(1-r)+.029*rng()
+      const p=along(end,az,r*.085,h)
+      const c=tint.clone().lerp(pick(rng,scarlet),.237+.527*rng())
+      c.multiplyScalar((.44+.829*end.y)*(.463+.881*rng()))
+      const scale=[.0372,.0189,.0128][lod]*(.653+rng()*.61)
+      const phase=rng()*TAU
+      for(let l=0;l<(lod?3:2);l++){
+        const u=phase+TAU*l/3
+        const v=along(p,u,.771*scale,(rng()*.932+.177)*scale)
+        const w=along(v,u,.381*scale,(rng()-.08)*scale*.584)
+        const z=at(u+Math.PI*.5,.476*scale,0.)
+        z.y=(rng()-.5)*scale
+        const lft=vertex(v.clone().sub(z),c,.821)
+        const right=vertex(v.clone().add(z),c,.976)
+        const top=vertex(w,c,1.382)
+        const bottom=vertex(p,c,.513)
+        if(lod===2){
+          const fold=vertex(along(v,u,-.176*scale,-.177*scale),c,.742)
+          const mid=p.clone().lerp(v,.572)
+          const a=vertex(mid.clone().addScaledVector(z,-.824),c,.796)
+          const b=vertex(mid.clone().addScaledVector(z,.824),c,.874)
+          idx.push(bottom,a,fold,a,lft,fold,fold,lft,top,fold,top,right,fold,right,b,bottom,fold,b)
+        }else idx.push(bottom,lft,right,lft,top,right)
+      }
+      if(lod===2&&rng()<.681){
+        const t=along(p,az,.004,.013)
+        const s=vertex(t,white,1.12)
+        for(let k=0;k<3;k++)vertex(along(t,TAU*k/3,.00185,.002),white,.711+rng()*.839)
+        idx.push(s,s+1,s+2,s,s+2,s+3,s,s+3,s+1)
+      }
+    }
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  geo.setIndex(idx)
+  geo.computeVertexNormals()
+  return geo
+}
+
+function leafLighting(sky:SkyUniforms,flower=false){
+  const m=new T.MeshLambertMaterial({
+    side:T.DoubleSide,shadowSide:T.DoubleSide,vertexColors:true,
+    map:flower?null:atlas.leaves,alphaTest:flower?0.:.429
+  })
+  m.customProgramCacheKey=()=>flower?'bract':'banks'
+  m.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,sky)
+    s.vertexShader=`uniform float windTime;
+      varying vec3 toEye;
+      `+s.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        vec3 w=(instanceMatrix*vec4(position,1.)).xyz;
+        toEye=cameraPosition-w;
+        float wind=sin(windTime*1.715+w.x*1.285+w.z*1.189);
+        transformed.x+=position.y*position.y*.0043*wind;
+        transformed.y+=sin(windTime*2.79+w.y*3.899+w.z*4.31)*.0021;
+      `)
+    s.fragmentShader=(flower?'#define RED_BRACT\n':'')+`
+      varying vec3 toEye;
+      uniform vec3 sunDir;
+      uniform float cloud,daylight;
+    `+s.fragmentShader.replace('#include <normal_fragment_begin>',`
+      #include <normal_fragment_begin>
+      #ifndef RED_BRACT
+        normal*=faceDirection;
+      #endif
+    `).replace('#include <opaque_fragment>',`
+      vec3 eye=normalize(toEye);
+      float trans=pow(max(0.,dot(-eye,sunDir)),3.);
+      float beam=daylight*(1.-cloud);
+      #ifdef RED_BRACT
+        outgoingLight+=(.084+.638*trans)*diffuseColor.rgb*vec3(1.,1.37,1.09)*beam;
+      #else
+        vec3 H=normalize(mat3(viewMatrix)*(sunDir+eye));
+        float spec=pow(max(0.,dot(H,normal)),13.);
+        float glint=dot(vec3(.39,.53,.27),reflectedLight.directDiffuse);
+        outgoingLight+=(.572*trans*diffuseColor.rgb+.545*spec*glint)*beam;
+      #endif
+      #include <opaque_fragment>
+    `)
+  }
+  return m
+}
+
+export class Brush{
+  readonly group=new T.Group()
+  private readonly pieces:T.InstancedMesh[]=[]
+  private readonly last=vec(2e6)
+  private season=-1
+  private tier=-1
+  private readonly plants
+  constructor(world:Campus,private sky:SkyUniforms){
+    this.group.name='Campus planting'
+    const mat=leafLighting(sky),red=leafLighting(sky,true)
+    const wood=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+    this.plants=bankPlants.map(p=>{
+      const ground=p.base??world.surface(p.x,p.z)
+      const h=(p.low||p.relative)?p.top:Math.max(.677,p.top-ground)
+      const o=new T.Object3D()
+      o.rotation.y=-p.yaw
+      o.position.set(p.x,ground-.116,p.z)
+      o.scale.set(p.w,(h+.108)*.992,p.d)
+      o.updateMatrix()
+      const green=new T.Color(p.hedge?'#cbe687':'#f3ffed').multiplyScalar(p.light)
+      const red=new T.Color('#ffe0da').multiplyScalar((.162+.711*p.flower*p.flower)*p.light)
+      return {o,green,red,low:p.low,flower:p.flower}
+    })
+    const add=(geo:T.BufferGeometry,material:T.Material,label:string,shadow=true)=>{
+      const mesh=new T.InstancedMesh(geo,material,this.plants.length)
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+      mesh.castShadow=shadow
+      mesh.receiveShadow=true
+      mesh.name=label
+      mesh.count=0
+      this.pieces.push(mesh)
+      this.group.add(mesh)
+    }
+    for(let k=0;k<3;k++){
+      add(foliage(false,k),mat,'Flowering climbers')
+      add(foliage(true,k),mat,'Silver foliage')
+      add(blossom(k),red,'Crimson bracts',false)
+    }
+    add(canes(),wood,'Cane')
+  }
+  update(position:V,tier:number){
+    const season=this.sky.bloomCycle.value.z
+    if(this.season===season&&this.tier===tier&&this.last.distanceToSquared(position)<.51)return
+    this.season=season
+    this.tier=tier
+    this.last.copy(position)
+    const sets=this.pieces
+    for(const m of sets)m.count=0
+    const put=(i:number,o:T.Object3D,color:Color)=>{
+      const m=sets[i]
+      m.setMatrixAt(m.count,o.matrix)
+      m.setColorAt(m.count++,color)
+    }
+    for(const {o,green,red,low,flower} of this.plants){
+      const d=position.distanceToSquared(o.position)
+      if(d>[67,114,167,214,271][tier]**2)continue
+      const lod=d<[0,0,3.8,7.2,9.6][tier]**2?2:d<[0,5,11,19.4,29][tier]**2?1:0
+      put(lod*3+Number(low),o,green)
+      if(lod&&d<343)put(9,o,green)
+      if(!low&&flower*season>.32&&d<[39,71,85,140,181][tier]**2)put(lod*3+2,o,red)
+    }
+    for(const m of sets){
+      m.visible=m.count!==0
+      if(m.visible){
+        m.instanceMatrix.needsUpdate=m.instanceColor!.needsUpdate=true
+        m.computeBoundingSphere()
+      }
+    }
+  }
+}

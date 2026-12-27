@@ -33,9 +33,11 @@ test('campus geometry and height grids agree', () => {
   assert.ok(d.trees.length > 10000)
   assert.ok(d.buildings.filter((b) => b.source === 'lidar').length > 1600)
   assert.equal(world.mountains.length, 601 * 601)
+  assert.equal(world.spacing,1)
+  assert.equal(world.relief.length,3073*2305)
   for (let j = 0; j < world.relief.length; j += 2351) {
-    const x = world.left + (j % 769) * 4,
-      z = world.top + Math.floor(j / 769) * 4
+    const x = world.left + (j % 3073),
+      z = world.top + Math.floor(j / 3073)
     assert.ok(Math.abs(world.ground(x, z) - world.relief[j] * 0.01) < 0.0001)
   }
   assert.throws(() => new Campus(d, new Int16Array(7), world.mountains), /grid/)
@@ -51,7 +53,9 @@ test('spatial hash respects footprints, interior courtyards, and exterior bounda
   assert.ok(inside(89, 183, b.p))
   assert.ok(inside(89, 183, b.holes[0]))
   assert.ok(world.free(89, 183, 0.6))
-  assert.ok(!world.free(78, 192, 0.5))
+  // The two open breezeways connect the atrium to the engineering deck.
+  assert.ok(world.free(78, 192, 0.5))
+  assert.ok(!world.free(86, 202, 0.5))
   assert.ok(world.free(0, 0, 1))
   assert.ok(!world.free(-2000, 1, 0))
   for (const p of [

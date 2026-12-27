@@ -1,6 +1,6 @@
 {
   "name": "uci-explorer",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.6",
+    "astronomy-engine": "2.1.19",
     "lucide": "^0.577.0",
     "three": "0.182.0"
   },

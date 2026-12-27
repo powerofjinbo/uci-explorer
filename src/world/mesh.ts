@@ -43,29 +43,150 @@ export const WALL = 0,
   GLAZED_TILE = 18,
   PANTILES = 19,
   FOYER = 20,
-  UPLIT = 21
+  UPLIT = 21,
+  READING_GLASS = 22,
+  PRECAST = 23,
+  MASONRY = 24,
+  MEMBRANE = 25,
+  ALUMINUM = 26,
+  FORMED = 27,
+  SOLDIERS = 28,
+  TERRAZZO = 29,
+  SAIL = 30,
+  SANDSTONE = 31,
+  STANDING_SEAM = 32,
+  INLAY = 33,
+  GRANITE = 34,
+  COATED_GLASS = 35
+// Build directly in single-precision pages. A large plaza can contain over
+// half a million vertices. Growing twelve arrays of JS numbers in parallel
+// would keep old allocations alive at the same time as the WebGL buffers.
+class Vertices {
+  readonly pos: Float32Array
+  readonly normals: Float32Array
+  readonly col: Float32Array
+  readonly uv: Float32Array
+  readonly surface: Uint8Array
+  count = 0
+  constructor(readonly capacity: number) {
+    const o = 4 * capacity
+    const buffer = new ArrayBuffer(45 * capacity)
+    this.pos = new Float32Array(buffer, 0, 3 * capacity)
+    this.normals = new Float32Array(buffer, 3 * o, 3 * capacity)
+    this.col = new Float32Array(buffer, 6 * o, 3 * capacity)
+    this.uv = new Float32Array(buffer, 9 * o, 2 * capacity)
+    this.surface = new Uint8Array(buffer, 11 * o, capacity)
+  }
+}
+const facesPerPage = 8192
+
 // A district shares one geometry and one material, including roof fixtures
 // and window panels. Surface codes select finishes without extra draw calls.
 export class Batch {
-  pos: number[] = []
-  col: number[] = []
-  normals: number[] = []
-  uv: number[] = []
-  surface: number[] = []
-  idx: number[] = []
+  private vertices: Vertices[] = []
+  private page?: Vertices
+  private elements: Uint32Array[] = []
+  private element?: Uint32Array
+  private used = 0
+  private completed = 0
+  private size = 0
+
+  private attribute(key: 'pos' | 'normals' | 'col' | 'uv', components: number) {
+    const result = new Float32Array(this.size * components)
+    let cursor = 0
+    for (const block of this.vertices) {
+      const n = block.count * components
+      result.set(block[key].subarray(0, n), cursor)
+      cursor += n
+    }
+    return result
+  }
+  get pos() {
+    return this.attribute('pos', 3)
+  }
+  get col() {
+    return this.attribute('col', 3)
+  }
+  get normals() {
+    return this.attribute('normals', 3)
+  }
+  get uv() {
+    return this.attribute('uv', 2)
+  }
+  // Replace coordinates on the last emitted face or pair of faces,
+  // including the unlikely case where a slab straddles two pages.
+  mapUV(...values: number[]) {
+    if (values.length % 2 || values.length > 2 * this.size) throw RangeError('Invalid texture coordinates')
+    let cursor = values.length
+    for (let at = this.vertices.length - 1; cursor > 0; at--) {
+      const v = this.vertices[at]
+      const n = Math.min(v.count * 2, cursor)
+      v.uv.set(values.slice(cursor - n, cursor), 2 * v.count - n)
+      cursor -= n
+    }
+  }
+  get surface() {
+    const result = new Uint8Array(this.size)
+    let cursor = 0
+    for (const block of this.vertices) {
+      result.set(block.surface.subarray(0, block.count), cursor)
+      cursor += block.count
+    }
+    return result
+  }
+  get idx() {
+    const total = this.used + this.completed
+    // 65535 is the primitive restart value for 16-bit element arrays.
+    const result = this.size <= 65535 ? new Uint16Array(total) : new Uint32Array(total)
+    let at = 0
+    for (const page of this.elements) {
+      result.set(page === this.element ? page.subarray(0, this.used) : page, at)
+      at += page.length
+    }
+    return result
+  }
+  private pushFace(a: number, b: number, c: number) {
+    if (!this.element || this.used === this.element.length) {
+      this.element = new Uint32Array((this.element ? facesPerPage : 256) * 3)
+      this.elements.push(this.element)
+      this.completed += this.used
+      this.used = 0
+    }
+    const v = this.element,
+      i = this.used
+    v[i] = a
+    v[i + 1] = b
+    v[i + 2] = c
+    this.used = i + 3
+  }
   vertex(p: XYZ, n: T.Vector3, c: T.Color, u: number, v: number, m: number, k = 1) {
-    this.pos.push(...p)
-    this.normals.push(n.x, n.y, n.z)
-    this.col.push(c.r * k, c.g * k, c.b * k)
-    this.uv.push(u, v)
-    this.surface.push(m)
+    if (!this.page || this.page.count === this.page.capacity) {
+      this.page = new Vertices(this.page ? 8192 : 512)
+      this.vertices.push(this.page)
+    }
+    const block = this.page,
+      i = block.count++,
+      j = i * 3
+    block.pos[j] = p[0]
+    block.pos[j + 1] = p[1]
+    block.pos[j + 2] = p[2]
+    block.normals[j] = n.x
+    block.normals[j + 1] = n.y
+    block.normals[j + 2] = n.z
+    block.col[j] = c.r * k
+    block.col[j + 1] = c.g * k
+    block.col[j + 2] = c.b * k
+    block.uv[2 * i] = u
+    block.uv[2 * i + 1] = v
+    block.surface[i] = m
+    this.size++
   }
   quad(a: XYZ, b: XYZ, c: XYZ, d: XYZ, tint: Tint, mat = 0, u = 1, v = 1, ao = 1) {
     const n = normal
       .set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
       .cross(other.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]))
       .normalize()
-    const base = this.pos.length / 3,
+    const base = this.size,
       col = color(tint)
     // Plaza paving is measured along the actual rotated slab, not the world axes.
     if (mat === TILES || mat === AGGREGATE || mat === CONCRETE) {
@@ -74,23 +195,24 @@ export class Batch {
     }
     // Each detached window carries the origin of its bay. Integer offsets
     // keep the glass mask aligned and let blinds and lights vary per pane.
-    const du = mat === GLASS ? Math.floor((a[0] * n.z - a[2] * n.x) * 1.54) % 71 : 0
-    const dv = mat === GLASS ? Math.floor(a[1] * 1.73) % 79 : 0
+    const du = mat === GLASS || mat === READING_GLASS ? Math.floor((a[0] * n.z - a[2] * n.x) * 1.54) % 71 : 0
+    const dv = mat === GLASS || mat === READING_GLASS ? Math.floor(a[1] * 1.73) % 79 : 0
     this.vertex(a, n, col, du, dv, mat, ao)
     this.vertex(b, n, col, du, v + dv, mat)
     this.vertex(c, n, col, u + du, v + dv, mat)
     this.vertex(d, n, col, u + du, dv, mat, ao)
-    this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3)
+    this.pushFace(base, base + 1, base + 2)
+    this.pushFace(base, base + 2, base + 3)
   }
   tri(a: XYZ, b: XYZ, c: XYZ, tint: Tint, mat = 0) {
     const n = normal
       .set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
       .cross(other.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]))
       .normalize()
-    const base = this.pos.length / 3,
+    const base = this.size,
       col = color(tint)
     for (const p of [a, b, c]) this.vertex(p, n, col, p[0], p[2], mat)
-    this.idx.push(base, base + 1, base + 2)
+    this.pushFace(base, base + 1, base + 2)
   }
   wall(
     x1: number,
@@ -196,9 +318,9 @@ export class Batch {
       cuts = holes.map(vecs)
     const faces = T.ShapeUtils.triangulateShape(contour, cuts)
     const list = [...contour, ...cuts.flat()],
-      base = this.pos.length / 3
+      base = this.size
     for (const v of list) this.vertex([v.x, y, v.y], normal.set(0, 1, 0), color(c), v.x, v.y, m)
-    for (const [a, b, c] of faces) this.idx.push(base + c, base + b, base + a)
+    for (const [a, b, c] of faces) this.pushFace(base + c, base + b, base + a)
   }
   shell(
     p: number[],
@@ -231,15 +353,17 @@ export class Batch {
       }
     this.cap(p, holes, hi, roof, ROOF)
   }
-  geo() {
+  geo(indexed = true) {
     const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3))
-    g.setAttribute('normal', new T.Float32BufferAttribute(this.normals, 3))
-    g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3))
-    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
-    g.setAttribute('finish', new T.Uint8BufferAttribute(this.surface, 1))
-    g.setIndex(this.idx)
-    g.computeBoundingSphere()
+    g.setAttribute('position', new T.BufferAttribute(this.pos, 3))
+    g.setAttribute('normal', new T.BufferAttribute(this.normals, 3))
+    g.setAttribute('color', new T.BufferAttribute(this.col, 3))
+    g.setAttribute('uv', new T.BufferAttribute(this.uv, 2))
+    g.setAttribute('finish', new T.BufferAttribute(this.surface, 1))
+    if (indexed) {
+      g.setIndex(new T.BufferAttribute(this.idx, 1))
+      g.computeBoundingSphere()
+    }
     return g
   }
   mesh(material: T.Material, cast = true, receive = true) {
