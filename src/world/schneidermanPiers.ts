@@ -1,0 +1,88 @@
+import type {Section} from './construction'
+import {ALUMINUM,LIGHT,SANDED,shade,type XYZ} from './mesh'
+import {apron,bay,crest,grade,long,short,shoulder,soffit,supports} from './schneidermanPlan'
+import {outlineAt,type XY} from './surveySites'
+
+const ivory='#f0e6d1',returnFace='#ded2bc',under='#dbd0ba'
+
+// Each cast pier has two blade-like wings. Viewed in plan they form a V
+// with a short central web at the back. The crease is open to the sky;
+// the blades widen from a narrow toe then taper again above the roof.
+function blade(s:Section,detail:boolean){
+  const {g,at}=s
+  const cuts=[
+    [grade-.158,.246,.277],[soffit-.214,.656,.926],
+    [soffit,.685,.971],[shoulder,.693,1.003],[shoulder+.221,.624,.895],[crest,.212,.273],
+  ]
+  function loop(w:number,d:number):XY[]{
+    const a=.093
+    return [[-w,d-.089],[-w+a,d],[0,.136],[w-a,d],[w,d-.089],
+      [.068,-.015],[.068,-.232],[-.068,-.232],[-.068,-.015]]
+  }
+  let lower:XYZ[]=[]
+  for(let i=0;i<cuts.length;i++){
+    if(!detail&&i!==0&&i!==3&&i!==5)continue
+    const [y,w,d]=cuts[i]
+    const section=loop(w,d)
+    const ring=section.map(([u,v])=>at(u,y,v))
+    if(lower.length){
+      for(let j=0;j<ring.length;j++){
+        const k=(j+1)%ring.length
+        g.quad(lower[j],lower[k],ring[k],ring[j],j===2?returnFace:j===6?'#d5cbb9':ivory,SANDED)
+      }
+    }
+    if(y===crest)g.cap(outlineAt(s.grid,section),[],y,returnFace,SANDED)
+    lower=ring
+  }
+}
+
+function canopy(s:Section,detail:boolean){
+  const {g,at}=s
+  const w=bay/2
+  // Taper both ends of a bay toward the cleft in the column. The canopy
+  // and the two wings intersect along their returns, hiding the joint.
+  const line:XY[]=[[-w,.05],[-w+.717,apron],[w-.717,apron],[w,.05]]
+  const inner=-.1,y=soffit+.127
+  const point=(x:number,v:number,h:number)=>at(x,h+(apron-v)*.085,v)
+  for(let i=1;i<line.length;i++){
+    const [l,a]=line[i-1],[r,b]=line[i]
+    g.quad(point(l,inner,shoulder),point(l,a,shoulder),point(r,b,shoulder),point(r,inner,shoulder),ivory,SANDED)
+    g.quad(point(r,inner,y),point(r,b,y),point(l,a,y),point(l,inner,y),under,SANDED)
+    g.quad(point(l,a,y),point(r,b,y),point(r,b,shoulder),point(l,a,shoulder),ivory,SANDED)
+  }
+  // A shallow cove under the projecting lip. The inside radius is much
+  // smaller than the return of the flared concrete above the opening.
+  if(!detail)return
+  const e=w-.717
+  s.box(0,shoulder-.023,apron+.004,e*2,.046,.036,'#e8dbc4')
+  s.box(0,y+.031,apron-.003,e*2,.047,.034,shade(under,.94))
+  for(const sign of [-1,1]){
+    const a=sign*e
+    for(let j=0;j<5;j++){
+      const arc=(i:number,z:number)=>{
+        const t=Math.PI*.5*i/5
+        return at(a+sign*(.156*Math.sin(t)-.154),y-.164+.164*Math.cos(t),z)
+      }
+      const left=sign>0?j:j+1,right=sign>0?j+1:j
+      g.tri(arc(left,apron),arc(right,apron),at(a,y,apron),ivory,SANDED)
+      g.quad(arc(left,apron),arc(left,.812),arc(right,.812),arc(right,apron),ivory,SANDED)
+    }
+  }
+  // Recessed downlight, with a dark annulus and an underside lens.
+  const lamp=(r:number,h:number,k:number)=>at(r*Math.sin(k*Math.PI/6),h,-.845+r*Math.cos(k*Math.PI/6))
+  for(let i=0;i<12;i++){
+    g.quad(lamp(.143,soffit-.012,i+1),lamp(.143,soffit-.012,i),lamp(.094,soffit-.014,i),
+      lamp(.094,soffit-.014,i+1),'#453e35',ALUMINUM)
+    g.tri(at(0,soffit-.011,-.845),lamp(.094,soffit-.014,i+1),lamp(.094,soffit-.014,i),'#ffe8bb',LIGHT)
+  }
+}
+
+export function schneidermanPiers(s:Section,detail:boolean){
+  for(const [x,z,turn] of supports)blade(s.turn(x,z,turn),detail)
+  for(const d of [-1,1]){
+    const end=s.turn(0,d*long,d<0?Math.PI:0)
+    for(let i=-2;i<=2;i++)canopy(end.turn(i*bay,0),detail)
+    const face=s.turn(d*short,0,-d*Math.PI/2)
+    for(let i=-3.5;i<=3.5;i++)canopy(face.turn(i*bay,0),detail)
+  }
+}

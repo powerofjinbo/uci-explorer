@@ -2,6 +2,7 @@ import {studentServices} from './studentServices'
 import {culturalCenter} from './culturalCenter'
 import {studentCenter} from './studentCenter'
 import {studentSouth} from './studentSouth'
+import {schneiderman} from './schneiderman'
 import {croul} from './croul'
 import {behavior} from './behavior'
 import {ecologyOne} from './ecologyOne'
@@ -79,7 +80,6 @@ const facade: Record<string, [string, number, number?]> = {
   '411': ['#d4b394', WALL],
   '417': ['#d3aa83', WINDOWS],
   '419': ['#78adb7', GLASS, 2.1],
-  '501': ['#d3beb2', WALL],
   '502': ['#ddceae', RIBS, 2.15],
   '503': ['#e2b483', RIBS],
   '517': ['#cea07d', WINDOWS],
@@ -327,6 +327,7 @@ const models:Partial<Record<string,Builder>>={
   '157979894':studentCenter,'157979900':studentSouth,
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
   '200':socialHall,'201':socialTower,'202':socialLab,
+  '501':schneiderman,
   '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
   '308':engineeringHall,'314':brenHall,'325':calit,'417':croul,'419':iseb,'520':scienceLibrary,'605':pavilion,
 }
