@@ -14,6 +14,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import {croulOutline} from './croulPlan'
+import {instructionalOutline,instructionalWalls,northPlan as instructionalNorthPlan,northWalls as instructionalNorthWalls} from './instructionalPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -115,6 +116,8 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const isebGrid=axis(-105.98,330.49,.47801)
 export const croulGrid=axis(-178.68,247.15,-1.0633)
+// The measuring frame of the 610 survey. Its two wings turn within it.
+export const instructionalGrid=axis(-95.28,-274.93,.07698922182612744)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
@@ -133,6 +136,16 @@ export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
 export const surveys:Record<string,Survey>={
+  '610':{
+    axis:instructionalGrid,base:-.16,roof:15.3,top:18.86,levels:4,
+    outline:instructionalOutline,groundWalls:instructionalWalls,label:[-12,6],
+  },
+  // The detached two-storey pavilion across the garden stair is part of
+  // the same building, although the source map draws it separately.
+  '157979896':{
+    axis:instructionalGrid,base:-4.75,roof:3.8,top:4.17,levels:2,
+    outline:instructionalNorthPlan,groundWalls:instructionalNorthWalls,label:[-46,-33],
+  },
   '105':{
     axis:servicesGrid,base:westGrade,roof:10.705,top:redTop,levels:2,
     outline:servicesOutline,groundWalls:servicesWalls,label:[-20.539,6.993],
