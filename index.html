@@ -16,10 +16,24 @@
       <canvas id="scene" aria-label="UC Irvine 3D campus" tabindex="0"></canvas>
       <div id="interface"></div>
       <div id="splash">
-        <img src="./mark.svg" alt="" width="84" height="84" />
-        <strong>UC Irvine <span>Explorer</span></strong>
-        <progress max="100" value="5"></progress>
-        <p id="stage">正在载入校园地图</p>
+        <img id="cover" class="opening-image" alt="" />
+        <div class="opening">
+          <div class="opening-top">
+            <img src="./mark.svg" alt="" width="34" height="34" />Irvine, California
+          </div>
+          <h1>UC Irvine <em>Explorer</em></h1>
+          <div class="opening-state">
+            <progress max="100" value="5" aria-labelledby="stage"></progress>
+            <p role="status"><span id="stage">正在载入校园地图</span><span id="progress-label">5%</span></p>
+          </div>
+        </div>
+        <a
+          class="credit"
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+          >© OpenStreetMap contributors</a
+        >
       </div>
       <noscript>Please enable JavaScript to explore the campus.</noscript>
     </main>

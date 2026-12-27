@@ -1,4 +1,5 @@
 import './ui/base.css'
+import { campusImage } from './content/vistas'
 import { Scene } from './world/render'
 import { loadCampus } from './world/campus'
 import { Profile } from './sim/profile'
@@ -9,9 +10,11 @@ import { Game } from './sim/game'
 const splash = el('splash'),
   profile = new Profile()
 const { t } = profile
+el<HTMLImageElement>('cover').src = campusImage('welcome.webp')
 async function progress(n: number, zh: string, en: string) {
   el('stage').textContent = t(zh, en)
   splash.querySelector('progress')!.value = n
+  el('progress-label').textContent = n + '%'
   await new Promise<void>((r) => requestAnimationFrame(() => r()))
 }
 async function main() {
@@ -46,7 +49,22 @@ async function main() {
   game.start()
   await progress(100, '欢迎来到尔湾', 'Welcome to Irvine')
   splash.classList.add('ready')
-  setTimeout(() => (splash.hidden = true), 520)
+  setTimeout(() => {
+    if (!splash.classList.contains('ready')) return
+    splash.hidden = true
+    if (game.motion.immersive && !game.motion.photo && !game.blocked) {
+      game.hud.toast(
+        matchMedia('(pointer: coarse)').matches
+          ? t('点击地面行走 · 拖动环顾', 'Tap ground to walk · Drag to look')
+          : t(
+              '点击地面或 WASD 行走 · 拖动环顾 · X 换景',
+              'Click ground or use WASD to walk · Drag to look · X for views'
+            ),
+        'Footprints',
+        4800
+      )
+    }
+  }, 520)
   if (import.meta.env.DEV)
     Object.assign(window, {
       stage,
@@ -81,5 +99,5 @@ main().catch((e) => {
     u.searchParams.set('flat', '1')
     location.href = u.href
   }
-  splash.append(retry, flat)
+  splash.querySelector('.opening')!.append(retry, flat)
 })

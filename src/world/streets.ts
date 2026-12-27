@@ -1,3 +1,9 @@
+import { Neighbours } from './lampPosts'
+import { infinityFountain } from './infinity'
+import { plazas } from './plazas'
+import { bench } from './fixtures'
+import { paved } from './terraces'
+import { type Luminaire } from './siteField'
 import * as T from 'three'
 import {
   Campus,
@@ -9,9 +15,8 @@ import {
   pick,
   random,
   bearing,
-  distance,
 } from './campus'
-import { Batch, GLASS, LIGHT, local, type XYZ } from './mesh'
+import { Batch, GLASS, local, type XYZ } from './mesh'
 import { canvas, rectangle } from './paint'
 import type { Guide, Place } from '../content/guide'
 
@@ -25,10 +30,8 @@ export type Seat = Point & { yaw: number; y: number }
 // Shape the paint to the height field, keeping sub-metre stripes crisp at bicycle height.
 function lane(world: Campus, g: Batch, p: Path) {
   const len = nearestOnLine(0, 0, p.p).len
-  const dashCount = Math.round(len / 4.8),
-    steps = dashCount * 6,
+  const steps = Math.ceil(len / 0.5),
     step = len / steps
-  const edge = p.w / 2
   const row = (v: number) => {
     const t = sampleLine(p.p, v)
     const a = sampleLine(p.p, (v + len - 0.52) % len),
@@ -42,11 +45,11 @@ function lane(world: Campus, g: Batch, p: Path) {
   let prev = row(0)
   for (let i = 1; i <= steps; i++) {
     const next = row(step * i)
-    for (const s of [-1, 1]) {
-      const c = s * (edge - 0.36)
-      g.quad(prev(c - 0.076), prev(c + 0.076), next(c + 0.076), next(c - 0.076), white)
-    }
-    if (i % 6 < 3) g.quad(prev(-0.087), prev(0.087), next(0.087), next(-0.087), '#ffca55')
+    // Inner Ring has two bicycle directions and one adjacent walking lane.
+    const stripe = (c: number, w: number, col: string) =>
+      g.quad(prev(c - w), prev(c + w), next(c + w), next(c - w), col)
+    stripe(0.68, 0.051, '#e8e3d0')
+    stripe(-0.96, 0.044, '#c99b3f')
     prev = next
   }
 }
@@ -172,16 +175,9 @@ function benches(world: Campus, g: Batch) {
   }
   for (const [x, z] of list) {
     if (!world.free(x, z, 0.7)) continue
+    if (paved(x, z) != null) continue
     const yaw = pathNear(world, x, z)
-    const y = world.deck(x, z)
-    places.push({ x, z, y, yaw })
-    const seat = g.frame(x, y, z, Math.PI - yaw)
-    for (const s of [-1, 1]) {
-      seat(s * 0.79, 0.22, 0, 0.097, 0.62, 0.45, metal)
-      seat(s * 0.79, 0.7, -0.235, 0.097, 0.65, 0.075, metal)
-    }
-    for (let i = 0; i < 4; i++) seat(0, 0.505, -0.195 + 0.135 * i, 2.05, 0.072, 0.12, '#ab6944')
-    for (let i = 0; i < 3; i++) seat(0, 0.675 + 0.134 * i, -0.218, 2.05, 0.117, 0.072, '#ae704b')
+    bench(g, places, x, world.deck(x, z), z, yaw)
   }
   return places
 }
@@ -209,6 +205,10 @@ function pool(world: Campus, g: Batch) {
           4
         )
     } else if (a.k === 'fountain') {
+      if (a.id === 469369161) {
+        infinityFountain(g)
+        continue
+      }
       const frame = g.frame(x, y, z, theta)
       const f = local(x, z, theta)
       for (let s = -1; s <= 1; s += 2) {
@@ -216,24 +216,7 @@ function pool(world: Campus, g: Batch) {
         frame((s * w) / 2, 0.14, 0, 0.52, 0.68, d, stone)
       }
       frame(0, 0.187, 0, w, 0.24, d, '#58a4ab')
-      if (a.id === 469369161) {
-        const fn = local(x, z, theta + Math.PI / 2)
-        const point = (t: number): XYZ => {
-          const [a, b] = fn(2.05 * Math.sin(t), 0.96 * Math.sin(2 * t))
-          return [a, y + 0.32, b]
-        }
-        for (let j = 0; j < 90; j++)
-          g.rod(point((j / 90) * TAU), point(((j + 1) / 90) * TAU), 0.061, '#afd4d1', 5)
-        const form = (t: number): XYZ => {
-          const [a, b] = fn(0.97 + 0.78 * Math.cos(t), -0.18)
-          return [a, y + 1.48 + 0.97 * Math.sin(t), b]
-        }
-        for (let i = 0; i < 28; i++)
-          g.rod(form((i / 28) * TAU), form(((i + 1) / 28) * TAU), 0.29, '#59645e', 12)
-        const [u, v] = fn(-0.93, -0.18)
-        g.box(u, y + 1.61, v, 0.65, 2.57, 0.62, '#737666', theta)
-        g.box(x, y + 0.46, z, 0.9, 0.32, 3.25, '#898d84', theta)
-      } else {
+      {
         for (let j = 0; j < 9; j++) {
           const [a, b] = f(0.52 * Math.sin((j * TAU) / 9), 0.52 * Math.cos((j * TAU) / 9))
           g.rod([x, y + 0.36, z], [a, y + 1.56, b], 0.048, '#bcdfed', 6, 0.027)
@@ -314,11 +297,12 @@ function signs(world: Campus, guide: Guide, parent: T.Group) {
   }
   const frame = new Batch()
   for (const p of entries) {
+    if (['400', '401'].includes(p.no ?? '') || ['park', 'ring'].includes(p.id)) continue
     const yaw = bearing(p.entry, p)
     const theta = -yaw
     const offset = local(p.entry.x, p.entry.z, theta)
     const a = [offset(-4, -7.5), offset(4, -7.5), offset(-4, -4), offset(4, -4)].find(
-      ([x, z]) => world.free(x, z, 1.75) && !guide.nearest({ x, z }, 3.5)
+      ([x, z]) => paved(x, z) == null && world.free(x, z, 1.75) && !guide.nearest({ x, z }, 3.5)
     )
     if (!a) continue
     const [x, z] = a,
@@ -340,21 +324,72 @@ function signs(world: Campus, guide: Guide, parent: T.Group) {
 }
 
 function lighting(world: Campus, g: Batch) {
-  const lamps: Point[] = []
-  for (const v of world.data.paths.filter((p) => p.k === 'inner' || p.k === 'ring')) {
+  const lamps: Luminaire[] = []
+  const occupied = new Neighbours(),
+    trees = new Neighbours()
+  for (const [x, z] of world.data.trees) trees.insert(x, z)
+  function place(x: number, z: number, small: boolean, banner: boolean, precise = false) {
+    if (!precise && paved(x, z) != null) return false
+    if (!precise && (!world.free(x, z, 0.55) || occupied.nearby(x, z, small ? 12 : 16))) return false
+    if (!precise && trees.nearby(x, z, 1.3, true)) return false
+    const y = world.deck(x, z),
+      h = banner ? 4.82 : small ? 2.74 : 3.32
+    occupied.insert(x, z)
+    lamps.push({
+      x,
+      z,
+      y: y + h + 0.33,
+      reach: banner ? 13.6 : small ? 8.35 : 10.4,
+      intensity: banner ? 1.3 : 0.85,
+    })
+    return true
+  }
+  for (const [u, v] of [
+    [174, 11],
+    [174, -11],
+    [186, 8],
+    [186, -8],
+    [226, 8],
+    [226, -8],
+    [238, 15],
+    [238, -14],
+    [273, 14],
+    [273, -13],
+    [286, 13],
+    [286, -13],
+    [296, 15],
+    [296, -14],
+  ]) {
+    place(0.5988 * u + 0.8009 * (v + 1.5), -0.8009 * u + 0.5988 * (v + 1.5), false, false, true)
+  }
+  for (const u of [-14.2, -31.5, -50.13, -68.24]) {
+    for (const v of [-6.42, 6.42]) {
+      if (v < 0) continue
+      place(-77.88 + 0.487 * u + 0.873 * v, 142.32 - 0.873 * u + 0.487 * v, false, false, true)
+    }
+  }
+  for (const v of world.data.paths.filter(
+    (p) => p.k === 'inner' || p.k === 'ring' || p.k === 'walk' || p.k === 'street'
+  )) {
+    const walk = v.k === 'walk',
+      street = v.k === 'street'
+    const central = Math.hypot(v.p[0], v.p[1]) < 172
     const len = nearestOnLine(0, 0, v.p).len
-    for (let d = 10; d < len; d += v.k === 'ring' ? 24 : 41) {
+    if (v.bridge || (walk && len < (central ? 14 : 51))) continue
+    for (
+      let d = walk ? (central ? 9 : 15) : 10;
+      d < len;
+      d += walk ? (central ? 24 : 32) : street ? 53 : v.k === 'ring' ? 23 : 29
+    ) {
       const q = sampleLine(v.p, d),
         f = local(q.x, q.z, q.theta)
-      const [x, z] = f(0, v.w * 0.5 + 1.45)
-      if (!world.free(x, z, 0.9) || lamps.some((p) => distance(p, { x, z }) < 14)) continue
-      lamps.push({ x, z })
+      const [x, z] = f(0, v.w * 0.5 + (walk ? 0.65 : 1.23))
+      const u = 0.5988 * x - 0.8009 * z,
+        v0 = 0.8009 * x + 0.5988 * z - 1.5
+      if (u > 152 && u < 299 && Math.abs(v0) < 17) continue
+      if (!place(x, z, v.k === 'inner' || walk, v.k === 'ring' || street)) continue
       const y = world.deck(x, z)
       const frame = g.frame(x, y, z, q.theta)
-      g.cylinder(x, y - 0.24, z, 0.138, 0.81, metal, 7, 0.099)
-      g.rod([x, y + 0.54, z], [x, y + 4.79, z], 0.077, metal, 7, 0.052)
-      g.cylinder(x, y + 4.74, z, 0.122, 0.38, '#fff0c3', 9, 0.28, LIGHT)
-      g.cylinder(x, y + 5.12, z, 0.387, 0.144, metal, 9, 0.06)
       if (v.k !== 'ring') continue
       frame(0, 4.34, -0.494, 0.054, 0.068, 1.13, metal)
       frame(0, 3.34, -0.56, 0.04, 1.93, 0.83, blue)
@@ -378,6 +413,7 @@ function lighting(world: Campus, g: Batch) {
     frame(1.44, 12.36, 0, 2.89, 1.72, 0.045, x > 175 ? blue : gold)
     frame(1.44, 11.8, 0, 2.9, 0.19, 0.058, x > 175 ? gold : blue)
   }
+  return lamps
 }
 
 function studentLife(world: Campus, g: Batch) {
@@ -385,7 +421,6 @@ function studentLife(world: Campus, g: Batch) {
   for (const [px, pz, theta] of [
     [58, -253, 0.115],
     [91, -240, 0.34],
-    [156, -209, 0.61],
     [-37, -248, -0.135],
     [206, -147, 0.892],
     [124, 225, 2.71],
@@ -411,7 +446,6 @@ function studentLife(world: Campus, g: Batch) {
       b(-0.58 + 0.56 * j, 0.991, -0.57, 0.34, 0.059, 0.24, pick(rng, [blue, white, gold]))
   }
   for (const [px, pz] of [
-    [100, -139],
     [-38, -123],
     [-49, 113],
     [45, 86],
@@ -421,12 +455,11 @@ function studentLife(world: Campus, g: Batch) {
     [-252, -21],
     [293, -80],
     [-330, -389],
-    [186, -242],
   ]) {
     for (let k = 0; k < 3; k++) {
       const x = px + Math.cos(k * 2.1) * 5,
         z = pz + Math.sin(k * 2.1) * 5
-      if (!world.free(x, z, 2.1)) continue
+      if (paved(x, z) != null || !world.free(x, z, 2.1)) continue
       const y = world.deck(x, z)
       g.cylinder(x, y - 0.4, z, 0.145, 1.25, metal, 6)
       g.cylinder(x, y + 0.752, z, 0.79, 0.083, '#9d7753', 12)
@@ -440,7 +473,6 @@ function studentLife(world: Campus, g: Batch) {
     }
   }
   for (const [px, pz, theta] of [
-    [103, -186, -0.92],
     [145, 213, 0.71],
     [57, 239, 0.33],
     [-173, 41, 1.02],
@@ -492,11 +524,20 @@ function cars(world: Campus, parent: T.Group, material: T.Material) {
       count++
     }
   }
-  parent.add(vehicles.mesh(material))
+  const carMesh = vehicles.mesh(material)
+  carMesh.name = 'Parked cars'
+  parent.add(carMesh)
 }
 
 // Index street furniture by district to avoid drawing every bench on campus.
-function chunks(batch: Batch, material: T.Material, group: T.Group, shadow = true) {
+function chunks(
+  batch: Batch,
+  material: T.Material,
+  group: T.Group,
+  shadow = true,
+  name = 'Furniture',
+  size = 130
+) {
   const cells = new Map<number, number[]>(),
     src = batch.geo(),
     pos = src.attributes.position
@@ -504,7 +545,7 @@ function chunks(batch: Batch, material: T.Material, group: T.Group, shadow = tru
   for (let i = 0; i < idx.length; i += 3) {
     const x = pos.getX(idx[i]),
       z = pos.getZ(idx[i])
-    const key = Math.floor(x / 130) * 100 + Math.floor(z / 130)
+    const key = Math.floor(x / size) * 1000 + Math.floor(z / size)
     if (!cells.has(key)) cells.set(key, [])
     cells.get(key)!.push(idx[i], idx[i + 1], idx[i + 2])
   }
@@ -518,7 +559,7 @@ function chunks(batch: Batch, material: T.Material, group: T.Group, shadow = tru
     geom.boundingBox = bounds
     geom.boundingSphere = bounds.getBoundingSphere(new T.Sphere())
     const obj = new T.Mesh(geom, material)
-    obj.name = 'Furniture'
+    obj.name = name
     obj.castShadow = shadow
     obj.receiveShadow = true
     group.add(obj)
@@ -532,7 +573,10 @@ export function streets(world: Campus, material: T.Material, guide: Guide) {
   bridges(world, street)
   pool(world, street)
   const seats = benches(world, street)
-  lighting(world, street)
+  const permanent = new Batch()
+  plazas(world, permanent, seats)
+  chunks(permanent, material, group, true, 'Plaza', 42)
+  const lamps = lighting(world, street)
   studentLife(world, street)
   chunks(street, material, group)
   roadPaint(world, group)
@@ -550,5 +594,5 @@ export function streets(world: Campus, material: T.Material, guide: Guide) {
   )
   group.add(signs(world, guide, group).mesh(material))
   cars(world, group, material)
-  return { group, seats }
+  return { group, seats, lamps }
 }

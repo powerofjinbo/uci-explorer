@@ -1,0 +1,308 @@
+import { patio } from './patio'
+import { Batch, AGGREGATE, MULCH, TILES, LIGHT, type XYZ } from './mesh'
+import {
+  gateway,
+  physical,
+  entries,
+  heightAt,
+  heightOn,
+  approachGrade,
+  onAxis,
+  rowlandStairs,
+  type Grade,
+  type Terrace,
+} from './terraces'
+import { placement, type Placement } from './craft'
+import { bench, bins, bikeBank } from './fixtures'
+import type { Seat } from './streets'
+import type { Campus } from './campus'
+
+const ash = '#c4b7a7',
+  stone = '#aaa195',
+  salmon = '#c89980',
+  charcoal = '#2e3b40',
+  cream = '#e8e2d5'
+function deck(
+  g: Batch,
+  p: Placement,
+  start: number,
+  end: number,
+  v0: number,
+  v1: number,
+  y: number,
+  h: number,
+  tint: string,
+  mode = AGGREGATE,
+  depth = 0
+) {
+  const a = p(start, y, v0),
+    b = p(start, y, v1),
+    c = p(end, h, v1),
+    d = p(end, h, v0)
+  g.quad(a, b, c, d, tint, mode)
+  if (!depth) return
+  const pts = [a, b, c, d]
+  const down = (v: XYZ): XYZ => [v[0], v[1] - depth, v[2]]
+  for (let i = 0; i < 4; i++) {
+    const left = pts[i],
+      right = pts[(i + 1) % 4]
+    g.quad(left, down(left), down(right), right, ash, AGGREGATE)
+  }
+}
+function flight(
+  g: Batch,
+  p: Placement,
+  grade: Grade,
+  run: number,
+  rails: number[],
+  side: boolean,
+  metal = charcoal
+) {
+  const [a, b, start, end, steps] = grade
+  const step = (b - a) / steps
+  const up = end > start
+  for (let i = 0; i < steps; i++) {
+    const x = a + i * step
+    const y = heightOn(grade, x + step * 0.5)
+    deck(g, p, x, x + step, -run, run, y, y, ash, AGGREGATE, 2.84)
+    const front = up ? x : x + step - 0.047
+    const ink = i === 0 || i === steps - 1 ? '#f4ebda' : '#ebdecb'
+    deck(g, p, front, front + 0.047, -run, run, y + 0.004, y + 0.004, ink, 0)
+    const lip = up ? x + 0.081 : x + step - 0.096
+    deck(g, p, lip, lip + 0.018, -run, run, y + 0.004, y + 0.004, '#72675b', 0)
+  }
+  for (const off of rails) {
+    const pos = (x: number, h: number) => p(x, start + ((end - start) * (x - a)) / (b - a) + h, off)
+    const r = side ? 0.028 : 0.037
+    for (let j = 0; j <= 3; j++) {
+      const u = a + (b - a) * (0.052 + j * 0.298)
+      g.rod(pos(u, -0.17), pos(u, 0.918), r * 0.9, metal, 6)
+    }
+    g.rod(pos(a, 0.911), pos(b, 0.911), r, metal, 8)
+    for (const [x, h, s] of [
+      [a, start, -1],
+      [b, end, 1],
+    ]) {
+      const turn = p(x + s * 0.304, h + 0.91, off)
+      g.rod(p(x, h + 0.91, off), turn, r, metal, 8)
+      g.rod(turn, p(x + s * 0.304, h + 0.674, off), r, metal, 8)
+    }
+  }
+  for (const sign of [-1, 1]) {
+    const z = sign * (run + 0.165)
+    deck(g, p, a, b, z - 0.185, z + 0.185, start + 0.395, end + 0.395, cream, 0, 2.96)
+    if (side) {
+      deck(g, p, a, b, z - 0.155, z + 0.155, start + 0.93, end + 0.93, cream, 0, 0.155)
+      for (let i = 0; i <= 4; i++) {
+        const f = i * 0.25,
+          u = a + (b - a) * f,
+          y = start + (end - start) * f
+        deck(g, p, u - 0.076, u + 0.076, z - 0.113, z + 0.113, y + 0.925, y + 0.925, cream, 0, 0.642)
+      }
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const f = (i + 0.5) / 3,
+          x = a + f * (b - a)
+        const y = start + f * (end - start)
+        deck(g, p, x - 0.08, x + 0.08, z - 0.081, z + 0.081, y + 0.404, y + 0.404, cream, LIGHT)
+      }
+    }
+  }
+}
+
+function surface(g: Batch, t: Terrace) {
+  const theta = Math.atan2(t.s, t.c)
+  const f = placement(t.x, 0, t.z, theta)
+  const isGateway = t === gateway
+  for (const grade of t.segments) {
+    const [a, b, h0, h1, count, half] = grade
+    if (count) {
+      const w = isGateway ? (a > 265 ? 15.24 : 7.66) : 5.73
+      const rails = isGateway ? (a > 265 ? [-10.7, 10.7] : [-4.55, 4.55]) : [-2.6, 2.6]
+      flight(g, f, grade, w, rails, false, isGateway ? charcoal : '#653c36')
+      if (half > w + 0.28) {
+        for (const sign of [-1, 1]) {
+          const z0 = sign * (w + 0.3),
+            z1 = sign * half
+          deck(g, f, a, b, Math.min(z0, z1), Math.max(z0, z1), h0, h1, stone, AGGREGATE, 3)
+        }
+      }
+    } else {
+      deck(
+        g,
+        f,
+        a,
+        b,
+        -half,
+        half,
+        h0,
+        h1,
+        isGateway ? (a < 175 || a >= 280 ? salmon : '#cabaa7') : '#d4c6ad',
+        AGGREGATE,
+        3.5
+      )
+    }
+  }
+  return { theta, f }
+}
+
+function gatewayPlaza(g: Batch, seats: Seat[]) {
+  const t = gateway,
+    { theta, f } = surface(g, t)
+  const floor = (u: number) => heightAt(t, u)
+  const slab = (u: number, v: number, w: number, d: number, color: string, m = AGGREGATE, dy = 0.011) => {
+    const a = u - w * 0.5,
+      b = u + w * 0.5
+    deck(g, f, a, b, v - d * 0.5, v + d * 0.5, floor(a) + dy, floor(b) + dy, color, m)
+  }
+  const frame = g.frame(t.x, 0, t.z, theta)
+  for (const [u, v, w] of [
+    [164.3, 0, 7.68],
+    [158.1, 0, 7.68],
+    [170.48, 0, 7.68],
+    [164.3, 7.64, 4.66],
+    [158.1, 7.64, 4.66],
+    [170.48, 7.64, 4.66],
+    [164.3, -7.64, 4.66],
+    [158.1, -7.64, 4.66],
+    [170.48, -7.64, 4.66],
+  ]) {
+    const tile = u === 164.3 && v === 0
+    slab(u, v, 4.66, w, tile ? '#ab6549' : '#877f72', tile ? TILES : AGGREGATE)
+  }
+  for (const sign of [-1, 1]) {
+    const b = sign * 12.29
+    frame(180.64, 2.646, b, 9.61, 1.953, 8.55, '#ab9d88', AGGREGATE)
+    frame(180.64, 3.658, b, 9.67, 0.128, 8.64, '#82634a', MULCH)
+    frame(181.85, 3.967, b, 7.2, 0.796, 8.64, '#b3a494', AGGREGATE)
+    frame(182.08, 4.373, b, 6.56, 0.088, 8.034, '#79593e', MULCH)
+    frame(182.08, 4.41, sign * 8.056, 7.44, 0.18, 0.294, cream)
+    for (const h of [3.691, 4.374]) frame(h < 4 ? 175.83 : 178.21, h, b, 0.265, 0.18, 8.93, '#cfc2aa')
+    const [x, z] = onAxis(t, 175.38, b)
+    bench(g, seats, x, 1.76, z, theta - Math.PI / 2, true)
+    bins(g, f(174.8, 1.76, sign * 8.16), theta + 0.17)
+    for (const u of [186.5, 224.75]) {
+      const [bx, bz] = onAxis(t, u, sign * 11.18)
+      bench(g, seats, bx, floor(u), bz, theta + (sign < 0 ? Math.PI : 0), true)
+    }
+  }
+  bikeBank(g, f(156.88, 1.76, 13.6), theta, 8)
+  bikeBank(g, f(169.3, 1.76, 13.6), theta, 9)
+  for (const e of entries) {
+    const [x, z] = onAxis(t, e.u, 0)
+    const stair = placement(x, 0, z, theta + Math.PI * 0.5 * e.sign)
+    flight(g, stair, approachGrade(e), e.width * 0.5, [-e.width * 0.5 + 0.18, e.width * 0.5 - 0.18], true)
+  }
+  for (let i = 0; i < 7; i++) {
+    const act = 188.98 + i * 5.52
+    for (const v of [-9.05, 0, 9.05]) slab(act, v, 4.78, v === 0 ? 7.12 : 5.5, i % 2 ? '#a69886' : '#9c9285')
+  }
+  for (const u of [198, 204, 210, 216]) {
+    for (const v of [-10.8, -4.7, 4.7, 10.8]) {
+      if (v === 10.8 && (u === 204 || u === 210)) continue
+      frame(u, floor(u) + 0.005, v, 1.64, 0.05, 1.64, '#988569', AGGREGATE)
+      frame(u, floor(u) + 0.023, v, 1.445, 0.036, 1.445, '#715740', MULCH)
+    }
+    for (const v of [-10.96, 6.32]) {
+      const offset = v > 0 && u === 204 ? u - 0.26 : u + 1.95
+      const [x, z] = onAxis(t, offset, v)
+      bench(g, seats, x, floor(offset), z, theta + (v < 0 ? Math.PI : 0))
+    }
+  }
+  bikeBank(g, f(202, 4.33, -13.29), theta, 7)
+  bikeBank(g, f(218.4, 4.33, 13.29), theta, 8)
+  for (const u of [249, 267]) {
+    for (const v of [-18, -6.5, 8, 20.5]) {
+      frame(u, floor(u) + 0.018, v, 4.06, 0.086, 4.06, '#a69c82', AGGREGATE)
+      frame(u, floor(u) + 0.049, v, 3.866, 0.068, 3.866, '#667943', AGGREGATE)
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const v = -20.28 + i * 5.8
+    slab(258.3, v, 7.46, 4.95, '#a18f7d')
+  }
+  for (const u of [240.09, 245.2, 253.4, 263.1, 271.22]) {
+    slab(u, 0, 0.45, 48.72, '#bf896d')
+  }
+  for (const sign of [-1, 1]) bins(g, f(272.3, 3.02, 13.25 * sign), theta)
+  for (const u of [285.83, 291.92]) {
+    for (let j = -2; j <= 2; j++) slab(u, j * 5.55, 4.9, 4.67, '#9b8c7c')
+  }
+  for (const sign of [-1, 1]) {
+    bikeBank(g, f(288.75, 0.669, sign * 15.72), theta, 11)
+    bins(g, f(294.1, 0.592, sign * 11.7), theta)
+  }
+}
+
+function physicsPlaza(g: Batch, seats: Seat[]) {
+  const t = physical,
+    { f, theta } = surface(g, t),
+    b = g.frame(t.x, 0, t.z, theta)
+  const h = heightAt(t, 0)
+  const stair = placement(...f(-15.247, 0, 0), theta - Math.PI / 2)
+  flight(g, stair, rowlandStairs, rowlandStairs[5], [-1.42, 1.42], false, '#603b37')
+  // Thin painted balusters follow the slope of the exterior stair.
+  const edge = (v: number, d: number, h: number) => stair(v, 10.091 + (v - 6.77) * 0.50043 + h, d)
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 45; i++) {
+      const v = 6.811 + i * 0.204
+      g.rod(edge(v, s * 1.43, 0.011), edge(v, s * 1.43, 0.919), 0.014, '#5c3d39', 4)
+    }
+    g.rod(edge(6.789, s * 1.43, 0.18), edge(15.889, s * 1.43, 0.18), 0.024, '#68463a', 6)
+  }
+  deck(g, f, -17.719, -0.08, -18.08, -15.89, 14.65, 14.65, '#b49781', TILES, 0.55)
+  deck(g, f, -72.08, -38.76, 11.58, 53.1, 14.65, 14.65, '#c6bbad', AGGREGATE, 6.73)
+  for (const v of [15.11, 16.28, 29.76]) {
+    deck(g, f, -72, -38.81, v - 0.193, v + 0.193, 14.671, 14.672, '#a2634e', TILES)
+  }
+  b(0, h - 0.094, 0, 14, 0.365, 14, '#ac684f', TILES)
+  for (const side of [-1, 1]) {
+    b(12.06, 10.335, side * 5.54, 0.496, 0.18, 10.89, ash, AGGREGATE)
+    for (let i = 0; i < 4; i++) b(12.04, 10.116, side * (1.15 + 2.85 * i), 0.33, 0.641, 0.41, ash)
+    const [x, z] = onAxis(t, 11.08, side * 8)
+    bench(g, seats, x, 9.86, z, theta + Math.PI / 2, true)
+    bins(g, f(side < 0 ? -11.213 : -13.35, 10.085, side * 7.12), theta)
+    bikeBank(g, f(10.49, 9.857, side * 5.18), theta + Math.PI / 2, 10)
+  }
+  bikeBank(g, f(-3.8, 10.012, 10.72), theta, 13)
+  // Landing, clay bands and courtyard shadows at the faculty entrances.
+  for (const u of [-36.1, -47.5, -58.9, -70.3]) {
+    deck(g, f, u - 0.138, u + 0.138, -6.79, 11.68, 14.666, 14.666, '#af775c', TILES)
+  }
+  for (const side of [-1, 1]) {
+    const z = side * 5.388
+    deck(g, f, -72, -30.15, z - 0.13, z + 0.13, 14.678, 14.679, '#b27c63', TILES)
+  }
+  for (const u of [-35.1, -45.6, -56.2, -66.65]) {
+    b(u, 14.664, 9.03, 4.447, 0.11, 4.417, '#bead9b', AGGREGATE)
+    b(u, 14.706, 9.03, 4.141, 0.084, 4.092, '#765e45', MULCH)
+    const [x, z] = onAxis(t, u - 2.5, 6.76)
+    bench(g, seats, x, 14.66, z, theta + Math.PI)
+  }
+  patio(g)
+}
+export function plazas(world: Campus, g: Batch, seats: Seat[]) {
+  gatewayPlaza(g, seats)
+  physicsPlaza(g, seats)
+  // The approach to each elevated terrace rejoins the original contour.
+  for (const t of [gateway, physical]) {
+    const theta = Math.atan2(t.s, t.c)
+    const p = placement(t.x, 0, t.z, theta)
+    for (const [u, sign, width] of [
+      [t.segments[0][0], -1, t.segments[0][5]],
+      [t.segments.at(-1)![1], 1, t.segments.at(-1)![5]],
+    ]) {
+      for (let j = -width; j < width; j += 1) {
+        const k = Math.min(width, j + 1),
+          h = heightAt(t, u)
+        const x = u + sign * 3.1
+        const a = p(u, h - 0.001, j),
+          b = p(u, h - 0.001, k),
+          c = p(x, world.ground(...onAxis(t, x, k)) - 0.06, k),
+          d = p(x, world.ground(...onAxis(t, x, j)) - 0.06, j)
+        if (sign > 0) g.quad(a, b, c, d, ash, AGGREGATE)
+        else g.quad(b, a, d, c, ash, AGGREGATE)
+      }
+    }
+  }
+}

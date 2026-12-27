@@ -1,3 +1,5 @@
+import { campusImage, vistas, vistaName } from '../content/vistas'
+import { closestPanorama, panoramas } from '../content/panoramas'
 import { busMap } from '../content/transit'
 import type { Game } from '../sim/game'
 import { categories, type Kind, kindLabel, metres, type Place, tours } from '../content/guide'
@@ -64,6 +66,7 @@ export class Panels {
     if (!this.current && document.activeElement instanceof HTMLElement)
       this.previousFocus = document.activeElement
     this.current = id
+    el('toast').hidden = true
     el('hud').inert = true
     this.game.controls.reset()
     this.chart.close()
@@ -244,6 +247,7 @@ export class Panels {
       <h3>${esc(name)}</h3><div class="loc">${esc(meta)}</div>
       ${desc ? '<p>' + esc(desc) + '</p>' : ''}
       ${p.lineIndex != null ? button('ride:' + p.id, icon('BusFront') + t('搭乘环校巴士', 'Ride the campus loop'), '', 'gold board') : ''}
+      ${panoramas.some((v) => v.place === p.id) ? button('panorama:' + p.id, icon('View') + t('查看 UCI 360° 实景', 'View UCI 360° panorama'), '', 'pano-link') : ''}
       <div class="place-actions">
         ${button('jump:' + p.id, icon('MapPin') + t('直接前往', 'Jump here'), '', 'primary')}
         ${button('route:' + p.id, icon('Route') + t('导航', 'Route'), '', 'light')}
@@ -362,10 +366,153 @@ export class Panels {
       this.game.invalidate()
     }
   }
+  private views() {
+    const t = this.t
+    const cards = vistas
+      .map((v) => {
+        const weather =
+          v.weather === 'rain'
+            ? 'CloudRain'
+            : v.time > 1200
+              ? 'Moon'
+              : v.time >= 1080
+                ? 'Sunset'
+                : v.time < 487
+                  ? 'Sunrise'
+                  : 'Sun'
+        const photo =
+          '<img src="' + campusImage('view-' + v.id + '.webp') + '" width="512" height="288" alt="">'
+        const label = esc(vistaName(v, t))
+        return button(
+          'vista:' + v.id,
+          photo +
+            '<span>' +
+            icon(weather) +
+            timeStr(v.time) +
+            '</span>' +
+            '<b>' +
+            label +
+            icon('ArrowUpRight') +
+            '</b>',
+          label + ' · ' + timeStr(v.time),
+          'vista'
+        )
+      })
+      .join('')
+    this.open(
+      'views',
+      t('选择漫游起点', 'Choose a starting point'),
+      'Footprints',
+      `
+      <div class="views-actions">
+        <label><input id="preserve-light" type="checkbox">${t('保留当前时间和天气', 'Keep my time and weather')}</label>
+        <div>${button('map', icon('Map') + t('校园地图', 'Map'), '', 'light')}${button('tour', icon('BookMarked') + t('导览路线', 'Tours'), '', 'light')}</div>
+      </div>
+      <div class="views-grid">${cards}</div>
+      <div class="views-footer">${credit()}${button('panorama', icon('View') + t('打开 UCI 的 360° 实拍全景', 'Open UCI’s 360° panoramas') + icon('ChevronRight'))}</div>
+    `,
+      false,
+      'views'
+    )
+  }
+  private panorama(stop?: Place) {
+    const { game: g, t } = this
+    const view = stop ?? g.stage.interior?.place
+    const chosen = closestPanorama(this.guide, g.overlay().player, view?.id)
+    const names = [
+      t('校园风光', 'Highlights'),
+      t('学生生活', 'Residence life'),
+      t('学院', 'Academics'),
+      t('实验室', 'Research'),
+    ]
+    const contents = names
+      .map(
+        (name, i) =>
+          '<optgroup label="' +
+          name +
+          '">' +
+          panoramas
+            .filter((s) => s.group === i)
+            .map(
+              (s) =>
+                '<option value="' +
+                s.index +
+                '" ' +
+                (s === chosen ? ' selected' : '') +
+                '>' +
+                esc(s.title(t)) +
+                '</option>'
+            )
+            .join('') +
+          '</optgroup>'
+      )
+      .join('')
+    this.open(
+      'panorama',
+      t('UCI 官方实景 · 360°', 'UCI 360° panoramas'),
+      'View',
+      `
+      <div class="pano-nav">
+        ${tool('prev-view', 'ChevronLeft', t('上一处', 'Previous'))}
+        <select id="pano-scene" aria-label="${t('选择实拍地点', 'Select a panorama')}">${contents}</select>
+        ${tool('next-view', 'ChevronRight', t('下一处', 'Next'))}
+        <div id="pano-source"></div>
+      </div>
+      <div class="pano-stage"><span>${t('正在打开 UCI 在线导览…', 'Opening the UCI online tour…')}</span>
+        <iframe title="${t('UCI 招生办全景导览', 'UCI Admissions virtual tour')}" referrerpolicy="no-referrer" allow="fullscreen; autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"></iframe>
+      </div>
+      <div class="pano-foot"><span>${t('由 UCI 招生办提供。未能显示时可在官网打开。', 'Provided by UCI Admissions. If blocked, open the university site.')}</span>
+        <div id="pano-walk"></div>
+      </div>`,
+      false,
+      'panorama'
+    )
+    const select = el<HTMLSelectElement>('pano-scene')
+    const update = () => {
+      const scene = panoramas[+select.value]
+      el('pano-source').innerHTML = link(
+        scene.url,
+        t('官网打开', 'Open on UCI') + icon('ExternalLink'),
+        'pano-external'
+      )
+      const linkPlace = scene.place && this.guide.get(scene.place)
+      el('pano-walk').innerHTML = linkPlace
+        ? button(
+            'pano-walk:' + linkPlace.id,
+            icon('Footprints') + t('漫游附近', 'Walk nearby'),
+            '',
+            'primary'
+          )
+        : ''
+      const frame = at<HTMLIFrameElement>('.pano-stage iframe')
+      if (navigator.onLine) frame.src = scene.url
+      else {
+        frame.hidden = true
+        at('.pano-stage span').textContent = t(
+          '请联网后再打开实景全景。离线时可继续三维漫游。',
+          'Connect to view live panoramas. The 3D campus works offline.'
+        )
+      }
+    }
+    select.onchange = update
+    const step = (n: number) => {
+      select.selectedIndex = (select.selectedIndex + n + panoramas.length) % panoramas.length
+      update()
+    }
+    at('[data-action="prev-view"]').onclick = () => step(-1)
+    at('[data-action="next-view"]').onclick = () => step(1)
+    update()
+  }
   private settings() {
     const { t, profile: p } = this
     const quality = (id: Quality, text: string) =>
-      '<option value="' + id + '"' + (p.quality === id ? ' selected' : '') + '>' + text + '</option>'
+      '<option value="' +
+      id +
+      '"' +
+      (this.game.stage.quality === id ? ' selected' : '') +
+      '>' +
+      text +
+      '</option>'
     const row = (id: string, title: string, on: boolean) =>
       button(
         'toggle:' + id,
@@ -383,8 +530,9 @@ export class Panels {
       <div class="set-line"><b>${icon('Languages')} 语言 / Language</b>${button('language', p.english ? '中文' : 'English', '', 'light')}</div>
       <label class="set-line"><b>${icon('Layers')}${t('画面质量', 'Graphics')}</b>
         <select id="quality">
-          ${quality('auto', t('自动', 'Auto'))}${quality('low', t('流畅', 'Low'))}${quality('medium', t('均衡', 'Medium'))}${quality('high', t('高清', 'High'))}${quality('ultra', t('超清', 'Ultra'))}
+          ${quality('auto', t('自动', 'Auto'))}${quality('low', t('流畅', 'Low'))}${quality('medium', t('均衡', 'Medium'))}${quality('high', t('高清', 'High'))}${quality('ultra', t('超清 4K', '4K UHD'))}
         </select></label>
+      <p id="resolution" class="resolution"></p>
       <div class="switches">
         ${row('labels', t('显示地标', 'Show landmarks'), p.labels)}
         ${row('first', t('地面第一人称', 'First-person on the ground'), p.first)}
@@ -397,10 +545,22 @@ export class Panels {
       true,
       'settings'
     )
+    const resolution = () => {
+      const { canvas } = this.game.stage
+      el('resolution').textContent =
+        t('渲染尺寸 ', 'Rendering at ') +
+        canvas.width +
+        ' × ' +
+        canvas.height +
+        ' · ' +
+        t('拍照可单独输出 4K', '4K available in Photo mode')
+    }
+    resolution()
     el<HTMLSelectElement>('quality').onchange = (e) => {
       p.quality = (e.target as HTMLSelectElement).value as Quality
       p.save()
       this.game.stage.setQuality(p.quality)
+      resolution()
       this.game.invalidate()
     }
     el<HTMLInputElement>('volume').oninput = (e) => {
@@ -412,6 +572,13 @@ export class Panels {
   private help() {
     const { t } = this
     const rows = [
+      [
+        t('点地面', 'Tap ground'),
+        t(
+          '沉浸漫游时，点击前方地面即可行走，按 Esc 停下',
+          'On an immersive walk, click or tap to walk. Esc stops you.'
+        ),
+      ],
       ['W A S D', t('移动，骑行时控制车速与转向', 'Move or steer a vehicle')],
       ['↑ ↓ ← →', t('环顾四周，也可以拖动画面', 'Look around or drag the scene')],
       ['Shift', t('加速', 'Move faster')],
@@ -424,7 +591,12 @@ export class Panels {
       ['T Q', t('时间与天气、地震回放', 'Time and weather, earthquake replays')],
       ['M J G', t('地图、导览、挑战', 'Map, tours, games')],
       ['V L', t('第一人称、显示地标', 'First-person view, show landmarks')],
-      ['P Enter', t('拍照模式、保存照片', 'Photo mode, save a picture')],
+      ['F', t('沉浸式步行，隐藏大部分界面', 'Immersive walk with minimal controls')],
+      ['X', t('从校园场景开始漫游', 'Pick a scenic starting point')],
+      ['Y', t('查看 UCI 实拍全景，需联网', 'Open UCI panoramas online')],
+      ['K', t('切换 4K 和自动画质', 'Toggle 4K or Auto')],
+      ['P Enter', t('拍照模式、保存 4K 照片', 'Photo mode, save a 4K picture')],
+      ['Shift+Enter', t('拍照时保存屏幕尺寸的照片', 'Save the current resolution in Photo mode')],
       ['H Esc', t('帮助、关闭面板或结束导航', 'Help, close a panel or end navigation')],
     ]
     this.open(
@@ -454,12 +626,14 @@ export class Panels {
       <ul class="sources">
         <li>${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors')} · ${link('https://opendatacommons.org/licenses/odbl/1-0/', 'ODbL 1.0')}</li>
         <li>${link('https://www.usgs.gov/3d-elevation-program', 'USGS 3DEP')} · ${link('https://registry.opendata.aws/usgs-lidar/', 'USGS LiDAR')} · ${link('https://registry.opendata.aws/terrain-tiles/', 'Terrain Tiles')}</li>
+        <li>${link('https://planetarycomputer.microsoft.com/dataset/naip', 'USDA NAIP · 2024')} · ${link('https://tour.admissions.uci.edu/uci/home/', t('UCI 实景导览', 'UCI virtual tours'))}</li>
         <li>${link('https://map.uci.edu/', 'UCI Campus Map')} · ${link('https://ce.uci.edu/uci/media/Documents/campus-map.pdf', t('校园地图 PDF', 'Campus directory PDF'))}</li>
         <li>${link(busMap, 'Anteater Express · M Line')} · ${t('校车仅模拟行程', 'Simulated bus ride')}</li>
         <li>${button('data', icon('Download') + t('下载衍生地图数据', 'Download derived map data'), '', 'plain')}</li>
       </ul>
       <h4>${t('创作', 'Credits')}</h4>
       <p>${t('灵感来自', 'Inspired by')} ${link('https://github.com/Robertboy18/caltech-explorer', 'Caltech Explorer')} · Three.js · Lucide · Manrope · ${t('原创配乐和环境声', 'Original score and ambience')} (Sound)</p>
+      <p>${t('材质、天空和角色素材', 'Surface, sky and character assets')} · ${link('https://polyhaven.com/', 'Poly Haven')} · ${link('https://ambientcg.com/', 'ambientCG')} · ${link('https://static.makehumancommunity.org/about/license.html', 'MakeHuman')} · CC0</p>
       <a class="source" href="./credits.txt" download="irvine-credits.txt">${icon('Download')}${t('下载署名与许可', 'Credits and licenses')}</a>
       <div class="set-bottom">${button('settings', icon('Settings') + t('设置', 'Settings'))}${button('help', icon('CircleHelp') + t('帮助', 'Controls'))}</div>`,
       false,
@@ -506,6 +680,12 @@ export class Panels {
   async action(k: string, arg: string, p?: Place) {
     const { game: g, sky, profile, chart } = this
     switch (k) {
+      case 'views':
+        this.views()
+        break
+      case 'panorama':
+        this.panorama(p)
+        break
       case 'interiors':
         this.term = ''
         this.filter = 'indoor'

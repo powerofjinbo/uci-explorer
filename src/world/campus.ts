@@ -1,3 +1,4 @@
+import { paved, via, physical, onAxis, heightAt } from './terraces'
 export type Point = { x: number; z: number }
 export type Path = { k: string; w: number; p: number[]; n?: string; bridge?: boolean; id?: number }
 export type Area = { k: string; p: number[]; r?: number[]; id?: number }
@@ -12,8 +13,17 @@ export type Building = Point & {
   h: number
   style: 'academic' | 'residence' | 'utility' | 'store' | 'parking'
   source: string
+  rooftop?: [x: number, z: number, w: number, d: number, angle: number, height: number, kind: number][]
 }
-export type Tree = [number, number, number, 'gum' | 'oak' | 'bloom' | 'pine' | 'palm']
+export type Tree = [
+  number,
+  number,
+  number,
+  'gum' | 'oak' | 'bloom' | 'pine' | 'palm',
+  number?,
+  number?,
+  number?,
+]
 export type Data = {
   origin: [number, number]
   extent: [number, number, number, number]
@@ -122,9 +132,61 @@ export class Campus {
       if (b.c && !this.byNumber.has(b.c)) this.byNumber.set(b.c, b)
       const extra =
         b.id === 781126068 ? 24 : b.id === 781125197 ? 23 : b.c === '111' ? 6 : b.c === '113' ? 10 : 2.8
-      this.block({ p: b.p, holes: b.holes, top: b.base + b.h + extra, building: b })
+      const equipment = b.rooftop?.reduce((max, f) => Math.max(max, f[5] + 0.5), 0) ?? 0
+      let footprint = b.p
+      // The original footprints include the open balconies. Keep the passage
+      // between the door and parapet accessible to a first-person visitor.
+      if (b.c === '102' || b.c === '101') {
+        const [u0, u1, v0, v1] =
+          b.c === '102' ? [167.1, 230.5, 20.11, 61.24] : [166.92, 211.38, -44.88, -18.45]
+        footprint = [...via(u0, v0), ...via(u1, v0), ...via(u1, v1), ...via(u0, v1)]
+      }
+      if (b.c === '400') {
+        footprint = b.p.slice()
+        // The fountain stair opens onto a projecting podium in front of the lab.
+        for (const i of [7, 8, 9])
+          footprint.splice(2 * i, 2, ...onAxis(physical, i === 9 ? -17.7 : -12.025, -18.08))
+      }
+      if (b.c === '401') {
+        const portico = [
+          [-62.3, 51.64],
+          [-58.5, 51],
+          [-56.26, 43.3],
+          [-55.33, 38.51],
+          [-52.83, 34.59],
+          [-49.44, 31.82],
+          [-44.33, 30.49],
+          [-38.64, 30.56],
+          [-38.64, 21.45],
+        ]
+        footprint = [
+          ...b.p.slice(0, 32),
+          ...portico.flatMap(([u, v]) => onAxis(physical, u, v)),
+          ...b.p.slice(44),
+        ]
+      }
+      this.block({
+        p: footprint,
+        holes: b.holes,
+        top: b.base + b.h + Math.max(extra, equipment),
+        building: b,
+      })
     }
     for (const a of data.areas) {
+      if (a.id === 469369161) {
+        const w = 3.67
+        this.block({
+          p: [
+            ...onAxis(physical, -w, -w),
+            ...onAxis(physical, w, -w),
+            ...onAxis(physical, w, w),
+            ...onAxis(physical, -w, w),
+          ],
+          holes: [],
+          top: heightAt(physical, 0) + 0.56,
+        })
+        continue
+      }
       if (['water', 'pool', 'fountain'].includes(a.k))
         this.block({ p: a.p, holes: [], top: this.ground(a.p[0], a.p[1]) + 0.45 })
     }
@@ -226,7 +288,7 @@ export class Campus {
     )
   }
   deck(x: number, z: number, previous?: number) {
-    const ground = this.ground(x, z)
+    const ground = paved(x, z) ?? this.ground(x, z)
     let y = ground,
       closest = Infinity
     for (const b of this.bridges) {
@@ -254,19 +316,20 @@ export class Campus {
   }
 }
 
-export async function loadCampus() {
-  const read = async (file: string) => {
-    const bundle = (globalThis as { uciLocalFiles?: Record<string, string> }).uciLocalFiles
-    if (bundle?.[file]) {
-      const raw = atob(bundle[file]),
-        bytes = new Uint8Array(raw.length)
-      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
-      return new Response(bytes)
-    }
-    const response = await fetch('./data/' + file)
-    if (!response.ok) throw new Error(file + ' ' + response.status)
-    return response
+export async function readCampusFile(file: string) {
+  const bundle = (globalThis as { uciLocalFiles?: Record<string, string> }).uciLocalFiles
+  if (bundle?.[file]) {
+    const raw = atob(bundle[file]),
+      bytes = new Uint8Array(raw.length)
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+    return new Response(bytes)
   }
+  const response = await fetch('./data/' + file)
+  if (!response.ok) throw new Error(file + ' ' + response.status)
+  return response
+}
+export async function loadCampus() {
+  const read = readCampusFile
   const buffer = async (file: string) => new Int16Array(await (await read(file)).arrayBuffer())
   const [data, relief, horizon] = await Promise.all([
     read('campus.json').then((res) => res.json() as Promise<Data>),

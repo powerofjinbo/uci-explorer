@@ -32,7 +32,12 @@ export const WALL = 0,
   CLAD = 7,
   LIGHT = 8,
   RIBS = 9,
-  SLITS = 10
+  SLITS = 10,
+  AGGREGATE = 11,
+  WOOD = 12,
+  TILES = 13,
+  BRONZE = 14,
+  MULCH = 15
 // A district shares one geometry and one material, including roof fixtures
 // and window panels. Surface codes select finishes without extra draw calls.
 export class Batch {
@@ -56,6 +61,11 @@ export class Batch {
       .normalize()
     const base = this.pos.length / 3,
       col = color(tint)
+    // Plaza paving is measured along the actual rotated slab, not the world axes.
+    if (mat === TILES || mat === AGGREGATE) {
+      u = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2])
+      v = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    }
     this.vertex(a, n, col, 0, 0, mat, ao)
     this.vertex(b, n, col, 0, v, mat)
     this.vertex(c, n, col, u, v, mat)
@@ -113,7 +123,16 @@ export class Batch {
     this.wall(...b, ...e, lo, hi, c, m, Math.max(1, Math.round((d / w) * n)), rows)
     this.wall(...e, ...g, lo, hi, c, m, n, rows)
     this.wall(...g, ...a, lo, hi, c, m, Math.max(1, Math.round((d / w) * n)), rows)
-    this.quad(u(a, hi), u(g, hi), u(e, hi), u(b, hi), c, m === SOLAR ? SOLAR : 0, w / 1.06, d / 1.8)
+    this.quad(
+      u(a, hi),
+      u(g, hi),
+      u(e, hi),
+      u(b, hi),
+      c,
+      m === SOLAR || m >= 10 || m === ROOF || m === LIGHT ? m : 0,
+      w / 1.06,
+      d / 1.8
+    )
     if (base) this.quad(u(a, lo), u(b, lo), u(e, lo), u(g, lo), shade(c, 0.66))
   }
   // A frame with local +z towards the observer and local +x to the right.
@@ -142,7 +161,7 @@ export class Batch {
         b = ((i + 1) / sides) * TAU
       const at = (q: number, r: number, dy: number): XYZ => [x + r * Math.cos(q), y + dy, z + r * Math.sin(q)]
       this.quad(at(a, r, 0), at(a, rt, h), at(b, rt, h), at(b, r, 0), c, m, 1, 1, 0.7)
-      if (rt > 0) this.tri([x, y + h, z], at(b, rt, h), at(a, rt, h), c)
+      if (rt > 0) this.tri([x, y + h, z], at(b, rt, h), at(a, rt, h), c, m === MULCH ? m : 0)
     }
   }
   rod(a: XYZ, b: XYZ, r: number, c: Tint, sides = 5, r2 = r) {

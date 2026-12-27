@@ -35,11 +35,28 @@ try {
   await capture('')
   await click('settings')
   await click('ambience')
-  await page.waitForFunction(
-    () => document.querySelector('[data-action=ambience]')?.getAttribute('aria-checked') === 'true'
-  )
+  const sound = page.locator('.panel button[data-action=ambience]')
+  await expect(sound).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('#walk-sound')).toHaveAttribute('aria-pressed', 'true')
   await click('ambience')
+  await expect(sound).toHaveAttribute('aria-checked', 'false')
+  await expect(page.locator('#walk-sound')).toHaveAttribute('aria-pressed', 'false')
   await click('close')
+  await click('views')
+  await expect(page.locator('.views-grid .vista').first()).toBeVisible()
+  assert.equal(
+    await page.evaluate(() =>
+      [...document.querySelectorAll('.vista img')].every((i) => i.src.startsWith('data:image/webp;base64,'))
+    ),
+    true
+  )
+  await click('panorama')
+  await expect(page.locator('#pano-scene option')).toHaveCount(44)
+  await expect(page.locator('.pano-stage iframe')).toBeHidden()
+  await expect(page.locator('.pano-stage span')).toContainText('离线')
+  await click('next-view')
+  await click('close')
+  await click('views')
   await click('tour')
   await click('ride:first')
   await capture('-campus-bus')
@@ -79,7 +96,7 @@ try {
   assert.match(await page.locator('#selected').textContent(), /Donald Bren Hall/)
   assert.deepEqual(errors, [])
   console.log(
-    'Offline 3D, bus, audio, indoor map, photos, replay and 2D fallback passed without external requests.'
+    'Offline 3D, gallery and panorama fallback, bus, audio, indoor map, photos, replay and 2D fallback passed without external requests.'
   )
 } finally {
   await browser.close()

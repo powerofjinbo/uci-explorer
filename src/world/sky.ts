@@ -1,3 +1,5 @@
+import { skyFragment } from './atmosphere'
+import { skyMaps } from './textures'
 import * as T from 'three'
 import { clamp, lerp, random, TAU } from './campus'
 import { type SkyUniforms } from './materials'
@@ -24,47 +26,6 @@ const skyVertex = `
     gl_Position=p.xyww;
   }
 `
-const skyFragment = `
-  varying vec3 dir;
-  uniform vec3 fogTint;
-  uniform vec3 topColor;
-  uniform vec3 sunDir;
-  uniform float cloud;
-  uniform float daylight;
-  uniform float night;
-  uniform float windTime;
-  uniform sampler2D noiseMap;
-  float n(vec2 p){
-    vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-    return texture2D(noiseMap,(i+f+.5)/512.).r;
-  }
-  void main(){
-    vec3 d=normalize(dir);
-    float y=max(.0,d.y),f=pow(smoothstep(.0,.83,y),.48);
-    vec3 c=mix(fogTint,topColor,f);
-    float sd=dot(d,sunDir);
-    float noon=smoothstep(-.12,.24,sunDir.y);
-    vec3 glow=mix(vec3(1.,.34,.065),vec3(1.,.94,.81),noon);
-    c+=glow*(pow(max(.0,sd),11.)*.38+pow(max(.0,sd),273.)*.68)*daylight;
-    c+=glow*smoothstep(.99953,.99966,sd)*daylight*2.;
-    vec3 moon=normalize(vec3(-sunDir.x,-sunDir.y,-sunDir.z+.25));
-    c+=vec3(.79,.875,1.)*night*(smoothstep(.99967,.99975,dot(d,moon))+.13*pow(max(0.,dot(d,moon)),108.));
-    if(y>.012){
-      vec2 p=d.xz*3.2/(y+.055)+vec2(windTime*.014,windTime*.009);
-      vec2 a=p;float w=.52;float sum=0.;
-      for(int i=0;i<5;i++){
-        sum+=w*n(a);a=mat2(1.57,1.24,-1.24,1.57)*a+vec2(27.,3.);w*=.5;
-      }
-      float clouds=smoothstep(.54-cloud*.47,.82-cloud*.34,sum)*smoothstep(.01,.145,y);
-      vec3 vapor=mix(vec3(.071,.088,.128),mix(vec3(.99,.95,.88),vec3(.46,.52,.56),cloud),daylight);
-      vapor=mix(vapor,glow*.85,daylight*(1.-noon)*.77);
-      c=mix(c,vapor*(.7+sum*.34),clouds*(.91-.18*night));
-    }
-    gl_FragColor=vec4(c,1.);
-    #include <colorspace_fragment>
-  }
-`
-
 export class Sky {
   uniforms: SkyUniforms = {
     daylight: { value: 1 },
@@ -73,8 +34,9 @@ export class Sky {
     fogTint: { value: new T.Color() },
     cloud: { value: 0 },
     windTime: { value: 0 },
+    topColor: { value: new T.Color() },
   }
-  readonly topColor = new T.Color()
+  readonly topColor = this.uniforms.topColor.value
   readonly light = new T.DirectionalLight(0xffffff, 2.1)
   private readonly hemi = new T.HemisphereLight(0xdcecff, 0xc2af90, 1.85)
   private readonly sky: T.Mesh
@@ -90,9 +52,9 @@ export class Sky {
   private lastHour = -1
   private lastLight = new T.Vector3(10000, 0, 0)
   private shadowSpan = 500
-  constructor(scene: T.Scene, grain: T.Texture) {
+  constructor(scene: T.Scene) {
     const map = new T.ShaderMaterial({
-      uniforms: { ...this.uniforms, noiseMap: { value: grain }, topColor: { value: this.topColor } },
+      uniforms: { ...this.uniforms, ...skyMaps },
       vertexShader: skyVertex,
       fragmentShader: skyFragment,
       side: T.BackSide,
@@ -140,9 +102,9 @@ export class Sky {
     this.rain.renderOrder = 15
     this.light.castShadow = true
     this.light.shadow.mapSize.set(2048, 2048)
-    this.light.shadow.normalBias = 0.16
-    this.light.shadow.bias = -0.00024
-    this.light.shadow.radius = 1.6
+    this.light.shadow.normalBias = 0.042
+    this.light.shadow.bias = -0.000038
+    this.light.shadow.radius = 1.35
     this.light.shadow.autoUpdate = false
     scene.fog = this.fog
     scene.add(this.sky, this.hemi, this.light, this.light.target, this.stars, this.rain)
@@ -176,33 +138,40 @@ export class Sky {
         Math.sin(lat) * Math.cos(dec) * Math.cos(t) - Math.cos(lat) * Math.sin(dec)
       )
       .normalize()
-    const day = clamp((h + 0.18) * 4.2),
-      dusk = clamp(1 - Math.abs(h - 0.015) * 3.35)
+    const day = clamp((h + 0.145) * 5.05),
+      dusk = clamp(1 - Math.abs(h - 0.025) * 3.25)
     const sky = clamp((h + 0.04) * 2.2),
       cloud = this.weather === 'rain' ? 1 : this.weather === 'cloudy' ? 0.69 : 0
     u.cloud.value = cloud
     u.daylight.value = day
     u.night.value = clamp((0.18 - h) * 3.1)
     const tint = u.fogTint.value
-      .set('#293457')
-      .lerp(new T.Color('#bfd9eb'), day)
-      .lerp(new T.Color('#ffb688'), dusk * 0.82)
+      .set('#263860')
+      .lerp(new T.Color('#c6daef'), day)
+      .lerp(new T.Color('#ffae7a'), dusk * 0.91)
     this.topColor
       .set('#091631')
-      .lerp(new T.Color('#337fc0'), day)
+      .lerp(new T.Color('#2462a8'), day)
       .lerp(new T.Color('#60578f'), dusk * 0.52)
     const overcast = new T.Color('#273245').lerp(new T.Color('#a5b7c7'), day)
     tint.lerp(overcast, cloud * 0.9)
     this.topColor.lerp(overcast, cloud * 0.78)
     this.fog.color.copy(tint)
-    this.fog.density = 0.00069 + cloud * 0.00072
-    this.hemi.color.set('#7f99d6').lerp(new T.Color('#d3eaff'), day)
-    this.hemi.groundColor.set('#7983ac').lerp(new T.Color('#c9b59f'), day)
-    this.hemi.intensity = lerp(0.73, 1.84, day) + cloud * 0.36
-    this.light.color.set('#889fde').lerp(new T.Color('#ff9856'), day).lerp(new T.Color('#fff4de'), sky)
-    this.light.intensity = (day * (0.84 + 1.6 * sky) + (1 - day) * 0.45) * (1 - cloud * 0.86)
+    this.fog.density = 0.00054 + cloud * 0.00087 + dusk * 0.0001
+    this.hemi.color
+      .set('#8ca6ef')
+      .lerp(new T.Color('#c1dcff'), day)
+      .lerp(new T.Color('#e1e9fa'), cloud * 0.78)
+    this.hemi.groundColor.set('#566389').lerp(new T.Color('#f7d5b6'), day)
+    this.hemi.intensity = lerp(0.56, 1.32, day) + day * cloud * 0.74
+    this.light.color
+      .set('#8da5ed')
+      .lerp(new T.Color('#ff8f43'), day)
+      .lerp(new T.Color('#fff2db'), sky)
+      .lerp(new T.Color('#dae7fd'), cloud * 0.85)
+    this.light.intensity = (day * (1.04 + 2.34 * sky) + (1 - day) * 0.33) * (1 - cloud * 0.94)
     // Keep sun shadows stable until the camera leaves the inner rectangle.
-    const span = flyHeight > 65 ? Math.min(1024, Math.round((flyHeight * 2.65 + 215) / 96) * 96) : 246
+    const span = flyHeight > 20 ? Math.min(1250, Math.round((flyHeight * 3.5 + 226) / 64) * 64) : 146
     if (
       this.lastLight.distanceToSquared(focus) > Math.pow(span * 0.16, 2) ||
       Math.abs(this.lastHour - this.minutes) > 1.7 ||
@@ -213,17 +182,22 @@ export class Sky {
       this.shadowSpan = span
       const lightPos = sun.clone()
       if (h < -0.08) lightPos.negate()
-      lightPos.y = Math.max(0.19, lightPos.y)
+      lightPos.y = Math.max(0.115, lightPos.y)
       this.light.target.position.copy(focus)
-      this.light.position.copy(lightPos.normalize().multiplyScalar(1000)).add(focus)
+      const extent = span * 0.76 + 155
+      this.light.position.copy(lightPos.normalize().multiplyScalar(extent)).add(focus)
+      const metresPerTexel = span / this.light.shadow.mapSize.width
+      this.light.shadow.normalBias = clamp(metresPerTexel * 0.42, 0.017, 0.135)
+      this.light.shadow.bias = -clamp(metresPerTexel * 0.16, 0.008, 0.075) / (extent * 2)
+      this.light.shadow.radius = clamp(0.055 / metresPerTexel + 1.17, 0.95, 2.25)
       const cam = this.light.shadow.camera
       Object.assign(cam, {
         left: -span / 2,
         right: span / 2,
         top: span / 2,
         bottom: -span / 2,
-        near: 12,
-        far: 2300,
+        near: 1,
+        far: extent * 2,
       })
       cam.updateProjectionMatrix()
       this.light.shadow.needsUpdate = true

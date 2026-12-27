@@ -33,7 +33,7 @@ function fill(c: Paint, color: string) {
 
 const groundPalette: Record<string, string> = {
   lawn: '#8eb455',
-  rough: '#9f9e60',
+  rough: '#9ea75e',
   garden: '#658242',
   parking: '#787a77',
   plaza: '#dbccba',
@@ -247,7 +247,7 @@ function shade(c: Paint, world: Campus) {
     c.drawImage(shadow.canvas, x - r, z - r, r * 2, r * 2)
   }
 }
-export function drawSurface(c: Paint, world: Campus, chart: boolean) {
+export function drawSurface(c: Paint, world: Campus, chart: boolean, soil = false) {
   const { left, top, width, depth, data } = world
   const rng = random(451)
   c.lineJoin = 'round'
@@ -327,7 +327,9 @@ export function drawSurface(c: Paint, world: Campus, chart: boolean) {
   }
   const priority = ['street', 'road', 'walk', 'dirt', 'bike', 'stairs', 'ring', 'inner']
   for (const k of priority)
-    for (const p of data.paths) if (p.k === k && (!p.bridge || chart)) pathPaint(c, p, chart)
+    for (const p of data.paths)
+      if (p.k === k && (!p.bridge || chart) && (!soil || k === 'dirt' || k === 'stairs'))
+        pathPaint(c, p, chart)
   if (chart) {
     for (const [x, z, h] of data.trees) {
       c.beginPath()
@@ -345,13 +347,13 @@ export function drawSurface(c: Paint, world: Campus, chart: boolean) {
     }
   } else shade(c, world)
 }
-export function atlas(world: Campus, chart: boolean, scale: number, center?: number) {
+export function atlas(world: Campus, chart: boolean, scale: number, center?: number, soil = false) {
   const w = center || world.width,
     d = center || world.depth
   const c = canvas(Math.round(w * scale), Math.round(d * scale))
   c.scale(scale, scale)
   c.translate(center ? w / 2 : -world.left, center ? d / 2 : -world.top)
-  drawSurface(c, world, chart)
+  drawSurface(c, world, chart, soil)
   return c.canvas
 }
 export function ringPath(world: Campus) {

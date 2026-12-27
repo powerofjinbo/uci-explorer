@@ -55,11 +55,47 @@ export class Part {
   hoop(p: XYZ, r: number, w: number, c: string, rotation: XYZ = [0, 0, 0], s = 36) {
     return this.add(new T.TorusGeometry(r, w, 8, s), p, c, rotation)
   }
-  mesh(parent: T.Object3D, p: XYZ = [0, 0, 0], mat: T.Material = colorMat) {
+  // A stack of elliptical cross sections. The centre and the aspect ratio
+  // can move independently, e.g. from the heel to the toe of a trainer.
+  profile(
+    rows: [height: number, rx: number, rz: number, offsetZ?: number, offsetX?: number][],
+    tint: string,
+    n = 12,
+    power = 1,
+    crease = 0
+  ) {
+    const positions: number[] = []
+    const indices: number[] = []
+    const section = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), power)
+    for (let j = 0; j < rows.length; j++) {
+      const [y, w, d, z = 0, x = 0] = rows[j]
+      for (let i = 0; i < n; i++) {
+        const a = (TAU * i) / n
+        const b = 1 + crease * (0.59 * Math.sin(5 * a + j * 0.67) + 0.41 * Math.cos(3 * a - j * 0.951))
+        positions.push(x + w * b * section(Math.cos(a)), y, z + d * b * section(Math.sin(a)))
+        if (j) {
+          const u = (j - 1) * n + i,
+            v = (j - 1) * n + ((i + 1) % n)
+          indices.push(u, u + n, v, v, u + n, v + n)
+        }
+      }
+    }
+    const end = (rows.length - 1) * n
+    for (let i = 1; i < n - 1; i++) indices.push(0, i, i + 1, end, end + i + 1, end + i)
+    const shell = new T.BufferGeometry()
+    shell.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+    shell.setIndex(indices)
+    shell.computeVertexNormals()
+    return this.add(shell, [0, 0, 0], tint)
+  }
+  geometry() {
     const geometry = mergeGeometries(this.shapes)!
     this.shapes.forEach((g) => g.dispose())
     this.shapes = []
-    const mesh = new T.Mesh(geometry, mat)
+    return geometry
+  }
+  mesh(parent: T.Object3D, p: XYZ = [0, 0, 0], mat: T.Material = colorMat) {
+    const mesh = new T.Mesh(this.geometry(), mat)
     mesh.position.set(...p)
     mesh.castShadow = false
     mesh.receiveShadow = true

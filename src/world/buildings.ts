@@ -1,6 +1,9 @@
+import { reines, rowland } from './sciences'
+import { library } from './libraries'
+import { Inscriptions } from './craft'
 import * as T from 'three'
-import { type Building, type Campus, inside, nearestOnLine, random, pick, clamp } from './campus'
-import { Batch, GLASS, WINDOWS, WALL, CLAD, LOUVER, SOLAR, SLITS, RIBS, shade, local, type XYZ } from './mesh'
+import { type Building, type Campus, random, pick, clamp } from './campus'
+import { Batch, GLASS, WINDOWS, WALL, CLAD, LOUVER, SOLAR, SLITS, RIBS, shade, local } from './mesh'
 import { canvas } from './paint'
 
 const bone = '#ede3cf',
@@ -69,58 +72,6 @@ const facade: Record<string, [string, number, number?]> = {
   '856': ['#bec3bc', CLAD],
   '900': ['#abb8b9', WALL],
   '901': ['#e9d8b3', WALL],
-}
-
-// Pereira's fluted façades overlooking Gateway Plaza.
-function library(g: Batch, b: Building) {
-  const big = b.c === '102',
-    theta = -0.925
-  const w = big ? 67.9 : 47.8,
-    d = big ? 45.8 : 28
-  const h = big ? Math.max(17, b.h) : Math.max(10, b.h)
-  const f = g.frame(b.x, b.base, b.z, theta)
-  const low = big ? 4.5 : 2.1,
-    high = h - (big ? 3.6 : 0.8)
-  f(0, -1.9, 0, w - 5, 4.4, d - 5, '#a69b8a')
-  f(0, low / 2, 0, w - 4, low + 0.09, d - 4, '#38647a', GLASS, Math.round(w / 2.3), 1)
-  f(0, low - 0.24, 0, w + 0.3, 0.7, d + 0.25, limestone)
-  f(0, low + 0.14, 0, w, 0.1, d, '#b46a4c')
-  f(0, (low + high) / 2, 0, w - 2.6, high - low, d - 2.6, '#395873', GLASS, Math.round(w / 1.8), big ? 2 : 1)
-  for (let side = 0; side < 4; side++) {
-    const width = side % 2 ? d : w,
-      depth = side % 2 ? w : d
-    const frame = g.frame(b.x, b.base, b.z, theta + side * Math.PI * 0.5)
-    const n = Math.round(width / 1.93),
-      step = width / n
-    for (let i = 0; i <= n; i++) {
-      const u = (i / n - 0.5) * (width - 0.7)
-      frame(u, (high + low) / 2, depth / 2 - 0.72, 0.48, high - low, 1.43, bone)
-      frame(u, low + 0.57, depth / 2 - 0.65, 0.76, 0.96, 1.36, bone)
-      frame(u, high - 0.36, depth / 2 - 0.65, 0.73, 0.73, 1.36, bone)
-      if (i < n) {
-        frame(u + 0.5 * step, high - 0.1, depth / 2 - 0.65, step, 0.32, 1.34, bone)
-        frame(u + 0.5 * step, low + 0.22, depth / 2 - 0.65, step, 0.26, 1.34, bone)
-      }
-      if (big && i % 3 === 0) frame(u, 1.85, depth / 2 - 1.1, 0.42, 4.4, 0.56, limestone)
-    }
-    if (big) {
-      frame(0, low + 0.88, depth / 2 + 0.12, width, 0.16, 0.21, bone)
-      frame(0, low + 0.45, depth / 2 + 0.11, width, 0.18, 0.18, bone)
-    }
-    if (side === 2 || side === 0) {
-      frame(0, -0.31, depth / 2 + 0.25, 14, 1.77, 2.6, limestone)
-      frame(0, -0.58, depth / 2 + 0.86, 15, 1.69, 3.1, bone)
-      frame(0, -1.12, depth / 2 + 1.55, 16, 2, 3.9, limestone)
-      frame(0, low - 0.17, depth / 2 + 0.35, 14, 0.35, 3, '#c1ad92')
-    }
-  }
-  f(0, high + 0.09, 0, w + 0.34, 0.58, d + 0.38, bone)
-  if (big) {
-    f(0, high + 1.7, 0, w - 6.1, 2.95, d - 6.1, metal, GLASS, 32)
-    f(0, h - 0.42, 0, w - 5.8, 0.56, d - 5.8, bone)
-  }
-  f(0, h - 0.03, 0, w - 4, 0.28, d - 4, '#b8a492')
-  f(0, h + 0.16, 0, w - 12, 0.18, d - 12, '#b2a092')
 }
 
 function aldrich(g: Batch, b: Building, scene: T.Group) {
@@ -362,57 +313,52 @@ function special(g: Batch, b: Building) {
   if (b.c === '900') g.cylinder(b.x, roof, b.z, 13, 0.4, '#e8e8df', 30)
 }
 
-function roofscape(g: Batch, b: Building, rng: () => number, angle: number) {
-  const p = b.p,
-    h = b.base + b.h
-  const min = [Infinity, Infinity],
-    max = [-Infinity, -Infinity]
-  for (let i = 0; i < p.length; i++) {
-    const j = i % 2
-    min[j] = Math.min(min[j], p[i])
-    max[j] = Math.max(max[j], p[i])
-  }
-  const area = (max[0] - min[0]) * (max[1] - min[1])
-  if (area < 135) return
-  const solar = (b.style === 'parking' || rng() < 0.31) && b.style !== 'residence'
-  const anchors: XYZ[] = []
-  for (let i = 0; i < Math.min(100, area / 40); i++) {
-    const x = min[0] + rng() * (max[0] - min[0]),
-      z = min[1] + rng() * (max[1] - min[1])
-    if (!inside(x, z, p) || b.holes.some((a) => inside(x, z, a))) continue
-    const r = Math.min(
-      nearestOnLine(x, z, p, true).distance,
-      ...b.holes.map((q) => nearestOnLine(x, z, q, true).distance)
-    )
-    const panel = solar && r > 6.4
-    const w = panel ? Math.min(r * 1.45, 17) : 1.3 + rng() * Math.min(4.6, r)
-    const d = panel ? Math.min(r * 0.9, 7.3) : 0.62 * w
-    if (r < w * 0.7 + 0.3 || anchors.some((a) => Math.hypot(x - a[0], z - a[1]) < w * 0.6 + a[2])) continue
-    anchors.push([x, z, 0.6 * w])
-    const o = g.frame(x, h, z, angle)
-    o(0.12, 0.042, 0.2, w + 0.8, 0.06, d + 0.8, '#848178')
-    if (panel) {
-      o(0, 0.54, 0, w, 0.26, d, '#193055', SOLAR)
-      o(0, 0.18, 0, w * 0.87, 0.24, d * 0.78, metal)
+// These rectangular groups come from contiguous elevated laser returns or
+// blue-grey panel runs in the corresponding orthophoto.
+function roofscape(g: Batch, b: Building) {
+  if (!b.rooftop) return
+  const y = b.base + b.h
+  for (const [x, z, w, d, angle, height, kind] of b.rooftop) {
+    const o = g.frame(x, y, z, angle)
+    const h = Math.max(0.31, height)
+    o(0, 0.016, 0, w + 0.33, 0.054, d + 0.33, '#777671')
+    if (kind === 2) {
+      o(0, h * 0.47, 0, w - 0.22, h * 0.91, d - 0.22, '#495763', LOUVER)
+      o(
+        0,
+        h,
+        0,
+        w,
+        0.14,
+        d,
+        '#193055',
+        SOLAR,
+        Math.max(1, Math.round(w / 1.2)),
+        Math.max(1, Math.round(d / 1.65))
+      )
+      continue
+    }
+    o(0, 0.11, 0, w, 0.18, d, metal)
+    const wall = kind === 0 ? '#c6c5ba' : '#c3bcae'
+    o(0, h * 0.5 + 0.083, 0, w, h - 0.165, d, wall, kind === 0 ? LOUVER : WALL)
+    o(0, h, 0, w + 0.115, 0.107, d + 0.115, '#ced0ca')
+    if (kind === 0) {
+      const count = clamp(Math.round(w / 2.25), 1, 4),
+        r = Math.min(w / count, d) * 0.34
+      for (let i = 0; i < count; i++) {
+        const sx = ((i + 0.5) * w) / count - w * 0.5
+        const [cx, cz] = local(x, z, angle)(sx, 0)
+        g.cylinder(cx, y + h + 0.045, cz, r, 0.08, '#7c8385', 10)
+        g.cylinder(cx, y + h + 0.118, cz, r * 0.914, 0.045, '#354046', 10)
+        g.cylinder(cx, y + h + 0.16, cz, r * 0.215, 0.038, '#788283', 7)
+      }
     } else {
-      const height = w * 0.27 + 0.12
-      o(0, 0.16, 0, w + 0.1, 0.28, d + 0.1, metal)
-      o(0, height * 0.5 + 0.3, 0, w, height, d, pick(rng, ['#b6b5a9', '#c0bfb7', '#acaea8']), LOUVER)
-      o(0, height + 0.32, 0, w + 0.04, 0.105, d + 0.04, '#d2d4d2')
-      if (w > 2.5) {
-        for (const s of [-1, 1])
-          g.cylinder(
-            x + Math.cos(angle) * s * w * 0.24,
-            h + height + 0.39,
-            z + Math.sin(angle) * s * w * 0.24,
-            w * 0.174,
-            0.08,
-            dark,
-            8
-          )
+      for (const sign of [-1, 1]) {
+        o(0, h + 0.132, sign * (d * 0.5 - 0.083), w, 0.185, 0.18, '#eeeadf')
+        o(sign * (w * 0.5 - 0.09), h + 0.132, 0, 0.18, 0.185, d, '#eeeadf')
+        o(0, h * 0.55, sign * (d * 0.5 + 0.02), w * 0.7, h * 0.54, 0.081, '#848680', LOUVER)
       }
     }
-    if (anchors.length >= Math.min(16, 1 + area / 430)) break
   }
 }
 function ordinary(g: Batch, b: Building, detail: boolean) {
@@ -434,10 +380,11 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
   const ground = slab && b.c !== '900' && b.c !== '901'
   g.shell(b.p, b.holes, b.base - 10, bot, shade(wall, 0.74), wall)
   g.shell(b.p, b.holes, bot, top, wall, rooftop, mat, b.levels, bay)
-  let longest = 0,
-    angle = 0
   const p = b.p
-  if (!detail) return
+  if (!detail) {
+    roofscape(g, b)
+    return
+  }
   for (let i = 0; i < p.length; i += 2) {
     const j = (i + 2) % p.length
     const dx = p[j] - p[i],
@@ -447,10 +394,6 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
     const a = Math.atan2(dz, dx),
       x = p[i] + 0.5 * dx,
       z = p[i + 1] + 0.5 * dz
-    if (w > longest) {
-      longest = w
-      angle = a
-    }
     // Local -z is the outside of a positively wound footprint.
     const f = g.frame(x, b.base, z, a)
     if (w >= 1.8) f(0, b.h + 0.11, 0, w + 0.22, 0.31, 0.43, res ? '#885844' : limestone)
@@ -520,22 +463,45 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
       for (let k = 0; k < w - 1; k += 2.25)
         f(-w / 2 + k + 1, b.h * 0.71, -0.13, 2.2, 0.75, 0.24, k % 4.5 === 0 ? navy : '#e3b75b')
   }
-  if (b.c !== '900' && b.c !== '901' && b.id !== 781126068 && b.id !== 781125197) roofscape(g, b, rng, angle)
+  if (b.c !== '900' && b.c !== '901' && b.id !== 781126068 && b.id !== 781125197) roofscape(g, b)
 }
 export function createBuildings(world: Campus, material: T.Material) {
   const group = new T.Group()
   group.name = 'Architecture'
+  const text = new Inscriptions()
   const cells = new Map<string, Building[]>()
   for (const b of world.data.buildings) {
-    const key = [Math.floor(b.x / 190), Math.floor(b.z / 190)].join(',')
+    const mid = b.x * b.x + b.z * b.z < 385 * 385
+    const size = mid ? 84 : 190
+    const separate = [
+      '101',
+      '102',
+      '111',
+      '400',
+      '401',
+      '303',
+      '113',
+      '314',
+      '308',
+      '611',
+      '605',
+      '419',
+      '901',
+      '520',
+    ].includes(b.c)
+    const key = separate
+      ? 'building' + b.id
+      : [size, Math.floor(b.x / size), Math.floor(b.z / size)].join(',')
     if (!cells.has(key)) cells.set(key, [])
     cells.get(key)!.push(b)
   }
   for (const buildings of cells.values()) {
     const g = new Batch()
     for (const b of buildings) {
-      if (b.c === '101' || b.c === '102') library(g, b)
+      if (b.c === '101' || b.c === '102') library(g, b.c === '102', text)
       else if (b.c === '111') aldrich(g, b, group)
+      else if (b.c === '400') rowland(g, text)
+      else if (b.c === '401') reines(g, text)
       else if (b.c === '303') engineering(g, b)
       else {
         ordinary(g, b, Math.hypot(b.x, b.z) < 490 || !!b.c || b.id === 781125197)
@@ -544,6 +510,7 @@ export function createBuildings(world: Campus, material: T.Material) {
     }
     const m = g.mesh(material)
     m.name = 'Buildings'
+    m.userData.precise = buildings.length === 1 && !!buildings[0].c
     const far = new Batch()
     for (const b of buildings) {
       const material = facade[b.c]
@@ -563,5 +530,6 @@ export function createBuildings(world: Campus, material: T.Material) {
     m.userData.far = far.geo()
     group.add(m)
   }
+  group.add(text.mesh())
   return group
 }

@@ -35,7 +35,7 @@ async function select(page: Page, query: string) {
 const pose = (p: Page) => p.evaluate(() => window.game.motion.pose)
 
 test('flight, camera drag, all four travel modes, sitting and photo download', async ({ page }) => {
-  await launch(page)
+  await launch(page, '/#overview')
   const start = await pose(page)
   expect(start.mode).toBe('fly')
   await page.keyboard.down('w')

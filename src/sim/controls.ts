@@ -51,7 +51,6 @@ export class Controls {
           'KeyQ',
           'KeyC',
           'KeyR',
-          'KeyF',
           'ShiftLeft',
           'ShiftRight',
           'KeyZ',
@@ -182,7 +181,7 @@ export class Controls {
       side: clamp(check('KeyD') - check('KeyA') + dead(this.analog.x), -1, 1),
       turn: check('ArrowRight') - check('ArrowLeft'),
       tilt: check('ArrowDown') - check('ArrowUp'),
-      rise: check('Space', 'KeyR', 'PageUp') - check('KeyC', 'KeyF', 'PageDown'),
+      rise: check('Space', 'KeyR', 'PageUp') - check('KeyC', 'PageDown'),
       fast: !!check('ShiftLeft', 'ShiftRight'),
       brake: !!check('Space'),
     }

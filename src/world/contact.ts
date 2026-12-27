@@ -1,0 +1,150 @@
+import { canopies, planters, roses } from './gardenSites'
+import * as T from 'three'
+import type { Campus } from './campus'
+import type { Luminaire } from './siteField'
+import { canvas, stroke, trace } from './paint'
+import type { Seat } from './streets'
+import { onAxis, physical, via } from './terraces'
+import { local } from './mesh'
+
+export const contactUniforms = {
+  contactMap: { value: new T.Texture() },
+  contactCentre: { value: new T.Vector2(1e6, 1e6) },
+}
+
+export const contactFunctions = `
+uniform sampler2D contactMap;
+uniform vec2 contactCentre;
+float contactAt(vec2 p) {
+  vec2 uv=(p-contactCentre)/136.;
+  float keep=1.-smoothstep(.335,.495,max(abs(uv.x),abs(uv.y)));
+  return mix(1.,texture2D(contactMap,vec2(.5)+uv).r,keep);
+}
+`
+
+// Soft skylight occlusion at a finer scale than the one-metre site survey.
+// The texture is locked to the ground, including when the camera is zoomed.
+// It complements the sun shadow and the screen-space occlusion of moving objects.
+export class ContactField {
+  private c: CanvasRenderingContext2D
+  private tex: T.CanvasTexture
+  private pad: HTMLCanvasElement
+  constructor(
+    private world: Campus,
+    private lamps: Luminaire[],
+    private seats: Seat[],
+    small: boolean
+  ) {
+    this.c = canvas(small ? 768 : 1536)
+    this.tex = new T.CanvasTexture(this.c.canvas)
+    this.tex.flipY = false
+    this.tex.generateMipmaps = false
+    this.tex.minFilter = T.LinearFilter
+    contactUniforms.contactMap.value = this.tex
+    const c = canvas(96)
+    const fog = c.createRadialGradient(48, 48, 0, 48, 48, 48)
+    for (const [s, k] of [
+      [0, 1],
+      [0.17, 0.939],
+      [0.38, 0.62],
+      [0.62, 0.234],
+      [0.81, 0.061],
+      [1, 0],
+    ])
+      fog.addColorStop(s, 'rgba(0,0,0,' + k + ')')
+    c.fillStyle = fog
+    c.fillRect(0, 0, 96, 96)
+    this.pad = c.canvas
+  }
+  update(x: number, z: number) {
+    const center = contactUniforms.contactCentre.value
+    const x0 = Math.round(x / 24) * 24,
+      z0 = Math.round(z / 24) * 24
+    if (center.x === x0 && center.y === z0) return
+    center.set(x0, z0)
+    const c = this.c,
+      res = c.canvas.width
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.globalAlpha = 1
+    c.fillStyle = '#fff'
+    c.fillRect(0, 0, res, res)
+    c.scale(res / 136, res / 136)
+    c.translate(68 - x0, 68 - z0)
+    c.lineJoin = c.lineCap = 'round'
+    for (const { x, z, p, holes } of this.world.data.buildings) {
+      if (Math.abs(x - x0) > 176 || Math.abs(z - z0) > 176) continue
+      for (const shape of [p, ...holes]) {
+        trace(c, shape, true)
+        stroke(c, '#00000014', 13.2)
+        stroke(c, '#00000018', 7.4)
+        stroke(c, '#00000017', 3.8)
+        stroke(c, '#0000001b', 1.77)
+        stroke(c, '#0000002c', 0.655)
+        stroke(c, '#00000047', 0.195)
+      }
+    }
+    const blob = (x: number, z: number, rx: number, rz: number, theta: number, opacity: number) => {
+      if (Math.abs(x - x0) > 68 + rx + rz || Math.abs(z - z0) > 68 + rx + rz) return
+      c.save()
+      c.translate(x, z)
+      if (theta) c.rotate(theta)
+      c.globalAlpha = opacity
+      c.drawImage(this.pad, -rx, -rz, 2 * rx, 2 * rz)
+      c.restore()
+    }
+    for (const [x, z, h, kind, w, d, angle] of this.world.data.trees) {
+      if (Math.abs(x - x0) > 92 || Math.abs(z - z0) > 92) continue
+      const r = w ?? h * 0.825
+      const h0 = Math.max(0.316, r * 0.055)
+      blob(x, z, r * 0.723, (d ?? r) * 0.723, angle ?? 0, kind === 'palm' ? 0.113 : 0.252)
+      blob(x, z, h0 * 3.1, h0 * 3.1, 0, 0.374)
+      blob(x, z, h0 * 1.63, h0 * 1.63, 0, 0.785)
+    }
+    for (const { x, z, yaw } of this.seats) {
+      if (Math.abs(x - x0) > 71 || Math.abs(z - z0) > 71) continue
+      blob(x, z, 1.95, 0.886, yaw, 0.511)
+      const f = local(x, z, yaw)
+      for (const i of [-1, 1]) {
+        const [a, b] = f(i * 0.712, 0)
+        blob(a, b, 0.68, 0.62, yaw, 0.446)
+        blob(a, b, 0.24, 0.355, yaw, 0.698)
+      }
+    }
+    for (const { x, z } of this.lamps) {
+      blob(x, z, 0.75, 0.75, 0, 0.434)
+      blob(x, z, 0.33, 0.33, 0, 0.706)
+    }
+    for (const u of [174.8, 272.3, 294.1]) {
+      for (const k of [-1, 1])
+        blob(...via(u, k * (u < 200 ? 8.16 : u < 280 ? 13.25 : 11.7)), 1.41, 0.913, -0.929, 0.61)
+    }
+    for (const u of planters) blob(...onAxis(physical, u, -4.12), 2.45, 2.45, 0, 0.647)
+    for (const [u, v] of canopies) {
+      const [x, z] = onAxis(physical, u, v)
+      blob(x, z, 3.808, 3.808, 0, 0.396)
+      blob(x, z, 1.53, 1.53, 0, 0.455)
+      blob(x, z, 0.592, 0.592, 0, 0.567)
+    }
+    // A portico blocks skylight even when the late sun reaches underneath.
+    const [cx, cz] = onAxis(physical, -43.612, 42.969)
+    blob(cx, cz, 29.61, 29.61, 0, 0.796)
+    for (let i = 0; i < 30; i++) {
+      const a = 2.695 + i * 0.068
+      const spot = (r: number) => onAxis(physical, -43.612 + r * Math.cos(a), 42.969 + r * Math.sin(a))
+      blob(...spot(15.588), 7.33, 7.33, 0, 0.208)
+      if (i % 5 === 0) {
+        blob(...spot(20.666), 2.02, 2.02, 0, 0.426)
+        blob(...spot(20.666), 1.055, 1.055, 0, 0.769)
+      }
+    }
+    blob(...onAxis(physical, roses.u, roses.v), 4.513, 4.513, 0, 0.437)
+    for (const k of [-1, 1]) {
+      blob(...onAxis(physical, k < 0 ? -11.213 : -13.35, k * 7.12), 1.36, 0.92, -0.891, 0.71)
+      for (let j = -3; j <= 3; j++) {
+        blob(...onAxis(physical, k * 3.377, j), 1.07, 1.16, 0, 0.312)
+        blob(...onAxis(physical, j, k * 3.377), 1.07, 1.16, 0, 0.312)
+      }
+    }
+    this.tex.needsUpdate = true
+  }
+}

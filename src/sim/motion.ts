@@ -11,6 +11,7 @@ import {
   type Point,
 } from '../world/campus'
 import { Anteater, type Mode } from '../world/anteater'
+import type { Walkway } from './walkway'
 import { utilityCart } from '../world/models'
 
 export type Input = {
@@ -35,7 +36,7 @@ export type Pose = Point & { yaw: number; pitch: number; mode: Mode; y: number }
 export type Cart = Point & { yaw: number; model: T.Group }
 const cartLocations: [[number, number, number], ...[number, number, number][]] = [
   [66, -249, 1.9],
-  [-78, 219, 1.1],
+  [-89.54, 182.31, 2.08],
   [218, 186, 2.16],
   [-206, -340, -0.64],
   [328, -126, 1.44],
@@ -56,6 +57,10 @@ export class Motion implements Pose {
   fov = 55
   zoom = 1
   first = false
+  immersive = false
+  walkway?: Walkway
+  checkDetails = true
+  sway = true
   photo = false
   seated = false
   private character?: Anteater
@@ -251,7 +256,17 @@ export class Motion implements Pose {
       this.strafe = 0
       this.lean = approach(this.lean, side * clamp(this.speed * 0.15), 7, dt)
     } else {
-      const max = this.flying ? (input.fast ? 62 : 29) : input.fast ? 6.75 : 3.9
+      const max = this.flying
+        ? input.fast
+          ? 62
+          : 29
+        : this.immersive
+          ? input.fast
+            ? 4.9
+            : 1.68
+          : input.fast
+            ? 6.75
+            : 3.9
       const inv = Math.max(1, Math.hypot(thrust, lateral))
       this.speed = approach(this.speed, (thrust * max) / inv, this.flying ? 5.2 : 16, dt)
       this.strafe = approach(this.strafe, (lateral * max) / inv, this.flying ? 5.2 : 16, dt)
@@ -285,6 +300,13 @@ export class Motion implements Pose {
       const margin = this.mode === 'cart' ? 1.15 : this.mode === 'bike' ? 0.66 : 0.47
       const move = (x: number, z: number) => {
         if (!world.free(x, z, margin)) return false
+        if (
+          this.immersive &&
+          this.checkDetails &&
+          this.walkway?.world === world &&
+          !this.walkway.free(x, z, 0.243, this)
+        )
+          return false
         if (Math.abs(world.deck(x, z, this.y) - this.y) > 0.5) return false
         if (this.carts.some((c) => c !== this.current && Math.hypot(x - c.x, z - c.z) < margin + 0.83))
           return false
@@ -314,7 +336,7 @@ export class Motion implements Pose {
   }
   place(camera: T.PerspectiveCamera, aspect: number, vehicleFocus = true) {
     const { avatar, photo } = this
-    const first = this.first && !this.flying && !photo
+    const first = (this.immersive || this.first) && !this.flying && !photo
     avatar.root.visible = !photo && !first
     avatar.root.position.set(this.x, this.y, this.z)
     avatar.root.rotation.set(this.slope, -this.facing, 0, 'YXZ')
@@ -325,7 +347,7 @@ export class Motion implements Pose {
       cart.position.copy(avatar.root.position)
       cart.rotation.copy(avatar.root.rotation)
     }
-    const fov = (this.flying ? 55 : 62) + (aspect < 1 ? 12 : 0)
+    const fov = (this.flying ? 55 : this.immersive ? 66 : 62) + (aspect < 1 ? 12 : 0)
     this.fov = photo ? fov / this.zoom : fov
     camera.fov = this.fov
     camera.aspect = aspect
@@ -352,9 +374,19 @@ export class Motion implements Pose {
       )
     } else {
       const h = this.y + this.heightLag
-      if (first || photo)
-        camera.position.set(this.x, h + (this.seated ? 1.52 : this.vehicle ? 1.74 : 1.56), this.z)
-      else {
+      if (first || photo) {
+        const amplitude =
+          this.immersive && !photo && !this.seated && !this.vehicle && this.sway
+            ? clamp(this.stepTime * 0.58, 0, 1)
+            : 0
+        const lateral = 0.019 * Math.sin(this.phase) * amplitude
+        const rise = 0.014 * Math.sin(2 * this.phase) * amplitude
+        camera.position.set(
+          this.x - dir.z * lateral,
+          h + (this.seated ? 1.28 : this.vehicle ? 1.74 : 1.66) + rise,
+          this.z + dir.x * lateral
+        )
+      } else {
         const back =
           (this.mode === 'walk' ? 4.93 : this.mode === 'bike' ? 5.42 : 6.24) * (aspect < 1 ? 1.13 : 1)
         const anchor = h + (this.seated ? 1.85 : this.vehicle ? 1.91 : 1.57)

@@ -1,298 +1,212 @@
+import { shrubs } from './gardenSites'
+import { paved } from './terraces'
 import * as T from 'three'
-import { Campus, type Tree, pick, random, TAU, clamp } from './campus'
-import { canvas } from './paint'
-import { Batch, type XYZ } from './mesh'
+import { type Campus, pick, random, TAU, clamp } from './campus'
 import { type SkyUniforms } from './materials'
+import { treeTemplate } from './botany'
+import { atlas } from './textures'
 
-// Leaf clusters are drawn once into a 4 × 2 cutout atlas. The crowns below
-// intersect at different tilts so the treetops also read from directly above.
-function canopyAtlas() {
-  const size = 512,
-    c = canvas(size * 4, size * 2),
-    rng = random(1971)
-  const palettes = [
-    ['#243f2e', '#365432', '#648041', '#91a64c', '#bcc75f'],
-    ['#263f2d', '#385733', '#526930', '#7c973e', '#adbd5b'],
-    ['#324b42', '#415f49', '#68854e', '#8d9e55', '#b7b968'],
-    ['#1f4831', '#30543b', '#466733', '#557e40', '#879b42'],
-    ['#334330', '#473f61', '#72549a', '#9c77c3', '#d3a8ee'],
-    ['#454931', '#785351', '#aa5875', '#df8a9f', '#f9c5ca'],
-    ['#3a5435', '#697439', '#ac943d', '#e3b342', '#ffdb6a'],
-    ['#324423', '#475f2a', '#667b35', '#94a847', '#cfca63'],
-  ]
-  function leaf(x: number, y: number, r: number, h: number, angle: number, color: string) {
-    c.beginPath()
-    c.ellipse(x, y, Math.max(0.3, r), Math.max(0.3, h), angle, 0, TAU)
-    c.fillStyle = color
-    c.fill()
-  }
-  for (let tile = 0; tile < 8; tile++) {
-    c.save()
-    c.translate((tile % 4) * size, Math.floor(tile / 4) * size)
-    c.beginPath()
-    c.rect(4, 4, 504, 504)
-    c.clip()
-    const shades = palettes[tile],
-      gum = tile === 2,
-      pine = tile === 3
-    if (tile === 7) {
-      for (let j = 0; j < 34; j++) {
-        const side = j % 2 === 0 ? 1 : -1,
-          s = side * (0.32 + rng() * 0.68),
-          h = 50 + rng() * 254
-        let px = 256,
-          py = 257
-        const color = pick(rng, shades)
-        for (let i = 1; i <= 70; i++) {
-          const v = i / 70,
-            x = 256 + s * 225 * v,
-            y = 257 - h * (1 - (v * 1.56 - 1) ** 2) + v * v * (h * 0.58 + rng() * 4)
-          c.beginPath()
-          c.moveTo(px, py)
-          c.lineTo(x, y)
-          c.lineWidth = 5.8 - 4.5 * v
-          c.strokeStyle = color
-          c.stroke()
-          for (let a = -1; a <= 1; a += 2) {
-            c.beginPath()
-            c.moveTo(x, y)
-            c.lineTo(x + side * (4 + 34 * v * (1 - v)), y + Math.sin(v * Math.PI) * (a === 1 ? 52 : -22))
-            c.lineWidth = 2.4
-            c.strokeStyle = pick(rng, [color, color, shades[3]])
-            c.stroke()
-          }
-          px = x
-          py = y
-        }
-      }
-    } else {
-      const groups: { x: number; y: number; r: number }[] = []
-      for (let i = 0; i < (pine ? 184 : 104); i++) {
-        const theta = rng() * TAU,
-          r = Math.sqrt(rng())
-        let x = 256 + Math.cos(theta) * r * 172,
-          y = 246 + Math.sin(theta) * r * 159,
-          s = 27 + rng() * 44
-        if (pine) {
-          y = 44 + rng() * 401
-          x = 256 + (rng() - 0.5) * 0.78 * y
-          s = 4 + y * 0.085 + rng() * 20
-        }
-        if (gum) {
-          s *= 0.76
-          y = 236 + Math.sin(theta) * r * 173
-        }
-        groups.push({ x, y, r: s })
-      }
-      groups.sort((a, b) => b.y - a.y)
-      for (const { x, y, r } of groups) {
-        const t = clamp(0.15 + (400 - y) / 590 + (rng() - 0.55) * 0.33)
-        const dark = Math.floor(t * 2.9)
-        leaf(x, y, r * 0.92, r * 0.65, rng() * 0.6 - 0.3, shades[dark])
-        for (let j = 0; j < 44; j++) {
-          const a = rng() * TAU,
-            d = Math.sqrt(rng()),
-            u = x + Math.cos(a) * d * r,
-            v = y + Math.sin(a) * d * r * 0.79
-          const k = clamp(Math.round(t * 3 + 0.5 + ((y - v) / r) * 0.94 + (rng() - 0.5) * 1.85), 0, 4)
-          leaf(u, v, r * (0.05 + 0.28 * rng()), r * (0.04 + 0.16 * rng()), rng() * 2.8, shades[k])
-          for (let h = 0; h < 3; h++)
-            leaf(
-              u + (rng() - 0.5) * r * 0.7,
-              v + (rng() - 0.5) * r * 0.7,
-              rng() * 6 + 1,
-              rng() * 3 + 0.65,
-              rng() * Math.PI,
-              shades[clamp(k + (rng() > 0.6 ? 1 : -1), 0, 4)]
-            )
-        }
-      }
-    }
-    c.restore()
-  }
-  const t = new T.CanvasTexture(c.canvas)
-  t.colorSpace = T.SRGBColorSpace
-  t.anisotropy = 2
-  return t
-}
-
-class Leaves {
-  readonly positions: number[] = []
-  readonly normals: number[] = []
-  readonly colors: number[] = []
-  readonly uv: number[] = []
-  readonly indices: number[] = []
-  card(
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    angle: number,
-    tilt: number,
-    tile: number,
-    c: T.Color
-  ) {
-    const cw = Math.cos(angle) * w * 0.5,
-      sw = Math.sin(angle) * w * 0.5,
-      ct = Math.cos(tilt) * h * 0.5,
-      st = Math.sin(tilt) * h * 0.5
-    const base = this.positions.length / 3
-    for (const [s, v] of [
-      [-1, -1],
-      [-1, 1],
-      [1, 1],
-      [1, -1],
-    ]) {
-      const dx = cw * s + Math.sin(angle) * st * v,
-        dz = sw * s - Math.cos(angle) * st * v
-      this.positions.push(x + dx, y + ct * v, z + dz)
-      const n = new T.Vector3(dx / w, 0.67 + v * 0.37, dz / w).normalize()
-      this.normals.push(n.x, n.y, n.z)
-      const k = 1 + v * 0.12
-      this.colors.push(c.r * k, c.g * k, c.b * k)
-      this.uv.push(((tile % 4) + 0.5 + s * 0.496) / 4, 1 - (Math.floor(tile / 4) + 0.5 - v * 0.496) / 2)
-    }
-    this.indices.push(base, base + 1, base + 2, base, base + 2, base + 3)
-  }
-  geo() {
-    const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
-    g.setAttribute('normal', new T.Float32BufferAttribute(this.normals, 3))
-    g.setAttribute('color', new T.Float32BufferAttribute(this.colors, 3))
-    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
-    g.setIndex(this.indices)
-    return g
-  }
-}
-export function createTrees(world: Campus, sky: SkyUniforms, small: boolean) {
-  const group = new T.Group(),
-    rng = random(657)
-  group.name = 'Groves'
-  const texture = canopyAtlas()
-  const mat = new T.MeshLambertMaterial({
-    map: texture,
+function leafMaterial(sky: SkyUniforms) {
+  const material = new T.MeshLambertMaterial({
+    map: atlas.leaves,
     side: T.DoubleSide,
-    alphaTest: 0.37,
+    alphaTest: 0.438,
     vertexColors: true,
+    shadowSide: T.DoubleSide,
   })
-  mat.onBeforeCompile = (s) => {
-    s.uniforms.windTime = sky.windTime
-    s.vertexShader =
-      'uniform float windTime;\n' +
-      s.vertexShader.replace(
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, sky)
+    shader.vertexShader =
+      `
+    uniform float windTime;
+    varying vec3 leafEye;
+    ` +
+      shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
-      transformed.x+=.066*sin(position.y*.73+position.z*.87+windTime*1.6);
-      transformed.z+=.034*cos(position.x*.46+position.y*.3+windTime*1.45);
+      vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
+      float sway=sin(p.x*.18+p.z*.28+windTime*1.47)+.23*sin(p.z*1.18+p.y*.74+windTime*2.92);
+      transformed.x+=sway*.006*position.y;
+      transformed.z+=.0038*cos(p.x*.47+windTime*1.94)*position.y;
+      leafEye=p-cameraPosition;
     `
       )
-    // Double-sided cutouts represent whole bunches of leaves.
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <normal_fragment_begin>',
+    shader.fragmentShader =
       `
-      #include <normal_fragment_begin>
-      if(!gl_FrontFacing) normal=-normal;
+    uniform vec3 sunDir;
+    uniform float cloud;
+    uniform float daylight;
+    varying vec3 leafEye;
+    ` +
+      shader.fragmentShader
+        .replace(
+          '#include <normal_fragment_begin>',
+          `
+       #include <normal_fragment_begin>
+       if(!gl_FrontFacing)normal=-normal;
+    `
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
+      float through=pow(max(dot(normalize(leafEye),sunDir),.0),4.);
+      vec3 transmission=diffuseColor.rgb*vec3(1.21,1.13,.66);
+      outgoingLight+=transmission*(.061+.788*through*(1.-cloud))*daylight;
+      #include <opaque_fragment>
+    `
+        )
+  }
+  return material
+}
+
+function barkMaterial(light: boolean) {
+  const material = new T.MeshLambertMaterial({
+    map: light ? atlas.bark : atlas['bark-dark'],
+    side: T.DoubleSide,
+    vertexColors: true,
+  })
+  material.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+      vec3 bark=texture2D(map,vMapUv).rgb;
+      vec3 fibers=texture2D(map,vMapUv*vec2(3.73,2.94)).rgb;
+      float ridge=dot(fibers,vec3(.8,1.6,.86));
+      vec3 albedo=clamp(bark*vec3(2.82,3.29,4.15),.15,2.5);
+      diffuseColor.rgb*=albedo*mix(.35+albedo*.65,vec3(ridge),.28);
     `
     )
   }
-  const trunkMat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-  const blocks = new Map<string, Tree[]>()
-  for (const tree of world.data.trees) {
-    const key = Math.floor(tree[0] / 265) + ',' + Math.floor(tree[1] / 265)
-    if (!blocks.has(key)) blocks.set(key, [])
-    blocks.get(key)!.push(tree)
-  }
-  for (const trees of blocks.values()) {
-    const leaves = new Leaves(),
-      wood = new Batch(),
-      low: number[] = []
-    for (const [x, z, raw, kind] of trees) {
-      const near = Math.hypot(x, z) < 495,
-        far = !near && Math.hypot(x, z) > 885
+  return material
+}
+
+type Plant = { x: number; z: number; y: number; tile: number; pose: T.Matrix4; tint: T.Color }
+type Species = { wood?: T.InstancedMesh; leaves: T.InstancedMesh }
+
+// One draw for the branches and one for the foliage of each visible species
+// and detail level. Template geometry never changes when the camera moves.
+export class Groves {
+  readonly group = new T.Group()
+  private batches: Species[] = []
+  private plants: Plant[] = []
+  private last = new T.Vector3(1e5, 1e5, 1e5)
+  private lastTier = -1
+  private sight = new T.Vector3()
+  private dir = new T.Vector3()
+  constructor(world: Campus, sky: SkyUniforms) {
+    this.group.name = 'Aldrich Park and campus trees'
+    const rand = random(1933)
+    const counts = Array(9).fill(0)
+    const temp = new T.Object3D()
+    for (const [x, z, raw, kind, dx, dz, theta] of [...world.data.trees, ...shrubs]) {
       const gum = kind === 'gum',
         palm = kind === 'palm',
         pine = kind === 'pine',
         bloom = kind === 'bloom'
-      const h = clamp(raw, 3.8, palm ? 17 : 24),
-        y = world.ground(x, z)
-      const ratio = palm ? 0.49 : gum ? 0.63 : pine ? 0.53 : bloom ? 0.99 : 0.88
-      const w = Math.min(gum ? 15 : 13, h * ratio * (0.9 + 0.24 * rng()))
+      const stonePine = pine && !!dx && dx > raw * 1.39
       const tile = palm
         ? 7
-        : pine
-          ? 3
-          : gum
-            ? 2
-            : bloom
-              ? pick(rng, [4, 4, 4, 5, 6])
-              : pick(rng, [0, 0, 1, 1, 2])
-      const col = new T.Color(
-        pick(rng, ['#f4ffe7', '#f2efdb', '#fdf3d2', '#eaf0ff', '#f6f7ef'])
-      ).multiplyScalar(0.79 + rng() * 0.59)
-      const bark = palm
-        ? '#947c5c'
-        : gum
-          ? '#a5997e'
-          : pick(rng, ['#786351', '#695240', '#635648', '#897c64'])
-      const base = palm ? 0.71 : pine ? 0.09 : gum ? 0.39 : 0.27
-      const cy = (1 + base) * 0.5 * h + y
-      const a = rng() * TAU,
-        hh = h * (1 - base) * 1.13
-      const r = clamp(h * 0.024, 0.095, 0.43)
-      const tx = x + (rng() - 0.5) * w * 0.12,
-        tz = z + (rng() - 0.5) * w * 0.12
-      const split = y + h * (palm ? 0.85 : pine ? 0.66 : gum ? 0.32 : 0.295)
-      wood.rod([x, y - 0.34, z], [tx, split, tz], r * 1.22, bark, near ? 6 : 4, r * 0.66)
-      if (!palm && !pine && (!small || near) && !far) {
-        for (let i = 0; i < 3; i++) {
-          const angle = a + (i * TAU) / 3
-          const high: XYZ = [
-            tx + Math.cos(angle) * w * 0.195,
-            y + h * (gum ? 0.63 : 0.57),
-            tz + Math.sin(angle) * w * 0.195,
-          ]
-          wood.rod([tx, split - 0.3, tz], high, r * 0.62, bark, 4, r * 0.19)
+        : stonePine
+          ? 8
+          : pine
+            ? 6
+            : gum
+              ? pick(rand, [2, 3])
+              : bloom
+                ? pick(rand, [4, 4, 4, 5])
+                : pick(rand, [0, 0, 1, 1, 1])
+      const width = palm ? 0.58 : pine ? 0.59 : gum ? 0.62 : bloom ? 1.07 : 1.04
+      const height = clamp(raw, 3.7, palm ? 18 : gum ? 32 : 20)
+      const size = Math.min(gum ? 17.6 : 15, height * width * (0.83 + 0.33 * rand()))
+      const y = stonePine ? 4.38 : (paved(x, z) ?? world.ground(x, z))
+      const color = new T.Color(pick(rand, ['#fffded', '#fff9dc', '#f3f7eb', '#fcf6f1', '#e7ecf3']))
+      color.multiplyScalar((0.81 + rand() * 0.36) * (tile === 1 ? 1.07 : 1.0))
+      temp.position.set(x, y, z)
+      const turn = TAU * rand()
+      temp.rotation.set(
+        (rand() - 0.5) * 0.063,
+        theta == null ? turn : -theta + (turn > Math.PI ? Math.PI : 0),
+        (rand() - 0.5) * 0.063
+      )
+      const spread = dx ?? size
+      const other = dz ?? size * (0.82 + 0.33 * rand())
+      const crown = palm || pine ? 1 : gum ? 1.104 : 1.17
+      temp.scale.set(spread * crown, height, other * crown)
+      temp.updateMatrix()
+      counts[tile]++
+      this.plants.push({ x, y, z, tile, pose: temp.matrix.clone(), tint: color })
+    }
+    const foliage = leafMaterial(sky)
+    const dark = barkMaterial(false),
+      light = barkMaterial(true)
+    for (let lod = 0; lod < 3; lod++) {
+      for (let tile = 0; tile < 9; tile++) {
+        const geometry = treeTemplate(tile, lod)
+        const mesh = (shape: T.BufferGeometry, material: T.Material, name: string) => {
+          const instances = new T.InstancedMesh(shape, material, counts[tile])
+          instances.name = name
+          instances.count = 0
+          instances.instanceMatrix.setUsage(T.DynamicDrawUsage)
+          instances.frustumCulled = false
+          instances.castShadow = instances.receiveShadow = true
+          this.group.add(instances)
+          return instances
         }
-      }
-      const begin = leaves.indices.length
-      const cards = near && !small ? 4 : 3
-      for (let i = 0; i < cards; i++) {
-        const angle = a + (i * Math.PI) / cards
-        leaves.card(tx, cy, tz, w * 1.1, hh, angle, (i % 2 ? 1 : -1) * (0.16 + 0.35 * rng()), tile, col)
-      }
-      low.push(...leaves.indices.slice(begin, begin + 6), ...leaves.indices.slice(begin + 12, begin + 18))
-      if (!pine) leaves.card(tx, cy + hh * 0.115, tz, w, w * 0.97, a + 0.87, 1.24, tile, col)
-      if (near && !small && !palm && !pine) {
-        for (let i = 0; i < 3; i++) {
-          const angle = a + (i * TAU) / 3
-          leaves.card(
-            tx + 0.23 * w * Math.cos(angle),
-            cy + hh * (rng() - 0.6) * 0.35,
-            tz + 0.23 * w * Math.sin(angle),
-            w * 0.59,
-            hh * 0.65,
-            angle + 0.4,
-            0.3 + rng() * 0.83,
-            tile,
-            col
-          )
-        }
+        const leaves = mesh(geometry.leaves, foliage, 'Canopy')
+        const wood = geometry.wood
+          ? mesh(geometry.wood, tile === 2 || tile === 3 ? light : dark, 'Bark')
+          : undefined
+        if (wood) wood.instanceMatrix = leaves.instanceMatrix
+        this.batches.push({ leaves, wood })
       }
     }
-    const mesh = new T.Mesh(leaves.geo(), mat)
-    mesh.userData.fullIndex = mesh.geometry.index
-    mesh.userData.farIndex =
-      mesh.geometry.attributes.position.count > 65535
-        ? new T.Uint32BufferAttribute(low, 1)
-        : new T.Uint16BufferAttribute(low, 1)
-    mesh.name = 'Leaves'
-    mesh.castShadow = true
-    mesh.receiveShadow = true
-    const trunks = wood.mesh(trunkMat)
-    trunks.name = 'Trunks'
-    group.add(mesh, trunks)
   }
-  return group
+  update(camera: T.Camera, tier: number) {
+    const pos = camera.position
+    camera.getWorldDirection(this.dir)
+    const fast = tier === 0
+    if (
+      this.last.distanceToSquared(pos) < 12 &&
+      this.lastTier === tier &&
+      (!fast || this.dir.dot(this.sight) > 0.969)
+    )
+      return false
+    this.sight.copy(this.dir)
+    this.last.copy(pos)
+    this.lastTier = tier
+    const near = [0, 22, 45, 68, 96][tier] ** 2
+    const mid = [42, 112, 187, 267, 342][tier] ** 2
+    const far = (tier === 0 ? (pos.y > 60 ? 824 : 322) : tier === 1 ? 840 : tier === 2 ? 1240 : 2110) ** 2
+    for (const { leaves } of this.batches) leaves.count = 0
+    for (const tree of this.plants) {
+      const dx = tree.x - pos.x,
+        dz = tree.z - pos.z,
+        dy = tree.y - pos.y
+      const d = dx * dx + dz * dz + dy * dy * 0.68
+      if (d > far) continue
+      if (fast && d > 441 && dx * this.dir.x + dy * this.dir.y + dz * this.dir.z < Math.sqrt(d) * 0.176 - 9)
+        continue
+      const batch = this.batches[(d < near ? 0 : d < mid ? 9 : 18) + tree.tile]
+      const i = batch.leaves.count++
+      batch.leaves.setMatrixAt(i, tree.pose)
+      batch.leaves.setColorAt(i, tree.tint)
+    }
+    for (const { leaves, wood } of this.batches) {
+      if (wood) {
+        wood.count = leaves.count
+        wood.visible = wood.count > 0
+        wood.castShadow = tier > 0
+        wood.receiveShadow = tier > 0
+      }
+      leaves.visible = leaves.count > 0
+      leaves.receiveShadow = tier > 0
+      leaves.castShadow = tier > 0 && (pos.y > 38 || !!wood)
+      if (leaves.visible) {
+        leaves.instanceMatrix.needsUpdate = true
+        leaves.instanceColor!.needsUpdate = true
+      }
+    }
+    return true
+  }
 }

@@ -14,12 +14,19 @@ Use Settings > About > Download derived map data to save a machine-readable
 copy. The project also includes the data as public/data/campus.json.
 
 U.S. Geological Survey, 3D Elevation Program (3DEP), CA_CaliforniaGaps_B23.
-Terrain grids and roof-height estimates, with simplification and gap filling.
+Terrain grids and estimates of roof heights, elevated structures and canopy
+dimensions, with simplification and gap filling.
 https://www.usgs.gov/3d-elevation-program
 https://registry.opendata.aws/usgs-lidar/
 AWS Terrain Tiles (Mapzen), Terrarium, resampled for distant relief.
 https://registry.opendata.aws/terrain-tiles/
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+U.S. Department of Agriculture, National Agriculture Imagery Program.
+California, May 6, 2024. Source m_3311718_sw_11_060_20240506.tif, RGB bands.
+Cropped, resampled and aligned to the local terrain, for material variation.
+https://planetarycomputer.microsoft.com/dataset/naip
+https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip
 
 Map reference and building numbers
 https://map.uci.edu/
@@ -28,8 +35,61 @@ The campus guide includes a source link on each stop.
 Illustrative shuttle loop inspired by the geography of the M Line
 https://shuttle.uci.edu/wp-content/uploads/2025/10/all-routes.pdf#page=9
 Boarding locations and journey times are approximate.
-Furnishings, facades,
-trees and interiors are illustrative. The game is not a navigation service.
+Furnishings, facades, trees and interiors are illustrative. The game is
+not a navigation service.
+
+VISUAL REFERENCES AND EXTERNAL TOURS
+
+UCI Student Center · Outdoor Plazas and Ring Mall
+https://studentcenter.uci.edu/events/venue-information/outdoor-plazas/
+https://studentcenter.uci.edu/events/venue-information/ring-mall/
+UC Irvine Physical Design Framework
+https://planningandsustainability.uci.edu/physical/pdf/UCI-Physical-Design-Framework.pdf
+Photographic references for the library and physical sciences buildings
+https://evanescentlight.com/UCI/LangsonLibrary.html
+https://evanescentlight.com/UCI/Physical%20Sciences.html
+UCI Admissions · Campus Highlights, Residence Life, and other tours
+https://tour.admissions.uci.edu/uci/home/
+The external viewer opens on request. University imagery and audio remain
+with their providers. No tour panorama or narration is part of the release.
+
+CC0 MATERIALS AND MODELS
+
+The following assets have been adapted for real-time rendering.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Poly Haven · https://polyhaven.com/license
+eye-candy.xyz
+  https://polyhaven.com/a/wood_chips
+Amal Kumar
+  https://polyhaven.com/a/brushed_concrete_03
+  https://polyhaven.com/a/worn_asphalt
+Charlotte Baglioni
+  https://polyhaven.com/a/jolcham_oak_bark_01
+  https://polyhaven.com/a/concrete_wall_009
+  https://polyhaven.com/a/gravel_embedded_concrete_02
+Dimitrios Savva
+  https://polyhaven.com/a/bark_bluegum
+  https://polyhaven.com/a/square_brick_floor
+Greg Zaal and Jarod Guest
+  https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Greg Zaal
+  https://polyhaven.com/a/kloofendal_overcast_puresky
+Dimitrios Savva, Greg Zaal and Jarod Guest
+  https://polyhaven.com/a/belfast_sunset_puresky
+Sky panoramas depict other locations, oriented to follow the simulated sun.
+
+Lennart Demes · ambientCG Grass001
+https://ambientcg.com/view?id=Grass001
+https://docs.ambientcg.com/license/
+
+MakeHuman core data and system assets · fitted head meshes and textures
+Data Collection AB, Joel Palmius, Jonas Hauquier, Manuel Bastioni and
+MakeHuman contributors. Cropped and adapted to the project’s animated
+characters. See scripts/portraits.py for the asset selection.
+https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482
+https://static.makehumancommunity.org/about/license.html
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
 
 HISTORICAL WAVEFORMS
 

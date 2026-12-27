@@ -1,68 +1,154 @@
+import { travelGround, type TravelLight } from './preview'
+import { contactFunctions, contactUniforms } from './contact'
+import { underDeck } from './terraces'
+import { fieldFunctions, siteField } from './siteField'
+import { PathCover, pathCode } from './paths'
 import * as T from 'three'
 import { Campus, random, clamp, lerp, pick } from './campus'
-import { atlas } from './paint'
 import { Batch } from './mesh'
 
-function groundMaterial(world: Campus, grain: T.Texture, small: boolean) {
-  function asMap(c: HTMLCanvasElement) {
-    const t = new T.CanvasTexture(c)
-    t.colorSpace = T.SRGBColorSpace
-    t.anisotropy = 4
-    return t
-  }
-  const map = asMap(atlas(world, false, small ? 2 / 3 : 4 / 3))
-  const core = asMap(atlas(world, false, small ? 2 : 3, 1024))
+import { atlas, groundMaps } from './textures'
+import { type SkyUniforms } from './materials'
+function groundMaterial(grain: T.Texture, sky: SkyUniforms, paths: PathCover) {
+  // Static road and soil paints are cached by scripts/bake.mjs.
+  const map = atlas.basepaths,
+    core = atlas.subsoil
   const mat = new T.MeshLambertMaterial({ map })
   mat.onBeforeCompile = (s) => {
-    s.uniforms.core = { value: core }
-    s.uniforms.noiseMap = { value: grain }
+    Object.assign(s.uniforms, contactUniforms, sky, groundMaps, paths.uniforms, {
+      siteMap: siteField,
+      core: { value: core },
+      noiseMap: { value: grain },
+    })
     s.vertexShader =
-      'varying vec2 geoPos;\n' +
+      'varying vec3 geoPos;\n' +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
-      geoPos=position.xz;
+      geoPos=position;
     `
       )
     s.fragmentShader =
+      pathCode +
       `
-      varying vec2 geoPos;
-      uniform sampler2D core;
-      uniform sampler2D noiseMap;
+      varying vec3 geoPos;
+      uniform sampler2D core,noiseMap,survey,turfMap,roadMap,pavingMap,turfNormal,roadNormal,pavingNormal;
+      uniform vec3 sunDir,fogTint;
+      uniform float night,daylight,cloud,windTime;
+      ${fieldFunctions}
+      ${contactFunctions}
+      float contour(vec2 st,float width) {
+        vec2 f=abs(fract(st-.5)-.5);
+        vec2 pixel=max(fwidth(st),vec2(.0001));
+        vec2 d=1.-smoothstep(vec2(width)-.57*pixel,vec2(width)+.57*pixel,f);
+        return max(d.x,d.y)*(1.-smoothstep(.07,.35,max(pixel.x,pixel.y)));
+      }
     ` +
-      s.fragmentShader.replace(
-        '#include <map_fragment>',
-        `
+      s.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
       #include <map_fragment>
-      vec2 p=geoPos;
-      vec2 u=vec2(p.x,-p.y)/1024.+.5;
-      float k=1.-smoothstep(497.,511.,max(abs(p.x),abs(p.y)));
-      vec3 c=mix(diffuseColor.rgb,texture2D(core,u).rgb,k);
-      // Grass blades and concrete aggregate at three spatial frequencies.
-      vec3 a=texture2D(noiseMap,p*.00021).rgb-.5;
-      vec3 b=texture2D(noiseMap,p*.0042).rgb-.5;
-      vec3 v=texture2D(noiseMap,p*.067).rgb-.5;
-      float grass=smoothstep(.018,.121,c.g-c.r);
-      float walk=smoothstep(.29,.53,c.r)*(1.-grass);
-      vec2 f=p*.67;
-      vec2 line=abs(fract(f)-.5)/max(fwidth(f),vec2(.001));
-      float grout=(1.-smoothstep(.05,.8,min(line.x,line.y)))*(1.-smoothstep(0.,.35,fwidth(f.x)));
-      c*=1.+(.14+.21*grass)*v.x+(.05+.18*grass)*b.z+(.04+.22*grass)*a.x;
-      c+=grass*(a.y*.05+b.x*.036)*vec3(.8,.66,.37);
-      c*=1.-walk*grout*.17;
-      diffuseColor.rgb=max(vec3(.002),c);
+      vec2 p=geoPos.xz;
+      vec3 aerial=texture2D(survey,vMapUv).rgb;
+      float dist=length(cameraPosition-geoPos);
+      float k=1.-smoothstep(68.,102.,dist);
+      vec3 c=diffuseColor.rgb;
+      float mask=greenSurface(c);
+      float road=(1.-smoothstep(.161,.249,c.r))*(1.-mask);
+      float walk=clamp(1.-mask-road,.0,1.);
+      float greenField,roadField,walkField,marginField;
+      vec3 local=pathsAt(p,texture2D(core,vMapUv).rgb,greenField,roadField,walkField,marginField);
+      c=mix(c,local,k);
+      mask=mix(mask,greenField,k);
+      road=mix(road,roadField,k);
+      walk=mix(walk,walkField,k);
+      vec3 broad=texture2D(noiseMap,p*.000149).rgb-.5;
+      vec3 detail=texture2D(noiseMap,p*.00153).rgb-.5;
+      vec2 tiles=mat2(.7986,-.6018,.6018,.7986)*p;
+      vec2 grassUV=p*.572, stoneUV=tiles*.385, roadUV=p*.501;
+      float grassGrain=dot(texture2D(turfMap,grassUV).rgb,vec3(.92,1.84,.51));
+      float aggregate=dot(texture2D(pavingMap,stoneUV).rgb,vec3(.71,1.45,.46));
+      float gravel=dot(texture2D(roadMap,roadUV).rgb,vec3(1.33,1.88,.91));
+      float grain=mask*grassGrain+walk*aggregate+road*gravel;
+      float nearFade=1.-smoothstep(30.,108.,dist);
+      vec2 bump=texture2D(turfNormal,grassUV).rg-.5;
+      vec2 rock=(texture2D(pavingNormal,stoneUV).rg-.5)*.53;
+      vec2 macadam=(texture2D(roadNormal,roadUV).rg-.5)*.58;
+      bump=nearFade*(bump*mask*1.32+rock*walk+macadam*road);
+
+      // Fine slab joints, broad expansion strips and the rough aggregate
+      // visible in the light on the main pedestrian mall.
+      float joint=contour(tiles/1.84,.0026)+.52*contour(tiles/7.36,.003);
+      c*=max(.38,1.-walk*joint*.54*(1.-k*marginField));
+      float cut=.5-.5*cos((p.x*.37+p.y*.81)*1.42);
+      vec3 green=c*vec3(.616,.648,.797);
+      float scorch=smoothstep(-.01,.43,broad.x+detail.y*.39);
+      green*=1.+.045*cut+.19*broad.g+.105*detail.r;
+      green+=scorch*vec3(.044,.016,.001);
+      c=mix(c,green,mask);
+      // Luminance and chroma from orthophotography remain on the large
+      // scales. Exclude most of the original building and tree shadows.
+      float leaf=clamp((aerial.g-aerial.r+.014)*12.,0.,1.);
+      float sunValue=dot(aerial,vec3(.23,.58,.19));
+      float falloff=smoothstep(18.,246.,dist);
+      c*=clamp(.96+(.25+falloff*.86)*(sunValue-.44),.57,1.32);
+      vec3 earth=pow(aerial,vec3(2.08))*vec3(1.19,1.28,1.07);
+      c=mix(c,earth,falloff*(.115+mask*.37+road*.16)*(1.-leaf*.41));
+      c*=1.+nearFade*(grain-1.)*(.89+mask*.64)+.091*broad.x+.095*detail.z;
+      c*=1.-road*.15;
+      c*=mix(1.,contactAt(p),k*.82);
+      c+=.003*max(0.,broad.z);
+      vec3 flatN=normalize(vec3(bump.x,1.,bump.y));
+      float rainy=smoothstep(.72,1.,cloud);
+      float pooling=smoothstep(.019,.33,detail.y*.35+broad.x*.85+broad.z*.48);
+      float wet=(.32+.68*pooling)*rainy*(1.-mask*.79);
+      c*=1.-.39*wet;
+      diffuseColor.rgb=max(vec3(.0015),c);
     `
-      )
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `
+      #include <normal_fragment_maps>
+      normal=normalize(normal+mat3(viewMatrix)*vec3(bump.x,0.,bump.y));
+    `
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
+      vec3 ray=normalize(geoPos-cameraPosition);
+      vec3 reflection=reflect(ray,flatN);
+      float fres=pow(1.-max(0.,-dot(ray,flatN)),4.);
+      float specular=pow(max(.0,dot(reflection,sunDir)),34.);
+      vec3 skySpec=mix(fogTint,vec3(.26,.43,.61)*daylight,clamp(reflection.y,0.,1.));
+      outgoingLight+=lampLight(geoPos,diffuseColor.rgb);
+      if(wet>.015&&dist<140.){
+        vec3 reflected=normalize(mix(vec3(ray.x,-ray.y,ray.z),reflection,.28));
+        vec4 hit=reflectedSite(geoPos+vec3(.0,.22,.0),reflected);
+        skySpec=bounceColor(hit,p+hit.w*reflected.xz,skySpec);
+      }
+      outgoingLight+=wet*skySpec*(.123+.58*fres);
+      outgoingLight+=reflectedLight.directDiffuse*specular*(.11+wet*1.04)*(1.-mask*.7);
+      #include <opaque_fragment>
+    `
+        )
   }
   return mat
 }
 
-export function createGround(world: Campus, grain: T.Texture, small: boolean) {
+export function createGround(
+  world: Campus,
+  grain: T.Texture,
+  sky: SkyUniforms,
+  paths: PathCover,
+  light: TravelLight
+) {
   const group = new T.Group(),
-    mat = groundMaterial(world, grain, small)
+    mat = groundMaterial(grain, sky, paths)
   group.name = 'University terrain'
-  const simple = new T.MeshLambertMaterial({ map: mat.map })
+  const simple = travelGround(sky, paths, light)
   if (mat.map) mat.map.anisotropy = 1
   // Chunking keeps most of the grid outside the viewing frustum at ground level.
   const size = 256,
@@ -103,7 +189,7 @@ export function createGround(world: Campus, grain: T.Texture, small: boolean) {
         for (let i = 0; i <= n; i++) {
           const u = x + i * step,
             v = z + j * step
-          pos.push(u, world.ground(u, v), v)
+          pos.push(u, underDeck(u, v, world.ground(u, v)), v)
           uv.push((u - left) / width, 1 - (v - top) / depth)
           const dx = world.ground(u - step, v) - world.ground(u + step, v)
           const dz = world.ground(u, v - step) - world.ground(u, v + step)

@@ -1,26 +1,32 @@
 # UC Irvine Explorer · 尔湾校园漫游
 
-带一只背着蓝色书包的小食蚁兽，飞过 Aldrich Park，沿公园内环骑车，或者从 Watson Bridge 走到 Langson Library。
+从 Gateway 广场步行出发。穿过图书馆之间的林荫道，坐在 Aldrich Park 的树下，或到物理科学区看无穷喷泉。随时可以切换到空中俯瞰校园，或跟着背蓝色书包的小食蚁兽沿内环骑行。
+
+![从公园一侧看向 Gateway 广场和两侧的图书馆](docs/walk.jpg)
 
 [校园目录与地址片段](docs/directory.md) · [地图制作与数据来源](docs/data.md) · [第三方署名](public/credits.txt)
 
-![从空中俯瞰 Aldrich Park，远处是尔湾的山脊，左下角为实时小地图](docs/overview.jpg)
-
 ## 第一次玩
 
-**离线单文件**可直接在桌面浏览器里打开 `UC-Irvine-Explorer.html`。三维地图、音频、室内和游戏都包含在文件里。查阅校方资料等外部链接需要联网。拿到源码或静态网站压缩包时，请先解压，按下方的运行说明打开。
+**离线单文件**可直接在桌面浏览器里打开 `UC-Irvine-Explorer.html`。三维地图、音频、室内和游戏都包含在文件里。实拍全景和校方资料需要联网。拿到源码或静态网站压缩包时，请先解压，按下方的运行说明打开。
 
+- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 选择另一个起点。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
+- 按 `Y` 查看 [UCI 实拍全景](https://tour.admissions.uci.edu/uci/home/)。从列表选一个站点，在校方播放器里拖动环顾。关闭面板后回到刚才的三维位置，继续自由行走。
 - 想先逛一圈，按 `J`，在「初访尔湾」旁点「出发」。自动步行会在每站展示一段介绍，拖动画面或移动就能自己接着走。小旗可以直接跳到下一站。
 - 想找教学楼，按 `M`，输入 `DBH`、`314` 或「布伦」，选择 Donald Bren Hall。点「导航」查看路线，点「计算机教室」进入示意室内。网页里的地点卡还可以复制链接。
 - 想坐校车，按 `U` 从附近的环线站上车，或在导览页选择「环校巴士」。按 `V` 看驾驶位视角，点旗帜跳站，按 `E` 下车。巴士自动行驶。
 - 想玩一局，按 `G`。内环计时赛有 16 道拱门，飞行挑战有 14 个金环，公园里藏着 7 枚水晶。还可以到布伦球馆练罚球、做珍珠奶茶、答校园问答。
-- 想留张照片，按 `T` 选日落，按 `P` 调整构图，再按 `Enter` 保存 PNG。
+- 想留张照片，按 `T` 选日落，按 `P` 调整构图，再按 `Enter` 保存 4K PNG。`Shift+Enter` 按当前画布尺寸保存。
 
-| 公园内环骑行 | 环校巴士 |
+| 图书馆林荫道 | 无穷喷泉 |
 | --- | --- |
+| ![树荫下的图书馆广场](docs/promenade.jpg) | ![物理科学区的无穷喷泉](docs/infinity.jpg) |
+| **公园内环骑行** | **环校巴士** |
 | ![骑车经过内环路的树荫和长椅](docs/inner-ring.jpg) | ![乘坐模拟校车环游校园](docs/bus.jpg) |
 | **校园地图** | **Donald Bren Hall** |
 | ![校园地图、搜索与地点列表](docs/map.jpg) | ![计算机教室示意场景](docs/room.jpg) |
+| **Aldrich Park 上空** | **Reines Hall 前庭** |
+| ![从空中俯瞰 Aldrich Park](docs/overview.jpg) | ![从玫瑰花坛看向 Reines Hall](docs/reines.jpg) |
 
 ## 操作
 
@@ -28,6 +34,8 @@
 
 | 按键或手势 | 用途 |
 | --- | --- |
+| `F` · `X` · `Y` | 切换沉浸步行、选择漫游起点、查看实拍全景 |
+| `K` | 切换 4K 与自动画质 |
 | `W A S D` · `Shift` | 移动、转向，按住 Shift 加速 |
 | 拖动 · 方向键 | 环顾四周 |
 | `1` · `2` · `3` | 步行、飞行、骑车 |
@@ -37,10 +45,16 @@
 | `M` · `J` · `G` | 校园地图、导览与足迹、挑战 |
 | `V` · `L` | 地面第一人称或巴士驾驶位，显示或隐藏地标 |
 | `T` · `B` · `Q` | 时间与天气、音乐、历史地震回放 |
-| `P` · `Enter` | 进入拍照模式、保存照片 |
+| `P` · `Enter` · `Shift+Enter` | 拍照模式、保存 4K 照片、保存屏幕尺寸照片 |
 | `O` · `H` · `Esc` · `Home` | 设置、帮助、关闭或退出当前活动、回到校园上空 |
 
 右上角设置可切换中文和 English、画质、地标和环境声。音乐与自然声默认关闭。足迹、导览完成情况、挑战纪录和偏好保存在当前浏览器的本地存储里。不同网站和本地文件可能各有一份进度，浏览器禁止存储时仍可游玩。
+
+### 4K 画面与拍照
+
+在 16∶9 窗口打开「超清 4K」会把 WebGL 画布设为 3840 × 2160。其他比例等比适配，保留原来视野，竖屏相应旋转。设置里可以查看实际渲染尺寸。屏幕能显示多少细节仍取决于显示器和浏览器缩放。全程使用 4K 对显卡和显存要求较高。
+
+拍照可以独立于显示设置输出 3840 × 2160 或 2160 × 3840 的 PNG。相机会在同一时刻分六块渲染，边缘保留重叠区供阴影、泛光和环境遮蔽计算。取景框比例与照片不同时上下或左右的可见范围略有变化。使用软件渲染的设备保存照片可能需要几十秒。
 
 ## 从指定场景开始
 
@@ -48,6 +62,8 @@
 
 | 示例 | 场景 |
 | --- | --- |
+| `#walk` · `#walk/langson` · `#overview` | Gateway 广场、兰森图书馆步行视角、空中全景 |
+| `?4k#walk` · `#view/infinity` · `#view/lamps` | 4K 漫游、无穷喷泉、图书馆夜色 |
 | `#park` · `#langson` · `#inside/bren-hall` | Aldrich Park、图书馆、计算机教室 |
 | `#bike` · `#carts` · `#bus` | 骑车、校园电瓶车旁、环校巴士 |
 | `#tour/first` · `#tour/ics` | 初访尔湾、理工科的一天 |
@@ -84,6 +100,7 @@ npm run check
 npm test
 npx playwright install chromium
 npm run e2e
+node tests/layout.mjs
 npm run build
 npm run standalone
 node tests/offline.mjs
@@ -97,11 +114,14 @@ node tests/offline.mjs
 | --- | --- |
 | `src/content/stops.json` | 打卡点、双语说明、入口坐标、来源网址 |
 | `src/content/guide.ts` · `directory.ts` · `rooms.ts` | 导览顺序、简称与搜索词、地点和房间的对应关系 |
+| `src/content/vistas.ts` · `panoramas.ts` | 三维起点和时间、学校全景的站点链接 |
+| `src/world/terraces.ts` · `libraries.ts` · `sciences.ts` | 广场高程、图书馆与物理科学区的近景模型 |
+| `src/world/render.ts` · `optics.ts` · `sky.ts` | 分辨率、光影、摄影与天气 |
 | `src/world/buildings.ts` · `interior.ts` · `anteater.ts` | 建筑立面、室内陈设、小食蚁兽造型 |
 | `src/sim/` · `src/play/` | 移动、寻路、跟随、校车、挑战和历史回放 |
 | `src/ui/` | 地图、工具栏、快捷键帮助、移动端布局 |
 | `scripts/` · `public/data/` | 地理数据处理脚本和预生成文件 |
 
-修改地点后可执行 `node scripts/directory.mjs` 更新[校园目录](docs/directory.md)。修改楼号或入口后应重跑路线测试。
+`node scripts/scenes.mjs` 从运行中的场景拍摄本说明使用的游戏截图。修改地点后可执行 `node scripts/directory.mjs` 更新[校园目录](docs/directory.md)。修改楼号或入口后应重跑路线测试。
 
-这是受 [Caltech Explorer](https://github.com/Robertboy18/caltech-explorer) 启发的非官方单人项目。角色、三维场景、界面与程序为本项目独立制作。地图与地形根据公开地理资料制作，立面、树木、教室和人物是艺术化场景。游戏路线、站点和行程只用于漫游，实地出行请查 [UCI 校园地图](https://map.uci.edu/) 和 [Anteater Express](https://shuttle.uci.edu/)。
+这是受 [Caltech Explorer](https://github.com/Robertboy18/caltech-explorer) 启发的非官方单人项目。三维场景、界面与程序为本项目独立制作，材质、天空和行人头部使用了可重用的 CC0 资源。地图与地形根据公开地理资料制作，立面、树木、教室和人物是艺术化场景。游戏路线、站点和行程只用于漫游，实地出行请查 [UCI 校园地图](https://map.uci.edu/) 和 [Anteater Express](https://shuttle.uci.edu/)。

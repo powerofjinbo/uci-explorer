@@ -1,3 +1,4 @@
+import { gateway, physical, onAxis, toAxis } from '../world/terraces'
 import { type Campus, type Point, LIMIT, distance, clamp, nearestOnLine } from '../world/campus'
 
 const { west, east, north, south } = LIMIT
@@ -23,7 +24,7 @@ const minCosts: Record<string, number> = {
 }
 
 // Small binary heap. Duplicate entries are discarded as soon as a cell is settled.
-class Queue {
+export class Queue {
   keys: number[] = []
   ids: number[] = []
   put(id: number, priority: number) {
@@ -110,15 +111,36 @@ export class Pathfinder {
         }
       }
     }
+    // Surveyed elevated plazas have real stairways. Only paths crossing a
+    // ramp or a flight of steps can connect the lower and upper landings.
+    for (const t of [gateway, physical]) {
+      for (const [a, b, , , n, width] of t.segments) {
+        const corners = [onAxis(t, a, -width), onAxis(t, b, width), onAxis(t, a, width), onAxis(t, b, -width)]
+        const xs = corners.map((p) => p[0]),
+          zs = corners.map((p) => p[1])
+        for (let j = row(Math.min(...zs) - 3); j <= row(Math.max(...zs) + 3); j++) {
+          for (let i = col(Math.min(...xs) - 3); i <= col(Math.max(...xs) + 3); i++) {
+            const k = j * nx + i
+            cells.add(k)
+            if (cost[k] === 255) continue
+            const pos = coords(k),
+              [u, v] = toAxis(t, pos.x, pos.z)
+            if (u < a || u > b || Math.abs(v) > width) continue
+            if (Math.abs(v) < 3.3) cost[k] = 10
+            else if (n > 0 && Math.abs(v) > 6.3) cost[k] = 79
+          }
+        }
+      }
+    }
     for (const k of cells) {
       const from = coords(k)
       for (const i of [1, 2, 4, 5]) {
         const j = k + offsets[i],
           to = coords(j)
         let y = world.deck(from.x, from.z)
-        for (let n = 1; n <= 5; n++) {
-          const x = from.x + ((to.x - from.x) * n) / 5,
-            z = from.z + ((to.z - from.z) * n) / 5
+        for (let n = 1; n <= 7; n++) {
+          const x = from.x + ((to.x - from.x) * n) / 7,
+            z = from.z + ((to.z - from.z) * n) / 7
           const next = world.deck(x, z)
           if (Math.abs(next - y) > 0.34) {
             rails[k] |= 1 << i

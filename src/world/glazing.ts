@@ -1,0 +1,80 @@
+// A closed room behind every glass module. Ray-box intersections keep
+// ceilings, jambs, blinds and the back wall apart as a visitor walks by.
+export const roomShader = `
+vec3 interiorView(vec2 q,vec3 dir,float seed,float lit){
+  vec3 start=vec3(q,.0);
+  vec3 safe=dir+vec3(.00001);
+  vec3 bound=vec3(sign(dir.xy),1.95+.89*seed);
+  vec3 reach=(bound-start)/safe;
+  float distanceIn=min(reach.x,min(reach.y,reach.z));
+  vec3 a=start+distanceIn*dir;
+  float ceiling=step(.994,a.y);
+  float floorSurface=step(a.y,-.994);
+  float wall=step(.994,abs(a.x));
+  float warm=fract(seed*19.);
+  vec3 white=mix(vec3(.68,.8,.97),vec3(1.,.745,.462),smoothstep(.13,.84,warm));
+  float inset=max(0.,1.-a.z*.18);
+  float edge=1.-smoothstep(.67,1.,abs(a.x)*abs(a.y));
+  vec3 room=vec3(.54,.508,.452)*(.72+wall*.14+.17*edge);
+  room=mix(room,vec3(.27,.24,.219),floorSurface);
+  // Cabinet divisions, notice boards and individual light panels.
+  vec2 board=1.-smoothstep(vec2(.35,.185),vec2(.38,.206),abs(vec2(a.x+.21,a.y-.165)));
+  room*=1.-board.x*board.y*(1.-wall)*.48;
+  float post=step(.79,fract((a.z*1.22+a.x*.067)*2.1))*step(a.y,.31);
+  room*=1.-.57*post*wall;
+  room*=1.-.41*step(a.y,-.43)*step(.11,abs(a.x))*step(1.3,a.z);
+  vec2 grid=abs(fract(vec2(a.x*.91,a.z*.86))-.5);
+  float strip=ceiling*(1.-smoothstep(.165,.2,grid.x))*(1.-smoothstep(.31,.35,grid.y));
+  room=mix(room,vec3(.61),ceiling);
+  return room*(.009+daylight*(.032+.055*inset)+lit*white*(.38+.53*inset))
+     +white*lit*strip*1.41;
+}
+
+vec3 glazing(vec3 pos,vec3 normal,vec3 eye,vec3 dye,vec2 maskUV,vec2 fw,float seed,float mode){
+  float facing=clamp(-dot(eye,normal),.028,1.);
+  float fresnel=.105+.68*pow(1.-facing,4.3);
+  vec3 along=normalize(vec3(-normal.z,.0001,normal.x));
+  vec3 dir=vec3(dot(eye,along),eye.y,facing);
+  vec3 reflected=reflect(eye,normal);
+  reflected.y+=(seed-.5)*.014+.0023*sin(pos.y*1.92+pos.z);
+  reflected=normalize(reflected);
+  vec3 reflection=mix(fogTint,topColor,clamp(reflected.y,.0,1.));
+  float dist=distance(cameraPosition,pos);
+  if(dist<327.){
+    vec3 sky=lightSky(reflected,1.17+min(3.,.009*dist));
+    vec3 origin=pos+normal*mix(1.72,.75,facing);
+    vec4 hit=reflectedSite(origin,reflected);
+    reflection=bounceColor(hit,origin.xz+reflected.xz*hit.w,sky);
+  }else{
+    reflection=mix(vec3(.04,.062,.069),reflection,smoothstep(-.18,.25,reflected.y));
+  }
+  float daylightGlow=.032+.057*daylight;
+  float lit=smoothstep(.481,.54,seed)*night;
+  float variation=(.62+.57*fract(seed*71.));
+  vec3 behind=vec3(.017,.024,.026)+vec3(1.,.705,.433)*lit*.38;
+  if(dist<156.)behind=interiorView(maskUV,dir,seed,lit*variation);
+  float topOfBlinds=.91-1.59*fract(seed*4.275);
+  float blinds=step(.59,fract(seed*31.))*smoothstep(topOfBlinds-.036,topOfBlinds+.012,maskUV.y);
+  float width=max(fw.x,fw.y);
+  float stripe=(1.-smoothstep(.008,.04,width))*sin(maskUV.y*92.)*.09;
+  vec3 fabric=vec3(.87,.817,.705)*(.83+stripe);
+  behind=mix(behind,fabric*(.03+.144*daylight+.53*lit),blinds*.87);
+  vec2 distEdge=max(vec2(0.),vec2(1.)-abs(maskUV));
+  float surround=smoothstep(.0,.19,min(distEdge.x,distEdge.y));
+  behind*=mix(.46,1.,surround);
+  vec3 transmission=behind*mix(vec3(.58,.76,.84),vec3(1.),night*.76);
+  float tone=clamp(dot(dye,vec3(.23,.62,.15)),.05,.48);
+  float tintStrength=mix(.27,.46,step(.225,tone));
+  vec3 tint=mix(vec3(.64,.878,.99),clamp(dye*2.45,vec3(.19),vec3(1.)),tintStrength);
+  float mirror=mix(.46,.79,fresnel)*(.91+.16*seed);
+  vec3 glass=mix(transmission,reflection*tint,mirror);
+  glass+=daylightGlow*dye*.57;
+  float lobe=pow(max(.0,dot(reflected,sunDir)),252.)*(1.-cloud)*daylight;
+  glass+=vec3(1.,.81,.55)*lobe*(.5+fresnel);
+  if(mode==2.||mode==7.){
+    float divider=1.-smoothstep(.012-width*.25,.023+width*.61,abs(maskUV.x));
+    glass=mix(glass,vec3(.155,.18,.192)*(.15+.77*daylight),divider*.81);
+  }
+  return glass;
+}
+`

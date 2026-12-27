@@ -1,3 +1,5 @@
+import { WalkTo } from './walkTo'
+import { vistas, type Vista } from '../content/vistas'
 import { Replay } from '../play/replay'
 import { Challenges } from '../play/challenges'
 import { roomFor, roomTitle } from '../content/rooms'
@@ -27,6 +29,7 @@ export class Game {
   readonly world: Campus
   readonly controls: Controls
   readonly nav: Navigation
+  readonly walkTo: WalkTo
   readonly music = new Audio('./park-loop.mp3')
   private last = 0
   private lastRender = 0
@@ -57,10 +60,13 @@ export class Game {
     this.music.loop = true
     this.music.preload = 'none'
     this.music.volume = profile.volume
+    this.walkTo = new WalkTo(stage.walkway, stage.scene)
     this.nav = new Navigation(this.world, stage.scene, this.motion.carts)
     this.stage.pedestrians = profile.students
     this.stage.ambient = profile.motion
-    this.stage.setQuality(profile.quality)
+    // A shared UHD link is a one-off request. Persist it only when a person
+    // explicitly selects the setting, never while recording a nearby stamp.
+    this.stage.setQuality(new URLSearchParams(location.search).has('4k') ? 'ultra' : profile.quality)
     this.motion.first = profile.first
     this.hud = new Hud(stage, profile)
     this.panels = new Panels(this)
@@ -108,14 +114,28 @@ export class Game {
   private deepLink() {
     const id = location.hash.slice(1)
     if (this.motion.photo) this.photo()
+    if (this.motion.immersive) this.immerse(false)
     this.games.stop()
     this.replay.stop()
     this.leaveBus()
     this.close()
     this.cancel()
     this.exit()
-    if (!id) {
+    if (!id || id === 'walk' || id.startsWith('view/')) {
+      const view = vistas.find((v) => v.id === id.slice(5)) ?? vistas[0]
+      this.visitView(view, true, true)
+      return
+    }
+    if (id === 'overview' || id === 'fly') {
       this.motion.home()
+      this.invalidate()
+      return
+    }
+    if (id.startsWith('walk/')) {
+      const point = this.guide.get(id.slice(5))
+      if (point) this.jump(point)
+      else this.motion.home()
+      this.immerse(true)
       return
     }
     const stop = this.guide.get(id)
@@ -201,6 +221,7 @@ export class Game {
   refresh() {
     this.stage.aim(0, true)
     this.stage.render(false, true)
+    this.stage.markSubmitted()
     this.hud.invalidate()
     this.updateHud()
     this.dirty = false
@@ -240,6 +261,12 @@ export class Game {
           this.invalidate()
         }
         if (this.nav.stopInfo !== pauseStop) this.invalidate()
+        if (this.walkTo.steer(m, input, dt, this.profile.motion) === 'stalled')
+          this.hud.toast(
+            this.t('前方有障碍，请换一个落脚点', 'Path blocked. Try a different spot.'),
+            'Footprints'
+          )
+        m.checkDetails = !this.nav.following
         this.stage.step(input, dt)
         this.games.update(dt)
         const arrived = this.nav.update(m, dt)
@@ -251,6 +278,7 @@ export class Game {
       !blocked &&
       (this.controls.active ||
         (this.nav.following && !this.nav.stopInfo) ||
+        this.walkTo.active ||
         m.moving ||
         !!this.games.shoot ||
         !!this.games.course?.running)
@@ -275,6 +303,7 @@ export class Game {
               ? 1000
               : 5000
     if (!this.dirty && (blocked || now - this.lastRender < interval) && this.wasMoving === moving) return
+    if (!stage.readyForFrame(now, !moving && !this.wasMoving && !this.dirty)) return
     this.wasMoving = moving
     this.lastRender = now
     this.dirty = false
@@ -283,6 +312,7 @@ export class Game {
     this.replay.apply(stage.camera)
     this.updateHud()
     stage.render(moving)
+    stage.markSubmitted()
   }
   private proximity(now: number) {
     if (now - this.actionFrame < 130) return
@@ -392,7 +422,11 @@ export class Game {
       if (this.near && roomFor(this.near.id) && !m.seated && m.mode === 'walk')
         hints.push({ act: 'inside', ico: 'DoorOpen', title: t('进入', 'Enter'), k: 'I' })
     }
-    hud.setHint(hints)
+    hud.setHint(
+      this.walkTo.active
+        ? [{ act: 'stop-walk', ico: 'Pause', title: t('停止行走', 'Stop walking'), k: 'Esc' }]
+        : hints
+    )
     if (nav.target) {
       const shown = nav.target.id === 'pin' ? t('自定义地点', 'Dropped pin') : nav.target.short
       const angle = deltaAngle(m.eyeHeading, nav.direction)
@@ -454,15 +488,35 @@ export class Game {
       .normalize()
     const p = camera.position.clone()
     const limit = m.flying ? 1200 : 210
-    for (let d = 0; d < limit; d += 1.7) {
-      p.addScaledVector(dir, 1.7)
+    const stride = m.immersive ? 0.177 : 1.7
+    for (let d = 0; d < limit; d += stride) {
+      p.addScaledVector(dir, stride)
       const b = this.world.obstacle(p.x, p.z, 0, p.y)?.building
       if (b) {
         const place = this.guide.indexed.get(b.id) ?? this.guide.nearest(b, 42)
-        if (place) this.showPlace(place)
+        if (place) {
+          this.walkTo.stop()
+          this.showPlace(place)
+        }
         return
       }
       if (p.y <= this.world.deck(p.x, p.z)) {
+        if (m.immersive) {
+          this.nav.pause()
+          const ok = this.walkTo.start(m, { x: p.x, z: p.z })
+          if (!ok)
+            this.hud.toast(
+              distance(p, m) > 60
+                ? this.t(
+                    '点击 60 米内的地面行走，远处可用地图导航',
+                    'Tap within 60 m or use the map for longer walks'
+                  )
+                : this.t('这里无法直接到达，请换一个落脚点', 'Choose a different spot on the ground'),
+              'MapPin'
+            )
+          this.invalidate()
+          return
+        }
         const dest =
           this.guide.nearest(p, m.flying ? 19 : 7) ??
           (distance(p, { x: 0, z: 0 }) < 112 && m.flying ? this.guide.get('park') : undefined)
@@ -487,6 +541,7 @@ export class Game {
   }
   change(mode: Mode) {
     if (this.stage.interior) return
+    if (this.motion.immersive && mode !== 'walk') this.immerse(false)
     if (this.shuttle.riding) this.leaveBus()
     this.nav.pause()
     if (mode === this.motion.mode) {
@@ -507,6 +562,7 @@ export class Game {
     this.invalidate()
   }
   private board(index: number) {
+    if (this.motion.immersive) this.immerse(false)
     this.replay.stop()
     this.games.stop()
     this.close()
@@ -594,6 +650,7 @@ export class Game {
     this.invalidate()
   }
   cancel() {
+    this.walkTo.stop()
     this.activeTour = undefined
     this.tourIndex = 0
     this.nav.clear()
@@ -700,6 +757,48 @@ export class Game {
       this.hud.toast(this.t('无法播放音乐', 'Audio playback unavailable'), 'VolumeX')
     }
   }
+  private visitView(v: Vista, light: boolean, intro = false) {
+    if (this.motion.photo) this.photo()
+    this.cancel()
+    this.leaveBus()
+    this.games.stop()
+    this.replay.stop()
+    this.exit()
+    this.near = this.stop = undefined
+    this.seat = undefined
+    this.motion.teleport({ ...v, y: 0, mode: 'walk' })
+    if (light) Object.assign(this.stage.sky, { minutes: v.time, weather: v.weather, rate: 0, live: false })
+    this.immerse(true, intro)
+    if (!intro) this.hud.arrival()
+  }
+  private immerse(on: boolean, showTip = true) {
+    const m = this.motion
+    this.close()
+    if (on) {
+      this.replay.stop()
+      this.games.stop()
+      this.leaveBus()
+      this.nav.pause()
+      if (m.flying && m.x === -165 && m.z === 284) {
+        this.cancel()
+        m.teleport({ ...vistas[0], y: 0, mode: 'walk' })
+      }
+      if (m.mode !== 'walk') this.change('walk')
+    }
+    m.immersive = on
+    el('interface').classList.toggle('is-immersive', on)
+    this.controls.reset()
+    this.hud.invalidate()
+    if (on && showTip && el('splash').hidden)
+      this.hud.toast(
+        matchMedia('(pointer: coarse)').matches
+          ? this.t('拖动画面环顾，用左侧摇杆行走', 'Drag to look around, use the joystick to walk')
+          : this.t('WASD 行走 · 拖动环顾 · F 退出', 'WASD to walk · Drag to look · F to exit'),
+        'Footprints',
+        4000
+      )
+    this.invalidate()
+  }
   private photo() {
     this.close()
     const m = this.motion
@@ -710,35 +809,63 @@ export class Game {
     this.nav.root.visible = !!this.nav.target && !m.photo
     this.invalidate()
   }
-  private capture() {
-    this.refresh()
-    let image = this.stage.canvas
-    if (!this.stage.interior) {
-      const output = document.createElement('canvas')
-      output.width = image.width
-      output.height = image.height
-      const c = output.getContext('2d')
-      if (c) {
-        c.drawImage(image, 0, 0)
-        const font = Math.max(11, Math.round(Math.min(image.width, image.height) * 0.016))
-        c.font = '500 ' + font + 'px sans-serif'
-        c.textAlign = 'right'
-        c.fillStyle = '#ffffff'
-        c.shadowColor = '#0a192e'
-        c.shadowBlur = 4
-        c.fillText('© OpenStreetMap contributors · USGS 3DEP', image.width - font, image.height - font * 0.82)
-        image = output
+  private capturing = false
+  private async capture(uhd = false) {
+    if (this.capturing) return
+    this.capturing = true
+    const control = el('camera-tools')
+    const buttons = control.querySelectorAll('button')
+    buttons.forEach((b) => (b.disabled = true))
+    try {
+      if (uhd) {
+        this.hud.toast(this.t('正在渲染 4K 照片…', 'Rendering 4K photograph…'), 'Camera', 90000)
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        )
+      } else this.refresh()
+      const image = uhd ? this.stage.photograph() : this.stage.canvas
+      let source = image
+      if (!this.stage.interior) {
+        const output = uhd ? image : document.createElement('canvas')
+        if (!uhd) {
+          output.width = image.width
+          output.height = image.height
+        }
+        const c = output.getContext('2d')
+        if (c) {
+          if (!uhd) c.drawImage(image, 0, 0)
+          const font = Math.max(11, Math.round(Math.min(image.width, image.height) * 0.012))
+          c.font = '500 ' + font + 'px sans-serif'
+          c.textAlign = 'right'
+          c.fillStyle = '#ffffffeb'
+          c.shadowColor = '#0a192e'
+          c.shadowBlur = 4
+          c.fillText(
+            '© OpenStreetMap contributors · USGS 3DEP · USDA NAIP',
+            image.width - font,
+            image.height - font * 0.88
+          )
+          source = output
+        }
       }
-    }
-    image.toBlob((blob) => {
-      if (!blob) return
+      const blob = await new Promise<Blob | null>((resolve) => source.toBlob(resolve, 'image/png'))
+      if (!blob) throw Error('PNG')
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
-      a.download = 'UC-Irvine-' + Date.now() + '.png'
+      a.download = (uhd ? 'UC-Irvine-4K-' : 'UC-Irvine-') + Date.now() + '.png'
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 45000)
-      this.hud.toast(this.t('照片已生成', 'Photo captured'), 'Camera')
-    }, 'image/png')
+      this.hud.toast(
+        this.t('照片已生成', 'Photo captured') + '  ·  ' + source.width + ' × ' + source.height,
+        'Camera'
+      )
+    } catch {
+      this.hud.toast(this.t('照片未能保存，请尝试屏幕尺寸', 'Could not save. Try screen size.'), 'Camera')
+    } finally {
+      buttons.forEach((b) => (b.disabled = false))
+      this.capturing = false
+      this.invalidate()
+    }
   }
   key(code: string, e: KeyboardEvent) {
     if (this.games.key(code)) return true
@@ -746,10 +873,14 @@ export class Game {
     if (code === 'Escape') {
       if (this.blocked) this.close()
       else if (this.motion.photo) this.photo()
+      else if (this.walkTo.active) {
+        this.walkTo.stop()
+        this.invalidate()
+      } else if (this.stage.interior) this.exit()
+      else if (this.motion.immersive) this.immerse(false)
       else if (this.replay.current) this.replay.stop()
       else if (this.nav.target) this.cancel()
       else if (this.shuttle.riding) this.leaveBus()
-      else if (this.stage.interior) this.exit()
       else this.act('help')
       return true
     }
@@ -763,7 +894,7 @@ export class Game {
         return true
       }
       if (code === 'Enter') {
-        this.capture()
+        void this.capture(!e.shiftKey)
         return true
       }
       if (code === 'Equal' || code === 'Minus') {
@@ -780,6 +911,10 @@ export class Game {
       KeyM: 'map',
       KeyU: 'ride',
       KeyV: 'view',
+      KeyF: 'immerse',
+      KeyK: 'uhd',
+      KeyY: 'panorama',
+      KeyX: 'views',
       KeyH: 'help',
       KeyQ: 'quakes',
       Slash: 'help',
@@ -819,6 +954,10 @@ export class Game {
     const [key, arg] = command.split(':'),
       m = this.motion
     const p = arg ? this.current(arg) : undefined
+    if (this.walkTo.active && !['fullscreen', 'ambience', 'uhd', 'music'].includes(key)) {
+      this.walkTo.stop()
+      this.invalidate()
+    }
     if (
       ['home', 'jump', 'enter', 'exit', 'route', 'flyto', 'tour-start', 'play', 'language', 'photo'].includes(
         key
@@ -830,11 +969,19 @@ export class Game {
       ['home', 'play', 'replay', 'tour-start', 'enter', 'jump', 'route', 'flyto'].includes(key)
     )
       this.leaveBus()
+    if (
+      m.immersive &&
+      (['home', 'ride', 'play', 'replay', 'tour-start', 'flyto', 'view'].includes(key) ||
+        (key === 'mode' && arg !== 'walk'))
+    ) {
+      this.immerse(false)
+      if (key === 'view') return
+    }
     if (this.replay.action(key, arg)) return
     if (this.games.action(key, arg)) return
     if (this.games.active && ['home', 'exit', 'jump', 'enter', 'route', 'tour-start', 'flyto'].includes(key))
       this.games.stop()
-    if (this.games.active && ['photo', 'mode', 'inside', 'interact', 'talk'].includes(key)) return
+    if (this.games.active && ['photo', 'mode', 'inside', 'interact', 'talk', 'views'].includes(key)) return
     switch (key) {
       case 'ride':
         if (this.shuttle.riding && arg == null) this.leaveBus()
@@ -892,6 +1039,7 @@ export class Game {
         } catch {
           this.hud.toast(this.t('当前浏览器无法播放环境声', 'Nature audio unavailable'), 'VolumeX')
         }
+        this.hud.sound(this.ambience.enabled)
         if (this.panels.current === 'settings' || this.panels.current === 'time')
           await this.panels.action(this.panels.current, '')
         break
@@ -907,7 +1055,47 @@ export class Game {
         this.photo()
         break
       case 'capture':
-        this.capture()
+      case 'capture-4k':
+        await this.capture(key === 'capture-4k')
+        break
+      case 'stop-walk':
+        break
+      case 'vista': {
+        const choice = vistas.find((v) => v.id === arg)
+        if (choice)
+          this.visitView(choice, !document.querySelector<HTMLInputElement>('#preserve-light')?.checked)
+        break
+      }
+      case 'pano-walk':
+        if (p) {
+          this.jump(p)
+          this.immerse(true)
+        }
+        break
+      case 'immerse':
+        this.immerse(!m.immersive)
+        break
+      case 'uhd':
+        this.profile.quality = this.stage.quality === 'ultra' ? 'auto' : 'ultra'
+        this.stage.setQuality(this.profile.quality)
+        this.profile.save()
+        this.invalidate()
+        this.hud.toast(
+          (this.profile.quality === 'ultra' ? '4K' : this.t('自动', 'Auto')) +
+            ' · ' +
+            this.stage.canvas.width +
+            ' × ' +
+            this.stage.canvas.height,
+          'Layers'
+        )
+        break
+      case 'fullscreen':
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen()
+          else await document.documentElement.requestFullscreen()
+        } catch {
+          this.hud.toast(this.t('浏览器不支持全屏', 'Full screen is unavailable'), 'Fullscreen')
+        }
         break
       case 'zoom-in':
         this.zoom(0.3)
@@ -965,6 +1153,7 @@ export class Game {
       default:
         await this.panels.action(key, arg, p)
     }
+    if (key === 'language') this.hud.sound(this.ambience.enabled)
     if (key === 'toggle') {
       this.stage.pedestrians = this.profile.students
       this.stage.ambient = this.profile.motion

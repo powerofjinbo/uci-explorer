@@ -1,3 +1,4 @@
+import { nearestVista, vistaName } from '../content/vistas'
 import { Vector3 } from 'three'
 import { at, button, credit, el, esc, icon, type Icon, key, modeIcon, timeStr, tool } from './shared'
 import { type Scene } from '../world/render'
@@ -8,6 +9,7 @@ import { distance, clamp, lerp } from '../world/campus'
 import { metres, type Place } from '../content/guide'
 import { Cartography, type Overlay } from './cartography'
 import './hud.css'
+import './immersive.css'
 
 const sunny = (m: number) => m > 365 && m < 1200
 const vec = new Vector3()
@@ -23,6 +25,7 @@ export class Hud {
   private tagCache = ''
   private modeCache = ''
   private skyCache = ''
+  private placeText = ''
   private hintCache = ''
   private counterCache = -1
   private compassCache = NaN
@@ -44,11 +47,37 @@ export class Hud {
     this.compassCache = NaN
     this.counterCache = -1
     this.tags.clear()
+    this.placeText = ''
     const logo = '<img src="./mark.svg" alt=""><span><strong>UC Irvine</strong><em>EXPLORER</em></span>'
     el('interface').innerHTML = `
       <div id="hud">
         <div id="tags"></div>
         ${button('home', logo, t('返回校园全景', 'Campus overview'), 'float glass brand')}
+        <div class="float glass explore-tools">
+          ${button('immerse', icon('Footprints') + '<span>' + t('沉浸漫游', 'Explore on foot') + '</span>', t('沉浸漫游 F', 'Immersive walk F'))}
+          <span class="rule"></span>
+          ${button('panorama', icon('View') + '<span>' + t('360° 实景', '360° views') + '</span>', t('UCI 实景全景 Y', 'UCI panoramas Y'))}
+        </div>
+        <div class="float glass walk-tools walk-place">
+          ${button('views', '<img src="./mark.svg" alt=""><span><small>UC IRVINE</small><strong id="where"></strong></span>' + icon('ChevronDown'), t('切换校园场景 X', 'Choose a campus view X'), 'place-switch')}
+          <span class="rule"></span>
+          ${tool('map', 'Map', t('打开地图 M', 'Open map M'))}
+        </div>
+        <div class="float glass walk-tools walk-camera">
+          ${button('time', '', t('时间与天气 T', 'Time and weather T'), '', 'id="walk-time"')}
+          <span class="rule"></span>
+          ${button('uhd', '<span>4K</span>', t('切换 4K 画质 K', 'Toggle 4K K'), 'tool', 'id="uhd-switch"')}
+          ${tool('photo', 'Camera', t('拍照 P', 'Camera P'))}
+          ${document.fullscreenEnabled ? tool('fullscreen', 'Fullscreen', t('全屏', 'Full screen')) : ''}
+          ${tool('settings', 'Settings', t('设置', 'Settings'))}
+        </div>
+        <div class="float glass walk-tools walk-switch">
+          ${button('ambience', icon('VolumeX'), t('校园环境声', 'Campus sounds'), 'tool', 'id="walk-sound" aria-pressed="false"')}
+          <span class="rule"></span>
+          ${button('panorama', icon('View') + '<span>360°' + t(' 实景', '') + '</span>', t('UCI 实景全景 Y', 'UCI panoramas Y'))}
+          ${button('home', icon('Plane') + '<span>' + t('鸟瞰', 'Fly') + '</span>', t('俯瞰校园 Home', 'Campus overview Home'))}
+          ${button('immerse', icon('Gamepad2') + '<span>' + t('探索模式', 'Game mode') + '</span>' + key('F'), t('退出沉浸漫游 F', 'Exit immersive walk F'), 'switch-mode')}
+        </div>
         <div class="float" id="compass" aria-hidden="true"><div id="scale"></div><i></i></div>
         <div class="float glass right-top">
           ${button('time', '', t('时间与天气', 'Time and weather'), 'clock', 'id="clock"')}
@@ -143,7 +172,35 @@ export class Hud {
               : minutes < 480
                 ? 'Sunrise'
                 : 'Sun'
+    el('walk-time').innerHTML = icon(name) + '<span>' + clock + '</span>'
     el('clock').innerHTML = icon(name) + '<span>' + clock + '</span>' + icon('ChevronDown')
+  }
+  sound(on: boolean) {
+    const button = el('walk-sound')
+    button.setAttribute('aria-pressed', String(on))
+    button.innerHTML = icon(on ? 'Volume2' : 'VolumeX')
+  }
+  private location() {
+    const { motion, guide, interior } = this.stage,
+      { t } = this.profile
+    const close = nearestVista(motion, 21)
+    const place = interior?.place ?? guide.nearest(motion, 51, true)
+    const text =
+      close && !interior
+        ? vistaName(close, t)
+        : place
+          ? t(place.cn, place.short)
+          : Math.hypot(motion.x, motion.z) < 128
+            ? t('奥德里奇公园', 'Aldrich Park')
+            : t('校园漫游', 'Campus Walk')
+    if (this.placeText !== text) {
+      el('where').textContent = text
+      this.placeText = text
+    }
+  }
+  arrival() {
+    if (this.profile.motion)
+      el('scene').animate([{ opacity: 0.48 }, { opacity: 1 }], { duration: 370, easing: 'ease-out' })
   }
   setMusic(on: boolean) {
     const btn = at('.music')
@@ -245,7 +302,8 @@ export class Hud {
     }
     node.innerHTML = `<div class="glass capture">
       ${tool('zoom-out', 'Minus', t('缩小', 'Zoom out'))}<b id="zoom-value">1.0×</b>${tool('zoom-in', 'Plus', t('放大', 'Zoom in'))}
-      ${button('capture', icon('Camera') + t('保存照片', 'Save photo'), t('保存 PNG 照片', 'Save PNG'), 'gold')}
+      ${button('capture-4k', icon('Camera') + '4K <span>PNG</span>', t('渲染 4K PNG 照片 · Enter', 'Render 4K PNG · Enter'), 'gold')}
+      ${tool('capture', 'Download', t('按当前尺寸保存 · Shift + Enter', 'Save screen size · Shift + Enter'))}
       ${tool('photo', 'X', t('退出拍照', 'Exit camera'))}</div>`
   }
   update(overlay: Overlay, aim?: Place) {
@@ -254,6 +312,13 @@ export class Hud {
     if (m.photo) {
       const zoom = el('zoom-value')
       if (zoom) zoom.textContent = m.zoom.toFixed(1) + '×'
+      return
+    }
+    if (m.immersive) {
+      this.counter()
+      this.location()
+      this.clock()
+      el('uhd-switch').setAttribute('aria-pressed', String(this.stage.quality === 'ultra'))
       return
     }
     this.clock()
