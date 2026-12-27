@@ -11,6 +11,7 @@ import {ecologyOutline,ecologyWalls} from './ecologyPlan'
 import {plazaAOutline,plazaBOutline,wallsA,wallsB,lectureOutline,lectureWalls,lectureBase} from './plazaPlan'
 import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
   towerOutline,towerWalls} from './socialPlan'
+import {envelope as humanitiesOutline,groundWalls as humanitiesWalls,lower as humanitiesFloor} from './humanitiesHallPlan'
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import {croulOutline} from './croulPlan'
@@ -116,6 +117,7 @@ export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const isebGrid=axis(-105.98,330.49,.47801)
 export const croulGrid=axis(-178.68,247.15,-1.0633)
 
+export const humanitiesHallGrid=axis(-70.314,-187.726,1.1021)
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
 export const socialLectureGrid=axis(269.88234,-131.55829,.64627716)
@@ -184,6 +186,10 @@ export const surveys:Record<string,Survey>={
   '213':{
     axis:plazaGrid,base:6.489,roof:32.264,top:32.538,levels:5,
     outline:plazaBOutline,groundWalls:wallsB,label:[45.72,15.24],
+  },
+  '601':{
+    axis:humanitiesHallGrid,base:humanitiesFloor,roof:10.915,top:12.44,levels:3,label:[9.172,56.044],
+    outline:humanitiesOutline,groundWalls:humanitiesWalls,
   },
   '605':{
     axis:pavilionGrid,base:1.913,roof:16.911,top:20.615,levels:3,label:[-1.175,-6.147],
