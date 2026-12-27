@@ -4,6 +4,8 @@ import { AGGREGATE, ALUMINUM, EXPOSED, LIGHT, LOUVER, SANDSTONE, TILES } from '.
 import { channelLetters } from './studentLetters'
 import { ash, bridge, bronze, ivory, landing, length, lower, parkSteps, shell, span, unit, upper } from './kriegerPlan'
 
+const paver='#a77c6c'
+
 // Cast in place at the outer edge of the slabs. Each slotted guard
 // has a low kick wall, a set of splayed blades and a broad coping.
 export function guard(s:Section,a:number,b:number,y:number,d:number,detail:boolean,left=false,right=false){
@@ -45,7 +47,7 @@ function colonnade(s:Section,detail:boolean){
   const {left,right,v,y,piers}=bridge
   const x=(left+right)/2,width=(right-left)/2
   const t=s.turn(x,0,Math.PI/2)
-  platform(s,left,right,y,landing.z,v,'#b98661')
+  platform(s,left,right,y,landing.z,v,paver)
   for(const sign of [-1,1]){
     const side=sign>0?t:s.turn(x,0,-Math.PI/2)
     guard(side,sign>0?landing.z:-v,sign>0?v:-landing.z,y,width,detail)
@@ -73,8 +75,8 @@ export function kriegerDeck(s:Section,detail:boolean){
   const {x,z,entry,entryTop,cut}=landing
   for(const sign of [-1,1]){
     const t=sign>0?s:s.turn(0,0,Math.PI)
-    platform(t,sign>0?-length:-cut,sign>0?cut:length,upper,span-.076,z,'#b98764')
-    platform(t,sign>0?cut:-length,sign>0?length:-cut,lower,span-.076,z,'#b28969')
+    platform(t,sign>0?-length:-cut,sign>0?cut:length,upper,span-.076,z,paver)
+    platform(t,sign>0?cut:-length,sign>0?length:-cut,lower,span-.076,z,paver)
     if(sign===1){
       guard(t,-x,bridge.left,upper,z,detail)
       guard(t,cut,parkSteps.left,lower,z,detail)
@@ -85,10 +87,10 @@ export function kriegerDeck(s:Section,detail:boolean){
     }
   }
   // The top tread starts inside the two ends of the sign wall.
-  platform(s,-x,-length,upper,-z,-entry,'#ba8760')
-  platform(s,-entryTop,-length,upper,-entry,entry,'#ba8760')
-  platform(s,-x,-length,upper,entry,z,'#ba8760')
-  platform(s,length,x,lower,-z,z,'#b68b6c')
+  platform(s,-x,-length,upper,-z,-entry,paver)
+  platform(s,-entryTop,-length,upper,-entry,entry,paver)
+  platform(s,-x,-length,upper,entry,z,paver)
+  platform(s,length,x,lower,-z,z,paver)
   const ring=s.turn(0,0,Math.PI/2)
   guard(ring,-z,-entry,upper,x,detail,true)
   guard(ring,entry,z,upper,x,detail,false,true)
