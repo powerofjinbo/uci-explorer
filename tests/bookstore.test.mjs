@@ -5,12 +5,12 @@ import {checkPaving} from './paving.mjs'
 import {modules,createCampus} from './load.mjs'
 
 const [{Campus},site,plan,stairs,lane,trees,cafe,store,canopy,roof,{Section},finish,
-  {bookPaving},{dividers},{streetRooms,roomShader},corner,citrus,{cafeBed},{treeGround}]=await modules(
+  {bookPaving},{dividers},{streetRooms,roomShader},corner,citrus,{cafeBed},{treeGround},{bookWalls}]=await modules(
   'world/campus','world/surveySites','world/studentMainPlan','world/studentBookApproach',
   'world/studentLaneGrade','world/studentLaneTrees','world/studentCafe','world/studentBookCorner',
   'world/studentRearStreet','world/studentBookRoof','world/construction','world/mesh',
   'world/studentBookPaving','world/studentServiceGate','world/glazing','world/studentCafeReturn',
-  'world/studentCitrus','world/studentCafeGarden','world/trees')
+  'world/studentCitrus','world/studentCafeGarden','world/trees','world/studentBookSteps')
 const w=createCampus(Campus),grid=site.studentMainGrid
 const coords=(x,z)=>site.plan(grid,x,z)
 const close=(a,b,t=.001)=>assert.ok(Math.abs(a-b)<t,`${a} vs ${b} (tolerance ${t})`)
@@ -126,6 +126,30 @@ test('the registered street trees keep their canopy heights and do not occupy th
       const v=(z-f.z)*Math.cos(f.a)-(x-f.x)*Math.sin(f.a)
       assert.ok(u<f.low-.33||u>f.high+.33||v<f.l-.33||v>f.r+.33)
     }
+  }
+})
+
+test('retaining walls close the outside mitres, the coping underside and both ends',()=>{
+  const walls=mesh(bookWalls),g=walls.geometry,edges=new Map()
+  const p=g.getAttribute('position')
+  const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].join(',')
+  for(let f=0;f<g.index.count;f+=3){
+    for(let k=0;k<3;k++){
+      const a=key(g.index.getX(f+k)),b=key(g.index.getX(f+(k+1)%3))
+      assert.notEqual(a,b)
+      const e=a+'>'+b
+      assert.ok(!edges.has(e),'overlap along '+e)
+      edges.set(e,b+'>'+a)
+    }
+  }
+  for(const e of edges.values())assert.ok(edges.has(e),'unmatched edge '+e)
+  const {turnIn:x,turnV:z,turnHeight}=corner
+  // A ray near the outside tip used to fall through the gap between
+  // two slabs ending at the wall centreline.
+  for(const offset of [.027,.087,.112]){
+    const hit=trace(walls,x-offset,z-offset,.7)
+    close(hit[2],turnHeight(x,z),.003)
+    assert.equal(hit[3],finish.EXPOSED)
   }
 })
 
