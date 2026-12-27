@@ -35,6 +35,13 @@ try {
         const { loadCampus } = await import('/src/world/campus.ts')
         const { atlas } = await import('/src/world/paint.ts')
         const surface = atlas(await loadCampus(), false, scale, undefined, soil)
+        if (soil) {
+          const { encodeSubsoil } = await import('/src/world/soilLayers.ts')
+          const ink = surface.getContext('2d')
+          const pixels = ink.getImageData(0, 0, surface.width, surface.height)
+          encodeSubsoil(pixels.data)
+          ink.putImageData(pixels, 0, 0)
+        }
         return surface.toDataURL('image/png').split(',')[1]
       },
       [scale, soil]

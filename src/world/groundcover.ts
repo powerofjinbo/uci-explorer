@@ -1,6 +1,7 @@
 import { contactFunctions, contactUniforms } from './contact'
 import { groundMaps } from './textures'
 import { meadowCode } from './soil'
+import { besideKerb, cutGrass } from './culturalBank'
 import { nearWatson, watsonLevel } from './watsonSite'
 import { paved } from './terraces'
 import { siteField } from './siteField'
@@ -181,24 +182,33 @@ export class GroundCover {
     const obj = new T.Object3D(),
       color = new T.Color()
     const spacing = tier === 4 ? 0.122 : tier === 3 ? 0.14 : 0.25
+    const byBank=Math.abs(x0-71)<25&&Math.abs(z0+215)<27
     lawn.count = 0
     for (let i = Math.floor((x0 - 13) / spacing); i < (x0 + 13) / spacing; i++) {
       for (let j = Math.floor((z0 - 13) / spacing); j < (z0 + 13) / spacing; j++) {
         const x = (i + hash(i, j)) * spacing,
           z = (j + hash(j, i + 9)) * spacing
         if ((x - x0) ** 2 + (z - z0) ** 2 > 13 * 13) continue
-        const green = paths.vegetated(x, z)
-        if (!green || paved(x, z) != null || paths.distance(x, z) < 0.205) continue
+        const surface = byBank ? cutGrass(x,z) : undefined
+        if (!surface && byBank && besideKerb(x,z)) continue
+        const green = surface ? .871 : paths.vegetated(x, z)
+        if (!surface && (!green || paved(x, z) != null || paths.distance(x, z) < 0.205)) continue
         if (nearWatson(x, z) && watsonLevel(x, z) != null) continue
         if (lawn.count === lawn.instanceMatrix.count) break
         const key = hash(i - 67, j + 119)
-        const y = world.surface(x, z)
+        const y = surface?.y ?? world.surface(x, z)
         obj.position.set(x, y + 0.002, z)
         obj.rotation.set(0, key * TAU, 0)
         const dry = hash(i * 2, j) * 0.15
         const wave = Math.sin(x * 1.89 + Math.cos(z * 0.73) * 3.77 - z * 0.8)
         obj.scale.set(1, 0.46 + key * 0.64 + wave * 0.14, 1)
         obj.updateMatrix()
+        if(surface){
+          // Shear the roots to the ground plane without tilting the blades.
+          const m=obj.matrix.elements
+          m[1]=surface.dx*m[0]+surface.dz*m[2]
+          m[9]=surface.dx*m[8]+surface.dz*m[10]
+        }
         color.setRGB(1 + dry, 0.97 + key * 0.11, 0.96).multiplyScalar(green * green * (0.89 + wave * 0.14))
         lawn.setMatrixAt(lawn.count, obj.matrix)
         lawn.setColorAt(lawn.count++, color)
@@ -225,9 +235,10 @@ export class GroundCover {
             z = pz + Math.sin(angle) * r
           if ((x - p.x) ** 2 + (z - p.z) ** 2 > 22 * 22 || litter.count === litter.instanceMatrix.count)
             continue
-          const y = paved(x, z) ?? world.surface(x, z)
-          const rx = (world.surface(x, z - 0.09) - world.surface(x, z + 0.09)) / 0.18
-          const rz = (world.surface(x + 0.09, z) - world.surface(x - 0.09, z)) / 0.18
+          const surface = byBank ? cutGrass(x,z) : undefined
+          const y = surface?.y ?? paved(x, z) ?? world.surface(x, z)
+          const rx = surface ? -Math.atan(surface.dz) : (world.surface(x, z - 0.09) - world.surface(x, z + 0.09)) / 0.18
+          const rz = surface ? Math.atan(surface.dx) : (world.surface(x + 0.09, z) - world.surface(x - 0.09, z)) / 0.18
           obj.position.set(x, y + 0.006, z)
           obj.rotation.set(rx, rand() * TAU, rz, 'XZY')
           const length = 0.43 + rand() * 0.94

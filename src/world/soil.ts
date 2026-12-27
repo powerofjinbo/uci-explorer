@@ -49,6 +49,13 @@ export const soilCode = `
     float locality=1.-smoothstep(471.,511.,max(abs(p.x),abs(p.y)));
     return 1.-.92*locality*(1.-texture2D(ambientMap,(p+512.)/4096.).r);
   }
+  vec3 substrateAt(vec2 uv,out float lawn) {
+    vec4 cell=texture2D(core,uv);
+    float cover=(1.-cell.a)*(255./127.);
+    float band=clamp(.62*fwidth(cover),.002,.17);
+    lawn=smoothstep(.5-band,.5+band,cover);
+    return cell.rgb*mix(vec3(1.),vec3(.443,.655,.252),lawn);
+  }
   struct Soil {
     vec3 color;
     vec2 grassUV;
@@ -68,7 +75,9 @@ export const soilCode = `
     vec3 aerial=texture2D(survey,uv).rgb;
     float k=1.-smoothstep(68.,102.,dist);
     float greenField,roadField,walkField,marginField;
-    vec3 local=pathsAt(p,texture2D(core,uv).rgb,greenField,roadField,walkField,marginField);
+    float lawn;
+    vec3 substrate=substrateAt(uv,lawn);
+    vec3 local=pathsAt(p,substrate,lawn,greenField,roadField,walkField,marginField);
     float mask=greenSurface(c);
     float road=(1.-smoothstep(.161,.249,c.r))*(1.-mask);
     float walk=clamp(1.-mask-road,.0,1.);

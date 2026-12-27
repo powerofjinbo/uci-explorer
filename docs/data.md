@@ -14,7 +14,7 @@
 | `public/data/horizon.bin` | 601 × 601 个远景样本，间隔 100 米，小端有符号 16 位整数，每单位 1 米 |
 | `public/data/aerial.webp` | 4096 × 3072 航摄颜色网格，间隔 0.75 米，与高程数据同向 |
 | `public/data/meadow.webp` | 树下地表与草坪的明暗变化，上半张覆盖公园中心的 384 米见方区域，下半张覆盖 1,920 米见方区域 |
-| `public/data/basepaths.webp` · `subsoil.webp` | 远景路面、植被与地块的预计算底图 |
+| `public/data/basepaths.webp` · `subsoil.webp` | 远景路面与近景地块。近景底图的透明度通道记录草地覆盖比例，绘制前分别还原混凝土与草地的底色。更改地块、遮阴或草地编码后，运行 `node scripts/bake.mjs` 同步更新两张图。 |
 | `public/data/skylight.bin` | 4096 × 4096 天空可见度、2048 × 2048 的可见天空方向系数与两次漫反射数据、八个太阳方向的反射系数、分块索引和表面采样坐标 |
 | `public/data/union.webp` · `bear.webp` | 室外两面旗帜使用的图案 |
 | `public/data/portraits.bin` · `portraits.webp` | 六种行人头部的压缩几何和纹理 |
@@ -46,6 +46,8 @@
 `scripts/details.py` 从地表高程网格和航摄影像提取 214 幢建筑上的 713 组屋顶凸起，并对部分树冠估算长短轴和方位。地形、航片、地图和照片的时间不同，树冠尺度、设备用途和建筑细节都可能与今天的现场有差异。
 
 [学生中心建模记录](student-center.md)列出 113 号楼的楼层图、露台布置、设备层与桥面测量。局部位置参考尔湾市 [2024](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2024/ImageServer)、[2025](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2025/ImageServer) 和 [2026](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer) 航片的地面控制点。航片用于辨认边界和植被，立面按实景照片和可见测点手工建模。西庭、书店入口和咖啡店附近的一部分树木被重新定位或补植，因此场景加载后有 17,375 条乔木记录。灌木、花带和独立建模的庭院树不计入文件内的原始树木总数。
+
+[克劳尔楼、跨文化中心和学生服务楼](campus-entrances.md)列出入口照片、场地资料、校准方法和前后误差。参考照片用于辨认构件、尺度与方位。文档中的对照图均来自本项目的三维场景。
 
 ### Aldrich Park 与树木
 

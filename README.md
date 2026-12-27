@@ -1,6 +1,10 @@
 # UC Irvine Explorer · 尔湾校园漫游
 
-从 Ring Mall 走进学生中心，经过露天舞台，抬头能看到玻璃幕墙前悬挂的铜色食蚁兽。穿过西庭，Mesa Court 步行桥从露台上方经过。向书店一侧走，日光从 Ma Garden 的四片曲面遮阳帆之间落到木桌上。
+从物理科学区的圆形露台看向 Croul Hall，可以透过酒红色窗框看见折返的楼梯。往北走到跨文化中心，树影落在铜字和混凝土矮墙上。绕到低处的车道，草坡贴着窗台，门前是一排狭长的木格栅。
+
+![克劳尔楼的外墙、玻璃楼梯和圆形露台](docs/croul.jpg)
+
+[三栋楼的原址对照与测量](docs/campus-entrances.md) · [417 号楼照片与树位复核](docs/417/READY.md) · [克劳尔楼入口](docs/croul-lobby.jpg) · [跨文化中心](docs/ccc.jpg) · [下层门廊](docs/ccc-studio.jpg) · [学生服务二号楼](docs/ss2.jpg) · [心理咨询中心](docs/counseling.jpg) · [职业发展中心](docs/career.jpg)
 
 ![学生中心露台主入口、玻璃幕墙和悬挂雕塑](docs/student.jpg)
 
@@ -16,7 +20,7 @@
 
 **离线单文件**可直接在桌面浏览器里打开 `UC-Irvine-Explorer.html`。三维地图、音频、室内和游戏都包含在文件里。实拍全景和校方资料需要联网。拿到源码或静态网站压缩包时，请先解压，按下方的运行说明打开。
 
-- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 61 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
+- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 68 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
 - 从旗杆广场经过玫瑰园，走上 Watson Bridge。对岸可走阶梯或沿螺旋坡道下到 University Center，在伞下坐一会儿。入夜可以回到剧院门前看灯光和玻璃里的街景。
 - 按 `Y` 查看 [UCI 实拍全景](https://tour.admissions.uci.edu/uci/home/)。从列表选一个站点，在校方播放器里拖动环顾。关闭面板后回到刚才的三维位置，继续自由行走。
 - 想先逛一圈，按 `J`，在「初访尔湾」旁点「出发」。自动步行会在每站展示一段介绍，拖动画面或移动就能自己接着走。小旗可以直接跳到下一站。
@@ -73,6 +77,10 @@
 
 | 示例 | 场景 |
 | --- | --- |
+| `#view/croul` · `#view/croul-lobby` | 克劳尔楼广场、玻璃楼梯 |
+| `#view/ccc` · `#view/ccc-studio` | 跨文化中心主入口和下层门廊 |
+| `#view/ss2` · `#view/counseling` · `#view/career` | 学生服务二号楼、心理咨询中心、职业发展中心 |
+| `#view/student` · `#view/west-court` · `#view/ma-garden` | 学生中心主入口、西庭、下沉庭院 |
 | `#view/sbsg` · `#view/sbsg-stairs` · `#view/sbsg-east` | 社会与行为科学楼、玻璃外楼梯和弧形东墙 |
 | `#view/se` · `#view/se2` · `#view/se2-cross` | 社会生态楼西庭、二号楼西侧和北侧连桥 |
 | `#view/plaza` · `#view/schonfeld` | 社会科学广场、Schonfeld 纪念喷泉 |

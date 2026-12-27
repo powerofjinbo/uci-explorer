@@ -1,17 +1,40 @@
 import type {Tree} from './campus'
-import {metric,isebGrid,plan} from './surveySites'
+import {mall,mallEdge,walkGrade} from './croulMall'
+import {metric,isebGrid,croulGrid,plan} from './surveySites'
 import {slab} from './isebPlan'
 
-export const walkAxis=(v:number)=>-65.181-.0383*v
-export const walkLevel=(v:number)=>15.147+.0069*v
+// ISEB is not quite square to the Croul Hall mall. Intersect each
+// side of a crosswalk separately so the concrete shares one edge.
+const fromIseb=(u:number,v:number)=>metric(croulGrid,...plan(isebGrid,u,v))
+const atEdge=(v:number,d:number)=>(d-fromIseb(0,v)[1])/Math.sin(isebGrid.angle-croulGrid.angle)
+// The planting on this side belongs to the four Croul bicycle pads.
+export const byCroulPads=(u:number,v:number)=>v< -15&&u< -65&&u> -74
+export const walkAxis=(v:number)=>atEdge(v,mall.centre)
+export function mallJoint(v:number,far=false):[number,number,number]{
+  const d=far?mall.south:mallEdge,u=atEdge(v,d)
+  return [u,v,walkGrade(fromIseb(u,v)[0],d)]
+}
 export const westGrade=(u:number)=>u>=-64.77?14.936-.00562*(u+42.601):15.061+.0301*(u+64.77)
 export const lotEdge=-76.814
 export const lotLevel=(u:number,v:number)=>14.745+.0331*(u-lotEdge)+.00862*v
-export const crossLevel=(u:number,v:number)=>{
-  const f=Math.min(1,Math.max(0,(u-lotEdge)/(walkAxis(v)-2.922-lotEdge)))
-  return lotLevel(lotEdge,v)*(1-f)+walkLevel(v)*f
-}
 export const southGrade=(u:number)=>14.394+Math.min(.883,Math.max(0,-.0217*(u+8.906)))
+const approach=(u:number,v:number,edge:number,height:number,far=false)=>{
+  const [end,,y]=mallJoint(v,far)
+  const t=(u-edge)/(end-edge)
+  if(t>=0&&t<=1)return height+t*(y-height)
+}
+export const westLink=[-85.622,-42.709,-14.3006,-9.469]
+export const stepEdge=[-14.631,-10.143]
+// On the stair side the path necks down by 34 cm. Project a sample
+// back to the crossing before interpolating along its length.
+function stairPath(u:number,v:number){
+  const [,end,a,b]=westLink
+  const l=(end-u)/(end-atEdge(a,mall.south)),r=(end-u)/(end-atEdge(b,mall.south))
+  const left=stepEdge[0]+l*(a-stepEdge[0]),right=stepEdge[1]+r*(b-stepEdge[1])
+  if(v<left||v>right)return
+  return approach(u,a+(b-a)*(v-left)/(right-left),end,westGrade(end),true)
+}
+export const southLink=-49.578
 export const forecourt=14.347
 export const hallSteps=[
   [-5.806,-4.297,forecourt,14.974,4],
@@ -40,17 +63,21 @@ export function isebDeck(u:number,v:number){
   if(u>=-41.26&&u<=10.064&&v>=-17.958&&v<=-5.761)return forecourt
   if(u>10.064&&u<28.146&&v>=-9.784&&v<=-5.77)return forecourt
   if(u>=-42.724&&u< -41.26&&v>=-14.625&&v<=-10.142)return tread(u,westSteps)
-  if(u< -42.71&&v>=-14.625&&v<=-10.142)return westGrade(u)
+  if(u>=westLink[0]&&u<westLink[1]&&v>=stepEdge[0]&&v<=westLink[3]){
+    if(u>walkAxis(v))return stairPath(u,v)
+    if(v>=westLink[2])return approach(u,v,westLink[0],westGrade(westLink[0]))
+  }
   if(v> -10.142&&v<22.239){
     if(u>porchEdge(v)-1.987&&u<porchEdge(v))return westSlope(v)
     if(u>=porchEdge(v)&&u< -41.026&&v<14.372&&
        (v<4.021||u> -49.25))return forecourt
   }
   if(u>=-11.25&&u<=2.995&&v< -17.927)return 14.354
-  if(u>=lotEdge&&u<walkAxis(v)-2.927&&(v>21.795&&v<29.409||Math.abs(v-5.106)<1.512))return crossLevel(u,v)
-  if(u>=-62.82&&v>=21.79&&v<29.407&&u<39.183)return southGrade(u)
-  if(Math.abs(u-walkAxis(v))<=2.926)return walkLevel(v)
-
+  if(u>=lotEdge&&u<southLink&&(v>=21.79&&v<=29.411||v>=3.59&&v<=6.63)){
+    if(u<walkAxis(v))return approach(u,v,lotEdge,lotLevel(lotEdge,v))
+    if(v>=21.79)return approach(u,v,southLink,southGrade(southLink),true)
+  }
+  if(u>=southLink&&v>=21.79&&v<=29.411&&u<39.193)return southGrade(u)
 }
 export function isebSoil(x:number,z:number){
   if(!onIseb(x,z))return

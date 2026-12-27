@@ -1,3 +1,4 @@
+import { bladeStrength } from './soilLayers'
 import * as T from 'three'
 import {drawDriveDistances} from './studentPereiraSite'
 import {drawParkDistances} from './parkSite'
@@ -49,14 +50,7 @@ export class PathCover {
     this.stride = world.width
   }
   vegetated(x: number, z: number) {
-    const soil = this.soil
-    if (!soil) return 0
-    const index = (Math.floor(z - this.top) * this.stride + Math.floor(x - this.left)) * 4
-    const r = soil[index],
-      g = soil[index + 1],
-      b = soil[index + 2]
-    if (g < r || g < b + 26) return 0
-    return g / 175
+    return this.soil ? bladeStrength(this.soil, this.stride, x - this.left, z - this.top) : 0
   }
   private readonly origin = new T.Vector2(Infinity, Infinity)
   readonly uniforms = { paths: { value: this.tex }, pathsOrigin: { value: this.origin } }
@@ -144,7 +138,7 @@ export const pathCode = `
   float greenSurface(vec3 c){
     return smoothstep(.001,.042,min(c.g-.884*c.r,c.g-c.b*1.26));
   }
-  vec3 pathsAt(vec2 p,vec3 substrate,out float green,out float road,out float sidewalk,out float margin){
+  vec3 pathsAt(vec2 p,vec3 substrate,float back,out float green,out float road,out float sidewalk,out float margin){
     vec2 st=(p-pathsOrigin)/256.;
     vec4 sd=texture2D(paths,st)*2.55-1.28;
     // Walkway, road, main ring mall and inner cycleway overlap in that order.
@@ -161,7 +155,6 @@ export const pathCode = `
     float marginRoad=roadEdge*(1.-asphalt);
     float verge=edge(sd.g,.045);
     float tucked=clamp((verge-walk)+(roadEdge-asphalt)+(cycleEdge-inner),0.,1.);
-    float back=greenSurface(substrate);
     float under=clamp(.61+max(substrate.g,substrate.r)*1.12,.6,1.);
     float grass=back*(1.-roadEdge)*(1.-verge)*(1.-mallEdge)*(1.-cycleEdge);
     vec3 concrete=vec3(.646,.591,.504);

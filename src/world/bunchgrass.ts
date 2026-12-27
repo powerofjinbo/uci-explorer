@@ -1,14 +1,17 @@
 import * as T from 'three'
+import {northGrasses} from './northGrasses'
 import {type Campus,random,TAU} from './campus'
 import {meadow,lantern,grassLevel} from './ecologySite'
-import {type Axis,plan,ecologyGrid,socialGrid,pavilionGrid,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
+import {fountainHeads} from './fountainGrass'
+import {croulTufts,purple} from './croulGarden'
+import {type Axis,plan,croulGrid,ecologyGrid,socialGrid,pavilionGrid,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
 import {pygmySites} from './socialSite'
 import {pavement} from './socialPlan'
 import {bank} from './pavilionSite'
-import {walkAxis,porchEdge,southGrade} from './isebSite'
+import {byCroulPads,walkAxis,porchEdge,southGrade} from './isebSite'
 import type {SkyUniforms} from './materials'
 
-type Clump={center:T.Vector3,matrix:T.Matrix4,tint:T.Color}
+type Clump={center:T.Vector3,matrix:T.Matrix4,tint:T.Color,fountain?:boolean}
 
 // Arching blades and wiry flowering culms. As the clump gets smaller
 // on screen, retain its longest leaves and broaden the remaining blades.
@@ -84,6 +87,7 @@ function scatter(world:Campus){
     const h=size*(.77+.446*rnd())
     const matrix=new T.Matrix4().makeRotationY(rnd()*TAU).scale(new T.Vector3(w,h,w)).setPosition(center)
     const tint=new T.Color(.851+rnd()*.358,.863+rnd()*.311,.689+rnd()*.422).multiplyScalar(.812+rnd()*.407)
+    if(a===isebGrid&&byCroulPads(u,v))return
     if(a===ecologyGrid)tint.multiply(new T.Color(.677,.974,.449))
     list.push({center,matrix,tint})
   }
@@ -157,6 +161,17 @@ function scatter(world:Campus){
       }
     }
   }
+  for(const {u,v,size,base,tint} of croulTufts(rnd)){
+    place(croulGrid,u,v,size,base-.012)
+    const clump=list[list.length-1]
+    clump.tint.multiply(new T.Color(...tint))
+    clump.fountain=tint===purple
+  }
+  const dry=new T.Color(1.46,1.142,.741)
+  for(const [g,x,z,h,blond,base] of northGrasses(rnd)){
+    place(g,x,z,h,base)
+    if(blond)list[list.length-1].tint.multiply(dry)
+  }
   return list
 }
 
@@ -164,6 +179,7 @@ export class BunchGrass {
   readonly group=new T.Group()
   private clumps:Clump[]
   private lod:T.InstancedMesh[]=[]
+  private heads:T.InstancedMesh[]=[]
   private last=new T.Vector3(1e6,1e6,1e6)
   private tier=-1
   constructor(world:Campus,sky:SkyUniforms){
@@ -186,6 +202,16 @@ export class BunchGrass {
           #include <opaque_fragment>
         `)
     }
+    const spikes=this.clumps.filter(c=>c.fountain).length
+    for(const near of [false,true]){
+      const mesh=new T.InstancedMesh(fountainHeads(near),m,spikes)
+      mesh.name='Fountain grass plumes'
+      mesh.castShadow=near
+      mesh.receiveShadow=true
+      mesh.count=0
+      this.heads.push(mesh)
+      this.group.add(mesh)
+    }
     for(let i=0;i<3;i++){
       const mesh=new T.InstancedMesh(grass(i),m,this.clumps.length)
       mesh.name='Ornamental grasses'
@@ -200,7 +226,8 @@ export class BunchGrass {
     if(this.last.distanceToSquared(position)<1.5&&this.tier===tier)return
     this.tier=tier
     this.last.copy(position)
-    for(const m of this.lod)m.count=0
+    const meshes=this.lod.concat(this.heads)
+    for(const m of meshes)m.count=0
     for(const c of this.clumps){
       const d=position.distanceToSquared(c.center)
       if(d>[27,47,78,111,149][tier]**2)continue
@@ -208,12 +235,16 @@ export class BunchGrass {
       const m=this.lod[index]
       m.setMatrixAt(m.count,c.matrix)
       m.setColorAt(m.count++,c.tint)
+      if(c.fountain&&d<[0,9,13,19,25][tier]**2){
+        const heads=this.heads[d<[0,0,2.5,3.75,5][tier]**2?1:0]
+        heads.setMatrixAt(heads.count++,c.matrix)
+      }
     }
-    for(const m of this.lod){
+    for(const m of meshes){
       m.visible=!!m.count
       if(m.count){
         m.instanceMatrix.needsUpdate=true
-        m.instanceColor!.needsUpdate=true
+        if(m.instanceColor)m.instanceColor.needsUpdate=true
         m.computeBoundingSphere()
       }
     }

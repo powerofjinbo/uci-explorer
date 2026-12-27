@@ -1,6 +1,7 @@
 import type {Section} from './construction'
-import {ALUMINUM,LOUVER,PERFORATED_STEEL,type XYZ} from './mesh'
-import {graphite,ink} from './studentDetails'
+import {ALUMINUM,LOUVER,type XYZ} from './mesh'
+import {graphite} from './studentDetails'
+import {fan} from './roofFan'
 
 const white='#ded9cb',metal='#9d988f',tin='#c7c5c0',rim='#6d7374'
 
@@ -16,17 +17,6 @@ export const condensers=[
   [-4.21,-4.622,.662,1.811,5.56],
   [9.084,-.873,.714,.701,5.863],
 ]
-
-function fan(t:Section,x:number,z:number,y:number,r:number,detail:boolean){
-  t.post(x,y-.033,z,r+.05,.073,metal,16,r+.037,ALUMINUM)
-  t.post(x,y+.041,z,r,.012,ink,16,r,PERFORATED_STEEL)
-  if(!detail)return
-  for(let j=0;j<5;j++){
-    const a=j*Math.PI*.4
-    t.pipe([x,y+.064,z],[x+r*Math.cos(a),y+.064,z+r*Math.sin(a)],.009,metal)
-  }
-  t.post(x,y+.049,z,r*.198,.045,graphite,8,r*.156)
-}
 
 function conduit(t:Section,path:XYZ[],radius:number,c=metal){
   for(let j=1;j<path.length;j++){

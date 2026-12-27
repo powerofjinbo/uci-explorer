@@ -13,6 +13,7 @@ import { Walkway } from '../sim/walkway'
 import { travelMaterial, travelIndex, TravelLight } from './preview'
 import { LampPosts } from './lampPosts'
 import {plazaLights} from './plazaGarden'
+import {croulLights} from './croulCourt'
 import {schonfeldWater} from './schonfeldWater'
 import { fountainWater } from './infinity'
 import { ContactField } from './contact'
@@ -182,7 +183,7 @@ export class Scene {
     const details = streets(this.world, this.material, this.guide)
     this.posts = new LampPosts(this.world, details.lamps, this.material)
     this.scene.add(this.posts.root)
-    details.lamps.push(...plazaLights())
+    details.lamps.push(...plazaLights(),...croulLights())
     bakeSite(this.world, details.lamps, this.mobile)
     this.lamps = halos(details.lamps, this.sky.uniforms)
     this.water = fountainWater(this.sky.uniforms, this.grain)
@@ -283,7 +284,7 @@ export class Scene {
       this.highRes = true
       this.lastSize = ''
       renderer.shadowMap.enabled = true
-      this.sky.quality(this.mobile ? 2048 : 4096)
+      this.sky.quality(this.mobile ? 2048 : 4096,!this.mobile&&renderer.capabilities.maxTextureSize>=4096)
       this.sky.light.shadow.needsUpdate = true
       renderer.setSize(tileW + border * 2, tileH + border * 2, false)
       camera.aspect = w / h
@@ -470,6 +471,7 @@ export class Scene {
       this.shadowTime = now
     }
     this.sky.closeSun.shadow.needsUpdate=this.sky.light.shadow.needsUpdate
+    this.sky.detailSun.shadow.needsUpdate=this.sky.detailSun.visible&&this.sky.light.shadow.needsUpdate
     if (high && !adapt && !air) {
       const edge =
         this.active === 'ultra' ? (this.mobile ? 1008 : 1536) : this.software ? 640 : this.mobile ? 576 : 1008
@@ -482,10 +484,10 @@ export class Scene {
         edge,
         this.software,
         force,
-        eye=>this.groves.prepare(eye,this.sky.light,this.sky.closeSun)
+        eye=>this.groves.prepare(eye,this.sky.light,this.sky.closeSun,this.sky.detailSun)
       )
     } else this.mirror.hide()
-    this.groves.prepare(this.camera,this.sky.light,this.sky.closeSun)
+    this.groves.prepare(this.camera,this.sky.light,this.sky.closeSun,this.sky.detailSun)
     // Preserve the same exposure, display transfer and sky colour
     // across projection sizes. Only the two higher tiers resolve MSAA.
     if (!adapt)

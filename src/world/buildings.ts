@@ -1,5 +1,8 @@
+import {studentServices} from './studentServices'
+import {culturalCenter} from './culturalCenter'
 import {studentCenter} from './studentCenter'
 import {studentSouth} from './studentSouth'
+import {croul} from './croul'
 import {behavior} from './behavior'
 import {ecologyOne} from './ecologyOne'
 import {ecologyII} from './ecologyII'
@@ -52,8 +55,6 @@ const palettes = {
 }
 const facade: Record<string, [string, number, number?]> = {
   '1': ['#e9b188', WALL],
-  '103': ['#bd966e', WINDOWS],
-  '105': [limestone, RIBS],
   '210': ['#cea083', WINDOWS],
   '211': ['#daa780', WINDOWS],
   '212': ['#dcb48b', WALL],
@@ -321,11 +322,13 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 // branch used to replace a detailed roof with a generic extrusion.
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
+  '103':culturalCenter,
+  '105':studentServices,
   '157979894':studentCenter,'157979900':studentSouth,
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
   '200':socialHall,'201':socialTower,'202':socialLab,
   '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
-  '308':engineeringHall,'314':brenHall,'325':calit,'419':iseb,'520':scienceLibrary,'605':pavilion,
+  '308':engineeringHall,'314':brenHall,'325':calit,'417':croul,'419':iseb,'520':scienceLibrary,'605':pavilion,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()

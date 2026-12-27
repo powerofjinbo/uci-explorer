@@ -1,6 +1,8 @@
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
 // Elevations throughout the architectural models use the terrain datum.
+import {servicesOutline,servicesWalls,servicesTurn,westGrade,redTop} from './servicesPlan'
+import {culturalOutline,culturalWalls,cultureAngle,lowFloor,screenTop} from './culturalPlan'
 import {studentMainOutline,studentMainWalls,skylight,westFloor} from './studentMainPlan'
 import {southOutline,southWalls,westY} from './studentSouthPlan'
 import {gatewayPlan,gatewayWalls} from './behaviorPlan'
@@ -11,6 +13,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
   towerOutline,towerWalls} from './socialPlan'
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
+import {croulOutline} from './croulPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -111,6 +114,7 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const isebGrid=axis(-105.98,330.49,.47801)
+export const croulGrid=axis(-178.68,247.15,-1.0633)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
@@ -123,10 +127,20 @@ export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
 export const labGrid=pivot(socialGrid,labU,labV)
 
+export const cultureGrid=axis(57,-216,cultureAngle)
+export const servicesGrid=pivot(cultureGrid,0,0,servicesTurn)
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
 export const surveys:Record<string,Survey>={
+  '105':{
+    axis:servicesGrid,base:westGrade,roof:10.705,top:redTop,levels:2,
+    outline:servicesOutline,groundWalls:servicesWalls,label:[-20.539,6.993],
+  },
+  '103':{
+    axis:cultureGrid,base:lowFloor,roof:9.69,top:screenTop,levels:2,
+    outline:culturalOutline,groundWalls:culturalWalls,label:[25.661,-4.055],
+  },
   '157979894':{
     axis:studentMainGrid,base:westFloor,roof:7.623,top:14.13,levels:3,
     outline:studentMainOutline,groundWalls:studentMainWalls,label:[-28.2,-8.474],holes:[skylight],
@@ -178,6 +192,10 @@ export const surveys:Record<string,Survey>={
   '520':{
     axis:scienceGrid,base:3.815,roof:30.434,top:36.044,levels:6,label:[4.112,0],
     outline:scienceOutline,holes:[ocular],groundWalls:scienceWalls,
+  },
+  '417':{
+    axis:croulGrid,base:14.62,roof:26.97,top:33.4,levels:3,label:[1.7,2.65],
+    outline:croulOutline,groundWalls:[croulOutline],
   },
   '419':{
     axis:isebGrid,base:14.372,roof:40.314,top:46.46,levels:6,label:[-1.369,3.184],

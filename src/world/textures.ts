@@ -166,9 +166,9 @@ function packSoil(small:boolean){
   tex.needsUpdate=true
   meadow.value=tex
 
-  // Keep colour and relief in separate arrays. This leaves texture
-  // units free for both independent sun cascades and the path field.
-  groundColor.value=packColour([atlas.turf,atlas.walkway,atlas.bitumen,atlas.mulch],small?512:1024,small)
+  // Formwork has the same period as the paving maps. Share the
+  // sampler to leave room for the close shadow view on 16-unit GPUs.
+  groundColor.value=packColour([atlas.turf,atlas.walkway,atlas.bitumen,atlas.mulch,atlas.formwork],small?512:1024,small)
   const width=(atlas.aggregate.image as HTMLImageElement).width
   facadeColor.value=packColour([atlas.aggregate,atlas.terra],width,small)
 }

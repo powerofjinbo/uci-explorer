@@ -31,6 +31,9 @@ void sampleFinish(float mode,vec3 pigment,float glass,float grain,float wet,
     // uncoated concrete at their bases.
     roughness=mode==26.?.375:.494;
     f0=vec3(.077)+pigment*.137;
+  }else if(mode==65.){
+    f0=vec3(.617,.439,.287);
+    roughness=.231;
   }else if(mode==14.){
     roughness=.414;
     f0=vec3(.331,.21,.071);

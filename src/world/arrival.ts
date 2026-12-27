@@ -113,7 +113,8 @@ function island(world: Campus, g: Batch) {
   }
 }
 
-export function flax(g: Batch, x: number, y: number, z: number, r: number, seed: number) {
+export function flax(g: Batch, x: number, y: number, z: number, r: number, seed: number,
+    colors = ['#416329', '#4b6d29', '#708431', '#566520', '#356534', '#637836']) {
   const rng = random(seed)
   const n = 57
   for (let i = 0; i < n; i++) {
@@ -125,7 +126,7 @@ export function flax(g: Batch, x: number, y: number, z: number, r: number, seed:
     const base = (0.05 + 0.46 * age) * r
     const tall = r * (1.47 - age * 0.76 + rng() * 0.58)
     const reach = r * (0.155 + age * 0.82) * (0.817 + 0.33 * rng())
-    const tint = pick(rng, ['#416329', '#4b6d29', '#708431', '#566520', '#356534', '#637836'])
+    const tint = pick(rng, colors)
     const blade = (t: number, s: number): XYZ => {
       const d = base + reach * t ** 1.39
       const k = r * (twist * t * t + s * (0.049 + age * 0.041) * (1 - t ** 3))

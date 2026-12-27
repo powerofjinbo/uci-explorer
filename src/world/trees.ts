@@ -30,15 +30,17 @@ function upload(a:T.BufferAttribute|T.InstancedInterleavedBuffer,floats:number){
   a.needsUpdate=true
 }
 
-// The viewing lens, inner and outer suns see different subsets. Share
-// immutable geometry, keeping two independent dynamic instance streams.
-// The inner shadow subset occupies the prefix of the outer shadow stream.
+// The lens and each sun projection see different subsets. Share one
+// shadow instance stream in order of increasing projection size. Each
+// tighter map draws a prefix without uploading any more transforms.
 class GroveDraw {
   wood:T.InstancedMesh
   leaves:T.InstancedMesh
   data:T.InstancedInterleavedBuffer
   count=0
   near=0
+  detail=0
+  detailEye:T.Camera|undefined
   localEye:T.Camera|undefined
   constructor(group:T.Group,geometry:ReturnType<typeof treeTemplate>,tag:string,n:number,bark:Shading,leaf:Shading,readonly sun:boolean) {
     const buffer=this.data=new T.InstancedInterleavedBuffer(new Float32Array(12*n),12).setUsage(T.DynamicDrawUsage)
@@ -58,7 +60,7 @@ class GroveDraw {
       if(sun){
         mesh.customDepthMaterial=shade.depth
         mesh.onBeforeShadow=(_r,_s,_c,eye)=>{
-          mesh.count=this.localEye&&this.localEye===eye?this.near:this.count
+          mesh.count=eye===this.detailEye?this.detail:eye===this.localEye?this.near:this.count
         }
         mesh.onAfterShadow=()=>{mesh.count=0}
       }
@@ -109,11 +111,13 @@ export class Groves {
   private plants:Plant[]=[]
   private local:Plant[]=[]
   private occluders:Plant[]=[]
+  private nearby:Plant[]=[]
   private last=new T.Vector3(1e5,1e5,1e5)
   private lastTier=-1
   private clip=new T.Matrix4()
   private lens=new T.Frustum()
   private nearSun=new T.Frustum()
+  private detailSun=new T.Frustum()
   private sun=new T.Frustum()
 
   constructor(world:Campus,sky:SkyUniforms) {
@@ -178,26 +182,33 @@ export class Groves {
   }
 
   // A planar reflection and each tile of the 4K camera get their own
-  // visible set. Both shadow projections follow the full walking camera.
-  prepare(cam:T.Camera,light:T.DirectionalLight,closeSun:T.DirectionalLight){
+  // visible set. Every shadow projection follows the full walking camera.
+  prepare(cam:T.Camera,light:T.DirectionalLight,closeSun:T.DirectionalLight,detail?:T.DirectionalLight){
     cam.updateMatrixWorld()
     this.lens.setFromProjectionMatrix(this.clip.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
     const shadows=this.lastTier>0
-    const casting=shadows&&(light.shadow.needsUpdate||closeSun.shadow.needsUpdate)
+    const casting=shadows&&(light.shadow.needsUpdate||closeSun.shadow.needsUpdate||detail?.visible&&detail.shadow.needsUpdate)
     if(casting){
       this.solarClip(light,this.sun)
       this.solarClip(closeSun,this.nearSun)
+      if(detail?.visible)this.solarClip(detail,this.detailSun)
     }
-    const {batches,occluders}=this
-    occluders.length=0
+    const {batches,occluders,nearby}=this
+    occluders.length=nearby.length=0
     for(const b of batches)b.view.count=b.shadow.count=0
     for(const p of this.local){
       const batch=batches[p.lod*profiles+p.form]
       if(this.lens.intersectsSphere(p.bounds))batch.view.add(p)
       if(!casting)continue
-      if(this.nearSun.intersectsSphere(p.bounds))batch.shadow.add(p)
+      if(detail?.visible&&this.detailSun.intersectsSphere(p.bounds))batch.shadow.add(p)
+      else if(this.nearSun.intersectsSphere(p.bounds))nearby.push(p)
       else if(this.sun.intersectsSphere(p.bounds))occluders.push(p)
     }
+    for(const b of batches){
+      b.shadow.detail=b.shadow.count
+      b.shadow.detailEye=detail?.shadow.camera
+    }
+    for(const p of nearby)batches[p.lod*profiles+p.form].shadow.add(p)
     for(const b of batches){
       b.shadow.near=b.shadow.count
       b.shadow.localEye=closeSun.shadow.camera

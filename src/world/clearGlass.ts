@@ -32,9 +32,9 @@ export function clearGlazing(sky: SkyUniforms) {
        worldPoint=position;
        face=normal;
        coord=uv;
-       coated=step(34.5,finish);
+       coated=step(34.5,finish)+step(65.5,finish)+step(66.5,finish);
        grille=step(39.5,finish)*(1.-step(40.5,finish));
-       coloured=step(48.5,finish);
+       coloured=1.-step(.5,abs(finish-49.));
        laminate=color.rgb;
    `
       )
@@ -67,8 +67,13 @@ export function clearGlazing(sky: SkyUniforms) {
        }
        vec3 env=planarReflection(worldPoint,normalWorld,low,vec2(.0019,-.00047)*warp,.218);
        float mu=clamp(-dot(eye,normalWorld),.0,1.);
-       float coating=coated*daylight;
+       bool smoked=coated>1.5;
+       float coating=min(1.,coated)*daylight;
        float f0=.154+.17*coating;
+       // Smoke-tinted vision glass has much weaker front reflection
+       // than the silver low-e coating. Keep stair rails visible behind
+       // it at normal incidence and let the sky return at grazing angles.
+       if(smoked)f0=.093+.029*daylight;
        if(court)f0+=.114*daylight;
        if(fold)f0-=.111*daylight;
        float f=f0+(.936-f0)*pow(1.-mu,4.1);
@@ -77,16 +82,25 @@ export function clearGlazing(sky: SkyUniforms) {
        // Increase the optical path at grazing angles while keeping the
        // transmission, silvering and absorption weights normalised.
        float film=.351+.696*coating+.038*night;
+       if(smoked)film=.526+.302*daylight;
        if(court)film+=.405*daylight;
        if(fold)film-=.192*daylight;
        float soak=(1.-exp(-film/(.37+.63*mu)))*(1.-f);
        float alpha=soak+f;
        vec3 tint=mix(vec3(.84,.91,.967),vec3(.512,.833,1.05),coating);
+       if(smoked)tint=vec3(.664,.782,.786);
        if(court)tint=mix(tint,vec3(.797,.937,.946),daylight);
        if(fold)tint=mix(tint,vec3(.402,.637,.824),daylight);
        vec3 pane=f*(env*tint+vec3(2.78,2.27,1.65)*glint)+soak*vec3(.012,.021,.026);
        outgoingLight=pane/max(.001,alpha);
        diffuseColor.a=alpha;
+       if(coated>2.5){
+         // Interior guard panels are uncoated. The ceiling and handrail
+         // temper the reflected daylight behind the tinted outer pane.
+         float edge=pow(1.-mu,4.3);
+         outgoingLight=.247*env+vec3(.055,.116,.103)*(.42+.58*daylight);
+         diffuseColor.a=.131+.456*edge;
+       }
        if(coloured>.5){
          // Suspended two-sided filters under the SBSG canopy. Preserve
          // views through the film and shift the colour at grazing angles.

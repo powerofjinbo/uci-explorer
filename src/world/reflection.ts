@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Campus } from './campus'
-import { GLASS, WINDOWS, CLAD, SLITS, RIBS, READING_GLASS, COATED_GLASS, DISPLAY_GLASS, HALL_GLASS, STUDY_GLASS } from './mesh'
+import { GLASS, WINDOWS, CLAD, SLITS, RIBS, READING_GLASS, COATED_GLASS, SMOKED_GLASS, DISPLAY_GLASS, HALL_GLASS, STUDY_GLASS } from './mesh'
 import { roseU, roseV, plinthFloor } from './roseLayout'
 import { via } from './terraces'
 import {plan,plazaGrid} from './surveySites'
@@ -180,7 +180,7 @@ export class FacadePlanes {
         // across the full width between its stone reveals.
         const glass =
           m === DISPLAY_GLASS || m === HALL_GLASS || m === STUDY_GLASS ? 2.14 :
-          m === GLASS || m === READING_GLASS || m === COATED_GLASS
+          m === GLASS || m === READING_GLASS || m === COATED_GLASS || m === SMOKED_GLASS
             ? 1
             : m === CLAD
               ? 0.61
