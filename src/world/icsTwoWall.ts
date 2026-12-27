@@ -104,6 +104,7 @@ export function doorway({s,film}:Pair,q:Cut,v:number,detail:boolean,leaf=rose){
     if(film)film.face(l,r,lo,hi,v,'#6f7f80',GLASS)
     else s.face(l,r,lo,hi,v,tint,GLASS)
   }
+  if(!film)s.face(a,b,y,top,v-.03,maroon,ALUMINUM)
   if(top-head>.2)glazed(a+.05,b-.05,head+.05,top-.05)
   for(const u of [a+.035,b-.035])s.box(u,(y+top)/2,v+.01,.07,top-y,.13,maroon,ALUMINUM)
   for(const k of [head+.03,top-.03])s.box(x,k,v+.01,w-.14,.06,.13,maroon,ALUMINUM)

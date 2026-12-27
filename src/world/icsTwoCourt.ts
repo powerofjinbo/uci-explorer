@@ -60,12 +60,12 @@ function centralStair(s:Section,detail:boolean){
     const a=k<0?-half-wall:half,b=a+wall
     for(let i=1;i<line.length;i++){
       const [d,y]=line[i-1],[e,h]=line[i]
-      g.quad(p(b,foot,e),p(b,h,e),p(b,y,d),p(b,foot,d),concrete,SANDED,e-d,y-foot)
-      g.quad(p(a,foot,d),p(a,y,d),p(a,h,e),p(a,foot,e),concrete,SANDED,e-d,y-foot)
-      g.quad(p(a,y,d),p(b,y,d),p(b,h,e),p(a,h,e),shade(concrete,1.03),SANDED,wall,e-d)
+      g.quad(p(b,foot,d),p(b,y,d),p(b,h,e),p(b,foot,e),concrete,SANDED,e-d,y-foot)
+      g.quad(p(a,foot,e),p(a,h,e),p(a,y,d),p(a,foot,d),concrete,SANDED,e-d,y-foot)
+      g.quad(p(a,y,d),p(a,h,e),p(b,h,e),p(b,y,d),shade(concrete,1.03),SANDED,wall,e-d)
     }
     const [d,y]=line[0]
-    g.quad(p(b,foot,d),p(b,y,d),p(a,y,d),p(a,foot,d),concrete,SANDED,wall,y-foot)
+    g.quad(p(a,foot,d),p(a,y,d),p(b,y,d),p(b,foot,d),concrete,SANDED,wall,y-foot)
     // Retaining wall in the cut, seen only from the steps.
     const x=k*half,q=(d:number,y:number)=>p(x,y,d),e=upper[1]
     const order=[q(courtEdge,8.8),q(courtEdge,courtLevel(courtEdge)),q(e,top),q(e,8.8)]
@@ -95,8 +95,8 @@ function floor(s:Section,detail:boolean){
     const rim:P[]=[deep,[k*x,z],[k*z,x],[0,x]]
     for(let i=1;i<rim.length;i++){
       const [a,b]=k>0?[rim[i-1],rim[i]]:[rim[i],rim[i-1]]
-      const f=s.turn(b[0],b[1],Math.atan2(a[1]-b[1],a[0]-b[0]))
-      f.face(0,Math.hypot(a[0]-b[0],a[1]-b[1]),courtLevel(Math.max(a[1],b[1]))-.3,courtLevel(Math.max(a[1],b[1])),0,concrete,EXPOSED)
+      const at=([p,d]:P,h:number)=>s.at(p,courtLevel(d)-h,d)
+      s.g.quad(at(a,.3),at(a,0),at(b,0),at(b,.3),concrete,EXPOSED,Math.hypot(a[0]-b[0],a[1]-b[1]),.3)
     }
     // Retaining walls down to the passage between the wings.
     const y=courtLevel(courtEdge)
@@ -124,23 +124,19 @@ export function icsTwoFrame(s:Section,detail:boolean){
     const f=s.turn(p,d,Math.PI*(i*.25+.125)),base=i===5||i===6?foot:10.4
     f.box(0,(base+cap-.1)/2,0,2*h,cap-.1-base,2*h,block,PLINTH_BLOCK)
     f.box(0,cap-.05,0,2*h+.09,.1,2*h+.09,concrete,EXPOSED)
-    const n=detail?4:1,w=detail?.065:.4
-    for(let k=0;k<n;k++){
-      const x=n===1?0:k%2?g:-g,z=n===1?0:k<2?g:-g
-      if(n===1){
-        for(const q of [-g,g])f.box(q,(cap+top)/2,0,.07,top-cap,w,rose,ALUMINUM)
-        continue
+    // Two posts meet the corner of a link block, so only their inner pair
+    // of tubes stands free.
+    const sides=i===4||i===7?[-g]:[-g,g]
+    for(const x of sides){
+      if(!detail){f.box(x,(cap+top)/2,0,.07,top-cap,.4,rose,ALUMINUM);continue}
+      for(const z of [-g,g]){
+        f.box(x,(cap+top+.06)/2,z,.065,top+.06-cap,.065,rose,ALUMINUM)
+        f.box(x,cap+.012,z,.14,.024,.14,steel,ALUMINUM)
       }
-      f.box(x,(cap+top+.06)/2,z,w,top+.06-cap,w,rose,ALUMINUM)
-      f.box(x,cap+.012,z,.14,.024,.14,steel,ALUMINUM)
+      for(let y=cap+.51;y<top-.16;y+=.46)f.pipe([x,y,-g],[x,y,g],.017,rose,5)
     }
-    if(!detail)return
-    for(let y=cap+.42;y<top-.25;y+=.46){
-      for(const q of [-g,g]){
-        f.pipe([-g,y,q],[g,y,q],.017,rose,5)
-        f.pipe([q,y+.09,-g],[q,y+.09,g],.017,rose,5)
-      }
-    }
+    if(!detail||sides.length<2)return
+    for(let y=cap+.42;y<top-.25;y+=.46)for(const q of [-g,g])f.pipe([-g,y,q],[g,y,q],.017,rose,5)
   })
   for(let i=0;i<8;i++){
     const t=Math.PI*(i+1)/4,f=s.turn(0,0,t-Math.PI/2)
@@ -163,15 +159,24 @@ export function icsTwoFrame(s:Section,detail:boolean){
 
 // Block volumes below the two small roofs between the frame and the wings.
 function linkBlock(p:Pair,w:Wing,detail:boolean){
-  const s=p.s,path=linkPlan(w),low=link.roof-.25
-  s.edges(path,(f,_,n)=>{
-    const [x,z]=[(f.grid.x+n/2*f.grid.c),(f.grid.z+n/2*f.grid.s)]
-    const e=s.at(w.end,0,(path[1][1]+path[2][1])/2)
-    if(Math.hypot(x-e[0],z-e[2])<.05)return
-    blockwork(f,n,10.4,link.top-.05,[])
-    f.box(n/2,link.top-.025,-.09,n+.02,.05,.24,cream,ALUMINUM)
-    f.turn(n,-.2,Math.PI).face(0,n,low,link.top-.05,0,shade(cream,.95),SANDED)
-  })
+  const s=p.s,path=linkPlan(w),low=link.roof-.25,k=w.sign
+  // The slanted edge needs its own mitres on the inner face of the curb.
+  const slant=(path[3][0]-path[0][0])/(path[3][1]-path[0][1]),t=.2
+  const inner=(b:number)=>path[0][0]+slant*(b-path[0][1])+k*t*Math.hypot(1,slant)
+  const [b0,b1]=[path[0][1]+t,path[3][1]-t]
+  const lining:P[]=[[w.end,b0],[inner(b0),b0],[inner(b1),b1],[w.end,b1]]
+  const line=(a:P,b:P,flip:boolean,draw:(f:Section,n:number)=>void)=>{
+    const [l,r]=flip?[b,a]:[a,b]
+    draw(s.turn(l[0],l[1],Math.atan2(r[1]-l[1],r[0]-l[0])),Math.hypot(r[0]-l[0],r[1]-l[1]))
+  }
+  const rim:P[]=[path[1],path[0],path[3],path[2]]
+  for(let i=0;i<3;i++){
+    line(rim[i],rim[i+1],k<0,(f,n)=>{
+      blockwork(f,n,10.4,link.top-.05,[])
+      f.box(n/2,link.top-.025,-.09,n+.02,.05,.24,cream,ALUMINUM)
+    })
+    line(lining[i],lining[i+1],k>0,(f,n)=>f.face(0,n,low,link.top-.05,0,shade(cream,.95),SANDED))
+  }
   const flat=path.flatMap(([a,b])=>{const q=s.at(a,0,b);return [q[0],q[2]]})
   s.g.cap(flat,[],link.roof,cream,MEMBRANE)
   if(!detail)return
@@ -195,13 +200,13 @@ function endFlight(s:Section,detail:boolean){
   flight(f,half,from,top,lowFloor,landing,steps,concrete,EXPOSED)
   // Inner string wall below the flight.
   const p=s.at,t=.15
-  for(const [a,flip] of [[right+t,false],[right,true]] as [number,boolean][]){
+  for(const [a,outer] of [[right+t,true],[right,false]] as [number,boolean][]){
     const q=[p(a,foot,top),p(a,landing+.15,top),p(a,lowFloor+.3,from),p(a,foot,from)]
-    if(flip)q.reverse()
+    if(outer)q.reverse()
     s.g.quad(q[0],q[1],q[2],q[3],concrete,EXPOSED,top-from,3)
   }
   s.g.quad(p(right,lowFloor+.3,from),p(right,landing+.15,top),p(right+t,landing+.15,top),p(right+t,lowFloor+.3,from),concrete,EXPOSED,t,5)
-  s.g.quad(p(right+t,foot,from),p(right+t,lowFloor+.3,from),p(right,lowFloor+.3,from),p(right,foot,from),concrete,EXPOSED,t,1)
+  s.g.quad(p(right,foot,from),p(right,lowFloor+.3,from),p(right+t,lowFloor+.3,from),p(right+t,foot,from),concrete,EXPOSED,t,1)
   s.turn(right+t,top,0).face(-t,0,foot,landing,0,concrete,EXPOSED)
   s.block(left,w.far,landing-.26,landing,top,edge,concrete,EXPOSED)
   flight(s.turn((da+w.far)/2,0).turn(0,0,Math.PI),(w.far-da)/2,-short,-de,landing,highFloor,4,concrete,EXPOSED)
