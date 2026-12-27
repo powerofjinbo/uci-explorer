@@ -112,3 +112,18 @@ test('the primary path meets Bonney door 1J while the two main building footprin
   close(b.base,.363)
   assert.ok(site.top>plan.crown.y&&site.top<15.61)
 })
+
+
+test('both courtyard branch openings clear the posts at pedestrian height',()=>{
+  for(const path of [shade.libraryWalk,shade.gardenWalk]){
+    const [[x,z],[a,b]]=path
+    const d=Math.hypot(a-x,b-z)
+    const across=[(b-z)/d,0,(x-a)/d]
+    for(const m of [near,far])for(const side of [1,-1]){
+      const hit=ray(m,x,z,5.224,across.map(t=>t*side))
+      assert.ok(hit)
+      close(hit.distance,.947-.113/2,.008)
+    }
+    for(const [u,v] of plan.mainPosts)assert.ok(Math.hypot(u-x,v-z)>.93)
+  }
+})

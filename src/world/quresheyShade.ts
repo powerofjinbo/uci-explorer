@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {AGED_BRONZE,LIGHT,SAIL} from './mesh'
 import {bonneyGrid,metric,plan,quresheyGrid,type XY} from './surveySites'
 import {lobby} from './bonneyPlan'
-import {bay,column,mainPosts,rear,row,stair,tower} from './quresheyPlan'
+import {bay,branches as opening,column,mainPosts,rear,row,stair,tower} from './quresheyPlan'
 
 const steel='#543b2e',base='#665548',wire='#453935'
 const crown=6.562
@@ -11,8 +11,8 @@ const onB=(u:number,v:number)=>metric(quresheyGrid,...plan(bonneyGrid,u,v))
 
 // The narrow branches change direction under the tree canopy. The
 // north branch follows the retaining wall before it turns south into BRL.
-export const libraryWalk:XY[]=[[3.478,row(3)],onB(lobby.northDoor,lobby.back)]
-export const gardenWalk:XY[]=[[column(4),15.106],[18.451,15.106],onB(35.015,7.37)]
+export const libraryWalk:XY[]=[[opening.library,row(3)],onB(lobby.northDoor,lobby.back)]
+export const gardenWalk:XY[]=[[column(4),opening.garden],[18.451,opening.garden],onB(35.015,7.37)]
 export const northWalk:XY[]=[[rear.edge,rear.door],onB(15.548,-40.638),onB(-5.282,-40.638),onB(-5.282,-35.04)]
 export const walks=[libraryWalk,gardenWalk,northWalk]
 const blend=(a:XY,b:XY,t:number):XY=>[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]
@@ -93,6 +93,7 @@ const perpendicular=([x,z]:XY,[u,v]:XY):XY=>{
 }
 function edge(path:XY[],i:number):XY{
   const a=path[i-1],b=path[i],c=path[i+1]
+  if(!a&&path===libraryWalk)return [1,0]
   if(!a)return perpendicular(b,c)
   if(!c&&path===libraryWalk)return [1,-1] // mitre against the north glass
   if(!c)return perpendicular(a,b)
@@ -106,7 +107,7 @@ function edge(path:XY[],i:number):XY{
 function branches(s:Section,path:XY[],near:boolean){
   const section=(i:number,sign:number):XY=>{
     const [x,z]=path[i],[u,v]=edge(path,i)
-    return [x+.947*sign*u,z+.947*sign*v]
+    return [x+opening.half*sign*u,z+opening.half*sign*v]
   }
   for(let i=1;i<path.length;i++){
     const a=section(i-1,-1),b=section(i-1,1),c=section(i,-1),d=section(i,1)

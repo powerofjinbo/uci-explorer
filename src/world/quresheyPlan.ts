@@ -18,10 +18,17 @@ export const quresheyOutline:XY[]=[
 export const x0=-.428,z0=11.362,bay=3.6576
 export const column=(i:number)=>x0+bay*i
 export const row=(i:number)=>z0+bay*i
+export const branches={library:3.478,garden:15.106,half:.947}
 export const mainPosts:XY[]=[]
 for(let j=0;j<=3;j++)for(let i=0;i<=4;i++){
   if((j===0&&i>0&&i<3)||(j===3&&i===4))continue
-  mainPosts.push([column(i),row(j)])
+  // Where a narrow branch opens into the main pavilion the two
+  // outside beams land on separate posts, keeping the opening clear.
+  if(j===1&&i===4){
+    for(const side of [-1,1])mainPosts.push([column(i),branches.garden+side*branches.half])
+  }else if(j===3&&i===1){
+    for(const side of [-1,1])mainPosts.push([branches.library+side*branches.half,row(j)])
+  }else mainPosts.push([column(i),row(j)])
 }
 export const quresheyWalls:XY[][]=[
   quresheyOutline,...mainPosts.map(([x,z]):XY[]=>[
