@@ -40,12 +40,22 @@ export function meshStamp(g: T.BufferGeometry) {
   for (let i = 0; i < p.length; i += 29) tag = Math.imul(tag ^ Math.round(p[i] * 16), 16777619)
   return tag >>> 0
 }
-export async function daylightData() {
+const daylightFiles: string[] = import.meta.env.UCI_DAYLIGHT_FILES ?? ['skylight.bin']
+export async function daylightData(files = daylightFiles) {
   if (typeof DecompressionStream === 'undefined') return undefined
-  const file = await readCampusFile('skylight.bin')
-  if (!file.ok || !file.body) return
-  const inflated = file.body.pipeThrough(new DecompressionStream('deflate'))
-  return new Response(inflated).arrayBuffer()
+  const parts = await Promise.all(files.map(readCampusFile))
+  if (!parts.length || parts.some((file) => !file.ok || !file.body))
+    throw new Error('Incomplete daylight download')
+  // Request the parts in parallel, then feed their bytes in order to
+  // one decoder. There is no extra copy of the compressed atlas.
+  const decoder = new DecompressionStream('deflate')
+  async function transfer() {
+    for (let i = 0; i < parts.length; i++) {
+      await parts[i].body!.pipeTo(decoder.writable, { preventClose: i + 1 < parts.length })
+    }
+  }
+  const [data] = await Promise.all([new Response(decoder.readable).arrayBuffer(), transfer()])
+  return data
 }
 export function applyDaylight(buffer: ArrayBuffer | undefined, objects: T.Group[], compact=false) {
   if (!buffer) return 0

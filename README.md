@@ -137,11 +137,12 @@ npx playwright install chromium
 npm run e2e
 node tests/layout.mjs
 npm run build
+node tests/daylightBuild.mjs
 npm run standalone
 node tests/offline.mjs
 ```
 
-单元与模拟测试检查地形、通行、桥面、检索、路线、站点、挑战和波形。Playwright 覆盖桌面操作、触控模拟、存档、二维模式和截图下载。布局测试按 44 种视口尺寸、中英两种语言以及两种输入方式检查 9 种旅行状态和起点图库。最后一条命令在网络关闭的情况下打开实际的离线文件，检查运行中有没有发出 HTTP 请求。
+单元与模拟测试检查地形、通行、桥面、检索、路线、站点、挑战和波形。Playwright 覆盖桌面操作、触控模拟、存档、二维模式和截图下载。布局测试按 44 种视口尺寸、中英两种语言以及两种输入方式检查 9 种旅行状态和起点图库。`daylightBuild.mjs` 对比打包前后的光照文件，再用浏览器核对静态站点实际加载的光照批次数。最后一条命令在网络关闭的情况下打开实际的离线文件，检查运行中有没有发出 HTTP 请求。
 
 ## 继续修改
 

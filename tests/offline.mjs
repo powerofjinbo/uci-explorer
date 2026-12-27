@@ -1,6 +1,7 @@
 // Exercise the actual single-file release, outside Vite and without a network.
 import { chromium, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { inflateSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 
 const path = new URL('../release/UC-Irvine-Explorer.html', import.meta.url)
@@ -32,6 +33,11 @@ try {
   }
   await page.goto(path.href)
   await ready()
+  const bake = await readFile(new URL('../public/data/skylight.bin', import.meta.url))
+  const expected = inflateSync(bake).readUInt32LE(12)
+  assert.ok(expected > 0)
+  assert.equal(await page.locator('#scene').getAttribute('data-daylight-batches'), String(expected))
+  console.log('Offline daylight batches', expected)
   await capture('')
   await click('settings')
   await click('ambience')

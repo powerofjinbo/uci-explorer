@@ -31,6 +31,7 @@ async function main() {
   }
   const stage = new Scene(canvas, world)
   await stage.build(progress)
+  canvas.dataset.daylightBatches = String(stage.litBatches)
   await progress(84, '标记校园导览点', 'Marking places to explore')
   const game = new Game(stage, profile)
   canvas.addEventListener('webglcontextlost', (e) => {

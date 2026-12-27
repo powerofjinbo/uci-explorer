@@ -115,6 +115,8 @@ node scripts/directory.mjs
 npm test
 ```
 
+烘焙结果保留在 `public/data/skylight.bin`。网页构建时，Vite 将这个压缩文件按顺序切成每段不超过 16 MiB 的文件，名称包含同一份烘焙的内容摘要。浏览器并行读取各段，按原顺序交给同一个解压器。离线 HTML 内嵌相同的各段。可在构建后执行 `node tests/daylightBuild.mjs`，逐字节比较构建产物和原文件，并检查实景加载的光照批次数。
+
 运行 `node` 命令前先执行 `npm ci`。`bake.mjs` 和预览图脚本调用 ImageMagick 的 `convert`，需要 WebP 编码支持。修改街道、树木、地块或 `src/world/paint.ts` 后运行 `node scripts/bake.mjs`。修改固定建筑或广场网格后重新运行 `node scripts/skylight.mjs`。默认每个采样点使用 64 条天空可见度射线和 96 条间接光射线，每个太阳方向使用 48 个反射样本，第二次漫反射另取最多 72 条射线。发布版使用 144 条天空可见度射线、192 条间接光射线，每个太阳方向上抽取 72 个反射样本，并用另 72 条射线计算第二次漫反射。通过 `SKY_JOBS` 限制进程数，用 `SKY_CACHE` 指定可恢复的计算缓存目录。原始数据以及预览图可放到 `UCI_DATA_CACHE`。建筑坐标、精度对照和复核方法见[建筑校核记录](architecture.md)。`node scripts/flags.mjs <加州旗.svg>` 生成旗帜纹理。修改近景外观后可运行 `node scripts/views.mjs` 重拍所有起点，或用 `node scripts/views.mjs langson infinity` 指定场景。树皮和树叶素材用 `python scripts/nursery.py` 下载和处理，随后执行 `node scripts/foliage.mjs` 生成树叶图集。可选的 `python scripts/portraits.py` 从 CC0 素材重建行人头像。这些资源都已随源码提供。
 
 缓存包括原始数据和派生的点云网格。重建已更新的瓦片时，使用一个新的工作目录或同时更新对应网格缓存。`campus.py` 会调用 `terrain.py` 和 `shuttle.py`。OSM 会随时间变化，重新抓取时标识符、建筑和道路连接可能改变。若站点或楼号失配，请检查 `scripts/campus.py`、`scripts/shuttle.py` 与 `src/content/` 中的对应关系并重跑测试。
