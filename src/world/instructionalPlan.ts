@@ -123,6 +123,13 @@ export const instructionalWalls:P[][]=[
     wing(eastTurn,17.27,arcade.back),wing(eastTurn,.5,arcade.back),
     ...sweep(porch.back,-54.1,-76.74),polar(porch.inner,pb)],
 ]
+// Free-standing rooms in the open east ground floor, in wing coordinates:
+// the curved wash-room pod, the stair core and the glazed lobby front.
+export const pod:P[]=[[22.48,18.87],[24.89,17.76],[27.58,15.57],[31.89,12.42],[32.75,13.55],[32.75,18.87]]
+export const stairCore:P[]=[[33.15,18.84],[33.12,13.57],[36.88,13.94],[37.76,18.57]]
+export const lobbyFront:P[]=[[17.27,18.96],[22.48,18.87]]
+for(const ring of [pod,stairCore,[...lobbyFront,[22.48,18.71],[17.27,18.8]] as P[]])
+  instructionalWalls.push(ring.map(([s,v])=>wing(eastTurn,s,v)))
 const pier=(turn:number,s:number,v:number,w=.93,d=.9):P[]=>
   [wing(turn,s-w/2,v-d),wing(turn,s+w/2,v-d),wing(turn,s+w/2,v),wing(turn,s-w/2,v)]
 for(let i=0;i<13;i++)instructionalWalls.push(pier(eastTurn,eastPier+bay*i,eo+proud))
@@ -135,4 +142,34 @@ for(let i=0;i<canopy.bays;i++){
   const t=canopyBearing(i),[s,v]=along((t+90)*rad,polar(canopy.piers,t))
   instructionalWalls.push(pier((t+90)*rad,s,v+.45,.9,.9))
 }
+// Two striped legs carry the street portal in front of the west passage.
+export const portal={from:-42.4,to:-35.9,inner:31.4,outer:32.8,leg:.92,soffit:5.1,top:6.4}
+for(const s of [portal.from+portal.leg/2,portal.to-portal.leg/2])
+  instructionalWalls.push(pier(westTurn,s,portal.outer,portal.leg,portal.outer-portal.inner))
 export const northWalls:P[][]=[northPlan]
+
+// Floor and half-landing levels read through the open stair towers. The
+// 3.66 m storey also separates every window row and masonry joint.
+export const storey=3.66,floors=[4.03,7.69,11.35],landings=[5.86,9.52]
+const row=(panel:number,glass:number,rail:number,head:number)=>({panel,glass,rail,head})
+export const rows={
+  garden:row(-3.8,-3.18,-2.03,-1.41),ground:row(-.2,.49,1.61,2.21),street:row(.6,.6,2.2,2.85),
+  second:row(4.2,4.74,5.81,6.47),third:row(7.68,8.34,9.48,10.12),fourth:row(11.76,12,13.03,13.81),
+}
+export const wide=1.09,narrow=.79
+const span=(from:number,pitch:number,n:number)=>Array.from({length:n},(_,i)=>from+pitch*i)
+const pairs=(axes:number[],d:number)=>axes.flatMap(s=>[s-d,s+d])
+// Window axes along each wing (s) and bearings on the park arc.
+const eo12=span(-1.495,bay,12),wo11=span(-2.575,-bay,11),ei7=span(32.15,-bay,7),wi6=span(-17.82,-bay,6)
+export const axes={
+  eastOuter:{wide:eo12,top:[eo12[0],eo12[11]],narrow:pairs(eo12.slice(1,11),bay/4)},
+  westOuter:{wide:wo11,top:[wo11[0],wo11[10]],narrow:pairs(wo11.slice(1,10),bay/4)},
+  eastInner:{wide:ei7,top:[ei7[0]],narrow:pairs(ei7.slice(1),bay/4)},
+  // Only laser sills support this shaded elevation; the top row repeats the east wing.
+  westInner:{wide:wi6,top:[wi6[5]],narrow:pairs(wi6.slice(0,5),bay/4)},
+  park:{wide:span(-96.85,3.75,11),narrow:span(-97.79,1.875,23)},
+}
+export const parkPortal={from:-82.9,to:-76.9,head:6.53}
+export const streetOpenings=span(-1.495,bay,14),streetHead=2.85
+export const gallery={from:-101.9,to:-60.9,back:porch.back,head:13.85,columns:span(-91.35,7.5,4)}
+export const lowCanopies=[[-98.85,-83.85],[-76.35,-62.2]],lowCanopy={inner:32.45,lip:30,top:3.42}

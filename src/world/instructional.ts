@@ -1,22 +1,38 @@
 import type {Inscriptions} from './craft'
-import {MEMBRANE,ROOF,BUFF_BLOCK,type Batch} from './mesh'
-import {instructionalGrid,outlineAt} from './surveySites'
-import {deck,eastLoggiaPlan,hallCoping,hallPlan,highRoof,loggiaRoof,northCoping,northPlan,
-  screenPlan,screenTop,westLoggiaPlan,type P} from './instructionalPlan'
+import type {Batch} from './mesh'
+import {arc,east,eastTurn,meet,proud,wing} from './instructionalPlan'
+import {baseStorey} from './instructionalBase'
+import {plazaSide} from './instructionalGallery'
+import {smallCaps} from './instructionalLetters'
+import {links,northPavilion} from './instructionalNorth'
+import {roof} from './instructionalRoof'
+import {loggias} from './instructionalTower'
+import {upper,upperWalls} from './instructionalUpper'
+import {site} from './instructionalWall'
 
-const buff='#c9a27c',clay='#c08a5e',brown='#6d5450'
-
-export function instructional(g:Batch,_text?:Inscriptions,_film?:Batch){
-  const mass=(ring:P[],lo:number,hi:number,c=buff)=>
-    g.shell(outlineAt(instructionalGrid,ring),[],lo,hi,c,brown,BUFF_BLOCK)
-  mass(highRoof,-6,deck)
-  mass(westLoggiaPlan,-6,loggiaRoof)
-  mass(eastLoggiaPlan,-6,loggiaRoof)
-  mass(hallPlan,-6.5,hallCoping,clay)
-  mass(screenPlan,deck,screenTop,'#b48d74')
-  g.cap(outlineAt(instructionalGrid,highRoof),[],deck+.01,brown,ROOF)
+// Raised bronze letters on the ring-road front, from the photographs.
+export const nameLine={from:.43,length:4.45,y:3.475,cap:.24,small:.19}
+export const numberAt=40.18
+function names(g:Batch){
+  const v=east.outer+proud,start=meet(eastTurn,v,arc.plaza-proud,1)
+  const at=(s:number)=>site(g).turn(...wing(eastTurn,s,v),eastTurn)
+  smallCaps(at(start+nameLine.from),'HUMANITIES INSTRUCTIONAL BUILDING',nameLine.length,nameLine.y,nameLine.cap,nameLine.small,.022)
+  smallCaps(at(numberAt),'610',.45,3.55,.21,.21,.022)
 }
 
-export function instructionalNorth(g:Batch){
-  g.shell(outlineAt(instructionalGrid,northPlan),[],-6.5,northCoping,clay,brown,MEMBRANE)
+// Humanities Instructional Building (610). text marks the near mesh and
+// film takes the clear glass, as in every authored campus building.
+export function instructional(g:Batch,text?:Inscriptions,film?:Batch){
+  const detail=!!text,walls=upperWalls(g,detail)
+  upper(walls,detail)
+  baseStorey(g,film,detail)
+  plazaSide(g,film,detail)
+  loggias(g,detail)
+  roof(g,walls,detail)
+  links(g,detail)
+  if(detail)names(g)
+}
+
+export function instructionalNorth(g:Batch,text?:Inscriptions,_film?:Batch){
+  northPavilion(g,!!text)
 }
