@@ -14,6 +14,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import {bonneyOutline,bonneyWalls,floor as bonneyFloor,flat as bonneyRoof} from './bonneyPlan'
+import {quresheyOutline,quresheyWalls,basement,eave} from './quresheyPlan'
 import {croulOutline} from './croulPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
@@ -115,6 +116,7 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const bonneyGrid=axis(-313,-50,-.0144)
+export const quresheyGrid=axis(-280.68,-72.68,.771)
 export const isebGrid=axis(-105.98,330.49,.47801)
 export const croulGrid=axis(-178.68,247.15,-1.0633)
 
@@ -194,6 +196,10 @@ export const surveys:Record<string,Survey>={
   '512':{
     axis:bonneyGrid,base:bonneyFloor,roof:bonneyRoof,top:12.9,levels:1,label:[-1.25,11.85],
     outline:bonneyOutline,groundWalls:bonneyWalls,
+  },
+  '506':{
+    axis:quresheyGrid,base:basement,roof:eave,top:15.54,levels:3,label:[1.42,-1.205],
+    outline:quresheyOutline,groundWalls:quresheyWalls,
   },
   '520':{
     axis:scienceGrid,base:3.815,roof:30.434,top:36.044,levels:6,label:[4.112,0],

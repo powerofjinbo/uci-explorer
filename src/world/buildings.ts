@@ -16,6 +16,7 @@ import {socialHall} from './socialHall'
 import { pavilion } from './pavilion'
 import { scienceLibrary } from './scienceLibrary'
 import { bonney } from './bonney'
+import { qureshey } from './qureshey'
 import { iseb } from './iseb'
 import { calit } from './calit'
 import { engineeringHall } from './engineeringHall'
@@ -329,6 +330,7 @@ const models:Partial<Record<string,Builder>>={
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
   '200':socialHall,'201':socialTower,'202':socialLab,
   '512':bonney,
+  '506':qureshey,
   '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
   '308':engineeringHall,'314':brenHall,'325':calit,'417':croul,'419':iseb,'520':scienceLibrary,'605':pavilion,
 }
