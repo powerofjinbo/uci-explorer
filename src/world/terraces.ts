@@ -1,3 +1,15 @@
+import {icsTwoDeck,icsTwoSubstrate} from './icsTwoSite'
+import {parkviewLevel,underParkview} from './parkviewSite'
+import {steinhausLevel,underSteinhaus} from './steinhausSite'
+import {bonneyLevel,underBonney} from './bonneySite'
+import {naturalOneLevel,underNaturalOne} from './naturalOneSite'
+import {mstbLevel,underMstb} from './mstbSite'
+import {kriegerLevel,underKrieger} from './kriegerSite'
+import {herklotzLevel,underHerklotz} from './herklotzSite'
+import {humanitiesHallLevel,underHumanitiesHall} from './humanitiesHallSite'
+import {highBayLevel,underHighBay} from './highBaySite'
+import {belowYard,yardLevel} from './reinesYard'
+import {onReinesPlaza} from './reinesSite'
 import {serviceSubstrate,serviceSurface} from './servicesSite'
 import {culturalLevel,culturalSubstrate} from './culturalSite'
 import {mesaTerrain} from './mesaSite'
@@ -5,6 +17,7 @@ import {studentGround,studentSubstrate} from './studentSite'
 import {behaviorGround,belowStreet} from './behaviorSite'
 import {oneGround} from './ecologyOneSite'
 import {ecologyGround} from './ecologySite'
+import {lectureLevel,underLecture} from './pslhSite'
 import {croulGround,croulLevel} from './croulSite'
 import {nearPlaza,plazaGround,plazaSurface} from './plazaSite'
 import { nearSocial,socialLevel,socialGround } from './socialSite'
@@ -200,7 +213,7 @@ export function paved(x: number, z: number) {
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
-  const hall=croulLevel(x,z)
+  const hall=croulLevel(x,z)??lectureLevel(x,z)??yardLevel(x,z)??highBayLevel(x,z)??parkviewLevel(x,z)??steinhausLevel(x,z)??bonneyLevel(x,z)??herklotzLevel(x,z)??naturalOneLevel(x,z)??mstbLevel(x,z)??icsTwoDeck(x,z)??kriegerLevel(x,z)??humanitiesHallLevel(x,z)
   if(hall!==undefined)return hall
   if(nearPlaza(x,z)){
     const h=plazaSurface(x,z)
@@ -264,7 +277,7 @@ export function paved(x: number, z: number) {
   if (t === physical) {
     if (u >= -16.93 && u <= -13.56 && v <= -6.77 && v >= -16.04) return heightOn(rowlandStairs, -v)
     if (u <= -0.05 && u >= -17.77 && v <= -15.01 && v >= -18.13) return 14.65
-    if (u <= -38.8 && u >= -72 && v >= 11.6 && v < 53.1) return 14.65
+    if (onReinesPlaza(u,v)) return 14.65
   }
   if (t === gateway) {
     if (atGallery(u, v)) return balcony
@@ -288,7 +301,17 @@ export function underDeck(x: number, z: number, raw: number) {
   raw=mesaTerrain(x,z,studentSubstrate(x,z,belowStreet(x,z,raw)))
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return Math.min(raw,eco-.276)
-  raw=croulGround(x,z,raw)
+  raw=icsTwoSubstrate(x,z,raw)
+  raw=underHighBay(x,z,raw)
+  raw=underHumanitiesHall(x,z,raw)
+  raw=underHerklotz(x,z,raw)
+  raw=underKrieger(x,z,raw)
+  raw=underMstb(x,z,raw)
+  raw=underNaturalOne(x,z,raw)
+  raw=underBonney(x,z,raw)
+  raw=underSteinhaus(x,z,raw)
+  raw=underParkview(x,z,raw)
+  raw=belowYard(x,z,croulGround(x,z,underLecture(x,z,raw)))
   if(nearPlaza(x,z))raw=plazaGround(x,z,raw)
   if(nearSocial(x,z))raw=socialGround(x,z,raw)
   if(nearAlp(x,z))raw=apGround(x,z,raw)

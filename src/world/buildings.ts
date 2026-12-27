@@ -2,6 +2,28 @@ import {studentServices} from './studentServices'
 import {culturalCenter} from './culturalCenter'
 import {studentCenter} from './studentCenter'
 import {studentSouth} from './studentSouth'
+import {naturalOne} from './naturalOne'
+import {mstb} from './mstb'
+import {instructional,instructionalNorth} from './instructional'
+import {icsTwo} from './icsTwo'
+import {gatewayHumanities} from './gatewayHumanities'
+import {humanitiesHall} from './humanitiesHall'
+import {krieger} from './krieger'
+import {rockwellAuditorium} from './rockwellAuditorium'
+import {audId} from './rockwellAuditoriumPlan'
+import {rockwellCenter} from './rockwell'
+import {recId} from './rockwellPlan'
+import {engineeringLab} from './engineeringLab'
+import {bioThree} from './bioThree'
+import {qureshey} from './qureshey'
+import {mcgaugh} from './mcgaugh'
+import {bonney} from './bonney'
+import {steinhaus} from './steinhaus'
+import {schneiderman} from './schneiderman'
+import {parkview} from './parkview'
+import {highBay} from './highBay'
+import {pscb} from './pscb'
+import {physicalLecture} from './pslh'
 import {croul} from './croul'
 import {behavior} from './behavior'
 import {ecologyOne} from './ecologyOne'
@@ -16,6 +38,7 @@ import {socialHall} from './socialHall'
 import { pavilion } from './pavilion'
 import { scienceLibrary } from './scienceLibrary'
 import { iseb } from './iseb'
+import {naturalSciences} from './naturalSciences'
 import { calit } from './calit'
 import { engineeringHall } from './engineeringHall'
 import { brenHall } from './brenHall'
@@ -28,7 +51,8 @@ import { clearGlazing } from './clearGlass'
 import type { SkyUniforms } from './materials'
 import { shops, shop } from './shopping'
 import { centreText } from './forecourt'
-import { reines, rowland } from './sciences'
+import { rowland } from './sciences'
+import { reines } from './reines'
 import { library } from './libraries'
 import { towerID, universityTower } from './university'
 import { bridgeText } from './watson'
@@ -73,13 +97,9 @@ const facade: Record<string, [string, number, number?]> = {
   '323': ['#d8cbb4', WINDOWS],
   '325': ['#c59064', CLAD],
   '400': [bone, RIBS, 2.4],
-  '401': ['#debf9d', RIBS],
-  '402': ['#d6ae88', CLAD],
   '403': ['#b2cdca', CLAD],
-  '411': ['#d4b394', WALL],
   '417': ['#d3aa83', WINDOWS],
   '419': ['#78adb7', GLASS, 2.1],
-  '501': ['#d3beb2', WALL],
   '502': ['#ddceae', RIBS, 2.15],
   '503': ['#e2b483', RIBS],
   '517': ['#cea07d', WINDOWS],
@@ -322,13 +342,20 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 // branch used to replace a detailed roof with a generic extrusion.
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
+  [audId]:rockwellAuditorium,[recId]:rockwellCenter,
+  '323':engineeringLab,
   '103':culturalCenter,
   '105':studentServices,
   '157979894':studentCenter,'157979900':studentSouth,
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
   '200':socialHall,'201':socialTower,'202':socialLab,
-  '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
-  '308':engineeringHall,'314':brenHall,'325':calit,'417':croul,'419':iseb,'520':scienceLibrary,'605':pavilion,
+  '1':barclay,'302':informatics,'303':engineeringTower,'304':icsTwo,'305':lectureHall,
+  '308':engineeringHall,'314':brenHall,'325':calit,
+  '401':reines,'402':naturalSciences,'403':parkview,'404':highBay,
+  '411':physicalLecture,'413':pscb,'415':mstb,'417':croul,'419':iseb,
+  '501':schneiderman,'502':steinhaus,'503':mcgaugh,'506':qureshey,'512':bonney,'517':naturalOne,'519':bioThree,'520':scienceLibrary,
+  '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
+  '610':instructional,'157979896':instructionalNorth,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()
@@ -353,7 +380,6 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
         '102',
         '111',
         '400',
-        '401',
         '302',
         '303',
         '305',
@@ -384,7 +410,6 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
       if (b.c === '101' || b.c === '102') library(g, b.c === '102', text)
       else if (b.c === '111') administration(g, text)
       else if (b.c === '400') rowland(g, text)
-      else if (b.c === '401') reines(g, text)
       else if (b.id === towerID) universityTower(g, b, text)
       else if (shop(b.id)) shops(g, b, text)
       else {

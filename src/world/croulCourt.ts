@@ -1,5 +1,5 @@
 import {ShapeUtils,Vector2} from 'three'
-import {mallWalk} from './croulWalk'
+import {forkWalk,mallWalk} from './croulWalk'
 import {bikeCourt,rimArc,walkGrade} from './croulMall'
 import {Section} from './construction'
 import {bearing,random} from './campus'
@@ -204,7 +204,7 @@ function racks(s:Section){
 }
 
 const lampSites=[{u:34.1,v:9.7},{u:8.6,v:27.4},{u:26.435,v:47.517}]
-const lampLevel=({u,v}:{u:number,v:number})=>v>mallEdge?walkGrade(u,v):u>30?14.36:southLevel(u,v)
+const lampLevel=({u,v}:{u:number,v:number})=>v>mallEdge?walkGrade(u,v):u>30?hallLevel(u,v)!:southLevel(u,v)
 export const croulLights=():Luminaire[]=>lampSites.map(p=>{
   const [x,z]=plan(croulGrid,p.u,p.v)
   return {x,z,y:lampLevel(p)+3.464,reach:8.05,intensity:.67}
@@ -215,6 +215,7 @@ export function croulCourt(g:Batch,seats:Seat[]){
   for(const p of slabs)lay(s,p)
   roundTerrace(s)
   mallWalk(s)
+  forkWalk(s)
   seating(s,seats)
   roundPlanter(s)
   racks(s)

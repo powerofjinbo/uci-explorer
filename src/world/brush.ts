@@ -312,7 +312,7 @@ export class Brush{
       o.position.set(p.x,ground-.116,p.z)
       o.scale.set(p.w,(h+.108)*.992,p.d)
       o.updateMatrix()
-      const green=new T.Color(p.hedge?'#cbe687':'#f3ffed').multiplyScalar(p.light)
+      const green=new T.Color(p.ivy?'#bed59c':p.hedge?'#cbe687':'#f3ffed').multiplyScalar(p.light)
       const red=new T.Color('#ffe0da').multiplyScalar((.162+.711*p.flower*p.flower)*p.light)
       return {o,green,red,low:p.low,flower:p.flower,gold:p.gold,trained:p.trained,climber:p.climber}
     })

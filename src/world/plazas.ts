@@ -1,7 +1,18 @@
+import {parkviewCourt} from './parkviewCourt'
+import {steinhausCourt} from './steinhausCourt'
+import {bonneyCourt} from './bonneyCourt'
+import {naturalOneCourt} from './naturalOneCourt'
+import {mstbCourt} from './mstbCourt'
+import {kriegerCourt} from './kriegerCourt'
+import {herklotzCourt} from './herklotzCourt'
+import {humanitiesHallCourt} from './humanitiesHallCourt'
+import {highBayCourt} from './highBayCourt'
+import {reinesPlaza} from './reinesCourt'
 import {studentApproach} from './studentApproach'
 import {studentCourt} from './studentCourt'
 import {behaviorCourt} from './behaviorCourt'
 import {oneCourt} from './ecologyOneCourt'
+import {lectureCourt} from './pslhCourt'
 import {croulCourt} from './croulCourt'
 import {ecologyCourt} from './ecologyCourt'
 import {plazaCourt} from './plazaCourt'
@@ -295,10 +306,7 @@ function physicsPlaza(g: Batch, seats: Seat[]) {
     g.rod(edge(6.789, s * 1.43, 0.18), edge(15.889, s * 1.43, 0.18), 0.024, '#68463a', 6)
   }
   deck(g, f, -17.719, -0.08, -18.08, -15.89, 14.65, 14.65, '#b49781', TILES, 0.55)
-  deck(g, f, -72.08, -38.76, 11.58, 53.1, 14.65, 14.65, '#c6bbad', AGGREGATE, 6.73)
-  for (const v of [15.11, 16.28, 29.76]) {
-    deck(g, f, -72, -38.81, v - 0.193, v + 0.193, 14.671, 14.672, '#a2634e', TILES)
-  }
+  reinesPlaza(g,f)
   b(0, h - 0.094, 0, 14, 0.365, 14, '#ac684f', TILES)
   for (const side of [-1, 1]) {
     b(12.06, 10.335, side * 5.54, 0.496, 0.18, 10.89, ash, AGGREGATE)
@@ -340,6 +348,16 @@ export function plazas(world: Campus, g: Batch, seats: Seat[]) {
   studentApproach(g,world)
   oneCourt(g)
   croulCourt(g,seats)
+  lectureCourt(g)
+  highBayCourt(g)
+  humanitiesHallCourt(g)
+  herklotzCourt(g)
+  kriegerCourt(g)
+  mstbCourt(g)
+  naturalOneCourt(g)
+  bonneyCourt(g)
+  steinhausCourt(g)
+  parkviewCourt(g)
   behaviorCourt(g,seats)
   gatewayPlaza(g, seats)
   parkEntrance(g,world,seats)

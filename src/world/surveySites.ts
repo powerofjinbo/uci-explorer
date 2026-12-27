@@ -1,6 +1,15 @@
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
 // Elevations throughout the architectural models use the terrain datum.
+import {quresheyOutline,quresheyWalls,basement as quresheyBase,eave as quresheyEave} from './quresheyPlan'
+import {mcgaughOutline,mcgaughWalls} from './mcgaughPlan'
+import {bonneyOutline,bonneyWalls,floor as bonneyFloor,flat as bonneyRoof} from './bonneyPlan'
+import {steinhausOutline,steinhausWalls,grade as steinhausBase,flat as steinhausRoof,tower as steinhausTower} from './steinhausPlan'
+import {schneidermanOutline,schneidermanWalls,grade as schneidermanGrade,ridge as schneidermanRidge} from './schneidermanPlan'
+import {parkviewOutline,parkviewWalls,highRim as parkviewRim} from './parkviewPlan'
+import {highBayOutline,highBayWalls,sill as highBaySill} from './highBayPlan'
+import {pscbOutline,pscbWalls,floor as pscbFloor,well as pscbRoof,crown as pscbTop} from './pscbPlan'
+import {footprint as lecturePlan,walls as lectureColumns} from './pslhPlan'
 import {servicesOutline,servicesWalls,servicesTurn,westGrade,redTop} from './servicesPlan'
 import {culturalOutline,culturalWalls,cultureAngle,lowFloor,screenTop} from './culturalPlan'
 import {studentMainOutline,studentMainWalls,skylight,westFloor} from './studentMainPlan'
@@ -13,6 +22,20 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
   towerOutline,towerWalls} from './socialPlan'
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
+import {lowGrade as n1Base,naturalAngle as n1Angle,naturalOutline as n1Outline,naturalWalls as n1Walls,roof as n1Roof} from './naturalOnePlan'
+import {mstbOutline,mstbWalls,floor as mstbBase,cap as mstbCap,screenTop as mstbTop} from './mstbPlan'
+import {instructionalOutline,instructionalWalls,northPlan as instructionalNorthPlan,northWalls as instructionalNorthWalls} from './instructionalPlan'
+import {icsTwoOrigin,icsTwoAngle,icsTwoOutline,icsTwoCourt,icsTwoWalls,icsTwoLabel,lowFloor as icsTwoFloor} from './icsTwoPlan'
+import {gatewayHumanitiesOutline,wellNorth as humanitiesNorthWell,wellSouth as humanitiesSouthWell} from './gatewayHumanitiesPlan'
+import {envelope as humanitiesOutline,groundWalls as humanitiesWalls,lower as humanitiesFloor} from './humanitiesHallPlan'
+import {kriegerOutline,kriegerWalls} from './kriegerPlan'
+import {audId,auditoriumOutline,auditoriumWalls,audFloor,towerTop as audTop,
+  lobby as audFront,ridge as audRidge} from './rockwellAuditoriumPlan'
+import {recId,recOutline,recWalls,floor as recBase,parapet as recCap} from './rockwellPlan'
+import {labPlan as elfOutline,labWalls as elfWalls} from './engineeringLabPlan'
+import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEastAngle} from './bioThreePlan'
+import {naturalOutline,naturalWalls} from './naturalPlan'
+import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
@@ -114,7 +137,31 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const isebGrid=axis(-105.98,330.49,.47801)
+// The axis passes through the centre of the Reines rotunda, parallel to the main wing.
+export const reinesGrid=axis(-60.707,201.053,-1.0622)
+export const naturalOneGrid=axis(-277.06,164.39,n1Angle)
+export const mstbGrid=axis(-156.58,431.074,-.0152)
+export const instructionalGrid=axis(-95.28,-274.93,.07698922182612744)
+export const icsTwoGrid=axis(...icsTwoOrigin,icsTwoAngle)
+export const gatewayHumanitiesGrid=axis(-170.31,-249.09,1.1014306)
+export const humanitiesHallGrid=axis(-70.314,-187.726,1.1021)
+export const auditoriumGrid=axis(184.974,218.292,.99742)
+export const rockwellGrid=axis(206.384,224.635,.90766)
+export const engineeringLabGrid=axis(287.913,238.311,-.66176)
+export const kriegerGrid=axis(-70.314,-187.726,1.1021)
+export const bioThreeGrid=axis(-311.44,63.42,bioAngle)
+export const bioThreeEastGrid=axis(-311.44,63.42,bioEastAngle)
+export const naturalGrid=axis(-234.67,213.44,-.7786)
 export const croulGrid=axis(-178.68,247.15,-1.0633)
+export const quresheyGrid=axis(-280.68,-72.68,.771)
+export const mcgaughGrid=axis(-191.35,75.41,-.0163)
+export const bonneyGrid=axis(-313,-50,-.0144)
+export const steinhausGrid=axis(-195.105,-33.421,-.01467)
+export const schneidermanGrid=axis(-177.98058,39.44796,-.014332)
+export const parkviewGrid=axis(-6.93,158.24,.51435)
+export const highBayGrid=axis(-235.37,256.92,-.77773)
+export const pscbGrid=axis(-68.97,279.89,-1.2363)
+export const pslhGrid=pivot(croulGrid,2.1,73.1)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
@@ -189,9 +236,102 @@ export const surveys:Record<string,Survey>={
     axis:pavilionGrid,base:1.913,roof:16.911,top:20.615,levels:3,label:[-1.175,-6.147],
     outline:alpOutline,groundWalls:[alpWalls],
   },
+  '517':{
+    axis:naturalOneGrid,base:n1Base,roof:n1Roof,top:33.2,levels:4,label:[-17.4,5.1],
+    outline:n1Outline,groundWalls:n1Walls,
+  },
+  '415':{
+    axis:mstbGrid,base:mstbBase,roof:mstbCap,top:mstbTop,levels:2,
+    outline:mstbOutline,groundWalls:[mstbWalls],
+  },
+  '610':{
+    axis:instructionalGrid,base:-.16,roof:15.3,top:18.86,levels:4,
+    outline:instructionalOutline,groundWalls:instructionalWalls,label:[-12,6],
+  },
+  // Across the garden stair a second polygon contains the two-storey pavilion.
+  '157979896':{
+    axis:instructionalGrid,base:-4.75,roof:3.8,top:4.17,levels:2,
+    outline:instructionalNorthPlan,groundWalls:instructionalNorthWalls,label:[-46,-33],
+  },
+  '304':{
+    axis:icsTwoGrid,base:icsTwoFloor,roof:14.889,top:16.565,levels:2,label:icsTwoLabel,
+    outline:icsTwoOutline,holes:[icsTwoCourt],groundWalls:icsTwoWalls,
+  },
+  '611':{
+    axis:gatewayHumanitiesGrid,base:.02,roof:15.37,top:18.3,levels:4,label:[-2,-14],
+    outline:gatewayHumanitiesOutline,holes:[humanitiesNorthWell,humanitiesSouthWell],
+  },
+  '601':{
+    axis:humanitiesHallGrid,base:humanitiesFloor,roof:10.915,top:12.44,levels:3,label:[9.172,56.044],
+    outline:humanitiesOutline,groundWalls:humanitiesWalls,
+  },
+  [audId]:{
+    axis:auditoriumGrid,base:audFloor,roof:audRidge(audFront),top:audTop,levels:1,
+    outline:auditoriumOutline,groundWalls:auditoriumWalls,
+  },
+  [recId]:{
+    axis:rockwellGrid,base:recBase,roof:recCap,top:28.086,levels:3,
+    outline:recOutline,groundWalls:recWalls,
+  },
+  '323':{
+    axis:engineeringLabGrid,base:11.932,roof:21.834,top:30.392,levels:2,
+    outline:elfOutline,groundWalls:elfWalls,
+  },
+  '600':{
+    axis:kriegerGrid,base:-1.612,roof:18.022,top:18.078,levels:4,
+    outline:kriegerOutline,groundWalls:kriegerWalls,
+  },
+  '519':{
+    axis:bioThreeGrid,base:5.32,roof:20.9,top:26.6,levels:3,label:[2.4,2.7],
+    outline:bioThreeOutline,groundWalls:bioThreeWalls,
+  },
   '520':{
     axis:scienceGrid,base:3.815,roof:30.434,top:36.044,levels:6,label:[4.112,0],
     outline:scienceOutline,holes:[ocular],groundWalls:scienceWalls,
+  },
+  '401':{
+    axis:reinesGrid,base:9.95,roof:reinesRoof,top:reinesTop,levels:6,
+    outline:reinesOutline,groundWalls:reinesWalls,label:[8.4,-4.6],
+  },
+  '402':{
+    axis:naturalGrid,base:11.712,roof:34.16,top:36.33,levels:5,label:[4,-4.5],
+    outline:naturalOutline,groundWalls:naturalWalls,
+  },
+  '403':{
+    axis:parkviewGrid,base:5.805,roof:12.136,top:parkviewRim+.024,levels:1,label:[.32,.74],
+    outline:parkviewOutline,groundWalls:[parkviewWalls],
+  },
+  '404':{
+    axis:highBayGrid,base:highBaySill,roof:19.96,top:21.22,levels:2,label:[5.04,.9],
+    outline:highBayOutline,groundWalls:highBayWalls,
+  },
+  '411':{
+    axis:pslhGrid,base:14.826,roof:25.53,top:26.552,levels:2,label:[-.608,1.894],
+    outline:lecturePlan,groundWalls:lectureColumns,
+  },
+  '506':{
+    axis:quresheyGrid,base:quresheyBase,roof:quresheyEave,top:15.54,levels:3,label:[1.42,-1.205],
+    outline:quresheyOutline,groundWalls:quresheyWalls,
+  },
+  '503':{
+    axis:mcgaughGrid,base:9.5,roof:32.35,top:37.35,levels:5,
+    outline:mcgaughOutline,groundWalls:mcgaughWalls,
+  },
+  '512':{
+    axis:bonneyGrid,base:bonneyFloor,roof:bonneyRoof,top:12.9,levels:1,label:[-1.25,11.85],
+    outline:bonneyOutline,groundWalls:bonneyWalls,
+  },
+  '502':{
+    axis:steinhausGrid,base:steinhausBase,roof:steinhausRoof,top:steinhausTower.top,levels:5,
+    outline:steinhausOutline,groundWalls:steinhausWalls,
+  },
+  '501':{
+    axis:schneidermanGrid,base:schneidermanGrade,roof:schneidermanRidge,top:schneidermanRidge+.103,levels:1,
+    outline:schneidermanOutline,groundWalls:schneidermanWalls,
+  },
+  '413':{
+    axis:pscbGrid,base:pscbFloor,roof:pscbRoof,top:pscbTop,levels:2,label:[-.73,1.098],
+    outline:pscbOutline,groundWalls:pscbWalls,
   },
   '417':{
     axis:croulGrid,base:14.62,roof:26.97,top:33.4,levels:3,label:[1.7,2.65],

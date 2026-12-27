@@ -187,9 +187,9 @@ export function foliageMaterial(sky:SkyUniforms,flowerKind=0) {
   return wire(m,sky,true)
 }
 
-const barkMaps=['bark-dark','bark','bark-pine','bark-palm'] as const
-const strength=[.714,.457,.77,.599]
-const means=[[.342,.299,.212],[.351,.301,.25],[.402,.326,.252],[.612,.565,.505]]
+const barkMaps=['bark-dark','bark','bark-pine','bark-palm','bark'] as const
+const strength=[.714,.457,.77,.599,.172]
+const means=[[.342,.299,.212],[.351,.301,.25],[.402,.326,.252],[.612,.565,.505],[.351,.301,.25]]
 export function trunkMaterial(sky:SkyUniforms,kind:number){
   const map=barkMaps[kind]
   const m=new T.MeshLambertMaterial({
@@ -202,7 +202,9 @@ export function trunkMaterial(sky:SkyUniforms,kind:number){
   m.customProgramCacheKey=()=>'trunk-fibres'
   m.onBeforeCompile=s=>{
     s.uniforms.windTime=sky.windTime
-    s.uniforms.repeatLength={value:[2.07,1.821,2.014,2.616][kind]}
+    s.uniforms.repeatLength={value:[2.07,1.821,2.014,2.616,2.477][kind]}
+    // Smooth fig bark has softer fissures and low-contrast mottling.
+    s.uniforms.fibreContrast={value:kind===4?.416:1}
     s.uniforms.reciprocal={value:new T.Vector3().fromArray(means[kind].map(x=>1/x))}
     s.vertexShader='uniform float repeatLength;\n'+profile+s.vertexShader
       .replace('#include <begin_vertex>',flex)
@@ -212,11 +214,11 @@ export function trunkMaterial(sky:SkyUniforms,kind:number){
         vMapUv.y*=meters;
         vNormalMapUv.y*=meters;
       `)
-    s.fragmentShader='uniform vec3 reciprocal;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    s.fragmentShader='uniform float fibreContrast;uniform vec3 reciprocal;\n'+s.fragmentShader.replace('#include <map_fragment>',`
       vec3 coarse=clamp(reciprocal*texture2D(map,vMapUv).rgb,.147,2.3);
       vec3 fine=reciprocal*texture2D(map,vMapUv*vec2(3.73,2.94)).rgb;
       float detail=clamp(dot(fine,vec3(.271,.567,.162)),.34,1.96);
-      diffuseColor.rgb*=coarse*mix(.35+coarse*.65,vec3(detail),.304);
+      diffuseColor.rgb*=mix(vec3(1.),coarse*mix(.35+coarse*.65,vec3(detail),.304),fibreContrast);
     `)
   }
   return wire(m,sky,false)

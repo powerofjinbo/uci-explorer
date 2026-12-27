@@ -5,6 +5,7 @@ import { skyFunctions } from './atmosphere'
 import { skyDirection } from './skyDistribution'
 import { ambientMap, hasSolarPaths, skyMoments } from './skylight'
 import { edgeFinish } from './edgeFinish'
+import {lectureFinish} from './pslhFinish'
 import {ringFinish} from './croulFinish'
 import { yardFinish } from './studentYardFinish'
 import { surfaceLight } from './surfaceLight'
@@ -142,6 +143,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         return fract((h.x+h.y)*h.z);
       }
       ${ringFinish}
+      ${lectureFinish}
     ` +
       s.fragmentShader
         .replace(
@@ -307,13 +309,13 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           vec3 r=reflect(eye,perturbed);
           environmentSpec+=lightSky(r,4.72)*.047*(1.-grout);
         }
-      }else if((mode>=43.&&mode<=46.)||mode==50.||mode==54.||mode==64.){
+      }else if((mode>=43.&&mode<=46.)||mode==50.||mode==54.||mode==64.||mode==68.||mode==69.||mode==70.){
         // Broken aggregate at three scales, with rougher stone on the
         // vertical kerbs. The wet ledges are sawn, iron-rich stone.
         bool wetStone=mode==43.;
         vec2 st=abs(n.y)>.86?vec2(.99055*plane.x-.13715*plane.y,.13715*plane.x+.99055*plane.y):plane;
-        bool hall=mode==46.,gallery=mode==50.,terrace=mode==54.,ring=mode==64.;
-        bool apron=hall||gallery||terrace||ring||mode==45.;
+        bool hall=mode==46.,gallery=mode==50.,terrace=mode==54.,ring=mode==64.,lecture=mode==68.,fork=mode==69.,lab=mode==70.;
+        bool apron=hall||gallery||terrace||ring||lecture||fork||lab||mode==45.;
         vec2 uv0=st*(wetStone?.948:.636);
         vec3 gravel=aggregateTex(uv0).rgb*vec3(2.04,2.217,2.416);
         float gems=aggregateTex(uv0.yx*2.584).r;
@@ -351,37 +353,87 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
             east=vec3(a.x,.0,a.y);
             up=vec3(-a.y,.0,a.x);
           }
-          if(ring){
-            local=toCroul(campusPos.xz)-ringCentre;
+          if(ring||lecture){
+            local=lecture?toLecture(campusPos.xz):toCroul(campusPos.xz)-ringCentre;
             east=vec3(.485990652,0.,-.873964007);
             up=vec3(.873964007,0.,.485990652);
           }
-          bool diagonal=!ring&&!terrace&&!gallery&&!hall&&local.x>12.68&&local.y>13.83&&local.y<41.;
+          if(fork){
+            // The two walks turn away from the building grid. The pale
+            // crossbands are 2 ft wide and recur about every 30 ft.
+            vec2 p=toCroul(campusPos.xz)-vec2(49.42,-6.43);
+            vec2 a=vec2(.98744063,.15799050);
+            local=vec2(dot(a,p),dot(vec2(-a.y,a.x),p));
+            east=vec3(.6180,0.,-.7862);
+            up=vec3(.7862,0.,.6180);
+          }
+          if(lab){
+            // Natural Sciences I has two independent centres of curvature.
+            // The concrete bands return to the rotunda from the drive.
+            vec2 p=campusPos.xz-vec2(-277.06,164.39);
+            east=vec3(.807614909,0.,-.589710233);
+            up=vec3(.589710233,0.,.807614909);
+            local=vec2(dot(p,east.xz),dot(p,up.xz));
+          }
+          bool diagonal=!lab&&!fork&&!lecture&&!ring&&!terrace&&!gallery&&!hall&&local.x>12.68&&local.y>13.83&&local.y<41.;
           vec2 court=diagonal?mat2(.81915,.57358,-.57358,.81915)*(local-vec2(25.671,31.786)):local;
-          vec2 repeat=ring||terrace?vec2(3.048):gallery?vec2(4.572,4.998):hall?vec2(3.048,2.4384):vec2(3.6576);
+          if(lab){
+            if(local.x>51.8||local.y>18.1)
+              court=vec2(local.x-.069*(local.y-13.)-54.42,
+                         length(local-vec2(60.31,33.27))-12.68);
+            else court=local-vec2(41.5,4.72);
+          }
+          vec2 repeat=lab?vec2(2.537,2.057):lecture?vec2(2.682,3.6576):fork||ring||terrace?vec2(3.048):gallery?vec2(4.572,4.998):hall?vec2(3.048,2.4384):vec2(3.6576);
           // The old 20-foot pours meet halfway between oxide squares.
           // Keep the younger 10-foot crosswalk joints off those squares.
           bool oldPour=ring&&oldMall(local+ringCentre);
           if(oldPour)repeat=vec2(6.096);
-          vec2 coord=court/repeat+(oldPour?.5:0.);
+          vec2 coord=(lecture?court-vec2(.316,-22.32):court)/repeat+(oldPour?.5:0.);
           vec2 dist=(fract(coord+.5)-.5)*repeat;
           vec2 fw=max(fwidth(court),vec2(.0005));
           vec2 gap=clamp((min(dist+.5*fw,vec2(.006))-max(dist-.5*fw,vec2(-.006)))/fw,0.,1.);
           vec2 band=1.-smoothstep(vec2(.023)-fw*.5,vec2(.035)+fw*.5,abs(dist));
           vec2 broad=1.-smoothstep(vec2(.067)-fw*.5,vec2(.086)+fw*.5,abs(dist));
+          if(fork){
+            // Longitudinal joints are formed by the two ruled borders.
+            gap.x=0.;band.x=0.;broad.x=0.;
+          }
           float seam=max(gap.x,gap.y);
           float bevel=max(band.x,band.y);
           float ageLine=max(broad.x,broad.y);
-          float stone=hash21(floor(coord));
+          float stone=hash21(fork?vec2(step(-5.,court.x),floor(coord.y)):floor(coord));
           float batch=texture2D(noiseMap,court*.007).g;
           float scuff=texture2D(noiseMap,(court+grain*.116)*.026).r;
           // Pale trowelled panels below the terrace have a finer
           // surface than the exposed aggregate of the steps.
-          bool smoothSlab=ring||terrace&&campusPos.y< -5.47;
+          bool smoothSlab=ring||lecture||fork||lab||terrace&&campusPos.y< -5.47;
           float grit=mix(.668,.293,bevel)*(smoothSlab?.454:1.);
           base*=mix(gravel*gravel,vec3(1.),1.-grit);
           base*=mix(1.,age,.72)*(.69+.444*(smoothSlab?mix(.48,gems,.35):gems)+.108*grain.g+.129*batch+.087*scuff);
           base*=(.899+.166*stone)*(1.-.638*seam+.092*bevel-.079*ageLine);
+          if(lecture)base=lecturePaver(base,local,fw,scuff);
+          if(fork){
+            float mid=abs(mod(court.y+4.572,9.144)-4.572);
+            float strip=1.-smoothstep(.296-.5*fw.y,.314+.5*fw.y,mid);
+            // Only the iron-rich central pour changes colour at a band.
+            float oxide=smoothstep(1.37,1.62,base.r/max(.003,base.b));
+            base*=mix(vec3(1.),vec3(1.332,1.756,1.93),strip*oxide);
+            fine*=mix(.736,.42,strip);
+          }
+          if(lab){
+            float circle=length(local-vec2(41.5,4.72));
+            vec2 bands=abs(mod(court+repeat,2.*repeat)-repeat);
+            float stripe=min(bands.x,bands.y);
+            bool approach=local.x>51.8||local.y>18.1;
+            float broadBand=approach?stripe:abs(circle-8.784);
+            float edgeDist=min(broadBand,abs(circle-3.772));
+            if(local.y>10.&&local.x<50.)edgeDist=min(edgeDist,abs(dot(local-vec2(46.421,10.782),vec2(.40,.916515))));
+            float span=min(.147,max(fw.x,fw.y));
+            float grout=1.-smoothstep(.345-span,.368+span,edgeDist);
+            base*=mix(vec3(1.),vec3(1.328,1.733,2.081),grout);
+            base*=1.-.266*(1.-smoothstep(.003,.017+span,abs(edgeDist-.356)))*.016/(.016+span);
+            fine*=.714-.242*grout;
+          }
           if(ring){
             float wear=texture2D(noiseMap,local*.034).r;
             base=ringTint(base,local+ringCentre,fw,scuff,wear);
@@ -883,7 +935,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           '#include <normal_fragment_begin>',
           `
           #include <normal_fragment_begin>
-          if(rounded||mode==64.||mode==63.||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
+          if(rounded||mode==70.||mode==69.||mode==68.||mode==64.||mode==63.||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
         `
         )
         .replace(

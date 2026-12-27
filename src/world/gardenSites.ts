@@ -7,11 +7,13 @@ import type { Tree } from './campus'
 // Seats and planting share the same surveyed axes as the Reines portico.
 // Positions are expressed as (along the Physics walk, across toward Reines).
 export const roses = { u: -67.1, v: 21.78, r: 2.634 }
+// Centres of the four blue canopies on the 2026 orthophoto. The first
+// three sit midway between the radial brick strips. The fourth is shaded.
 export const canopies = [
-  [-54.03, 19.49],
-  [-59.59, 22.76],
-  [-65.05, 27.88],
-  [-68.55, 36.5],
+  [-53.36,20.09],
+  [-59.67,24.28],
+  [-64.95,30],
+  [-67.46,37.08],
 ]
 export const planters = [-43, -51, -59, -67]
 export const shrubs: Tree[] = planters.map((u, i) => [

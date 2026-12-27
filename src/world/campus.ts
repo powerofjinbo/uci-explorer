@@ -1,3 +1,12 @@
+import {humanitiesTrees} from './humanitiesGarden'
+import {mstbTrees} from './mstbGarden'
+import {memoryTrees} from './memoryTrees'
+import {naturalOneTrees} from './naturalOneSite'
+import {humanitiesHallUpper,humanitiesHallObstacle} from './humanitiesHallSite'
+import {kriegerLevel} from './kriegerSite'
+import {steinhausLevel} from './steinhausSite'
+import {parkviewTrees,steinhausTrees} from './scienceTrees'
+import {rearBarriers,reinesTrees} from './reinesYard'
 import {bedLip,bedTop,serviceTrees} from './servicesSite'
 import {porchTrees,reconcilePorch} from './culturalSite'
 import {mesaID,mesaLevel,nearMesa,surveyedMesa} from './mesaSite'
@@ -7,6 +16,7 @@ import {behaviorGround} from './behaviorSite'
 import {oneGround,bedOutlines,terraceBeds,hedge} from './ecologyOneSite'
 import {ecoBeds} from './ecologyWalk'
 import {oneTrees} from './ecologyOneGarden'
+import {lectureTrees,labCourtBeds} from './pslhSite'
 import {croulTrees} from './croulGarden'
 import {croulBlocks} from './croulSite'
 import {behaviorTrees} from './behaviorGrove'
@@ -19,7 +29,7 @@ import { pavilionTrees } from './pavilionSite'
 import { onRotundaSeat, scienceTrees } from './scienceSite'
 import { isebTrees } from './isebSite'
 import { calitTrees } from './calitSite'
-import { registerBuilding, outlineAt, servicesGrid, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
+import { registerBuilding, outlineAt, servicesGrid, reinesGrid, pslhGrid, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
 import { decodeContours } from './contours'
 import { approaches,edgeSite,smoothApproach } from './parkApproach'
 import { libraryLimits } from './libraryPlan'
@@ -173,6 +183,14 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='214'))behaviorTrees(data.trees)
       if(data.buildings.some(b=>b.c==='210'))oneTrees(data.trees)
       if(data.buildings.some(b=>b.c==='417'))croulTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='401'))reinesTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='403'))parkviewTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='502'))steinhausTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='600'))humanitiesTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='415'))mstbTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='517'))naturalOneTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='512'))memoryTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='411'))lectureTrees(data.trees)
       if(data.buildings.some(b=>b.id===157979900)){
         studentTrees(data.trees)
         patioTrees(data.trees)
@@ -255,24 +273,6 @@ export class Campus {
         for (const i of [7, 8, 9])
           footprint.splice(2 * i, 2, ...onAxis(physical, i === 9 ? -17.7 : -12.025, -18.08))
       }
-      if (b.c === '401') {
-        const portico = [
-          [-62.3, 51.64],
-          [-58.5, 51],
-          [-56.26, 43.3],
-          [-55.33, 38.51],
-          [-52.83, 34.59],
-          [-49.44, 31.82],
-          [-44.33, 30.49],
-          [-38.64, 30.56],
-          [-38.64, 21.45],
-        ]
-        footprint = [
-          ...b.p.slice(0, 32),
-          ...portico.flatMap(([u, v]) => onAxis(physical, u, v)),
-          ...b.p.slice(44),
-        ]
-      }
       if (survey?.groundWalls) {
         for (const ring of survey.groundWalls)
           this.block({p:outlineAt(survey.axis,ring),holes:[],top:survey.top+.24,building:b})
@@ -308,6 +308,12 @@ export class Campus {
     if(data.buildings.some(b=>b.c==='210')){
       bedOutlines.forEach((path,i)=>this.block({p:outlineAt(ecologyOneGrid,path),holes:[],top:terraceBeds[i].top}))
       this.block({p:outlineAt(ecologyOneGrid,hedge),holes:[],top:9.537})
+    }
+    if(data.buildings.some(b=>b.c==='401')){
+      for(const {path,top} of rearBarriers)this.block({p:outlineAt(reinesGrid,path),holes:[],top})
+    }
+    if(data.buildings.some(b=>b.c==='411')){
+      for(const {path,top} of labCourtBeds)this.block({p:outlineAt(pslhGrid,path),holes:[],top})
     }
     if(data.buildings.some(b=>b.c==='417')){
       for(const {path,top} of croulBlocks)this.block({p:outlineAt(croulGrid,path),holes:[],top})
@@ -473,7 +479,7 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
-    return (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
+    return humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
     const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
@@ -483,6 +489,10 @@ export class Campus {
       if(h!==undefined)return h
     }
     if(nearSocial(x,z))return socialLevel(x,z,previous,ceiling)??this.ground(x,z)
+    const balcony=steinhausLevel(x,z,previous,ceiling)??kriegerLevel(x,z,previous,ceiling)
+    if(balcony!==undefined)return balcony
+    const hall=humanitiesHallUpper(x,z,previous,ceiling)
+    if(hall!==undefined)return hall
     const ground = paved(x, z) ?? this.ground(x, z)
     if(nearMesa(x,z)){
       const upper=mesaLevel(x,z,previous,ceiling)
