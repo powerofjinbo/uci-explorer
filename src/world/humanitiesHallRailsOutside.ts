@@ -1,7 +1,7 @@
 import {type Section} from './construction'
 import {ALUMINUM,PRECAST,SANDED} from './mesh'
 import {deck,leftGap} from './humanitiesHallPlan'
-import {backFlight,entry,flights,runGrade,turnGrade,type Flight} from './humanitiesHallLandscape'
+import {backFlight,entry,flights,rampCuts,runGrade,turnGrade,type Flight} from './humanitiesHallLandscape'
 
 const limestone='#b2a38d',cap='#cabba5',joint='#847763',steel='#7a8484'
 const edge='#d4c6b1'
@@ -37,7 +37,8 @@ function handrail(s:Section,x:number,len:number,y:number,k:number,double:boolean
 }
 
 function flight(s:Section,f:Flight){
-  const t=s.turn(f.x,f.z,f.angle),{length,base,top,w,count}=f
+  const t=s.turn(f.x,f.z,f.angle).turn(0,f.landing),{base,top,w,count}=f
+  const length=f.length-f.landing
   const pitch=length/count,step=(top-base)/count
   for(let j=0;j<count;j++){
     const y=base+step*(j+1)
@@ -99,8 +100,8 @@ function terrace(s:Section){
     }
     handrail(t,0,d,.848,.848,true)
   }
-  wall(s.turn(-23.25,29.6),12.86)
-  wall(s.turn(-23.25,42.46,Math.PI/2),5.95)
+  wall(s.turn(-23.25,29.6),11.77)
+  wall(s.turn(-23.25,41.37,Math.PI/2),5.95)
   // Raised beds either side of the east stair leave the sunken
   // colonnade and the theatre entrances open all the way to the rear.
   const side=s.turn(34.699,59.802)
@@ -120,8 +121,19 @@ function rampSide(s:Section,x:number,z:number,a:number,b:number,y:number,h:numbe
 export function humanitiesExteriorRails(s:Section){
   for(const f of flights)flight(s,f)
   terrace(s)
-  for(const z of [76.737,78.514])
-    rampSide(s,-42.263,z,-19.128,z,runGrade(-42.263),runGrade(-19.128))
+  for(const z of [76.737,78.514])for(let i=1;i<rampCuts.length;i++){
+    const a=rampCuts[i-1],b=rampCuts[i]
+    rampSide(s,a,z,b,z,runGrade(a),runGrade(b))
+  }
+  // The return run is a suspended slab, with open air above the
+  // ground at the two tree rows. Its top follows the walking surface.
+  const x=(deck.left-19.128)*.5,w=deck.left+19.128
+  for(const [a,b] of [[leftGap[0],leftGap[1]],[leftGap[1],76.737]]){
+    const y=turnGrade(a),h=turnGrade(b)
+    bar(s.turn(0,a),x,w,b-a,y-.247,h-.247,y,h,'#c5b7a7',SANDED)
+    for(const side of [-19.053,deck.left-.075])
+      bar(s.turn(0,a),side,.139,b-a,y-.328,h-.328,y-.238,h-.238,limestone)
+  }
   rampSide(s,-19.128,78.514,deck.left,78.514,1.727,1.727)
   for(const x of [-19.128,deck.left])
     rampSide(s,x,leftGap[1],x,76.737,turnGrade(leftGap[1]),turnGrade(76.737))

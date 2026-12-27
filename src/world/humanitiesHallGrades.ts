@@ -18,16 +18,29 @@ function publicSide(){
   const high=(x:number,z:number)=>blend(highStart(x),highEnd(x),(z-29.6)/4.11)
   const front=(x:number,z:number)=>blend(bridgeStart(x),bridgeEnd(x),(z-29.6)/3.354)
   const left=[-17.526,-13.716,-9.906],right=[4.572,27.432,38.862]
-  const grove:Area=[-32.886,30.841,-23.56,41.956]
+  const grove:Area=[-32.886,30.841,-23.56,41.16]
   field([-50,-42,-34.508,-34,-33.667,grove[0],grove[2],-23.25],[29.6,grove[1],33.71],high,
     (x,z)=>between(grove,x,z)?'earth':x< -33.667?'road':'walk')
   paving.skirt([[-50,29.6],[-50,33.71],[-42,33.71],[-34.508,33.71]],high,.48)
   const slope=(x:number,z:number)=>blend(highEnd(x),.719,(z-33.71)/8.75)
-  field([-34.508,-34,-33.667,grove[0],grove[2],-23.25],[33.71,grove[3],42.46],slope,
+  field([-34.508,-34,-33.667,grove[0],grove[2],-23.25],[33.71,grove[3],41.37],slope,
     (x,z)=>between(grove,x,z)?'earth':x< -33.667?'road':'walk')
   soil('pines',grove,slope)
-  paving.skirt([[-34.508,33.71],[-34.508,42.46],[-23.25,42.46]],slope,2.862)
-  paving.skirt([[-23.25,29.6],[-23.25,33.71],[-23.25,42.46]],slope,2.98)
+  const toe=(x:number,z:number)=>{
+    const lip=blend(highEnd(-34.508),.719,(z-33.71)/8.75)
+    const start=profile([[-34.508,lip],[-33.5,.601],[-32.5,.152],[-31.5,-.383],[-30.52,-.787],
+      [-29.2,-1.165],[-23.25,-1.123]])
+    const end=profile([[-34.508,lip],[-33.5,.563],[-32.5,.102],[-31.5,-.528],[-30.52,-.93],
+      [-29.72,-1.327],[-29.2,-1.893],[-23.25,-1.893]])
+    return blend(start(x),end(x),(z-41.37)/1.09)
+  }
+  const foot=[-34.508,-33.5,-32.5,-31.5,-30.52,-29.72,-29.2,-23.25]
+  field(foot,[41.37,42.46],toe,'earth')
+  soil('pine slope',[-34.508,41.37,-23.25,42.46],toe)
+  paving.skirt([[-23.25,41.37],[-23.25,42.46]],toe,1.14)
+  paving.skirt([[-34.508,33.71],[-34.508,41.37],[-23.25,41.37]],slope,2.862)
+  paving.skirt([[-34.508,41.37],[-34.508,42.46]],toe,.4)
+  paving.skirt([[-23.25,29.6],[-23.25,33.71],[-23.25,41.37]],slope,2.98)
   field(ordered(-23.25,-18,-17,-14,-10,-4.88,...steps(left)),[29.6,32.954],front,
     x=>band(left,x)?'red':'walk')
   paving.skirt([[-4.88,29.6],[-4.88,32.954]],front,1.494)

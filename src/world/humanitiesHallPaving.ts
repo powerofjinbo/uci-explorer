@@ -42,9 +42,15 @@ export const band=(centers:number[],x:number)=>centers.some(u=>Math.abs(u-x)<.38
 export function exteriorSteps(){
   for(const f of flights){
     const half=f.w/2,step=(f.top-f.base)/f.count
+    if(f.landing){
+      const p=atGrade(()=>f.base)
+      paving.patch(p(flightAt(f,-half,0)),p(flightAt(f,-half,f.landing)),
+        p(flightAt(f,half,f.landing)),p(flightAt(f,half,0)),'walk')
+    }
+    const pitch=(f.length-f.landing)/f.count
     for(let i=0;i<f.count;i++){
       const h=f.base+(i+1)*step
-      const p=atGrade(()=>h),z=f.length*i/f.count,b=f.length*(i+1)/f.count
+      const p=atGrade(()=>h),z=f.landing+pitch*i,b=z+pitch
       const A=p(flightAt(f,-half,z)),B=p(flightAt(f,half,z))
       const C=p(flightAt(f,half,b)),D=p(flightAt(f,-half,b))
       paving.patch(A,D,C,B,'step')

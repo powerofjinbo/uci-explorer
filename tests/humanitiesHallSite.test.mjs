@@ -49,7 +49,7 @@ test('the courtyard mesh is finite and matches the ground query at each outdoor 
   for(const a of Object.values(geo.attributes))assert.ok(a.array.every(Number.isFinite))
   for(const f of land.flights){
     for(let i=0;i<f.count;i++){
-      const [x,z]=land.flightAt(f,0,(i+.5)*f.length/f.count)
+      const [x,z]=land.flightAt(f,0,f.landing+(i+.5)*(f.length-f.landing)/f.count)
       const h=f.base+(f.top-f.base)*(i+1)/f.count
       close(grade(x,z),h)
       close(top(x,z),h,.001)
@@ -151,4 +151,28 @@ test('the one-metre substrate does not pierce any planted bank, step or path',()
   }
   close(area,4556.1492295)
   assert.equal(site.underHumanitiesHall(0,0,5),5)
+})
+
+test('the suspended ramp carries a separate walking surface above the grove',()=>{
+  const x=-18.048
+  for(const z of [69.641,71.353,72.012,73.334,74.523,76.222]){
+    const h=land.turnGrade(z)
+    close(upper(x,z,h),h)
+    close(top(x,z,3),h,.001)
+    close(top(x,z,h-.32),grade(x,z),.001)
+    assert.equal(upper(x,z,grade(x,z)),undefined)
+    assert.equal(blocked(x,z,h),false)
+    assert.equal(blocked(x,z,grade(x,z)),h-grade(x,z)<2.145)
+  }
+  const walkway=[[-21.821,69.791],[-15.345,69.791]]
+  close(walk(walkway,grade(...walkway[0])),grade(...walkway[1]))
+})
+
+test('a single walk runs from Humanities Plaza through the hall to the roof terrace',()=>{
+  const route=[[26.948,28.824],[26.948,35.188],[12.429,35.188],[12.429,58.05],[-15.423,58.05],
+    [-15.423,69.25],[-12.367,69.25],[-12.367,67.58],[-10.903,67.58],[-10.903,71.983],
+    [-9.338,71.983],[-9.338,53.411],[-12.538,53.411],[-12.538,44.933],[-10.109,44.933],
+    [-10.109,49.794],[-8.121,49.794],[-8.121,44.933]]
+  close(walk(route,grade(...route[0])),terrace)
+  close(walk(route.reverse(),terrace),grade(...route.at(-1)))
 })
