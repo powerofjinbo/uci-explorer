@@ -93,16 +93,30 @@ export const courtLevel=(d:number)=>10.955-.022*d
 export const courtEdge=-4.05
 export const stair={half:1.2,wall:.17,
   lower:[-9.65,-6.75] as P,landing:8.95,upper:[-4.75,-1.75] as P,counts:[11,13]}
-// Where each north edge of the court meets the end walls.
-export const courtMeets=(w:Wing)=>middle(w)-1.06
+// The upper court reaches each end door as a walk parallel to its wing.
+export const courtMeets=(w:Wing)=>middle(w)-1.08
+export const toRing=(w:Wing,p:P):P=>{
+  const [x,z]=common(w,p)
+  return rotate([x-ring.x,z-ring.z],-ring.turn)
+}
+// Half width of the straight middle part of the north edge.
+export const courtCorner=(()=>{
+  const [p,d]=toRing(eastWing,[eastWing.end,courtMeets(eastWing)]),t=icsTwoSpread/2
+  return p-(courtEdge-d)/Math.tan(t)
+})()
 
-// Stair on the far end wall of the west wing, in the west grid.
+// Stair on the far end wall of the west wing, in the west grid. Ground
+// returns continue below the landing and deck, so both are open slabs.
 export const endStair={
   left:-42.05,right:-40.45,foot:10.9,top:15.62,landing:10.35,steps:20,
-  deck:[-40.3,11.7,15.0] as [number,number,number],south:17.8,
-  short:15.75,wall:[-42.55,-42.25] as P,wallTop:11.5,north:8.1,
+  deck:[-40.3,11.7,15.0] as [number,number,number],south:17.6,
+  short:15.75,wall:[-42.55,-42.25] as P,wallTop:11.5,wallFrom:10.1,
+  north:8.1,curbTop:7.87,
 }
-export const areaway={a:19.7,b:26.3,slot:11.2,edge:12.4,floor:7.05,top:10.78}
+// Light well on the south side of the east wing. Returns come both from
+// the grating and from the floor 3.7 m below it. One end is only 1 m deep.
+export const areaway={a:19.7,b:26.3,slot:11.25,edge:12.4,floor:7.05,top:10.78,
+  ledge:[20.05,21.02,12.05,9.8] as [number,number,number,number]}
 // Straight extension of the west end wall, holding back the court.
 export const flank={a:-12.55,from:20.02,to:26.1,top:11.2}
 export const vault={a:20.55,b:25.2,north:4.2,south:6.25,rise:.72}
@@ -152,5 +166,18 @@ export const icsTwoWalls:P[][]=[
     const [p,d]=corner(i),h=plinthHalf
     return [[p-h,d-h],[p+h,d-h],[p+h,d+h],[p-h,d+h]].map(([x,z])=>ringPoint(x,z))
   }),
+  // Side walls of the central stair, then the rail along the drop.
+  ...[-1,1].flatMap(k=>{
+    const {half,wall,lower,upper}=stair,x=k*half,y=k*(half+wall)
+    const e=k*courtCorner,t=.1,w=k>0?eastWing:westWing
+    const [p,d]=toRing(w,[w.end,courtMeets(w)])
+    return [
+      [[x,lower[0]],[y,lower[0]],[y,upper[1]],[x,upper[1]]],
+      [[y,courtEdge],[e,courtEdge],[p,d],[p,d+t],[e,courtEdge+t],[y,courtEdge+t]],
+    ].map(q=>q.map(([x,z])=>ringPoint(x,z)))
+  }),
+  outside(westWing,[[endStair.wall[0],endStair.north],[endStair.wall[1],endStair.north],
+    [endStair.wall[1],endStair.south],[endStair.wall[0],endStair.south]]),
+  outside(westWing,[[flank.a-.15,flank.from],[flank.a+.15,flank.from],[flank.a+.15,flank.to],[flank.a-.15,flank.to]]),
 ]
 export const icsTwoLabel:P=[20.5,5.263]

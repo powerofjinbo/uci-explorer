@@ -21,6 +21,7 @@ import { engineeringHall } from './engineeringHall'
 import { brenHall } from './brenHall'
 import { lectureHall } from './lectureHall'
 import { informatics } from './informatics'
+import { icsTwo } from './icsTwo'
 import { engineeringTower } from './engineeringTower'
 import { marqueeText } from './theatreCourt'
 import { barclay } from './barclay'
@@ -327,7 +328,7 @@ const models:Partial<Record<string,Builder>>={
   '157979894':studentCenter,'157979900':studentSouth,
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
   '200':socialHall,'201':socialTower,'202':socialLab,
-  '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
+  '1':barclay,'302':informatics,'303':engineeringTower,'304':icsTwo,'305':lectureHall,
   '308':engineeringHall,'314':brenHall,'325':calit,'417':croul,'419':iseb,'520':scienceLibrary,'605':pavilion,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
