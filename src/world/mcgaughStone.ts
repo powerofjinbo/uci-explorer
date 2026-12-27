@@ -177,7 +177,7 @@ export function limestone(s:Section,detail:boolean,film?:Batch){
 // A plain steel door is set into the north-west drum beside the slot.
 function service(s:Section,detail:boolean){
   const a=-Math.PI/4,{u,n,r}=westBar,k=r*Math.cos(Math.PI/facets/2)
-  const f=s.turn(u+k*Math.cos(a),n+k*Math.sin(a),a+Math.PI/2)
+  const f=s.turn(u+k*Math.cos(a),n+k*Math.sin(a),a-Math.PI/2)
   f.block(-.46,.46,ground,11.68,-.05,.03,'#9aa3a6',ALUMINUM)
   f.face(-.4,.4,ground+.03,11.6,.036,steel,ALUMINUM)
   if(detail)f.pipe([.3,ground+1.03,.09],[.18,ground+1.03,.09],.014,'#73787a')

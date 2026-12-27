@@ -157,6 +157,6 @@ export const plenums=[
   {u:49.6,v:11.875,angle:-Math.PI/2,length:13.15,depth:3,y:se.roof,top:35},
 ]
 
-export const stone='#ded8d2',tan='#cdbb9f',panel='#cfc2b1',joint='#efe9e0',lintel='#a99c8c'
-export const patina='#45a591',patinaShade='#2f8674',steel='#b4b4bd',frame='#79b7ae'
-export const solid='#a3b6bd',teal='#2f6063',pale='#b9babf',gravel='#a07f78',shadow='#2c3336'
+export const stone='#dcdadb',tan='#cbb99e',panel='#cdc1b2',joint='#ebe7e1',lintel='#a99e90'
+export const patina='#57a49c',patinaShade='#3c877f',steel='#b4b4bd',zinc='#8d8d98',frame='#86b3ad'
+export const solid='#9aabb0',teal='#2f6063',pale='#b9babf',gravel='#a07f78',shadow='#2c3336'

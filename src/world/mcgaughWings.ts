@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {ALUMINUM,GLASS,LIGHT,LOUVER,SANDED,SANDSTONE,shade,type Tint,type XYZ} from './mesh'
 import {baseInset,crownInset,crownRise,crownRun,curbInset,footing,frame,glassInset,ground,light,module,
   notch,notchRuns,nw,nwRuns,pale,patina,patinaShade,se,seRuns,slit,solid,steel,storey,teal,
-  topInset,tube,type Run} from './mcgaughPlan'
+  topInset,tube,zinc,type Run} from './mcgaughPlan'
 import {cells,copper,glaze,Reach,type Cell} from './mcgaughSweep'
 
 const crownGlass=23.35-2*storey,spring=25.9-2*storey,crownTop=26.95-2*storey
@@ -16,6 +16,16 @@ function groundFloor(r:Reach,list:Cell[],detail:boolean,from?:number){
   if(!detail)return
   for(const y of [ground+.05,10.45,12.25])r.rail(y,d,frame,from,undefined,.055,.065)
 }
+// The spandrel between an arc and its tangent. Two corners coincide where
+// they touch, and a zero-length edge would leave the face without a normal.
+function patch(s:Section,...corners:number[][]){
+  const list=corners.filter(([x,y],i)=>{
+    const [u,v]=corners[(i+1)%4]
+    return Math.hypot(x-u,y-v)>1e-5
+  }).map(([x,y])=>s.at(x,y,0))
+  if(list.length===4)s.g.quad(list[0],list[1],list[2],list[3],patina,SANDED)
+  else if(list.length===3)s.g.tri(list[0],list[1],list[2],patina,SANDED)
+}
 // Each opening is cut into a continuous copper sheet. Its free end is a
 // semicircle returning to the glass, not a projecting round moulding.
 function storeyBand(r:Reach,list:Cell[],k:number,detail:boolean,seams:number[]){
@@ -24,7 +34,8 @@ function storeyBand(r:Reach,list:Cell[],k:number,detail:boolean,seams:number[]){
   const from=run.tip0,to=run.tip1
   const c0=from===undefined?undefined:from+slit.r,c1=to===undefined?undefined:to-slit.r
   const joints=detail?seams:[]
-  copper(r,0,tube.y+y,0,low,patina,joints)
+  // The lowest sheet reaches the soffit, visible past the ends of a tube.
+  copper(r,0,tube.y+y-(k?0:tube.r),0,low,patina,joints)
   copper(r,0,high,0,tube.y+storey+y,patina,joints)
   r.strip(0,low,d,low+.2,shade(patina,1.09),SANDED,c0,c1)
   r.strip(d,high,0,high,patinaShade,SANDED,c0,c1)
@@ -42,8 +53,8 @@ function storeyBand(r:Reach,list:Cell[],k:number,detail:boolean,seams:number[]){
           q:[r.s.grid.c*h,-Math.sin(a),r.s.grid.s*h] as XYZ}
       }
       const u=at(i),v=at(i+1)
-      if(side>0)g.quad(p(tip,u.y,0),p(tip,v.y,0),p(v.x,v.y,0),p(u.x,u.y,0),patina,SANDED)
-      else g.quad(p(u.x,u.y,0),p(v.x,v.y,0),p(tip,v.y,0),p(tip,u.y,0),patina,SANDED)
+      if(side>0)patch(r.s,[tip,u.y],[tip,v.y],[v.x,v.y],[u.x,u.y])
+      else patch(r.s,[u.x,u.y],[v.x,v.y],[tip,v.y],[tip,u.y])
       const [b,f]=side<0?[d,0]:[0,d]
       g.smoothPanel([p(u.x,u.y,b),p(v.x,v.y,b),p(v.x,v.y,f),p(u.x,u.y,f)],
         [u.q,v.q,v.q,u.q],patinaShade,SANDED,0,0,1,1)
@@ -132,7 +143,7 @@ function riser(r:Reach,x:number,side:number,low:number,top:number,detail:boolean
   for(let i=0;i<n;i++){
     const a=at(i),b=at(i+1)
     r.s.g.smoothPanel([p(b.x,b.y,b.d),p(b.x,b.z,b.d),p(a.x,a.z,a.d),p(a.x,a.y,a.d)],
-      [b.n,b.n,a.n,a.n],'#bdbcc6',ALUMINUM,0,0,1,1)
+      [b.n,b.n,a.n,a.n],zinc,ALUMINUM,0,0,1,1)
   }
   for(const e of [-1,1]){
     const q=e*tube.r,u=[p(x+q,low-side*q,0),p(x+q,top+side*q,0),p(x+q,top+side*q,tube.out),p(x+q,low-side*q,tube.out)]
@@ -233,9 +244,8 @@ function screen(s:Section,runs:Run[],detail:boolean){
       return {x:mid-r*Math.cos(t),y:cy+side*r*Math.sin(t),q:[c*Math.cos(t),-side*Math.sin(t),sin*Math.cos(t)] as XYZ}
     }
     const u=at(i),v=at(i+1),edge=side>0?to:from
-    const fill=[p(v.x,v.y,0),p(v.x,edge,0),p(u.x,edge,0),p(u.x,u.y,0)]
-    if(side<0)fill.reverse()
-    g.quad(fill[0],fill[1],fill[2],fill[3],patina,SANDED)
+    if(side>0)patch(f,[v.x,v.y],[v.x,edge],[u.x,edge],[u.x,u.y])
+    else patch(f,[v.x,edge],[v.x,v.y],[u.x,u.y],[u.x,edge])
     const wrap=[p(u.x,u.y,back),p(v.x,v.y,back),p(v.x,v.y,0),p(u.x,u.y,0)],normals=[u.q,v.q,v.q,u.q]
     if(side<0)g.smoothPanel([wrap[3],wrap[2],wrap[1],wrap[0]],normals,patinaShade,SANDED,0,0,1,1)
     else g.smoothPanel(wrap,normals,patinaShade,SANDED,0,0,1,1)

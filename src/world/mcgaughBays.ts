@@ -60,7 +60,9 @@ function bayFront(s:Section,top:number,parapet:number,detail:boolean){
     for(let i=0;i+1<cuts.length;i++){
       const [near,far]=[cuts[i],cuts[i+1]],[h,z]=[bayRoof(top,near),bayRoof(top,far)]
       const l=side<0?far:near,e=side<0?near:far,[lh,eh]=side<0?[z,h]:[h,z]
-      g.quad(f.at(x(e),spring,0),f.at(x(e),eh,0),f.at(x(l),lh,0),f.at(x(l),spring,0),shade(solid,.9),ALUMINUM)
+      const c=shade(solid,.9),a=f.at(x(e),spring,0),d=f.at(x(l),spring,0)
+      if(near===0)g.tri(a,side<0?f.at(x(l),lh,0):f.at(x(e),eh,0),d,c,ALUMINUM)
+      else g.quad(a,f.at(x(e),eh,0),f.at(x(l),lh,0),d,c,ALUMINUM)
     }
     if(detail){
       for(let i=1;i<3;i++)f.box(run*i/3,(ground+bayRoof(top,out*.333))/2-.1,.025,.055,bayRoof(top,out*.333)-ground-.2,.07,frame,ALUMINUM)

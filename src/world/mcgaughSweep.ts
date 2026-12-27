@@ -1,6 +1,6 @@
 import type {Section} from './construction'
 import {ALUMINUM,GLASS,SANDED,STANDING_SEAM,shade,type Tint,type XYZ} from './mesh'
-import {light,module,pair,tube,type Run} from './mcgaughPlan'
+import {light,module,pair,tube,zinc,type Run} from './mcgaughPlan'
 
 // A stable fraction for the small differences between neighbouring panels.
 export const vary=(a:number,b=0)=>{
@@ -55,11 +55,11 @@ export class Reach {
   }
   // The corrugated air-handling tubes turn the outside corners on a mitre.
   tube(y:number,detail:boolean,a?:(h:number,d:number)=>number,b?:(h:number,d:number)=>number){
-    this.arc(tube.out,y,tube.r,tube.r,-Math.PI/2,Math.PI/2,detail?8:4,'#bdbcc6',STANDING_SEAM,a,b,3.3)
+    this.arc(tube.out,y,tube.r,tube.r,-Math.PI/2,Math.PI/2,detail?8:4,zinc,STANDING_SEAM,a,b,2.7)
     for(const side of [-1,1]){
       const h=y+side*tube.r
       if(side<0)this.strip(0,h,tube.out,h,'#8b8b93',ALUMINUM,a?.(-tube.r,0),b?.(-tube.r,0))
-      else this.strip(tube.out,h,0,h,'#bdbcc6',ALUMINUM,a?.(tube.r,0),b?.(tube.r,0))
+      else this.strip(tube.out,h,0,h,zinc,ALUMINUM,a?.(tube.r,0),b?.(tube.r,0))
     }
   }
   dome(x:number,y:number,side:number,detail:boolean){
@@ -75,7 +75,7 @@ export class Reach {
     for(let i=0;i<rows;i++)for(let j=0;j<columns;j++){
       const near=at(i,j),far=at(i+1,j),end=at(i+1,j+1),top=at(i,j+1)
       const list=side>0?[far,end,top,near]:[near,top,end,far]
-      this.s.g.smoothPanel(list.map(v=>v.p),list.map(v=>v.n),'#bdbcc6',ALUMINUM,0,0,1,1)
+      this.s.g.smoothPanel(list.map(v=>v.p),list.map(v=>v.n),zinc,ALUMINUM,0,0,1,1)
     }
   }
   // A rectangular pressure plate in relief, without its concealed back.
