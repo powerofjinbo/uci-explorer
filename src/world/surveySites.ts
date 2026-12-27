@@ -1,6 +1,8 @@
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
 // Elevations throughout the architectural models use the terrain datum.
+import {audId,auditoriumOutline,auditoriumWalls,audFloor,towerTop as audTop,
+  lobby as audFront,ridge as audRidge} from './rockwellAuditoriumPlan'
 import {recId,recOutline,recWalls,floor as recBase,parapet as recCap} from './rockwellPlan'
 import {servicesOutline,servicesWalls,servicesTurn,westGrade,redTop} from './servicesPlan'
 import {culturalOutline,culturalWalls,cultureAngle,lowFloor,screenTop} from './culturalPlan'
@@ -75,6 +77,7 @@ export const calOutline:XY[]=[
   wingPoint(northEnd,southFace),atriumB,[entryPlane,-5.914],...calLabs.slice(7),
 ]
 
+export const auditoriumGrid=axis(184.974,218.292,.99742)
 export const rockwellGrid=axis(206.384,224.635,.90766)
 export const engineeringGrid = axis(151.14,135.18,-.66118)
 
@@ -135,6 +138,10 @@ export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
 export const surveys:Record<string,Survey>={
+  [audId]:{
+    axis:auditoriumGrid,base:audFloor,roof:audRidge(audFront),top:audTop,levels:1,
+    outline:auditoriumOutline,groundWalls:auditoriumWalls,
+  },
   [recId]:{
     axis:rockwellGrid,base:recBase,roof:recCap,top:28.086,levels:3,
     outline:recOutline,groundWalls:recWalls,
