@@ -1,6 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,BUFF_BLOCK,EXPOSED,GLAZED_TILE,LIGHT,SANDED} from './mesh'
 import {terraceY as level,westY as floor} from './studentSouthPlan'
+import {mesaLanding} from './mesaSite'
 import {northBank,westEnd,westReturn} from './studentSite'
 import {cross} from './studentMainPlan'
 import {graphite,capstone,cream,straw,sconce,check,steelRail} from './studentDetails'
@@ -63,9 +64,17 @@ function balcony(t:Section,start:number,end:number,openings:number[][],detail:bo
     post(x,a)
     const wide=b-a>4.58
     bay(t,a,b,wide,wide||j===3,detail,d)
-    t.block(a,b,level-.012,level+.241,-.314,0,straw,BUFF_BLOCK)
-    t.box((a+b)/2,level+.249,-.161,b-a,.059,.366,cream,EXPOSED)
-    steelRail(t.turn(a,0),b-a,level+.277,-.13,detail,.931)
+    const guard=(u:number,v:number)=>{
+      t.block(u,v,level-.012,level+.241,-.314,0,straw,BUFF_BLOCK)
+      t.box((u+v)/2,level+.249,-.161,v-u,.059,.366,cream,EXPOSED)
+      steelRail(t.turn(u,0),v-u,level+.277,-.13,detail,.931)
+    }
+    // The bridge arrives above the full-width opening at the west
+    // return. Keep the side walls but interrupt the railing here.
+    if(openings.length===1){
+      guard(a,mesaLanding.u-mesaLanding.r)
+      guard(mesaLanding.u+mesaLanding.r,b)
+    }else guard(a,b)
     x=b
   }
   pier(t,x,end,d,false)

@@ -16,6 +16,7 @@ import { beds,carobBenches } from './pineCourt'
 import { parkEntrance } from './parkEntrance'
 import { theatreCourt } from './theatreCourt'
 import { forecourt } from './forecourt'
+import { mesaBridge } from './mesaBridge'
 import { watsonBridge } from './watson'
 import { roseCourt } from './roseCourt'
 import { patio } from './patio'
@@ -343,6 +344,7 @@ export function plazas(world: Campus, g: Batch, seats: Seat[]) {
   physicsPlaza(g, seats)
   roseCourt(g, world)
   watsonBridge(world, g)
+  mesaBridge(world,g)
   forecourt(world, g, seats)
   theatreCourt(world, g)
   // The approach to each elevated terrace rejoins the original contour.

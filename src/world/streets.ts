@@ -3,6 +3,7 @@ import {plazaWater} from './plazaSite'
 import {socialLamps} from './socialGarden'
 import {plan,socialGrid,behaviorGrid,studentGrid,metric} from './surveySites'
 import {laneMarkings} from './innerRing'
+import { mesaID } from './mesaSite'
 import { nearWatson, onWatson, axes } from './watsonSite'
 import { gardenLights } from './pineCourt'
 import { arrival } from './arrival'
@@ -99,7 +100,7 @@ function roadPaint(world: Campus, group: T.Group) {
 function bridges(world: Campus, g: Batch) {
   const roads = world.data.paths.filter((p) => p.k === 'street')
   for (const b of world.bridges) {
-    if (onWatson(b.id)) continue
+    if (onWatson(b.id)||b.id===mesaID) continue
     const count = Math.ceil(b.len / 2.15)
     const side = (i: number) => {
       const d = (b.len * i) / count

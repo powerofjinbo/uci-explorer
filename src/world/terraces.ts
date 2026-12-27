@@ -1,3 +1,4 @@
+import {mesaTerrain} from './mesaSite'
 import {studentGround,studentSubstrate} from './studentSite'
 import {behaviorGround,belowStreet} from './behaviorSite'
 import {oneGround} from './ecologyOneSite'
@@ -278,7 +279,7 @@ export function paved(x: number, z: number) {
 // Undercut the terrain grid beneath the risers, so even the sloping
 // diagonal of a terrain triangle cannot break through the tread.
 export function underDeck(x: number, z: number, raw: number) {
-  raw=studentSubstrate(x,z,belowStreet(x,z,raw))
+  raw=mesaTerrain(x,z,studentSubstrate(x,z,belowStreet(x,z,raw)))
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return Math.min(raw,eco-.276)
   if(nearPlaza(x,z))raw=plazaGround(x,z,raw)

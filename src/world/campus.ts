@@ -1,3 +1,4 @@
+import {mesaID,mesaLevel,nearMesa,surveyedMesa} from './mesaSite'
 import {studentTrees} from './studentSite'
 import {behaviorGround} from './behaviorSite'
 import {oneGround,bedOutlines,terraceBeds,hedge} from './ecologyOneSite'
@@ -330,13 +331,16 @@ export class Campus {
     }
     this.bridges.push(...spans)
     for (const path of data.paths.filter((v) => v.bridge && !onWatson(v.id))) {
+      if(path.id===mesaID){
+        this.bridges.push(surveyedMesa(path))
+        continue
+      }
       const p = path.p,
         len = nearestOnLine(0, 0, p).len
       // The bare-earth survey has no deck elevations. Restore clearance
       // where footbridges cross the shuttle road, preserving each endpoint.
       const lift: Record<number, number> = {
         171169264: 2.35,
-        624135494: 1.94,
         1196280279: 1.45,
       }
       const crown = Math.min(1.1, len * 0.019) + (lift[path.id ?? 0] ?? 0)
@@ -460,11 +464,15 @@ export class Campus {
     }
     if(nearSocial(x,z))return socialLevel(x,z,previous,ceiling)??this.ground(x,z)
     const ground = paved(x, z) ?? this.ground(x, z)
+    if(nearMesa(x,z)){
+      const upper=mesaLevel(x,z,previous,ceiling)
+      if(upper!==undefined)return upper
+    }
     if (nearWatson(x, z)) return watsonLevel(x, z, previous, ceiling) ?? ground
     let y = ground,
       closest = Infinity
     for (const b of this.bridges) {
-      if (onWatson(b.id)) continue
+      if (onWatson(b.id)||b.id===mesaID) continue
       if (Math.abs(x - b.p[0]) > b.len + 9 || Math.abs(z - b.p[1]) > b.len + 9) continue
       const loc = nearestOnLine(x, z, b.p)
       if (loc.distance > b.w * 0.5 + 0.12 || loc.distance >= closest) continue
