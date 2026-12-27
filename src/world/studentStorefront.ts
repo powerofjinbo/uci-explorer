@@ -3,11 +3,11 @@ import {ALUMINUM,BUFF_BLOCK,GLASS,GLAZED_TILE, LIGHT} from './mesh'
 import {check,cream,baseboard,ink,greyGlass,straw,seal,graphite,sconce} from './studentDetails'
 
 export function shopfront(s:Section,a:number,b:number,floor:number,head:number,z:number,
-                          count:number,detail:boolean,doors=-1,metal=graphite,height=2.293){
+                          count:number,detail:boolean,doors=-1,metal=graphite,height=2.293,glazing=GLASS){
   const w=(b-a)/count,high=floor+height,H=head-floor
   const cut=doors<0?-12:doors
   if(!detail){
-    s.face(a,b,floor,head,z,greyGlass,GLASS,count,head-floor>3?2:1)
+    s.face(a,b,floor,head,z,greyGlass,glazing,count,head-floor>3?2:1)
     return
   }
   for(let i=0;i<count;i++){
@@ -15,8 +15,8 @@ export function shopfront(s:Section,a:number,b:number,floor:number,head:number,z
     const jamb=i===cut||i===cut+1
     const dark=i%3===0?'#2d3d48':'#374755'
     const q=z-(jamb?.045:0)
-    s.face(x,x+w,floor+.021,high,q,dark,GLASS)
-    if(head>high+.07)s.face(x,x+w,high,head,z,greyGlass,GLASS)
+    s.face(x,x+w,floor+.021,high,q,dark,glazing)
+    if(head>high+.07)s.face(x,x+w,high,head,z,greyGlass,glazing)
     if(jamb){
       const sign=i===cut?1:-1
       for(const k of [1,-1])s.box(u+k*(.5*w-.043),floor+.5*height,q+.054,.076,height,.118,metal,ALUMINUM)

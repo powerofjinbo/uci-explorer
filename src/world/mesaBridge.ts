@@ -2,7 +2,7 @@ import type {Campus} from './campus'
 import {Section} from './construction'
 import {ALUMINUM,EXPOSED,FORMED, type Batch,type XYZ} from './mesh'
 import {mainPiers,mesaGrid,mesaBents,mesaChord,mesaGrade,mesaRows,
-  mesaCenter,mesaRadius,mesaEdge, type BridgeRow} from './mesaSite'
+  mesaSupports,mesaRadius,mesaEdge, type BridgeRow} from './mesaSite'
 
 const steel='#625447',base='#51453a',seam='#554f4b',patina='#746152',zinc='#93928c'
 const graphite='#4d4743',stone='#c4b9a8',clay='#c2ab8e',girder='#948678'
@@ -102,12 +102,9 @@ function web(g:Batch,a:Point,b:Point,p:BridgeRow,q:BridgeRow,sign:number,j:numbe
 }
 
 function supports(t:Section,world:Campus){
-  for(const [j,u] of mesaBents.entries()){
-    const e=t.turn(u,mesaCenter(u),j===3?-.281:0)
+  for(const {u,v,angle,width,out} of mesaSupports){
+    const e=t.turn(u,v,angle)
     const y=mesaGrade(u),h=y-.602
-    const wide=j===1||j===2
-    const width=wide?1.516:1.077
-    const out=wide?2.384:2.071
     for(const sign of [-1,1]){
       const z=sign*(out-.499)
       const [x,,v]=e.at(0,0,z)

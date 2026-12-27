@@ -126,6 +126,7 @@ export class ContactField {
       blob(x, z, h0 * 1.63, h0 * 1.63, 0, 0.785)
     }
     for(const p of bankPlants) {
+       if(p.elevated)continue
        blob(p.x,p.z,p.w*.779,p.d*.779,p.yaw,.453)
        blob(p.x,p.z,p.w*.373,p.d*.373,p.yaw,.547)
     }
@@ -233,7 +234,7 @@ export class ContactField {
       blob(x,z,width,width*.941,angle??0,.964,this.roots)
       blob(x,z,r*.716,rx*.722,angle??0,kind==='palm'?.121:fig?.881:.662,this.litter)
     }
-    for(const p of bankPlants)blob(p.x,p.z,p.w*.758,p.d*.753,p.yaw,.868,this.roots)
+    for(const p of bankPlants)if(!p.elevated)blob(p.x,p.z,p.w*.758,p.d*.753,p.yaw,.868,this.roots)
     c.globalCompositeOperation='source-over'
     this.tex.needsUpdate = true
   }

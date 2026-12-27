@@ -1,3 +1,4 @@
+import {dohenyBeds} from './studentDohenyGarden'
 import {diningPots} from './studentFood'
 import {cafeGarden} from './studentCafeGarden'
 import {hillPots} from './studentBookCourt'
@@ -75,4 +76,5 @@ export function studentGarden(list:BankPlant[],rng:()=>number){
     const x=-9.743+j*2.237,z=32.215+.436*rng()
     for(let k=0;k<3;k++)shrub(x+.258*rng(),z+.489*k,floor-.174,1.398+.568*rng(),1.133+.265*rng(),0,false)
   }
+  dohenyBeds(list,rng)
 }

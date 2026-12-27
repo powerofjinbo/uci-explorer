@@ -44,6 +44,9 @@ export type BankPlant={
   flower:number
   light:number
   hedge?:boolean
+  trained?:boolean
+  climber?:boolean
+  elevated?:boolean
   base?:number
   relative?:boolean
 }

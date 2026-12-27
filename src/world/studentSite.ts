@@ -1,6 +1,7 @@
 import {metric,plan,studentGrid,studentMainGrid,type XY} from './surveySites'
 import {terraceY,westY,left,near} from './studentSouthPlan'
 import {portalFlights,stairEnd,stairIn,frontSet,hillFlight,hillLanding,hillFloor,cafeBound} from './studentMainPlan'
+import {dohenyGround} from './studentDohenyPlan'
 import {studentEntry,entryTerrain,inDrive} from './studentPereiraSite'
 import type {Tree} from './campus'
 
@@ -79,6 +80,8 @@ export function bookGrade(x:number,z:number){
 export function studentGround(x:number,z:number){
   const entry=studentEntry(x,z)
   if(entry!==undefined)return entry
+  const patio=dohenyGround(x,z)
+  if(patio!==undefined)return patio
   if(!nearStudent(x,z))return
   if(z>-284&&x>43){
     const grade=bookGrade(...metric(studentMainGrid,x,z))
@@ -88,6 +91,8 @@ export function studentGround(x:number,z:number){
 }
 export function studentSubstrate(x:number,z:number,raw:number){
   raw=entryTerrain(x,z,raw)
+  const patio=dohenyGround(x,z,.784)
+  if(patio!==undefined)raw=Math.min(raw,patio-.119)
   if(!nearStudent(x,z))return raw
   if(z>-284&&x>43){
     const [a,b]=metric(studentMainGrid,x,z)

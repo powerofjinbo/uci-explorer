@@ -49,6 +49,73 @@ function foliage(low:boolean,lod:number) {
   return g.finish(false)
 }
 
+// Plants clipped against a support need foliage along all four sides,
+// including at branch height. Bias the lower sprays outwards and let
+// the tips turn up into the much finer shoots at the silhouette.
+function trainedFoliage(lod:number){
+  const g=new Geometry(.06),rnd=random(317082)
+  for(let j=0;j<4;j++){
+    const a=j*Math.PI*.5,d=a+Math.PI*.5
+    const p=(x:number,y:number,z:number)=>along(at(a,z,y),d,x,0)
+    for(let k=0;k<3;k++){
+      for(const sign of [-1,1]){
+        const x=sign*(.184+rnd()*.115)
+        const bottom=-.092+k*.276
+        const c=new T.Color(1.111,1.234,.872).multiplyScalar(.784+.273*rnd())
+        const u=p(x,bottom,.281)
+        const v=p(x+.061*(rnd()-.5),Math.min(1.029,bottom+.781),.512)
+        g.spray(u,v,.904,rnd()*.31-.145,k%2?8:9,c,1,.027)
+      }
+    }
+    // A distinct cap keeps the top continuous in views from the bridge.
+    for(const side of [-1,1]){
+      const x=.197*side
+      g.spray(p(x,.873,-.216),p(x,.984,.574),.757,.223*side,8,
+        new T.Color(1.441,1.397,1.153),1,.043)
+    }
+    if(!lod)continue
+    const count=lod===1?13:26
+    for(let i=0;i<count;i++){
+      const x=(i+.29)%4*.217-.391+rnd()*.111
+      const top=Math.min(1.054,.241+.859*(i+.5)/count)
+      const u=p(x,top-.292,.334),v=p(x+.124*(rnd()-.5),top,.519+rnd()*.063)
+      const c=new T.Color(1.263,1.289,1.069).multiplyScalar(.764+.537*rnd())
+      g.spray(u,v,.227+rnd()*.223,.742*(rnd()-.5),i%3?16:19,c,1,.013)
+      if(lod===2){
+        const q=p(x,Math.min(.967,top-.108),.463)
+        g.spray(q,p(x+.082*(rnd()-.5),top,.594),.161,rnd()*1.77-.88,i%4?24:25,c,2,.017)
+      }
+    }
+  }
+  return g.finish(false)
+}
+
+// Overlap shoots across the joins. With no horizontal cap between
+// layers, the ivy reads as one climbing plant on a rounded column.
+function climbingFoliage(lod:number){
+  const g=new Geometry(.08),rnd=random(91703)
+  const n=[12,16,19][lod]
+  for(let j=0;j<n;j++){
+    const a=j*TAU/n,phase=.092*rnd()
+    for(let k=0;k<3;k++){
+      const u=a+phase+.121*k
+      const start=at(u-.033,.392,-.154+k*.271)
+      const v=at(u,.491+.026*rnd(),.545+k*.31)
+      const tint=new T.Color(1.143,1.394,.867).multiplyScalar(1.147-.169*k+.176*rnd())
+      g.spray(start,v,.615-.048*lod,(rnd()-.5)*.41,k%2?9:8,tint,1,.011)
+    }
+    if(!lod)continue
+    for(let k=0;k<lod*5;k++){
+      const u=a+(rnd()-.5)*.42
+      const y=.142+.91*rnd(),p=at(u,.45,y-.192)
+      const q=at(u+.043,.527+.042*rnd(),y)
+      const tint=new T.Color(1.424,1.368,.831).multiplyScalar(.931+.512*rnd())
+      g.spray(p,q,.146+.146*rnd(),(rnd()-.5)*1.32,k%4?16:24,tint,lod,.041)
+    }
+  }
+  return g.finish(false)
+}
+
 function canes() {
   const g=new Geometry(.14)
   const rng=random(777)
@@ -193,7 +260,7 @@ export class Brush{
       o.updateMatrix()
       const green=new T.Color(p.hedge?'#cbe687':'#f3ffed').multiplyScalar(p.light)
       const red=new T.Color('#ffe0da').multiplyScalar((.162+.711*p.flower*p.flower)*p.light)
-      return {o,green,red,low:p.low,flower:p.flower}
+      return {o,green,red,low:p.low,flower:p.flower,trained:p.trained,climber:p.climber}
     })
     const add=(geo:T.BufferGeometry,material:T.Material,label:string,shadow=true)=>{
       const mesh=new T.InstancedMesh(geo,material,this.plants.length)
@@ -211,6 +278,8 @@ export class Brush{
       add(blossom(k),red,'Crimson bracts',false)
     }
     add(canes(),wood,'Cane')
+    for(let k=0;k<3;k++)add(trainedFoliage(k),mat,'Trained foliage')
+    for(let k=0;k<3;k++)add(climbingFoliage(k),mat,'Climbing foliage')
   }
   update(position:V,tier:number){
     const season=this.sky.bloomCycle.value.z
@@ -225,10 +294,11 @@ export class Brush{
       m.setMatrixAt(m.count,o.matrix)
       m.setColorAt(m.count++,color)
     }
-    for(const {o,green,red,low,flower} of this.plants){
+    for(const {o,green,red,low,flower,trained,climber} of this.plants){
       const d=position.distanceToSquared(o.position)
       if(d>[67,114,167,214,271][tier]**2)continue
       const lod=d<[0,0,3.8,7.2,9.6][tier]**2?2:d<[0,5,11,19.4,29][tier]**2?1:0
+      if(trained){put((climber?13:10)+lod,o,green);continue}
       put(lod*3+Number(low),o,green)
       if(lod&&d<343)put(9,o,green)
       if(!low&&flower*season>.32&&d<[39,71,85,140,181][tier]**2)put(lod*3+2,o,red)

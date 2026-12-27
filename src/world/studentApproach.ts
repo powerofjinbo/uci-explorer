@@ -1,3 +1,4 @@
+import {dohenyCourt} from './studentDohenyCourt'
 import {bookCourt} from './studentBookCourt'
 import type {Campus} from './campus'
 import {gardenCraft} from './studentStreetGarden'
@@ -129,6 +130,7 @@ function flight(t:Section){
 export function studentApproach(g:Batch,world:Campus){
   const t=new Section(g,studentMainGrid)
   bookCourt(t,world)
+  dohenyCourt(t)
   pavement(t)
   returns(t,world)
   flight(t)

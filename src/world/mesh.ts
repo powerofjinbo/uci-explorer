@@ -80,7 +80,10 @@ export const WALL = 0,
   PERFORATED_STEEL = 55,
   AGED_BRONZE = 56,
   DISPLAY_GLASS = 57,
-  CURVED_BLOCK = 58
+  CURVED_BLOCK = 58,
+  PLINTH_BLOCK = 59,
+  HALL_GLASS = 60,
+  GLAZED_BRICK = 61
 // Build directly in single-precision pages. A large plaza can contain over
 // half a million vertices. Growing twelve arrays of JS numbers in parallel
 // would keep old allocations alive at the same time as the WebGL buffers.
@@ -230,8 +233,8 @@ export class Batch {
     }
     // Each detached window carries the origin of its bay. Integer offsets
     // keep the glass mask aligned and let blinds and lights vary per pane.
-    const du = mat === GLASS || mat === READING_GLASS || mat === DISPLAY_GLASS ? Math.floor((a[0] * n.z - a[2] * n.x) * 1.54) % 71 : 0
-    const dv = mat === GLASS || mat === READING_GLASS || mat === DISPLAY_GLASS ? Math.floor(a[1] * 1.73) % 79 : 0
+    const du = mat === GLASS || mat === READING_GLASS || mat === DISPLAY_GLASS || mat === HALL_GLASS ? Math.floor((a[0] * n.z - a[2] * n.x) * 1.54) % 71 : 0
+    const dv = mat === GLASS || mat === READING_GLASS || mat === DISPLAY_GLASS || mat === HALL_GLASS ? Math.floor(a[1] * 1.73) % 79 : 0
     this.vertex(a, n, col, du, dv, mat, ao)
     this.vertex(b, n, col, du + inset, v + dv, mat)
     this.vertex(c, n, col, u + du - inset, v + dv, mat)
@@ -289,7 +292,7 @@ export class Batch {
     // Untiled rectangular members reserve the negative unit square. The
     // finish shader recovers the physical axes of each face and rounds
     // exposed arrises without splitting the skylight charts or glass UVs.
-    const rounded = m === WALL || m === SANDSTONE || m === FORMED || m === ALUMINUM || m === BOND || m === TILE_BASE || m === BUFF_BLOCK
+    const rounded = m === WALL || m === SANDSTONE || m === FORMED || m === ALUMINUM || m === BOND || m === TILE_BASE || m === BUFF_BLOCK || m === PLINTH_BLOCK || m === GLAZED_BRICK
     const xTile = rounded ? -1 : n
     const zTile = rounded ? -1 : Math.max(1, Math.round((d / w) * n))
     const yTile = rounded ? -1 : rows

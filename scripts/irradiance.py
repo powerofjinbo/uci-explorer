@@ -50,7 +50,7 @@ def sky_exchange(root, meshes, pts, faces, ambient, uv, directional):
     mode = np.concatenate([np.fromfile(root / f'{m["id"]}.f', 'u1') for m in meshes])
     # Coated vision glass reflects mostly specularly. The diffuse lobe
     # excludes the energy that will be carried by planar reflections.
-    albedo[np.isin(mode, [1, 22, 57])] *= .159
+    albedo[np.isin(mode, [1, 22, 57, 60])] *= .159
     albedo[np.isin(mode, [2, 7, 9, 10])] *= .518
     albedo[np.isin(mode, [14, 17, 26])] *= .364
     albedo[mode == 8] = 0.

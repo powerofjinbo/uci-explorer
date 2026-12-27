@@ -19,6 +19,19 @@ const axisZ=(u:number)=>-1.133-.0007*u
 const bend=mesaLead[4][0]
 export const mesaCenter=(u:number)=>axisZ(u)+.1574*Math.max(0,bend-u)
 
+// The last pair of ivy columns stands just before the landing joint.
+// Returns below the steel and the opposing photographs place its centre
+// about 0.9 m back. The top chord continues through to the full station.
+export const mesaSupports=mesaBents.map((u,i)=>{
+  const wide=i===1||i===2
+  if(i===3){
+    const q=91.731
+    return {u:q,v:mesaCenter(q)+.116,angle:-.089,width:.921,out:2.421}
+  }
+  return {u,v:mesaCenter(u),angle:0,
+    width:wide?1.516:1.077,out:wide?2.384:2.071}
+})
+
 // Both parabolas are independent fits. A high bow in the outer steel
 // chords is visually prominent even though the middle deck is level
 // to within a few centimetres.

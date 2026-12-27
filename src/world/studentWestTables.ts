@@ -1,5 +1,5 @@
 import {Section} from './construction'
-import {ALUMINUM,EXPOSED,PERFORATED_STEEL,TERRACE_PAVING} from './mesh'
+import {type XYZ,ALUMINUM,EXPOSED,PERFORATED_STEEL,TERRACE_PAVING} from './mesh'
 import {outlineAt,studentMainGrid} from './surveySites'
 import {northBank,westReturn,westEnd} from './studentSite'
 import {terraceY as y} from './studentSouthPlan'
@@ -17,32 +17,69 @@ export const westTables=[
   [-61.624,19.226,0],[-57.77,19.253,0],[-52.482,19.234,0],[-46.309,20.402,diagonal],
 ] as const
 
-function patioTable(e:Section,accessible=false){
-  const colour=accessible?'#e2ad35':'#233b5e'
-  const b=y+.016
-  e.box(0,b+.735,0,.95,.047,.95,colour,PERFORATED_STEEL)
-  for(const x of [-.281,.281]){
-    e.box(x,b+.679,0,.041,.089,.888,graphite,ALUMINUM)
-    for(const side of [-1,1]){
-      const z=.283*side,d=.746*side
-      e.pipe([x,b+.69,z],[x,b+.069,z],.028,ink)
-      e.pipe([x,b+.075,z],[x,b+.023,z+.042*side],.029,ink)
-      e.pipe([x,b+.024,z+.042*side],[x,b+.024,d-.041*side],.028,ink)
-      e.pipe([x,b+.024,d-.041*side],[x,b+.073,d],.028,ink)
-      e.pipe([x,b+.073,d],[x,b+.423,d],.028,ink)
-      if(accessible&&x>0)continue
-      const q=Math.sign(x)*.746
-      e.pipe([x,b+.064,z],[q,b+.038,z],.029,ink)
-      e.pipe([q,b+.038,z],[q,b+.421,z],.028,ink)
+// The powder-coated edges turn through a radius on both the wide tops
+// and the short seats. Keep the grain and perforations off the rolled lip.
+function rolledTop(e:Section,z:number,high:number,w:number,d:number,r:number,colour:string){
+  const ring:XYZ[]=[]
+  for(const [j,[sx,sz]] of [[1,1],[-1,1],[-1,-1],[1,-1]].entries()){
+    for(let i=0;i<=3;i++){
+      const a=(j+i/3)*Math.PI*.5
+      ring.push(e.at((w*.5-r)*sx+Math.cos(a)*r,high,z+(d*.5-r)*sz+Math.sin(a)*r))
     }
   }
+  const lower=ring.map(([x,y,v]):XYZ=>[x,y-.047,v])
+  const center=e.at(0,high,z),low=e.at(0,high-.047,z)
+  for(let i=0;i<ring.length;i++){
+    const j=(i+1)%ring.length
+    e.g.tri(center,ring[j],ring[i],colour,PERFORATED_STEEL)
+    e.g.tri(low,lower[i],lower[j],colour)
+    e.g.quad(ring[i],ring[j],lower[j],lower[i],colour,ALUMINUM)
+  }
+}
+
+// One continuous bent tube under each end of the seat. The two sets
+// nest at different heights at the centre of the table.
+type Grade=(x:number,z:number)=>number|undefined
+function sled(t:Section,x:number,b:number,open:boolean,high:boolean,grade?:Grade){
+  let p:XYZ=[x,b+.69,.25]
+  function to(h:number,v:number){
+    // The soldered frame meets the sloping apron. Keep the tabletop
+    // level and take up the difference in the upright tubes.
+    let y=b
+    if(grade&&h<.22){
+      const [a,,d]=t.at(x,h,v)
+      y=grade(a,d)??b
+    }
+    const q:XYZ=[x,y+h,v]
+    t.pipe(p,q,.022,ink,6)
+    p=q
+  }
+  const y=high?.068:.023,r=.081
+  for(let i=0;i<=3;i++){
+    const a=i*Math.PI/6
+    to(y+r*(1-Math.sin(a)),.25+r*(1-Math.cos(a)))
+  }
+  if(open){to(y,.469);return}
+  for(let i=0;i<=3;i++){
+    const a=i*Math.PI/6
+    to(y+r*(1-Math.cos(a)),.771-r*(1-Math.sin(a)))
+  }
+  to(.419,.771)
+}
+
+export function patioTable(e:Section,accessible=false,b=y+.012,grade?:Grade){
+  const colour=accessible?'#f6bf27':'#204777'
+  rolledTop(e,0,.766+b,1.049,1.049,.142,colour)
+  for(const x of [-.253,.253])
+    e.box(x,b+.687,0,.046,.086,.962,graphite,ALUMINUM)
   for(let i=0;i<4;i++){
     const t=e.turn(0,0,i*Math.PI*.5)
-    t.box(0,b+.731,.473,.96,.052,.023,colour,ALUMINUM)
-    if(accessible&&i===3)continue
-    t.box(0,b+.425,.747,.869,.052,.293,colour,PERFORATED_STEEL)
-    t.box(0,b+.417,.891,.877,.061,.022,colour,ALUMINUM)
-    t.box(0,b+.391,.747,.823,.046,.029,ink,ALUMINUM)
+    const open=accessible&&i===3
+    const offset=i%2?.319:.25
+    for(const x of [-offset,offset])sled(t,x,b,open,i%2!==0,grade)
+    if(open)continue
+    rolledTop(t,.771,.459+b,.948,.278,.083,colour)
+    t.box(0,b+.397,.771,.811,.039,.041,ink,ALUMINUM)
   }
 }
 

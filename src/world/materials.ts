@@ -165,7 +165,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
       float tileLight=1.-.14*wallWidth;
       float lit=0.;
       float glass=0.;
-      if(mode==57.){
+      if(mode==57.||mode==60.){
         // Large display bays have their own physical gaskets and stops.
         float seed=hash21(floor(uvTile)+floor(n.xz*37.));
         glass=1.;
@@ -355,9 +355,12 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           float stone=hash21(floor(coord));
           float batch=texture2D(noiseMap,court*.007).g;
           float scuff=texture2D(noiseMap,(court+grain*.116)*.026).r;
-          float grit=mix(.668,.293,bevel);
+          // Pale trowelled panels below the terrace have a finer
+          // surface than the exposed aggregate of the steps.
+          bool smoothSlab=terrace&&campusPos.y< -5.47;
+          float grit=mix(.668,.293,bevel)*(smoothSlab?.454:1.);
           base*=mix(gravel*gravel,vec3(1.),1.-grit);
-          base*=mix(1.,age,.72)*(.69+.444*gems+.108*grain.g+.129*batch+.087*scuff);
+          base*=mix(1.,age,.72)*(.69+.444*(smoothSlab?mix(.48,gems,.35):gems)+.108*grain.g+.129*batch+.087*scuff);
           base*=(.899+.166*stone)*(1.-.638*seam+.092*bevel-.079*ageLine);
           if(gallery){
             // Pale edging around darker, rose-coloured exposed aggregate.
@@ -372,6 +375,12 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
             float salt=smoothstep(.48,.71,barley)*smoothstep(.351,.75,wearing);
             base=mix(base,vec3(.647,.487,.374),salt*.321);
             base*=1.-.103*ageLine;
+            if(smoothSlab){
+              vec2 mid=abs(.5*repeat-abs(dist));
+              vec2 saw=1.-smoothstep(vec2(.0),.003+.88*fw,mid);
+              base*=1.019-.212*max(saw.x,saw.y)*min(1.,.016/max(fw.x,fw.y));
+              fine*=.473;
+            }
           }
           if(diagonal){
             float inlay=1.-smoothstep(.058-fw.x*.5,.09+fw.x*.5,abs(dist.x));
@@ -418,13 +427,18 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         base=mix(base,vec3(.268,.215,.14),joint);
         vec3 rim=lightSky(reflect(eye,reliefN),1.87);
         environmentSpec+=rim*(.053+.213*pow(1.-max(.0,-dot(eye,reliefN)),4.))*(1.-joint);
-      }else if(mode==41.||mode==42.||mode==52.||mode==58.){
+      }else if(mode==41.||mode==42.||mode==52.||mode==58.||mode==59.||mode==61.){
         // Project every brick course in metres so the joints continue
         // from the spandrels onto the piers and into the window reveals.
-        bool glazed=mode==42.;
-        bool buff=mode==52.||mode==58.;
-        vec2 size=glazed?vec2(.1524):vec2(buff?.4064:.2032,.1016);
+        bool glazed=mode==42.||mode==61.;
+        bool buff=mode==52.||mode==58.||mode==59.;
+        // Modular face brick on the Student Center measures about
+        // twelve by four inches. The base uses eight-inch CMU courses.
+        vec2 size=mode==42.?vec2(.1524):mode==59.?vec2(.4064,.2032):
+          vec2(buff||mode==61.?.3048:.2032,.1016);
         vec2 cell=plane/size;
+        if(buff&&abs(n.y)<.86)cell.y+=.036;
+        if(mode==61.)cell.y=.5;
         vec2 pixel=max(1.016*fwidth(cell),vec2(.021));
         if(!glazed)cell.x+=.5*mod(floor(cell.y),2.);
         vec2 fcell=fract(cell)-.5;
@@ -786,7 +800,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         float stratum=1.-smoothstep(.24,.67,abs(ground-campusPos.y));
         base*=mix(1.,contactAt(campusPos.xz),stratum);
       }
-      bool rounded=(mode==0.||mode==47.||mode==31.||mode==27.||mode==26.||mode==41.||mode==42.||mode==52.)&&
+      bool rounded=(mode==0.||mode==47.||mode==31.||mode==27.||mode==26.||mode==41.||mode==42.||mode==52.||mode==59.||mode==61.)&&
                    max(uvTile.x,uvTile.y)<.0&&min(uvTile.x,uvTile.y)>-1.001;
       if(rounded)roundedEdge(-uvTile,campusPos,n,mode,grain,streak,reliefN,base);
       diffuseColor.rgb=base*(.963+.048*v+grain.x*.058+grain.y*.035);
@@ -798,7 +812,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           '#include <normal_fragment_begin>',
           `
           #include <normal_fragment_begin>
-          if(rounded||mode==58.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
+          if(rounded||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
         `
         )
         .replace(
