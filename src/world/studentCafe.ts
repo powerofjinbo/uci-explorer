@@ -94,11 +94,11 @@ function trellis(t:Section,detail:boolean){
 export const cafeTables=[
   [53.178,55.251,1.79],[55.421,55.336,1.861],[58.32,54.132,1.792],
   [60.243,55.417,1.81],[61.573,53.517,1.85],[63.246,51.571,1.832],
-  [63.184,54.836,1.715],
+  [63.184,54.836,1.715],[66.958,52.227,1.793],
   [69.412,39.26,1.66],[70.556,47.002,1.695],[70.69,49.925,1.791],
 ] as const
 
-export const chairAngle=(x:number,z:number)=>x<hillX?x*.485:
+export const chairAngle=(x:number,z:number)=>x<hillX?(x>65.61?.552:x*.485):
   z<43?-.241:z<48?1.487:1.556
 const foot=(x:number,z:number)=>x<hillX?floor:bookstoreSurface(x,z)??floor
 

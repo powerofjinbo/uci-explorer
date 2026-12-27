@@ -1,6 +1,8 @@
 import {metric,plan,studentGrid,studentMainGrid,type XY} from './surveySites'
 import {terraceY,westY,left,near} from './studentSouthPlan'
 import {portalFlights,stairEnd,stairIn,frontSet,hillFlight,hillLanding,hillFloor,cafeBound,atrium,insideAtrium} from './studentMainPlan'
+import {turnIn,turnV,bedX,bedJoin,bedEnd,lemonSoil} from './studentCafeReturn'
+import {citrusTrees} from './studentCitrus'
 import {laneTrees} from './studentLaneTrees'
 import {dockTrees} from './studentDockTrees'
 import {bedHeight,beneathBed} from './studentDockBeds'
@@ -77,7 +79,7 @@ export function studentLevel(u:number,v:number){
 export function bookGrade(x:number,z:number){
   const {left,right,start,end}=hillFlight
   if(x<left-.484||x>cafeBound||z<48.961||z>59.463)return
-  if(x>right)return z<=57.171?hillFloor:undefined
+  if(x>right)return z<=57.171&&(x<turnIn||z<turnV)?hillFloor:undefined
   if(z<51.112)return
   return hillFloor+(hillLanding-hillFloor)*Math.min(1,Math.max(0,(z-start)/(end-start)))
 }
@@ -90,8 +92,10 @@ export function studentGround(x:number,z:number){
     const loading=loadingSurface(u,v)??bedHeight(u,v)
     if(loading!==undefined)return loading
   }
-  if(x>56&&x<157&&z< -248&&z> -417){
-    const street=bookstoreSurface(...metric(studentMainGrid,x,z))
+  if(x>56&&x<157&&z< -242&&z> -417){
+    const [u,v]=metric(studentMainGrid,x,z)
+    if(u>64.388&&u<=bedX&&v>=bedJoin&&v<=bedEnd)return lemonSoil(u,v)
+    const street=bookstoreSurface(u,v)
     if(street!==undefined)return street
   }
   const patio=dohenyGround(x,z)
@@ -110,7 +114,7 @@ export function studentSubstrate(x:number,z:number,raw:number){
     const [u,v]=metric(studentMainGrid,x,z)
     raw=belowLot(u,v,beneathBed(u,v,raw))
   }
-  if(x>54&&x<160&&z< -246&&z> -419)raw=belowBookstore(...metric(studentMainGrid,x,z),raw)
+  if(x>54&&x<160&&z< -241&&z> -419)raw=belowBookstore(...metric(studentMainGrid,x,z),raw)
   const patio=dohenyGround(x,z,.784)
   if(patio!==undefined)raw=Math.min(raw,patio-.119)
   if(!nearStudent(x,z))return raw
@@ -120,6 +124,8 @@ export function studentSubstrate(x:number,z:number,raw:number){
     const [a,b]=metric(studentMainGrid,x,z)
     // A one-metre survey cell can cross a diagonal façade. Lower
     // the entire cell at the door and at the outer edge of the patio.
+    if(a>63.519&&a<bedX+.214&&b>=bedJoin-.285&&b<bedEnd+.499)
+      raw=Math.min(raw,lemonSoil(a,b)-.119)
     if(a>41.512&&a<=cafeBound+1.093&&b>47.88&&b<=58.897){
       if(a<=hillFlight.right+.268){
         if(b<56.045)return Math.min(raw,hillFloor-.119)
@@ -226,6 +232,7 @@ export function studentTrees(trees:Tree[]){
   }
   dockTrees(trees)
   laneTrees(trees)
+  citrusTrees(trees)
   for(const [i,[u,v,h,w,d,tint,skirt,dx,dz]] of pearWells.entries()){
     const [x,z]=plan(studentMainGrid,u,v)
     if(trees.some(a=>Math.hypot(a[0]-x,a[1]-z)<.817))continue

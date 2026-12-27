@@ -28,7 +28,7 @@ def samples(sites):
         yield code, q[contains_xy(outline, q[:, 0], q[:, 1])], 180., False
 
     # Model and survey use the same local horizontal and vertical datum.
-    data = cloud(50, -421, 159, -247)[:, :3].astype('f8')
+    data = cloud(50, -421, 159, -239)[:, :3].astype('f8')
     grid = sites['grid']
     x, z = ((data[:, :2] - [grid['x'], grid['z']]) @ axes(grid['angle'])).T
     y = data[:, 2]
@@ -46,7 +46,15 @@ def samples(sites):
     c, s = np.cos(-.543852), np.sin(-.543852)
     u = (x-67)*c+(z+35.36)*s
     v = (z+35.36)*c-(x-67)*s
+    # Fixed lane sample leaves the edge of the planted bed and the
+    # far-side kerb out of the road comparison for both revisions.
+    curb = np.interp(z, [52.034, 53.641, 55.943, 56.494, 57.136, 57.774,
+                         58.254, 58.789, 59.605, 60.331, 61.649],
+                     [73.013, 72.871, 72.694, 72.547, 72.213, 71.694,
+                      71.043, 70.074, 68.703, 67.994, 67.506])
     for name, region, lo, hi, start, density in [
+            ('cafeBend', (x > curb+.274) & (x < 81.091-(z-40.498)*.191-.39)
+             & (z > 52.11) & (z < 61.47), .755, 1.903, 2.074, 4),
             ('northSteps', (x > 61.65) & (x < 65.01) & (z > -41.35)
              & (z < -38.56), -2.804, -1.43, -.622, 1),
             ('diagonalSteps', (u > 1.36) & (u < 5.063) & (v > -.677)

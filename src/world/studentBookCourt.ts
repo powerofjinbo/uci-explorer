@@ -1,3 +1,4 @@
+import {turnIn,turnV} from './studentCafeReturn'
 import {cafeBed} from './studentCafeGarden'
 import {pearWells} from './studentSite'
 import type {Section} from './construction'
@@ -80,14 +81,15 @@ function wells(t:Section,world:Campus){
 export function bookCourt(t:Section,world:Campus){
   const cut=left-.38
   t.block(cut,right,hillFloor-.239,hillFloor,51.187,start,color,EXPOSED)
-  t.block(right,cafeBound,hillFloor-.239,hillFloor,48.851,57.177,color,EXPOSED)
+  t.block(right,turnIn,hillFloor-.239,hillFloor,48.851,57.177,color,EXPOSED)
+  t.block(turnIn,cafeBound,hillFloor-.239,hillFloor,48.851,turnV,color,EXPOSED)
   for(let j=0;j<4;j++){
     const x=42.84+j*3.041
     t.lid(x-.009,x+.009,52.034,start,hillFloor+.007,expansion,EXPOSED)
   }
   for(let j=0;j<2;j++){
     const z=52.183+j*3.045
-    t.lid(cut,cafeBound,z-.009,z+.009,hillFloor+.006,expansion,EXPOSED)
+    t.lid(cut,z>turnV?turnIn:cafeBound,z-.009,z+.009,hillFloor+.006,expansion,EXPOSED)
   }
   for(let j=0;j<count;j++){
     const y=hillFloor+rise*(j+1),z=start+step*j
@@ -110,7 +112,7 @@ export function bookCourt(t:Section,world:Campus){
     t.box(x,(hillFloor+.292)/2,58.023,w,.292-hillFloor,2.387,baseboard,BUFF_BLOCK)
     t.box(x,.319,58.023,w+.043,.064,2.428,capstone,EXPOSED)
   }
-  const e=cafeBound
+  const e=turnIn+.073
   t.block(right,e,hillFloor-.144,.106,57.151,57.524,baseboard,BUFF_BLOCK)
   t.block(right,e,.106,.21,57.123,57.554,capstone,EXPOSED)
   rails(t)

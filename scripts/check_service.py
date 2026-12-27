@@ -72,7 +72,7 @@ if __name__ == '__main__':
     parser.add_argument('--save', type=Path)
     args = parser.parse_args()
     scene, meshes = architecture(args.folder, plaza=None)
-    grid = np.fromfile(args.folder/'studentGround.f32', '<f4').reshape((192, 256))
+    grid = np.fromfile(args.folder/'studentGround.f32', '<f4').reshape((-1, 256))
     report = json.dumps(compare(scene, grid), indent=2)
     print(report)
     if args.save:

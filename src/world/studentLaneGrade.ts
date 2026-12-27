@@ -1,5 +1,6 @@
 import type {XY} from './surveySites'
-import {cafeBound,hillX,hillFloor} from './studentMainPlan'
+import {cornerGrade,cornerCut,bedEnd,turnIn} from './studentCafeReturn'
+import {cafeBound,hillX,hillFloor,hillThreshold} from './studentMainPlan'
 import {through,joinRoad} from './studentDockGrade'
 import {closer as curb,pereiraPaving,belowPereira,eastEnd} from './studentPereiraEast'
 import {bookApproach,cutZ,entryWallX,highSoil,lastX,roadTurn,streetBend,vestibuleY} from './studentBookApproach'
@@ -25,7 +26,7 @@ const mix=(a:number,b:number,t:number)=>lerp(a,b,Math.min(1,Math.max(0,t)))
 export function serviceLaneY(x:number,z:number){
   return lerp(through(west,z),through(east,z),(x-lastX)/(80.996-lastX))
 }
-export const pathEnd=52.034
+export const pathEnd=hillThreshold
 const kerbs:XY[]=[
   [cutZ,lastX],[19.556,lastX],[22.832,73.051],[23.041,73.79],[23.493,74.455],
   [24.083,74.971],[24.602,75.162],[25.244,75.246],[28.986,75.246],
@@ -134,11 +135,13 @@ roadway(bookstoreField)
 gateParking(bookstoreField,serviceLaneY)
 frontage(bookstoreField)
 studies(bookstoreField)
+cornerGrade(bookstoreField,terracePaving,terraceGround,serviceLaneY,kerbY)
 export function bookstoreSurface(x:number,z:number){
-  if(x<joinRoad||x>eastEnd||z< -66.129||z>pathEnd||z>cutZ&&x<67.154)return
+  if(x<joinRoad||x>eastEnd||z< -66.129||z>bedEnd||z>cutZ&&x<(z>pathEnd?turnIn:67.154))return
   return bookstoreField.level(x,z)
 }
 export function belowBookstore(x:number,z:number,raw:number){
+  if(z>pathEnd-.135)raw=cornerCut(x,z,raw)
   if(z< -42.715)raw=belowPereira(x,z,raw)
   if(x>=79.739&&x<90.47&&z>=-45.231&&z<=37.634)
     raw=Math.min(raw,serviceLaneY(81.091,z)-(x>85.77&&z>30?.642:.471))

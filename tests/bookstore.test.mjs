@@ -5,11 +5,12 @@ import {checkPaving} from './paving.mjs'
 import {modules,createCampus} from './load.mjs'
 
 const [{Campus},site,plan,stairs,lane,trees,cafe,store,canopy,roof,{Section},finish,
-  {bookPaving},{dividers},{streetRooms,roomShader}]=await modules(
+  {bookPaving},{dividers},{streetRooms,roomShader},corner,citrus,{cafeBed},{treeGround}]=await modules(
   'world/campus','world/surveySites','world/studentMainPlan','world/studentBookApproach',
   'world/studentLaneGrade','world/studentLaneTrees','world/studentCafe','world/studentBookCorner',
   'world/studentRearStreet','world/studentBookRoof','world/construction','world/mesh',
-  'world/studentBookPaving','world/studentServiceGate','world/glazing')
+  'world/studentBookPaving','world/studentServiceGate','world/glazing','world/studentCafeReturn',
+  'world/studentCitrus','world/studentCafeGarden','world/trees')
 const w=createCampus(Campus),grid=site.studentMainGrid
 const coords=(x,z)=>site.plan(grid,x,z)
 const close=(a,b,t=.001)=>assert.ok(Math.abs(a-b)<t,`${a} vs ${b} (tolerance ${t})`)
@@ -139,6 +140,59 @@ test('both rows of cafe seats clear the retaining wall and land on concrete',()=
       close(trace(court,p,q,1)[2],field(p,q))
       assert.equal(trace(court,p,q,1)[3],finish.EXPOSED)
     }
+  }
+})
+
+test('the planter changes sides at the trellis and closes against Ring Mall',()=>{
+  const {turnIn,turnV,bedJoin,bedEnd,bedX,rimLine,farLane}=corner
+  // Inspect every grid square across the transition from the shopfront
+  // to the higher passage, with a separate check of the swept apron.
+  let count=0
+  for(let x=65.942;x<79.51;x+=.04927)for(let z=50.073;z<=61.76;z+=.04837){
+    const y=field(x,z)
+    if(y===undefined)continue
+    const p=coords(x,z)
+    close(w.deck(...p),y)
+    assert.ok(w.surface(...p)<y-.071,`Surface protrudes at ${x}, ${z}`)
+    count++
+  }
+  assert.ok(count>54000)
+  const result=checkPaving(court,(x,z)=>site.metric(grid,x,z),field,
+    [turnIn-.014,79.125,51.91,bedEnd+.117],.05379,.001,.00003)
+  assert.ok(result.count>32000)
+  for(let z=plan.hillThreshold+.01;z<bedEnd;z+=.0641){
+    const start=z<turnV?plan.cafeBound:z<bedJoin?turnIn:bedX
+    for(let x=start+.005;x<farLane(z);x+=.0647)assert.ok(Number.isFinite(field(x,z)),`Gap at ${x}, ${z}`)
+    assert.ok(Number.isFinite(field(rimLine(z)-.043,z)))
+  }
+  const joint=mesh(t=>cafeBed(t,w))
+  assert.ok(joint.geometry.attributes.position.array.every(Number.isFinite))
+  for(let z=52.121;z<bedEnd;z+=.319){
+    const a=farLane(z)
+    close(trace(joint,a+.001,z,4)[2],field(a,z),.006)
+    close(trace(joint,a+2.125,z,4)[2],w.surface(...coords(a+2.125,z))-.041,.028)
+  }
+})
+
+test('citrus stems retain their surveyed heights and the corner table stays on paving',()=>{
+  const n=w.data.trees.length
+  citrus.citrusTrees(w.data.trees)
+  assert.equal(w.data.trees.length,n)
+  assert.equal(citrus.grove.length,8)
+  for(const [a,b,h] of citrus.grove){
+    const [x,z]=coords(a,b)
+    const hits=w.data.trees.filter(([u,v])=>Math.hypot(u-x,v-z)<.027)
+    assert.equal(hits.length,1)
+    close(treeGround(hits[0],w)+hits[0][2],h)
+    assert.ok(treeGround(hits[0],w)>w.surface(x,z))
+    if(a>corner.bedX)assert.equal(trace(court,a,b,4)[3],finish.MULCH)
+  }
+  const [x,z]=cafe.cafeTables.find(([a,b])=>a>corner.turnIn&&a<plan.hillX&&b>52)
+  const angle=cafe.chairAngle(x,z)
+  for(const i of [-.885,-.489,.489,.885])for(const j of [-.265,.265]){
+    const a=x+i*Math.cos(angle)-j*Math.sin(angle),b=z+i*Math.sin(angle)+j*Math.cos(angle)
+    assert.ok(b<corner.turnV-.134)
+    close(w.deck(...coords(a,b)),plan.hillFloor,.009)
   }
 })
 

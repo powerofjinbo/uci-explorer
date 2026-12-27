@@ -3,6 +3,7 @@ import type {XY} from './surveySites'
 import {ALUMINUM,BUFF_BLOCK,EXPOSED,FORMED,MULCH,SANDED,type XYZ} from './mesh'
 import {bookFlights,nosing,planter,stepHeight,vestibuleY,type BookFlight} from './studentBookApproach'
 import {bookstoreSurface,wallX,terracePaving,terraceGround} from './studentLaneGrade'
+import {turnWall,turnHeight} from './studentCafeReturn'
 import {divisions} from './studentGradeField'
 
 const metal='#464a47',rim='#c6ae8c',base='#a98f73',tan='#bdab91',shade='#574e42'
@@ -126,5 +127,6 @@ export function shopSteps(t:Section,detail:boolean){
   wall(t,line(6.245,16.795,70.446,1.652),()=>-.385,.166,.444)
   const terrace:XY[]=divisions(29.031,52.034,1.045,[38.52,39.41,51.041,51.481])
     .map(z=>[wallX(z)+.016,z])
+  wall(t,turnWall,turnHeight,.201,1.116)
   wall(t,terrace,(x,z)=>Math.max(terracePaving(x,z)+.312,terraceGround(x,z)+.122),.181,1.092)
 }

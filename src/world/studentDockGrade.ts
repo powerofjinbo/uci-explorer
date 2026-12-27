@@ -63,7 +63,7 @@ function interval(knots:number[],u:number){
   while(i<knots.length-2&&u>=knots[i+1])i++
   return i
 }
-function elevation(f:Field,x:number,z:number){
+export function elevation(f:Field,x:number,z:number){
   const i=interval(f.x,x),j=interval(f.z,z)
   const s=(x-f.x[i])/(f.x[i+1]-f.x[i]),t=(z-f.z[j])/(f.z[j+1]-f.z[j])
   return (1-t)*((1-s)*f.h[j][i]+s*f.h[j][i+1])+t*((1-s)*f.h[j+1][i]+s*f.h[j+1][i+1])

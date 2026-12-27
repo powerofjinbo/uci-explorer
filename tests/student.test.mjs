@@ -6,12 +6,13 @@ import {modules,createCampus} from './load.mjs'
 
 const [{Campus},site,facade,roof,stairs,cloth,{upperTables},main,road,bell,lettering,
   {studentCenter},{Batch,DISPLAY_GLASS},{FacadePlanes},{ringOval},{canopies},{westTables},
-  {courtArcade},{galleryBays,galleryPiers},{lobbyBench},{hillBanks},{shopRoofY}]=await modules(
+  {courtArcade},{galleryBays,galleryPiers},{lobbyBench},{hillBanks},{shopRoofY},corner,lane]=await modules(
   'world/campus','world/surveySites','world/studentSite','world/studentSouthPlan',
   'world/studentVault','world/studentShades','world/studentTables','world/studentMainPlan',
   'world/studentPereiraSite','world/studentBell','world/studentLetters','world/studentCenter',
   'world/mesh','world/reflection','world/studentOval','world/studentHillArc','world/studentWestTables',
-  'world/studentWestCourt','world/studentWestGallery','world/studentLobbyGarden','world/studentEnergy','world/studentBookRoof')
+  'world/studentWestCourt','world/studentWestGallery','world/studentLobbyGarden','world/studentEnergy','world/studentBookRoof',
+  'world/studentCafeReturn','world/studentLaneGrade')
 const w=createCampus(Campus)
 const grid=site.studentGrid
 const place=(u,v)=>site.plan(grid,u,v)
@@ -205,8 +206,14 @@ test('the bookstore threshold and the lower café patio clear the interpolated t
   }
   for(const [a,b,c,d] of [[42.65,51.91,52.04,57.232],[51.96,67.33,49.063,57.12]]){
     for(let i=0;i<=40;i++)for(let j=0;j<=40;j++){
-      const p=world(a+i*(b-a)/40,c+j*(d-c)/40)
-      close(w.deck(...p),main.hillFloor)
+      const x=a+i*(b-a)/40,z=c+j*(d-c)/40,p=world(x,z)
+      // Inside the return, the lemon bed takes the place of the last
+      // rectangle of paving. Check the raised surface on this side too.
+      if(x>corner.turnIn&&z>corner.turnV){
+        const y=lane.bookstoreSurface(x,z)
+        assert.ok(y>main.hillFloor+.284)
+        close(w.deck(...p),y)
+      }else close(w.deck(...p),main.hillFloor)
       assert.ok(w.surface(...p)<main.hillFloor-.002,'terrain protrudes at '+p)
     }
   }

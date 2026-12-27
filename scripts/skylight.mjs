@@ -83,8 +83,8 @@ try {
   writeFileSync(join(dir, 'meshes.json'), JSON.stringify(entries))
   // Local one-metre vertices for checking the ramps and low thresholds
   // at 113. The coarser lighting field samples different half-metre sites.
-  const studentGround = new Float32Array(256 * 192)
-  for (let j = 0; j < 192; j++)
+  const studentGround = new Float32Array(256 * 256)
+  for (let j = 0; j < 256; j++)
     for (let i = 0; i < 256; i++)
       studentGround[j * 256 + i] = w.surface(i - 64, j - 464)
   writeFileSync(join(dir, 'studentGround.f32'), Buffer.from(studentGround.buffer))
