@@ -197,9 +197,15 @@ export function mitre(walls:Wall[],closed=false){
 
 // Pairs of thin pale courses, every fourth storey module down to the block.
 export const stripe={first:3.4,gap:.2,pitch:.732,h:.1}
+// Centres of the courses between two levels, the same on walls and piers.
+export function bands(lo:number,hi:number){
+  const {first,gap,pitch,h}=stripe,out:number[]=[]
+  for(let k=Math.floor((first-hi)/pitch)-1;first-pitch*k>lo;k++)
+    for(const q of [first-pitch*k,first-pitch*k-gap])if(q+h/2<=hi&&q-h/2>=lo)out.push(q)
+  return out
+}
 export function stripes(w:Wall,lo:number,hi:number,holes:Hole[],v=0,a=0,b=w.length){
-  for(let y=stripe.first;y>lo+.1;y-=stripe.pitch)for(const q of [y,y-stripe.gap]){
-    if(q+stripe.h/2>hi||q-stripe.h/2<lo)continue
+  for(const q of bands(lo,hi)){
     if(w.detail){
       w.course(q-stripe.h/2,q+stripe.h/2,v+.022,pale,holes,BUFF_BLOCK,a,b,v)
       w.line(q-stripe.h/2-.022,.022,groove,holes,v+.003,a,b)

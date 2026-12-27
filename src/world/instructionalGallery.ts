@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {ALUMINUM,BUFF_BLOCK,CONCRETE,GLASS,PLINTH_BLOCK,RAIL_GLASS,SANDED,shade,type Batch,type Tint,type XYZ} from './mesh'
 import {arc,canopy,canopyBearing,canopyTop,floors,gallery,lowCanopies,lowCanopy,park,parkPortal,plaza,polar,porch,
   type P} from './instructionalPlan'
-import {Wall,block,buff,cast,clay,concrete,downlight,groove,pale,railing,site,steel,taupe} from './instructionalWall'
+import {Wall,bands,block,buff,cast,clay,concrete,downlight,groove,opening,pale,railing,site,steel,steps,taupe} from './instructionalWall'
 import {door,floor,soffit} from './instructionalUpper'
 
 const rad=Math.PI/180
@@ -58,13 +58,11 @@ function galleries(g:Batch,detail:boolean){
     if(i)edge.shelf(0,edge.length,-d,0,under,shade(concrete,.82),SANDED,false)
     // The rear wall is set out from the plan. Its door and window pattern is
     // repeated from the structural bays, as no photograph shows it squarely.
-    rear.sheet(0,rear.length,y,head+.02,0,buff)
-    for(let k=0;k<11;k++){
-      const u=rear.bearing(-99.8+3.75*k)
-      if(u<.9||u>rear.length-.9)continue
-      if(k%2===i%2)door(rear,u,y+.01,1.02,2.13,0,detail)
-      else rear.window({u,w:1.2,panel:y+.95,glass:y+.95,rail:y+1.95,head:y+2.45},buff,.17,false)
-    }
+    const us=steps(-99.8,3.75,11).map(t=>rear.bearing(t))
+    const views=us.filter((_,k)=>k%2!==i%2).map(u=>({u,w:1.2,panel:y+.95,glass:y+.95,rail:y+1.95,head:y+2.45}))
+    rear.masonry(0,rear.length,y,head+.02,views.map(opening),buff)
+    for(const l of views)rear.window(l,buff)
+    for(const u of us.filter((_,k)=>k%2===i%2))door(rear,u,y+.01,1.02,2.13,0,detail)
     if(detail){
       edge.line(under-.012,.03,groove,[],.006)
       // The free stair arrives through a gap in the first balustrade.
@@ -110,12 +108,10 @@ function porchWalls(g:Batch,detail:boolean){
     p.box(.92,1,.03,.11,.2,.03,'#d3d5d0',ALUMINUM)
   }
   const back=Wall.bow(s,porch.back,-76.74,-54.1,detail)
-  back.sheet(0,back.length,-.6,under+.02,0,buff)
-  for(const [i,t] of [-74.4,-70.6,-66.9,-63.1,-59.4].entries()){
-    const u=back.bearing(t)
-    if(i%2===0)door(back,u,porchFloor+.01,i?1.02:1.85,2.13,0,detail)
-    else back.window({u,w:1.5,panel:.75,glass:.75,rail:2.05,head:2.6},buff,.17)
-  }
+  const views=[-70.6,-63.1].map(t=>({u:back.bearing(t),w:1.5,panel:.75,glass:.75,rail:2.05,head:2.6}))
+  back.masonry(0,back.length,-.6,under+.02,views.map(opening),buff)
+  for(const l of views)back.window(l,buff)
+  for(const t of [-74.4,-66.9,-59.4])door(back,back.bearing(t),porchFloor+.01,t===-74.4?1.85:1.02,2.13,0,detail)
   const n=15,ring=[...Array.from({length:n+1},(_,i)=>at(arc.plaza,gallery.from+(-53.6-gallery.from)*i/n)),
     ...Array.from({length:8},(_,i)=>at(porch.back,-54.1+(pb+54.1)*i/7)),at(44.05,pb),at(44.05,pa),at(porch.inner,-90.5),at(38,-91.4),at(37.5,-99.3)]
   floor(g,ring.slice().reverse(),porchFloor,'#ab9f90',CONCRETE)
@@ -202,8 +198,7 @@ function piers(g:Batch,detail:boolean){
       p.box(0,(pierTop+canopyTop)/2,0,.2,canopyTop-pierTop-.1,.2,steel)
       continue
     }
-    for(let y=3.2;y>1.5;y-=.732)for(const q of [y,y-.2]){
-      if(q<1.5)continue
+    for(const q of bands(1.45,3.5)){
       p.box(0,q,0,.915,.1,.915,pale,BUFF_BLOCK)
       p.box(0,q-.062,0,.888,.022,.888,groove)
     }

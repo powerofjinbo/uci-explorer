@@ -1,7 +1,7 @@
 import {ALUMINUM,BUFF_BLOCK,CONCRETE,LIGHT,PLINTH_BLOCK,ROOF,SANDED,type Batch} from './mesh'
 import {arc,bay,bearing,north,northCoping,northPier,northPlan,northRoof,park,parkStair,plaza,portal,rows,
   westTurn,wing,type P} from './instructionalPlan'
-import {Wall,block,buff,cast,clay,frame,groove,lights,mitre,opening,pale,site,steel,stripes,type Light} from './instructionalWall'
+import {Wall,bands,block,buff,cast,clay,frame,groove,lights,mitre,opening,pale,site,steel,stripes,type Light} from './instructionalWall'
 import {banister,flight} from './instructionalGallery'
 import {sconce} from './instructionalBase'
 import {floor} from './instructionalUpper'
@@ -34,7 +34,7 @@ export function northPavilion(g:Batch,detail:boolean){
     const p=street.turn(u)
     p.box(0,1.4,.13,.75,4.2,.26,clay,BUFF_BLOCK)
     p.box(0,3.46,.145,.79,.09,.31,cast,SANDED)
-    if(detail)for(let y=3.2;y>.6;y-=.732)for(const q of [y,y-.2])p.box(0,q,.142,.79,.1,.284,pale,BUFF_BLOCK)
+    if(detail)for(const q of bands(.5,3.4))p.box(0,q,.142,.79,.1,.284,pale,BUFF_BLOCK)
   }
   floor(g,northPlan,northRoof,'#75605a',ROOF)
   // Three condensing units, set out from the point cloud.
@@ -55,7 +55,7 @@ export function links(g:Batch,detail:boolean){
   for(const u of [from+leg/2,to-leg/2]){
     s.box(u,(plaza-.4+soffit)/2,mid,leg,soffit-plaza+.4,d,clay,BUFF_BLOCK)
     s.box(u,(plaza-.4+.5)/2,mid,leg+.07,.9-plaza,d+.07,block,PLINTH_BLOCK)
-    for(let y=3.2+.732*2;y>.6;y-=.732)for(const q of [y,y-.2]){
+    for(const q of bands(.5,soffit)){
       s.box(u,q,mid,leg+.04,.1,d+.04,pale,BUFF_BLOCK)
       if(detail)s.box(u,q-.061,mid,leg+.008,.022,d+.008,groove)
     }
@@ -68,7 +68,7 @@ export function links(g:Batch,detail:boolean){
   s.box(-40.5,3.7,19.8,5.4,.72,1.16,clay,BUFF_BLOCK)
   s.box(-40.5,4.12,19.8,5.5,.12,1.28,'#7f9fa9',ALUMINUM)
   for(const u of [-42.78,-38.1])s.box(u,(park-.4+3.4)/2,19.8,.8,3.8-park,1.12,clay,BUFF_BLOCK)
-  if(detail)for(const u of [-42.78,-38.1])for(let y=3.2;y>park+.5;y-=.732)for(const q of [y,y-.2])s.box(u,q,19.8,.84,.1,1.16,pale,BUFF_BLOCK)
+  if(detail)for(const u of [-42.78,-38.1])for(const q of bands(park,3.34))s.box(u,q,19.8,.84,.1,1.16,pale,BUFF_BLOCK)
 
   // The garden stair: eight risers, a landing and fourteen more.
   const {from:a,to:b,top:start,landing,foot,level}=parkStair,half=(b-a)/2,m=(a+b)/2

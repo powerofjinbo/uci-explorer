@@ -3,8 +3,9 @@ import {ALUMINUM,BUFF_BLOCK,CONCRETE,GLASS,LOUVER,PLINTH_BLOCK,ROOF,SANDED,SMOKE
 import {arc,arcade,axes,base,bay,bearing,corners,east,eastPier,eastTurn,gallery,hallCoping,hallEast,hallPlan,hallRoof,
   hall,meet,parkArc,parkPortal,plaza,plazaArc,pod,polar,porch,portico,proud,rows,stairCore,streetHead,
   streetOpenings,westPier,west,westTurn,wing,type P} from './instructionalPlan'
-import {Wall,block,buff,cast,clay,downlight,frame,groove,lights,metal,mitre,opening,pale,site,stripes,taupe,
+import {Wall,bands,block,buff,cast,clay,downlight,frame,groove,lights,metal,mitre,opening,pale,site,stripes,taupe,
   tube,type Hole} from './instructionalWall'
+import {smallCaps} from './instructionalLetters'
 import {door,floor,soffit} from './instructionalUpper'
 
 export const streetFloor=-1.06
@@ -24,12 +25,11 @@ function pilasters(w:Wall,us:number[],lo:number,lip:number){
     s.box(0,(lo+hi)/2,.13,.75,hi-lo,.26,clay,BUFF_BLOCK)
     s.box(0,hi-.04,.145,.79,.09,.31,cast,SANDED)
     if(!w.detail){
-      for(let y=3.2;y>lip+.1;y-=.732)s.face(-.375,.375,y-.05,y+.15,.262,pale,BUFF_BLOCK)
+      for(const q of bands(lip,3.4))s.face(-.375,.375,q-.05,q+.05,.264,pale,BUFF_BLOCK)
       continue
     }
     s.box(0,(lo+lip)/2,.15,.8,lip-lo,.32,block,PLINTH_BLOCK)
-    for(let y=3.2;y>lip+.1;y-=.732)for(const q of [y,y-.2]){
-      if(q-.05<lip)continue
+    for(const q of bands(lip,3.4)){
       s.box(0,q,.142,.79,.1,.284,pale,BUFF_BLOCK)
       s.box(0,q-.061,.132,.752,.022,.262,groove)
     }
@@ -88,12 +88,13 @@ function street(g:Batch,detail:boolean){
 function arcadeRooms(g:Batch,detail:boolean){
   const s=site(g),room=(a:P,b:P)=>Wall.flat(s,a,b,detail)
   const back=room(e(.5,arcade.back),e(17.27,arcade.back))
-  back.sheet(0,back.length,-1.4,ceiling+.02,0,buff)
-  for(const [i,q] of [1.555,4.605,7.655,10.705,13.755].entries()){
-    const u=q-.5,y=arcadeLevel(q)
-    if(i%2===0)door(back,u,y+.01,1.02,2.13,0,detail)
-    else back.window({u,w:1.5,panel:y+.9,glass:y+.9,rail:y+2.05,head:y+2.55},buff,.16)
-  }
+  const views=[4.605,10.705].map(q=>{
+    const y=arcadeLevel(q)
+    return {u:q-.5,w:1.5,panel:y+.9,glass:y+.9,rail:y+2.05,head:y+2.55}
+  })
+  back.masonry(0,back.length,-1.4,ceiling+.02,views.map(opening),buff)
+  for(const l of views)back.window(l,buff)
+  for(const q of [1.555,7.655,13.755])door(back,q-.5,arcadeLevel(q)+.01,1.02,2.13,0,detail)
   const link=room(polar(porch.back,-54.1),e(.5,arcade.back))
   link.sheet(0,link.length,-.6,ceiling+.02,0,buff)
   for(const ring of [[[17.27,18.96],[18.85,16.9],[18.85,11.7],[33.1,10.2]],[[31.89,12.42],[27.58,15.57],[24.89,17.76],[22.48,18.87],[32.75,18.87],[32.75,13.55],[31.89,12.42]],
@@ -130,6 +131,7 @@ export function lobbyGlass(g:Batch,film:Batch|undefined){
   // The white panel above the entrance carries the room number.
   front.s.box(2.6,ceiling-.42,.01,1.5,.62,.05,frame,ALUMINUM)
   front.s.box(2.6,ceiling-.42,.035,1.4,.52,.03,'#e2e3df',ALUMINUM)
+  smallCaps(front.s.turn(2.29,0),'100',.62,ceiling-.56,.28,.28,.05,.015)
   for(const [a,b] of [[19.9,17],[21.5,16.2],[24.4,14.6],[27.6,12.5]]){
     const [u,v]=e(a,b)
     downlight(site(g),u,ceiling-.03,v,.1)

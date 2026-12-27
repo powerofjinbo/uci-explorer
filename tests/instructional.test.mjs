@@ -266,5 +266,8 @@ test('meshes stay finite, light and free of degenerate far detail',()=>{
   for(const m of [near.solid,near.film,far.solid,pavilion.solid,pavilionFar.solid])
     for(const name of ['position','normal','uv'])
       assert.ok(m.geometry.getAttribute(name).array.every(Number.isFinite),name)
-  assert.equal(wall.stripe.pitch*5,p.storey)
+  // Five course modules make one storey, and pilasters repeat the wall's.
+  close(wall.stripe.pitch*5,p.storey,1e-9)
+  assert.deepEqual(wall.bands(.5,3.9).slice(0,3).map(y=>+y.toFixed(3)),[3.4,3.2,2.668])
+  for(const y of wall.bands(.5,3.4))assert.ok(wall.bands(.5,3.9).some(q=>Math.abs(q-y)<1e-9))
 })
