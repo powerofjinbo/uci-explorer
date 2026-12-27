@@ -2,6 +2,7 @@ import {studentServices} from './studentServices'
 import {culturalCenter} from './culturalCenter'
 import {studentCenter} from './studentCenter'
 import {studentSouth} from './studentSouth'
+import {parkview} from './parkview'
 import {highBay} from './highBay'
 import {croul} from './croul'
 import {behavior} from './behavior'
@@ -329,6 +330,7 @@ const models:Partial<Record<string,Builder>>={
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
   '200':socialHall,'201':socialTower,'202':socialLab,
   '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
+  '403':parkview,
   '404':highBay,
   '308':engineeringHall,'314':brenHall,'325':calit,'417':croul,'419':iseb,'520':scienceLibrary,'605':pavilion,
 }
