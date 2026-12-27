@@ -14,6 +14,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import {croulOutline} from './croulPlan'
+import {icsTwoOrigin,icsTwoAngle,icsTwoOutline,icsTwoCourt,icsTwoWalls,icsTwoLabel,lowFloor as icsTwoFloor} from './icsTwoPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -115,6 +116,7 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const isebGrid=axis(-105.98,330.49,.47801)
 export const croulGrid=axis(-178.68,247.15,-1.0633)
+export const icsTwoGrid=axis(...icsTwoOrigin,icsTwoAngle)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
@@ -238,6 +240,10 @@ export const surveys:Record<string,Survey>={
     outline:rect(-23.666,-19.056,23.666,19.056),
     holes:[rect(-8.885,-7.655,8.885,7.655).reverse()],
     groundWalls:icsWalls,
+  },
+  '304':{
+    axis:icsTwoGrid,base:icsTwoFloor,roof:14.889,top:16.565,levels:2,label:icsTwoLabel,
+    outline:icsTwoOutline,holes:[icsTwoCourt],groundWalls:icsTwoWalls,
   },
   '303':{
     axis:engineeringGrid, base:7.23,roof:44.58,top:48.43,levels:9,
