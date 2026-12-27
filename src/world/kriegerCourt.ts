@@ -3,6 +3,7 @@ import { EXPOSED, MULCH, SANDED, TILES, type Batch } from './mesh'
 import { kriegerGrid } from './surveySites'
 import { grades, type Finish, type HeightPoint } from './kriegerGrades'
 import { kriegerSteps } from './kriegerSteps'
+import { score } from './kriegerJoints'
 import { plazaFurniture } from './kriegerFurniture'
 
 const finishes:Record<Finish,[string,number]>={
@@ -19,11 +20,16 @@ function paving(s:Section){
     const x=key(a),z=key(b)
     if(!edges.delete(z+' '+x))edges.set(x+' '+z,[a,b])
   }
-  for(const {a,b,c,finish} of grades){
+  for(const panel of grades){
+    const {a,b,c,finish}=panel
     const [base,mat]=finishes[finish]
     const tint=finish==='clay'&&a[0]>1.08&&a[1]>16?'#bb9c8c':base
-    g.tri(p(a),p(c),p(b),tint,mat)
-    g.mapUV(a[0],a[1],c[0],c[1],b[0],b[1])
+    if(finish==='mall'||finish==='path'||finish==='apron'){
+      score(panel,base,(a,b,c,t)=>g.tri(p(a),p(c),p(b),t,mat))
+    }else{
+      g.tri(p(a),p(c),p(b),tint,mat)
+      g.mapUV(a[0],a[1],c[0],c[1],b[0],b[1])
+    }
     edge(a,b)
     edge(b,c)
     edge(c,a)

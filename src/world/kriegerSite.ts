@@ -81,11 +81,11 @@ export function underKrieger(x:number,z:number,raw:number){
   let y=raw
   for(const t of list){
     if(!covers(t,u,v,radius))continue
-    // Evaluate the graded approach only as far as its bounding box.
-    // In particular, keep the low side of the four retaining walls
-    // clear of the uncut terrain beneath the adjoining high planter.
-    const h=height(t,Math.max(t.left,Math.min(u,t.right)),Math.max(t.back,Math.min(v,t.front)))
-    y=Math.min(y,h-.085)
+    // Continue the measured fall into the outer row of terrain
+    // vertices. Cap that extension at the edge of steep tree beds.
+    const edge=height(t,Math.max(t.left,Math.min(u,t.right)),Math.max(t.back,Math.min(v,t.front)))
+    const h=Math.min(edge,Math.max(height(t,u,v),edge-.192))
+    y=Math.min(y,h-.039)
   }
   return y
 }

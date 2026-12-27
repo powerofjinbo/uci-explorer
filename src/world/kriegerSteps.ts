@@ -9,7 +9,7 @@ const aggregate='#b7aa94',cap='#cfc1a9',steel='#a6a7a3',dark='#474846'
 // Cut two different profiles along the same chord. The guard is a
 // vertical web, while the coping follows a constant-depth incline.
 function wedge(s:Section,x:number,u:number,z:number,v:number,low:number,end:number,
-    high:number,top:number,tint:string,mat:number){
+    high:number,top:number,tint:string,mat:number,openStart=false){
   const p=s.at,g=s.g
   const a=p(x,low,z),b=p(u,end,z),c=p(u,end,v),d=p(x,low,v)
   const e=p(x,high,z),f=p(u,top,z),h=p(u,top,v),k=p(x,high,v)
@@ -18,7 +18,7 @@ function wedge(s:Section,x:number,u:number,z:number,v:number,low:number,end:numb
   g.quad(d,c,h,k,tint,mat)
   g.quad(a,e,f,b,tint,mat)
   g.quad(b,f,h,c,tint,mat)
-  g.quad(a,d,k,e,tint,mat)
+  if(!openStart)g.quad(a,d,k,e,tint,mat)
 }
 
 function localFlight(s:Section,f:Flight){
@@ -56,8 +56,8 @@ function sideWalls(s:Section,f:Flight){
     const w=stone?.474:front?.278:.356,center=side+sign*w*.5
     const z=center-w/2,v=center+w/2,base=f.end-.53
     const offset=front?.054:stone?.034:.058
-    wedge(t,x,u,z,v,base,base,y-.117,h-.117,c,m)
-    wedge(t,x,u,z-offset,v+offset,y-.127,h-.127,y,h,d,m)
+    wedge(t,x,u,z,v,base,base,y-.117,h-.117,c,m,!front)
+    wedge(t,x,u,z-offset,v+offset,y-.127,h-.127,y,h,d,m,!front)
     if(x>a+.002){
       t.block(a,x,base,y-.117,z,v,c,m)
       t.block(a,x,y-.127,y,z-offset,v+offset,d,m)
@@ -65,7 +65,7 @@ function sideWalls(s:Section,f:Flight){
     if(stone){
       // Two recessed formwork joints in the cast retaining walls.
       for(const cut of [.269,.824]){
-        wedge(t,x,u,z-.003,v+.003,y-cut-.024,h-cut-.024,y-cut,h-cut,'#716451',EXPOSED)
+        wedge(t,x,u,z-.003,v+.003,y-cut-.024,h-cut-.024,y-cut,h-cut,'#716451',EXPOSED,true)
         t.block(a,x,y-cut-.024,y-cut,z-.003,v+.003,'#716451',EXPOSED)
       }
       continue
@@ -119,7 +119,10 @@ function westRetaining(s:Section){
   // Beneath the opposite gallery, the service apron has the same
   // retaining line. The small north-west return retains the corner.
   s.block(-23.464,-23.249,-2.26,.823,-12.65,-7.21,aggregate,EXPOSED)
-  s.block(-30.25,-23.464,-2.26,.823,-12.666,-12.461,aggregate,EXPOSED)
+  s.block(-29.08,-23.464,-2.26,.823,-12.666,-12.461,aggregate,EXPOSED)
+  const yard=s.turn(-29.08,-17.5,Math.PI/2)
+  wedge(yard,0,2.29,0,.217,-2.351,-2.352,-.015,.642,aggregate,EXPOSED)
+  wedge(yard,2.29,5.039,0,.217,-2.352,-2.352,.642,.823,aggregate,EXPOSED,true)
   s.block(-10.548,-10.358,-3.373,-1.489,-17.5,-7.21,aggregate,EXPOSED)
 }
 

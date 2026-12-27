@@ -122,8 +122,10 @@ function stair(s:Section,level:number,detail:boolean){
   s.face(0,w,y,y+h,-2.546,'#807767')
   s.block(0,a,y-.146,y,-2.561,-.052,ash)
   s.block(b,w,y+h/2-.154,y+h/2,-2.56,-.068,sill)
-  s.block(0,a,y,y+h,-2.546,-1.118,'#a39986')
-  for(const u of [0,w])s.box(u,y+h/2,-1.293,.128,h,2.548,ash)
+  if(level===0){
+    s.block(0,a,lower,walk,-2.546,-1.118,'#a39986')
+    for(const u of [0,w])s.box(u,(lower+walk)/2,-1.293,.128,walk-lower,2.548,ash)
+  }
   const mid=y+h/2
   for(const front of [true,false]){
     const v=front?-.249:-1.391,other=front?y+h:y
