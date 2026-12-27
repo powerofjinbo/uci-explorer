@@ -85,10 +85,10 @@ export function crownLantern(parent:Section,detail:boolean) {
   for(let i=0;i<n;i++){
     const a=from+(to-from)*i/n,b=from+(to-from)*(i+1)/n
     const middle=spot(s,0,0,roof-.03)
-    s.g.tri(middle,spot(s,inner,b,roof),spot(s,inner,a,roof),'#94503f',SANDED)
+    s.g.tri(middle,spot(s,inner,b,roof),spot(s,inner,a,roof),'#93594a',SANDED)
   }
   const corner=(a:number,y:number)=>spot(s,inner,a,y)
-  s.g.tri(spot(s,0,0,roof-.03),corner(from,roof),corner(out-reach,roof),'#94503f',SANDED)
+  s.g.tri(spot(s,0,0,roof-.03),corner(from,roof),corner(out-reach,roof),'#93594a',SANDED)
   const w=inner*Math.sin(reach)
   const t=tangent(s,out)
   t.block(-w,w,drumRoof,roof+.09,chord-.18,chord,cream,SANDED)

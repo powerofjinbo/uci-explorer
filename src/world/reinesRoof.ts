@@ -1,15 +1,22 @@
 import type {Section} from './construction'
-import {ALUMINUM,LOUVER,ROOF,SANDED} from './mesh'
+import {ALUMINUM,LOUVER,MEMBRANE,SANDED} from './mesh'
 import {outlineAt} from './surveySites'
 import {duct,exhaust} from './roofWorks'
-import {annexPlan,annexRoof,casing,clay,court,cream,drumPlan,drumRoof,grout,mainCap,mainPlan,mainRoof,north,
-  screenTop,seam,shadow,steel,tCourt,tNorth,tWest,tan,turnPlan,turnRoof,turnScreen,unit,well,west} from './reinesPlan'
+import {annex,annexRoof,casing,clay,court,cream,drumPlan,drumRoof,east,grout,mainCap,mainNose,mainRoof,north,
+  screenTop,seam,shadow,steel,step,tCourt,tNorth,tSouth,tStep,tWest,tan,turnNose,turnRoof,turnScreen,unit,well,west} from './reinesPlan'
 
+// Rolled roofing. Its laps run across each wing. The remaining small pieces
+// around the stair ends and the curved drum are capped separately.
 function membranes(s:Section,t:Section) {
-  s.g.cap(outlineAt(s.grid,mainPlan),[],mainRoof,clay,ROOF)
-  s.g.cap(outlineAt(t.grid,turnPlan),[],turnRoof,clay,ROOF)
-  s.g.cap(outlineAt(s.grid,annexPlan),[],annexRoof,clay,ROOF)
-  s.g.cap(outlineAt(s.grid,drumPlan),[],drumRoof,clay,ROOF)
+  s.lid(west,step,north,court,mainRoof,clay,MEMBRANE)
+  s.lid(step,48.1,-12,court,mainRoof,clay,MEMBRANE)
+  s.lid(48.1,east,-10.24,court,mainRoof,clay,MEMBRANE)
+  s.g.cap(outlineAt(s.grid,[[48.1,-12],...mainNose,[step,-15.74],[step,-12]]),[],mainRoof,clay,MEMBRANE)
+  t.lid(tWest,tCourt,tNorth,tStep,turnRoof,clay,MEMBRANE)
+  t.lid(-10.35,tCourt,tStep,tSouth,turnRoof,clay,MEMBRANE)
+  t.g.cap(outlineAt(t.grid,[[-15.84,tStep],...turnNose,[-12.1,41.1],[-10.35,41.1],[-10.35,tStep]]),[],turnRoof,clay,MEMBRANE)
+  s.lid(annex.west,annex.east,court,annex.south,annexRoof,clay,MEMBRANE)
+  s.g.cap(outlineAt(s.grid,drumPlan),[],drumRoof,clay,MEMBRANE)
 }
 // Free-standing screens across each wing. Both faces are visible above
 // the lower roofs, unlike the flush runs over the outside walls.

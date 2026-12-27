@@ -95,5 +95,5 @@ export const turnEastWindows=series(2.06,12)
 export const turnSouthWindows=series(2.28,4)
 
 export const tan='#b7936b',cream='#e6d7bb',seam='#8d7051',grout='#b7a78c',deep='#cdbb9c'
-export const red='#6b2b2e',clay='#97543f',glass='#33616c',frame='#46565a'
+export const red='#6b2b2e',clay='#955f54',glass='#33616c',frame='#46565a'
 export const steel='#b4b9ba',casing='#cfcbbf',shadow='#5b4a3b',lamp='#fff1cf'
