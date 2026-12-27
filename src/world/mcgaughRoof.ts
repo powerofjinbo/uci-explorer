@@ -172,7 +172,8 @@ function plantWell(s:Section,detail:boolean){
   for(const [du,dv] of [[0,.14],[.12,-.07],[-.12,-.07]])
     s.pipe([u+.4+du,37.15,16.3+dv],[u+.4+du*.7,41.2,16.3+dv*.7],.02,'#a3a49f',4)
   s.pipe([u+.4,41.1,16.3],[u+.4,41.72,16.3],.022,'#d6d6cf',4)
-  s.pipe([u-.7,37.12,7.7],[u-.7,39.4,7.7],.026,'#c8c9c4',4)
+  // The short aerial is fixed to the southernmost beam over the plant.
+  s.pipe([u-1.2,37.2,8.4],[u-1.2,39.2,8.4],.026,'#c8c9c4',4)
   if(!detail)return
   for(let i=0;i<8;i++){
     const y=37.4+i*.5,q=[[0,.14],[.12,-.07],[-.12,-.07]],h=q[i%3],k=q[(i+1)%3]
@@ -189,8 +190,10 @@ function fittings(s:Section){
   const e=s.turn(upper,eastBar.n,Math.PI/2),z=(v:number)=>v-eastBar.n
   e.block(z(16.5),z(17.4),33.9,34.85,-.02,.05,'#e6ded2',ALUMINUM)
   e.face(z(16.6),z(17.3),34,34.75,.06,'#cbaa8b')
-  e.pipe([z(24.1),34.6,-.1],[z(24.25),34.45,.42],.075,shadow,8)
-  e.pipe([z(24.25),34.45,.42],[z(24.38),33.95,.62],.075,shadow,8)
+  // A curved drain leaves the round end and drops behind the lower parapet.
+  const drain:XYZ[]=[[-10.13,34.91,24.24],[-10.34,34.79,24.4],[-10.58,34.54,24.44],
+    [-10.78,34.27,24.4],[-10.92,33.95,24.36],[-10.98,33.6,24.36]]
+  for(let i=0;i+1<drain.length;i++)s.pipe(drain[i],drain[i+1],.06,shadow,8)
   // Narrow open movement joints, displaced from each other in plan.
   w.box(x(-3.65),(nw.roof+westBar.cap)/2,.006,.045,westBar.cap-nw.roof,.012,shadow)
   e.box(z(-3.7),(slotRoof+eastBar.cap)/2,.006,.045,eastBar.cap-slotRoof,.012,shadow)
