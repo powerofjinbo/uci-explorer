@@ -13,6 +13,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
   towerOutline,towerWalls} from './socialPlan'
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
+import {pscbOutline,pscbWalls,floor as pscbFloor,well as pscbRoof,crown as pscbTop} from './pscbPlan'
 import {croulOutline} from './croulPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
@@ -114,6 +115,7 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const isebGrid=axis(-105.98,330.49,.47801)
+export const pscbGrid=axis(-68.97,279.89,-1.2363)
 export const croulGrid=axis(-178.68,247.15,-1.0633)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
@@ -192,6 +194,10 @@ export const surveys:Record<string,Survey>={
   '520':{
     axis:scienceGrid,base:3.815,roof:30.434,top:36.044,levels:6,label:[4.112,0],
     outline:scienceOutline,holes:[ocular],groundWalls:scienceWalls,
+  },
+  '413':{
+    axis:pscbGrid,base:pscbFloor,roof:pscbRoof,top:pscbTop,levels:2,label:[-.73,1.098],
+    outline:pscbOutline,groundWalls:pscbWalls,
   },
   '417':{
     axis:croulGrid,base:14.62,roof:26.97,top:33.4,levels:3,label:[1.7,2.65],
