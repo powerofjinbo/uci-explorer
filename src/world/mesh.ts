@@ -73,7 +73,14 @@ export const WALL = 0,
   TIED_PANEL = 48,
   DICHROIC = 49,
   GATEWAY_PAVING = 50,
-  MOWN = 51
+  MOWN = 51,
+  BUFF_BLOCK = 52,
+  CHECK_TILE = 53,
+  TERRACE_PAVING = 54,
+  PERFORATED_STEEL = 55,
+  AGED_BRONZE = 56,
+  DISPLAY_GLASS = 57,
+  CURVED_BLOCK = 58
 // Build directly in single-precision pages. A large plaza can contain over
 // half a million vertices. Growing twelve arrays of JS numbers in parallel
 // would keep old allocations alive at the same time as the WebGL buffers.
@@ -197,6 +204,17 @@ export class Batch {
     block.surface[i] = m
     this.size++
   }
+  // Smooth cast surfaces keep a distinct tangent normal at each
+  // corner. Their face indexing matches the architectural light baker.
+  smoothPanel(points:XYZ[],normals:XYZ[],tint:Tint,finish:number,u:number,v:number,du:number,dv:number) {
+    const base=this.size
+    for(let i=0;i<4;i++){
+      this.vertex(points[i],normal.set(...normals[i]),color(tint),
+        i>1?u+du:u,i===1||i===2?v+dv:v,finish)
+    }
+    this.pushFace(base,base+1,base+2)
+    this.pushFace(base,base+2,base+3)
+  }
   // inset preserves parallel tile courses on a trapezoidal hipped roof.
   quad(a: XYZ, b: XYZ, c: XYZ, d: XYZ, tint: Tint, mat = 0, u = 1, v = 1, ao = 1, inset = 0) {
     const n = normal
@@ -212,8 +230,8 @@ export class Batch {
     }
     // Each detached window carries the origin of its bay. Integer offsets
     // keep the glass mask aligned and let blinds and lights vary per pane.
-    const du = mat === GLASS || mat === READING_GLASS ? Math.floor((a[0] * n.z - a[2] * n.x) * 1.54) % 71 : 0
-    const dv = mat === GLASS || mat === READING_GLASS ? Math.floor(a[1] * 1.73) % 79 : 0
+    const du = mat === GLASS || mat === READING_GLASS || mat === DISPLAY_GLASS ? Math.floor((a[0] * n.z - a[2] * n.x) * 1.54) % 71 : 0
+    const dv = mat === GLASS || mat === READING_GLASS || mat === DISPLAY_GLASS ? Math.floor(a[1] * 1.73) % 79 : 0
     this.vertex(a, n, col, du, dv, mat, ao)
     this.vertex(b, n, col, du + inset, v + dv, mat)
     this.vertex(c, n, col, u + du - inset, v + dv, mat)
@@ -271,7 +289,7 @@ export class Batch {
     // Untiled rectangular members reserve the negative unit square. The
     // finish shader recovers the physical axes of each face and rounds
     // exposed arrises without splitting the skylight charts or glass UVs.
-    const rounded = m === WALL || m === SANDSTONE || m === FORMED || m === ALUMINUM || m === BOND || m === TILE_BASE
+    const rounded = m === WALL || m === SANDSTONE || m === FORMED || m === ALUMINUM || m === BOND || m === TILE_BASE || m === BUFF_BLOCK
     const xTile = rounded ? -1 : n
     const zTile = rounded ? -1 : Math.max(1, Math.round((d / w) * n))
     const yTile = rounded ? -1 : rows

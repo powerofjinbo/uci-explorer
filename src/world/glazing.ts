@@ -46,9 +46,41 @@ vec3 glazing(vec3 pos,vec3 normal,vec3 eye,vec3 dye,vec2 maskUV,vec2 fw,float se
     vec4 hit=reflectedSite(origin,reflected);
     reflection=bounceColor(hit,origin.xz+reflected.xz*hit.w,sky);
     vec2 bend=vec2(sin(seed*6.28),seed-.5)+.256*maskUV;
-    reflection=planarReflection(pos,normal,reflection,bend*.0019,.26+.479*seed);
+    if(mode==57.){
+      // Small, coherent deformations from the rolling mill. Solar glare
+      // and the paving remain aligned across all the pressure plates.
+      vec2 p=vec2(dot(pos,along),pos.y);
+      bend=vec2(sin(p.x*4.36+p.y*.42),sin(p.x*.648+p.y*2.99))*.378;
+    }
+    reflection=planarReflection(pos,normal,reflection,bend*.0019,mode==57.?.071:.26+.479*seed);
   }else{
     reflection=mix(vec3(.04,.062,.069),reflection,smoothstep(-.18,.25,reflected.y));
+  }
+  if(mode==57.){
+    // A continuous, deep display area with clerestory strip lights and
+    // shelving. The glazing reflects the trees and the facing colonnade.
+    vec3 hall=normalize(vec3(dir.x*.847,dir.y*1.244,dir.z));
+    vec3 ray=vec3(maskUV,0.);
+    vec3 reach=(vec3(sign(hall.xy),4.26)-ray)/(hall+vec3(.00001));
+    vec3 wall=ray+min(min(reach.x,reach.y),reach.z)*hall;
+    float ceiling=step(.999,wall.y),flooring=step(wall.y,-.997);
+    float back=step(4.258,wall.z);
+    float run=mix(wall.z,wall.x,back);
+    float width=clamp(max(fw.x,fw.y)*1.24,.007,.219);
+    vec2 led=abs(fract(wall.xz*vec2(1.28,.844)+.5)-.5);
+    vec2 strips=1.-smoothstep(vec2(.225,.041)-width,vec2(.225,.041)+width,led);
+    float light=ceiling*strips.x*strips.y;
+    float bay=fract((run+.063)*2.774);
+    float strut=1.-smoothstep(.031,.044+width,abs(bay-.5));
+    float shelf=1.-smoothstep(.041,.081+width,abs(fract(wall.y*3.14)-.5));
+    float goods=.33+.625*fract(sin(floor(run*22.)+43.*floor(wall.y*3.14))*41.47);
+    vec3 interior=vec3(.012,.016,.019)*(.471+goods);
+    interior*=1.-.453*max(strut,shelf);
+    interior=mix(interior,vec3(.024,.029,.032),max(ceiling,flooring));
+    interior*=.653+1.791*night;
+    interior+=light*vec3(.639,.587,.491)*(.628+2.147*night);
+    vec3 tone=vec3(.758,.895,.991);
+    return interior*(.65+.13*seed)+reflection*tone*(.212+.651*pow(1.-facing,4.));
   }
   float daylightGlow=.032+.057*daylight;
   float lit=smoothstep(.481,.54,seed)*night;

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {drawDriveDistances} from './studentPereiraSite'
 import {drawParkDistances} from './parkSite'
 import { drawCentreDistances } from './centreSite'
 import { drawCourtDistances } from './courtSites'
@@ -120,6 +121,7 @@ export class PathCover {
     drawParkDistances(array,left,top,scale,n)
     drawCourtDistances(array, left, top, scale, n)
     drawCentreDistances(array, left, top, scale, n)
+    drawDriveDistances(array,left,top,scale,n)
     this.tex.needsUpdate = true
   }
   distance(x: number, z: number) {

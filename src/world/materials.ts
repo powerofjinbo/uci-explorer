@@ -147,7 +147,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
       vec2 af=abs(f);
       vec3 n=normalize(faceNormal);
       vec3 eye=normalize(campusPos-cameraPosition);
-      vec2 plane=abs(n.y)>.86?campusPos.xz:vec2(dot(campusPos.xz,vec2(-n.z,n.x)),campusPos.y);
+      vec2 plane=mode==58.?uvTile:abs(n.y)>.86?campusPos.xz:vec2(dot(campusPos.xz,vec2(-n.z,n.x)),campusPos.y);
       vec2 grain=texture2D(noiseMap,plane*.056).rg-.5;
       float v=texture2D(noiseMap,plane*.0014).b;
       vec2 fw=max(fwidth(uvTile),vec2(.0001));
@@ -165,7 +165,13 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
       float tileLight=1.-.14*wallWidth;
       float lit=0.;
       float glass=0.;
-      if(mode==1.||mode==2.||mode==7.||mode==9.||mode==10.||(mode==22.&&abs(n.y)<.8)) {
+      if(mode==57.){
+        // Large display bays have their own physical gaskets and stops.
+        float seed=hash21(floor(uvTile)+floor(n.xz*37.));
+        glass=1.;
+        emitted+=glazing(campusPos,n,eye,base,f*2.,fw,seed,mode);
+        base*=.006;
+      }else if(mode==1.||mode==2.||mode==7.||mode==9.||mode==10.||(mode==22.&&abs(n.y)<.8)) {
         float seed=hash21(floor(uvTile)+floor(n.xz*37.)+vec2(floor(dot(campusPos,n)*1.26+.06)));
         vec2 sz=mode==2.?vec2(.342,.296):mode==7.?vec2(.414,.354):mode==9.?vec2(.319,.407):mode==10.?vec2(.149,.146):vec2(.478,.474);
         vec2 rect=1.-smoothstep(sz-fw*.56,sz+fw*.56,af);
@@ -291,12 +297,12 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           vec3 r=reflect(eye,perturbed);
           environmentSpec+=lightSky(r,4.72)*.047*(1.-grout);
         }
-      }else if((mode>=43.&&mode<=46.)||mode==50.){
+      }else if((mode>=43.&&mode<=46.)||mode==50.||mode==54.){
         // Broken aggregate at three scales, with rougher stone on the
         // vertical kerbs. The wet ledges are sawn, iron-rich stone.
         bool wetStone=mode==43.;
         vec2 st=abs(n.y)>.86?vec2(.99055*plane.x-.13715*plane.y,.13715*plane.x+.99055*plane.y):plane;
-        bool hall=mode==46.,gallery=mode==50.,apron=hall||gallery||mode==45.;
+        bool hall=mode==46.,gallery=mode==50.,terrace=mode==54.,apron=hall||gallery||terrace||mode==45.;
         vec2 uv0=st*(wetStone?.948:.636);
         vec3 gravel=aggregateTex(uv0).rgb*vec3(2.04,2.217,2.416);
         float gems=aggregateTex(uv0.yx*2.584).r;
@@ -327,9 +333,16 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
             east=vec3(a.x,.0,a.y);
             up=vec3(-a.y,.0,a.x);
           }
-          bool diagonal=!gallery&&!hall&&local.x>12.68&&local.y>13.83&&local.y<41.;
+          if(terrace){
+            vec2 a=vec2(.1368951,.99058555);
+            vec2 u=plane-vec2(25.6316,-354.4192);
+            local=vec2(dot(a,u),dot(vec2(-a.y,a.x),u))-vec2(47.002,0.);
+            east=vec3(a.x,.0,a.y);
+            up=vec3(-a.y,.0,a.x);
+          }
+          bool diagonal=!terrace&&!gallery&&!hall&&local.x>12.68&&local.y>13.83&&local.y<41.;
           vec2 court=diagonal?mat2(.81915,.57358,-.57358,.81915)*(local-vec2(25.671,31.786)):local;
-          vec2 repeat=gallery?vec2(4.572,4.998):hall?vec2(3.048,2.4384):vec2(3.6576);
+          vec2 repeat=terrace?vec2(3.048):gallery?vec2(4.572,4.998):hall?vec2(3.048,2.4384):vec2(3.6576);
           vec2 coord=court/repeat;
           vec2 dist=(fract(coord+.5)-.5)*repeat;
           vec2 fw=max(fwidth(court),vec2(.0005));
@@ -353,6 +366,13 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
             base=mix(base,base*vec3(1.31,1.69,1.883),.742*border);
             bevel=max(bevel,border*.79);
           }
+          if(terrace){
+            float wearing=texture2D(noiseMap,local*.051+vec2(.48,.32)).r;
+            float barley=.547*batch+.337*scuff+.116*stone;
+            float salt=smoothstep(.48,.71,barley)*smoothstep(.351,.75,wearing);
+            base=mix(base,vec3(.647,.487,.374),salt*.321);
+            base*=1.-.103*ageLine;
+          }
           if(diagonal){
             float inlay=1.-smoothstep(.058-fw.x*.5,.09+fw.x*.5,abs(dist.x));
             base*=mix(vec3(1.),vec3(.795,.762,.733),inlay);
@@ -365,11 +385,45 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           base*=age*(.783+.473*gems+.156*grain.g);
           reliefN=normalize(n+(.567+.317*(1.-max(.0,n.y)))*(east*fine.x+up*fine.y));
         }
-      }else if(mode==41.||mode==42.){
+      }else if(mode==55.){
+        // The small round perforations in the outdoor tables reduce
+        // to an open-area fraction instead of aliasing into dark stripes.
+        vec2 a=vec2(.1368951,.99058555);
+        vec2 q=vec2(dot(a,plane),dot(vec2(-a.y,a.x),plane))/.016;
+        float width=max(.002,max(fwidth(q.x),fwidth(q.y)));
+        q.x+=.5*mod(floor(q.y),2.);
+        vec2 r=fract(q)-.5;
+        float hole=1.-smoothstep(.30-width*.49,.30+width*.49,length(r));
+        float vis=1.-smoothstep(.32,1.07,width);
+        float cut=mix(.2827,hole,vis);
+        if(n.y>.82)reliefN=normalize(n+.56*vis*vec3(r.x,0.,r.y)*hole);
+        base*=.996-.828*cut+.098*grain.y;
+        vec3 gloss=lightSky(reflect(eye,reliefN),1.41);
+        environmentSpec+=gloss*(.046+.241*pow(1.-max(.0,-dot(eye,reliefN)),4.))*(1.-cut);
+      }else if(mode==53.){
+        // Blue and ochre checked headers on the Student Center arcades.
+        // Integrate both square waves over the fragment footprint to
+        // keep alternating half-courses from moiréing in oblique views.
+        vec2 a=uvTile-.5*fw,b=uvTile+.5*fw;
+        vec2 integral=(abs(mod(b,2.)-1.)-abs(mod(a,2.)-1.))/fw;
+        float blend=.5+.5*integral.x*integral.y;
+        vec2 d=.5-af;
+        vec2 near=vec2(1.)-smoothstep(vec2(.196),vec2(.84),fw);
+        vec2 gap=mix(vec2(.039),clamp((min(d+.5*fw,.0195)-max(d-.5*fw,-.0195))/fw,0.,1.),near);
+        float joint=1.-(1.-gap.x)*(1.-gap.y);
+        vec2 shoulder=(1.-smoothstep(vec2(.02),vec2(.065)+fw*.25,d))*sign(f);
+        vec3 tangent=vec3(n.z,0.,-n.x);
+        reliefN=normalize(n+.34*(shoulder.x*near.x*tangent+vec3(0.,shoulder.y*near.y,0.)));
+        base=mix(vec3(.019,.039,.126),base,blend);
+        base=mix(base,vec3(.268,.215,.14),joint);
+        vec3 rim=lightSky(reflect(eye,reliefN),1.87);
+        environmentSpec+=rim*(.053+.213*pow(1.-max(.0,-dot(eye,reliefN)),4.))*(1.-joint);
+      }else if(mode==41.||mode==42.||mode==52.||mode==58.){
         // Project every brick course in metres so the joints continue
         // from the spandrels onto the piers and into the window reveals.
         bool glazed=mode==42.;
-        vec2 size=glazed?vec2(.1524):vec2(.2032,.1016);
+        bool buff=mode==52.||mode==58.;
+        vec2 size=glazed?vec2(.1524):vec2(buff?.4064:.2032,.1016);
         vec2 cell=plane/size;
         vec2 pixel=max(1.016*fwidth(cell),vec2(.021));
         if(!glazed)cell.x+=.5*mod(floor(cell.y),2.);
@@ -392,7 +446,12 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         vec2 bevel=sign(fcell)*max(mortar,lip*(1.-mortar))*(1.-farField);
         relief=relief*(glazed?.104:.354)+bevel*(glazed?.423:.327);
         reliefN=normalize(n+relief.x*east+relief.y*up);
-        if(glazed){
+        if(buff){
+          float fleck=dot(aggregateTex(plane*1.963).rgb,vec3(.643,1.267,.834));
+          float sandStreak=(texture2D(noiseMap,plane*vec2(.013,.005)).x-.5);
+          base*=mix(1.,age,.684)*(.952+.124*randomUnit+.082*dust+.1*sandStreak+.05*fleck);
+          base=mix(base,base*vec3(.568,.583,.604)+vec3(.076,.065,.055),joint);
+        }else if(glazed){
           base*=.973+.245*randomUnit+.076*grain.y;
           base=mix(base,vec3(.235,.191,.152),.728*joint);
         }else{
@@ -668,6 +727,28 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         vec3 surface=planarReflection(campusPos,n,rough,vec2(.0),.492+.41*stipple);
         emitted+=surface*(.13+.471*pow(incidence,2.7)+.03*grain.y);
         base*=.21+.724*stipple;
+      }else if(mode==56.){
+        // Patinated bronze. Directional grooves follow the sculpted
+        // contours. Polished raised ridges pick up reflected skylight.
+        vec2 comb=vec2(uvTile.x-.317*uvTile.y,uvTile.y+.364*uvTile.x);
+        vec2 brush=comb*vec2(.544,1.391);
+        vec3 worn=texture2D(noiseMap,brush).rgb;
+        float edge=texture2D(noiseMap,vec2(brush.x*.53+brush.y*.37,brush.y*2.1)).r;
+        float rub=smoothstep(.229,.797,.592*worn.g+.408*edge);
+        float oxidized=smoothstep(.486,.77,texture2D(noiseMap,plane*.617).g-.119*rub);
+        base=mix(base*(.429+.898*rub),vec3(.031,.074,.065),oxidized*.863);
+        float grooves=comb.y*48.+worn.g*1.7+sin(comb.x*49.)*.132;
+        float ridge=sin(grooves*6.2831853)*(1.-smoothstep(.2,.628,fwidth(grooves)));
+        base*=.772+.46*edge+.186*ridge;
+        vec3 tangent=cross(n,vec3(.816,.541,.204));
+        reliefN=normalize(n+tangent*(ridge*.123+.419*(worn.r-.5))+
+          cross(n,tangent)*(.47*(edge-.5)));
+        vec3 dir=reflect(eye,reliefN);
+        vec3 sky=lightSky(dir,1.759);
+        vec4 surface=reflectedSite(campusPos+n*.267,dir);
+        vec3 env=mix(bounceColor(surface,campusPos.xz+surface.w*dir.xz,sky),sky,.22);
+        float graze=pow(1.-clamp(-dot(eye,n),0.,1.),3.25);
+        environmentSpec+=env*vec3(.962,.813,.628)*(.089+.247*graze)*(.531+.837*rub);
       }else if(mode==14.){
         vec3 reflection=reflect(eye,n);
         vec4 h=reflectedSite(campusPos+n*.38,reflection);
@@ -705,7 +786,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         float stratum=1.-smoothstep(.24,.67,abs(ground-campusPos.y));
         base*=mix(1.,contactAt(campusPos.xz),stratum);
       }
-      bool rounded=(mode==0.||mode==47.||mode==31.||mode==27.||mode==26.||mode==41.||mode==42.)&&
+      bool rounded=(mode==0.||mode==47.||mode==31.||mode==27.||mode==26.||mode==41.||mode==42.||mode==52.)&&
                    max(uvTile.x,uvTile.y)<.0&&min(uvTile.x,uvTile.y)>-1.001;
       if(rounded)roundedEdge(-uvTile,campusPos,n,mode,grain,streak,reliefN,base);
       diffuseColor.rgb=base*(.963+.048*v+grain.x*.058+grain.y*.035);
@@ -717,7 +798,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           '#include <normal_fragment_begin>',
           `
           #include <normal_fragment_begin>
-          if(rounded||(mode>=43.&&mode<=51.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
+          if(rounded||mode==58.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
         `
         )
         .replace(

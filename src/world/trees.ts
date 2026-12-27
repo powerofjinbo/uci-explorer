@@ -182,7 +182,7 @@ export class Groves {
   prepare(cam:T.Camera,light:T.DirectionalLight,closeSun:T.DirectionalLight){
     cam.updateMatrixWorld()
     this.lens.setFromProjectionMatrix(this.clip.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
-    const shadows=this.lastTier>1
+    const shadows=this.lastTier>0
     const casting=shadows&&(light.shadow.needsUpdate||closeSun.shadow.needsUpdate)
     if(casting){
       this.solarClip(light,this.sun)

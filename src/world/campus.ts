@@ -1,3 +1,4 @@
+import {studentTrees} from './studentSite'
 import {behaviorGround} from './behaviorSite'
 import {oneGround,bedOutlines,terraceBeds,hedge} from './ecologyOneSite'
 import {ecoBeds} from './ecologyWalk'
@@ -160,6 +161,7 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='215'))ecologyTrees(data.trees)
       if(data.buildings.some(b=>b.c==='214'))behaviorTrees(data.trees)
       if(data.buildings.some(b=>b.c==='210'))oneTrees(data.trees)
+      if(data.buildings.some(b=>b.id===157979900))studentTrees(data.trees)
       const w=this.width/this.spacing+1
       for(let z=-170;z< -71;z+=this.spacing){
         for(let x=43;x<139;x+=this.spacing){

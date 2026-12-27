@@ -42,6 +42,16 @@ float solarShadow(sampler2D depths,vec2 resolution,float bias,vec4 coord,float e
   // direction. Integrate along the long axis of that footprint. Keep the
   // taps in the receiver plane, including on steps and sloping pathways.
   vec2 major=dot(dx.xy,dx.xy)>dot(dy.xy,dy.xy)?dx.xy:dy.xy;
+  // The economy projection uses a short receiver-plane filter in
+  // place of the variable-radius blocker search. Three interpolated
+  // comparisons cover a footprint elongated by a grazing view.
+  if(resolution.x<1025.){
+    float reach=max(1.,length(major));
+    vec2 tap=major*min(.312,2.37/reach);
+    if(reach<1.8)tap+=vec2(.409,.381);
+    return .4*contact+.3*(softTap(depths,origin.xy+tap,origin,slope)+
+                          softTap(depths,origin.xy-tap,origin,slope));
+  }
   float width=length(major);
   vec2 segment=vec2(0.);
   float coverage=contact,weight=0.;

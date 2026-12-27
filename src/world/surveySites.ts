@@ -1,6 +1,8 @@
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
 // Elevations throughout the architectural models use the terrain datum.
+import {studentMainOutline,studentMainWalls,skylight,westFloor} from './studentMainPlan'
+import {southOutline,southWalls,westY} from './studentSouthPlan'
 import {gatewayPlan,gatewayWalls} from './behaviorPlan'
 import {oneOutline,oneWalls} from './ecologyOnePlan'
 import {ecologyOutline,ecologyWalls} from './ecologyPlan'
@@ -121,7 +123,18 @@ export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
 export const labGrid=pivot(socialGrid,labU,labV)
 
+export const studentGrid=axis(25.6316,-354.4192,1.43347)
+export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
+
 export const surveys:Record<string,Survey>={
+  '157979894':{
+    axis:studentMainGrid,base:westFloor,roof:7.623,top:14.13,levels:3,
+    outline:studentMainOutline,groundWalls:studentMainWalls,label:[-28.2,-8.474],holes:[skylight],
+  },
+  '157979900':{
+    axis:studentGrid,base:westY,roof:13.545,top:16.85,levels:4,
+    outline:southOutline,groundWalls:southWalls,label:[47.01,22],
+  },
   '200':{
     axis:socialHallGrid,base:5.014,roof:14.488,top:14.586,levels:1,
     outline:hallOutline,groundWalls:[hallWalls],
@@ -220,7 +233,8 @@ export const outlineAt=(a:Axis,p:XY[])=>p.flatMap(([u,v])=>plan(a,u,v))
 // The directory, aerial map, terrain, collision envelopes and generated
 // geometry must agree. Preserve the unadjusted source data on disk.
 export function registerBuilding(b:Building) {
-  const s=surveys[b.c]
+  // Multiple independently surveyed wings can share the campus number.
+  const s=surveys[b.id]??surveys[b.c]
   if(!s)return
   ;[b.x,b.z]=plan(s.axis,...(s.label??[0,0]))
   b.p=outlineAt(s.axis,s.outline)

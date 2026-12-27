@@ -1,5 +1,7 @@
 import { drawSocial } from './socialGarden'
 import { drawPark } from './parkSite'
+import {drawOval} from './studentOval'
+import {driveMap} from './studentPereiraSite'
 import { drawCentre } from './centreSite'
 import { drawCourt } from './courtSites'
 import { type Campus, type Area, type Path, random, pick, nearestOnLine, sampleLine, TAU } from './campus'
@@ -349,6 +351,8 @@ export function drawSurface(c: Paint, world: Campus, chart: boolean, soil = fals
   if(!soil)drawPark(c,chart)
   drawCourt(c, chart)
   drawCentre(c, chart)
+  driveMap(c,chart)
+  drawOval(c,chart)
   drawSocial(c, chart)
   if (chart) {
     for (const [x, z, h] of data.trees) {

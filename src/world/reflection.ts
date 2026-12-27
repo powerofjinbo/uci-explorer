@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type { Campus } from './campus'
-import { GLASS, WINDOWS, CLAD, SLITS, RIBS, READING_GLASS, COATED_GLASS } from './mesh'
+import { GLASS, WINDOWS, CLAD, SLITS, RIBS, READING_GLASS, COATED_GLASS, DISPLAY_GLASS } from './mesh'
 import { roseU, roseV, plinthFloor } from './roseLayout'
 import { via } from './terraces'
 import {plan,plazaGrid} from './surveySites'
@@ -176,7 +176,10 @@ export class FacadePlanes {
           w = Math.abs(u1 - u0)
         if (h < 0.58 || w < 0.417 || h * w < 0.61) continue
         const m = material[a]
+        // A clear street-level display needs a continuous reflection
+        // across the full width between its stone reveals.
         const glass =
+          m === DISPLAY_GLASS ? 2.14 :
           m === GLASS || m === READING_GLASS || m === COATED_GLASS
             ? 1
             : m === CLAD

@@ -219,11 +219,11 @@ export class Optics {
     this.triangle = new T.Mesh(geometry, this.down)
     this.triangle.frustumCulled = false
   }
-  private prepare(compact: boolean) {
+  private prepare(compact: boolean, singleSample=false) {
     const { renderer: r } = this
     r.getDrawingBufferSize(this.size)
     let { x: w, y: h } = this.size
-    const samples = w * h > 3260000 || (this.software && compact) ? 0 : this.msaa
+    const samples = singleSample || w * h > 3260000 || (this.software && compact) ? 0 : this.msaa
     if (this.image && this.image.samples !== samples) {
       this.image.dispose()
       this.image = undefined
@@ -256,8 +256,8 @@ export class Optics {
     this.wide!.setSize(Math.ceil(w / 14), Math.ceil(h / 14))
     return frame
   }
-  draw(scene: T.Scene, camera: T.PerspectiveCamera, indoors: boolean, ao: boolean, compact = false) {
-    const frame = this.prepare(compact),
+  draw(scene: T.Scene, camera: T.PerspectiveCamera, indoors: boolean, ao: boolean, compact = false, economy=false) {
+    const frame = this.prepare(compact,economy),
       small = this.small!,
       wide = this.wide!,
       r = this.renderer
@@ -305,7 +305,7 @@ export class Optics {
     else u.crop.value.set(0, 0, 1, 1)
     const sun = this.sky.light.shadow
     const depth = sun.map?.depthTexture
-    const air = !indoors && depth && r.shadowMap.enabled && this.sky.uniforms.daylight.value > .015
+    const air = !indoors && (!economy||ao) && depth && r.shadowMap.enabled && this.sky.uniforms.daylight.value > .015
     u.aerial.value = air ? 1 : 0
     if (air) {
       const target = this.atmosphere!

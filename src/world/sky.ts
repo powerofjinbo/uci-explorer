@@ -104,7 +104,7 @@ export class Sky extends CampusTime {
   }
   quality(size: number, detailed = false) {
     const outer=shadowSize(this.light,size===4096?3584:size)
-    const close = size === 2048 && detailed ? 2816 : size === 1536 ? 1024 : size
+    const close = size === 2048 && detailed ? 2816 : size === 1536 ? 1024 : size===1024 ? 768 : size
     const inner = shadowSize(this.closeSun, close)
     if(inner||outer)this.shadowSpan=0
   }
@@ -174,8 +174,9 @@ export class Sky extends CampusTime {
     u.airDensity.value = this.fog.density
     // The short projection resolves leaf shadows across a plaza. The
     // wider projection carries the same sun across Ring Mall and the park.
-    const span=flyHeight>20?Math.min(1430,Math.round((flyHeight*4.6+241)/64)*64):328
-    const width=flyHeight>20?Math.max(113,span*.418):53
+    const reduced=this.light.shadow.mapSize.width<=1024
+    const span=flyHeight>20?Math.min(1430,Math.round((flyHeight*4.6+241)/64)*64):reduced?212:328
+    const width=flyHeight>20?Math.max(113,span*.418):reduced?35:53
     if(this.lastLight.distanceToSquared(focus)>(width*.133)**2 ||
         Math.abs(this.lastInstant-this.utc)>19250 || this.shadowSpan!==span) {
       this.lastLight.copy(focus)

@@ -245,7 +245,7 @@ export class Scene {
       h = this.canvas.clientHeight || innerHeight
     const level = this.active
     this.highRes = hi
-    const size = level === 'ultra' ? 4096 : level === 'high' ? 2048 : level === 'medium' ? 1536 : 0
+    const size = level === 'ultra' ? 4096 : level === 'high' ? 2048 : level === 'medium' ? 1536 : 1024
     const resolution = level === 'high' ? 2 : level === 'medium' ? 1 : 0.78
     const key = [level, w, h, hi, devicePixelRatio].join()
     if (this.lastSize === key) return
@@ -399,7 +399,9 @@ export class Scene {
           : this.active === 'medium'
             ? 2
             : 1
-    if (this.groves.update(this.camera, tier) && !adapt) this.sky.light.shadow.needsUpdate = true
+    // Keep the sun projection across frames at the lowest setting. The
+    // sky invalidates it on changes of location or solar direction.
+    if (this.groves.update(this.camera, tier) && tier>1) this.sky.light.shadow.needsUpdate = true
     const furniture = adapt ? 40 : high ? 286 : 165
     const structures = adapt ? (air ? 86 : 43) : high ? (air ? 535 : 245) : 205
 
@@ -463,7 +465,7 @@ export class Scene {
       else mesh.visible = d < range
     }
     if (adapt) this.sky.light.shadow.needsUpdate = false
-    else if (!air && !this.camera.view?.enabled && (force || now - this.shadowTime > (moving ? 52 : 154))) {
+    else if (!air && !this.camera.view?.enabled && (force || now - this.shadowTime > (tier===1?1280:moving ? 52 : 154))) {
       this.sky.light.shadow.needsUpdate = true
       this.shadowTime = now
     }
@@ -484,13 +486,16 @@ export class Scene {
       )
     } else this.mirror.hide()
     this.groves.prepare(this.camera,this.sky.light,this.sky.closeSun)
-    if (high && !adapt)
+    // Preserve the same exposure, display transfer and sky colour
+    // across projection sizes. Only the two higher tiers resolve MSAA.
+    if (!adapt)
       this.optics.draw(
         this.scene,
         this.camera,
         false,
-        true,
-        this.quality === 'auto' && this.active !== 'ultra'
+        tier>1,
+        !high || (this.quality === 'auto' && this.active !== 'ultra'),
+        !high
       )
     else this.renderer.render(this.scene, this.camera)
     if (!adapt && this.renderer.shadowMap.enabled)

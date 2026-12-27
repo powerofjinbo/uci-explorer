@@ -1,6 +1,7 @@
+import {pereiraPaint} from './studentStreet'
 import {plazaWater} from './plazaSite'
 import {socialLamps} from './socialGarden'
-import {plan,socialGrid,behaviorGrid,metric} from './surveySites'
+import {plan,socialGrid,behaviorGrid,studentGrid,metric} from './surveySites'
 import {laneMarkings} from './innerRing'
 import { nearWatson, onWatson, axes } from './watsonSite'
 import { gardenLights } from './pineCourt'
@@ -86,6 +87,7 @@ function roadPaint(world: Campus, group: T.Group) {
       a = b
     }
   }
+  pereiraPaint(world,g)
   chunks(
     g,
     new T.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 }),
@@ -306,6 +308,11 @@ function lighting(world: Campus, g: Batch) {
   for (const [x, z] of world.data.trees) trees.insert(x, z)
   function place(x: number, z: number, small: boolean, banner: boolean, precise = false) {
     if (!precise && paved(x, z) != null) return false
+    if(!precise&&x>20&&x<70&&z>-282&&z< -248){
+      const [u,v]=metric(studentGrid,x,z)
+      // Keep the measured opening between the two banks of planters clear.
+      if(u>78.369&&u<95.115&&v>-9.881&&v<9.653)return false
+    }
     if (!precise && x>315 && x<400 && z>-162 && z<-103) {
       const [u,v]=metric(behaviorGrid,x,z)
       // Bell lights surveyed along the lawn also serve the adjacent path.

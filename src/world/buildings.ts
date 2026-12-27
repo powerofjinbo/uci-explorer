@@ -1,3 +1,5 @@
+import {studentCenter} from './studentCenter'
+import {studentSouth} from './studentSouth'
 import {behavior} from './behavior'
 import {ecologyOne} from './ecologyOne'
 import {ecologyII} from './ecologyII'
@@ -40,8 +42,7 @@ const bone = '#ede3cf',
   metal = '#596876',
   zinc = '#aba9a1',
   dark = '#263849'
-const navy = '#174268',
-  peach = '#dfad86'
+const peach = '#dfad86'
 const palettes = {
   academic: ['#e3cfad', '#d8c4a9', '#e9dac1', '#e6bb93', '#dccbae', '#c9bfb4', '#d3ad91'],
   residence: ['#dbc1a0', '#dec9a7', '#ddae86', '#e5d1ad', '#d9af97', '#bba38e'],
@@ -53,7 +54,6 @@ const facade: Record<string, [string, number, number?]> = {
   '1': ['#e9b188', WALL],
   '103': ['#bd966e', WINDOWS],
   '105': [limestone, RIBS],
-  '113': ['#cf9864', WINDOWS, 3.7],
   '210': ['#cea083', WINDOWS],
   '211': ['#daa780', WINDOWS],
   '212': ['#dcb48b', WALL],
@@ -160,19 +160,6 @@ function special(g: Batch, b: Building) {
     h = b.h,
     roof = y + h
   if (b.id === 781126068 || b.id === 781125197) towers(g, b)
-  if (b.c === '113' && b.id === 157979894) {
-    const t = g.frame(52, b.base, -278, 0.125)
-    t(0, 11, 0, 13, 23, 12, '#4a7381', GLASS, 6, 7)
-    for (const s of [-1, 1]) for (const u of [-1, 1]) t(s * 6.1, 13, 5.8 * u, 0.7, 26, 0.7, '#ac7a4f')
-    t(0, 23, 0, 13.8, 0.74, 12.6, metal)
-    t(0, 26, 0, 18, 0.53, 17, dark)
-    for (let j = -6; j <= 6; j += 2) t(j, 25.65, 0, 0.17, 0.36, 18.3, zinc)
-    g.cylinder(52, b.base + 23.15, -278, 1.83, 1.9, '#a47541', 12, 0.72)
-    for (let i = -2; i <= 2; i++) {
-      t(i * 4, 5.6, 7, 3.95, 1.33, 0.3, i % 2 === 0 ? navy : '#dcad41')
-      t(i * 4, 4.35, 7, 3.95, 1.2, 0.3, i % 2 !== 0 ? navy : '#dcad41')
-    }
-  }
   if (b.c === '901') {
     const t = g.frame(b.x, y, b.z, 0.544)
     t(-4, h * 0.62, 1, 63, h * 0.94, 57, '#e5d8bb')
@@ -295,8 +282,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
       b.c === '314' ||
       b.c === '419' ||
       b.c === '503' ||
-      b.c === '400' ||
-      b.c === '113'
+      b.c === '400'
     ) {
       for (let j = ground ? 2 : 1; j <= b.levels; j++) {
         f(
@@ -306,7 +292,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
           w + 0.15,
           0.32,
           0.48,
-          b.c === '113' ? dark : parking ? zinc : bone
+          parking ? zinc : bone
         )
       }
     }
@@ -328,9 +314,6 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
         )
       }
     }
-    if (b.c === '113' && w >= 7)
-      for (let k = 0; k < w - 1; k += 2.25)
-        f(-w / 2 + k + 1, b.h * 0.71, -0.13, 2.2, 0.75, 0.24, k % 4.5 === 0 ? navy : '#e3b75b')
   }
   if (b.c !== '900' && b.c !== '901' && b.id !== 781126068 && b.id !== 781125197) roofscape(g, b)
 }
@@ -338,6 +321,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 // branch used to replace a detailed roof with a generic extrusion.
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
+  '157979894':studentCenter,'157979900':studentSouth,
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
   '200':socialHall,'201':socialTower,'202':socialLab,
   '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
@@ -358,7 +342,7 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
     const mid = b.x * b.x + b.z * b.z < 385 * 385
     const size = mid ? 84 : 190
     const separate =
-      !!models[b.c] || shop(b.id) ||
+      !!(models[b.id]??models[b.c]) || shop(b.id) ||
       b.id === towerID ||
       [
         '1',
@@ -370,7 +354,6 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
         '302',
         '303',
         '305',
-        '113',
         '314',
         '308',
         '325',
@@ -390,7 +373,7 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
     const g = new Batch()
     const film = new Batch()
     for (const b of buildings) {
-      const authored=models[b.c]
+      const authored=(models[b.id]??models[b.c])
       if (authored) {
         authored(g, text, film)
         continue
@@ -412,7 +395,7 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
       buildings.length === 1 && (!!buildings[0].c || buildings[0].id === towerID || shop(buildings[0].id))
     const far = new Batch()
     for (const b of buildings) {
-      const authored=models[b.c]
+      const authored=(models[b.id]??models[b.c])
       if (authored) {
         authored(far)
         continue

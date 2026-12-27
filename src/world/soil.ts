@@ -1,3 +1,5 @@
+import {ovalShade} from './studentOval'
+
 // The field has two resolutions in one R8 image, with +Z pointing south.
 // Blend across the useful interior of each layer so mipmaps never bleed
 // between the two surveys. The values are a proxy for vegetation cover.
@@ -42,6 +44,7 @@ export const soilCode = `
     return max(d.x,d.y)*(1.-smoothstep(.07,.35,max(pixel.x,pixel.y)));
   }
 
+  ${ovalShade}
   float groundShade(vec2 p) {
     float locality=1.-smoothstep(471.,511.,max(abs(p.x),abs(p.y)));
     return 1.-.92*locality*(1.-texture2D(ambientMap,(p+512.)/4096.).r);
@@ -73,6 +76,10 @@ export const soilCode = `
     s.grass=mix(mask,greenField,k);
     s.road=mix(road,roadField,k);
     s.walk=mix(walk,walkField,k);
+    float oval=ovalAt(p,c);
+    s.grass*=1.-oval;
+    s.road*=1.-oval;
+    s.walk=mix(s.walk,1.,oval);
     s.nearFade=1.-smoothstep(30.,108.,dist);
     vec3 contact=contactField(p);
     vec3 broad=texture2D(noiseMap,p*.000149).rgb-.5;
@@ -88,7 +95,7 @@ export const soilCode = `
     vec3 wood=texture(groundColor,vec3(s.mulchUV,3.)).rgb;
     float chips=dot(wood,vec3(1.2,2.2,1.2));
     float joint=contour(tiles/1.84,.0026)+.52*contour(tiles/7.36,.003);
-    c*=max(.38,1.-s.walk*joint*.54*(1.-k*marginField));
+    c*=max(.38,1.-s.walk*(1.-oval)*joint*.54*(1.-k*marginField));
 
     // Only tint the grass fraction. A canopy can cross the road without
     // turning the pavement into soil or scattering grass into slab joints.
