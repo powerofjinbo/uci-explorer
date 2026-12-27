@@ -68,6 +68,9 @@ export const southEast:XY=[east,southFace(east)]
 export const penthouse={a:-46,b:-25.62,v:-14.5,front:5,top:35.18}
 export const screen={a:-40.35,b:-26.92,v:-13.32,front:3.46,top:36.33,gap:[-7.55,-1.55]}
 
+// Full-height service bay in the western wall, below the penthouse.
+export const serviceBay=[-12.5,-2.3] as const,serviceDepth=1.65
+
 export const labWalls:XY[]=[[west,north],[labEast,north],[labEast,south],[west,south]]
 export const lobbyWalls:XY[]=[
   [labEast,linkFace(labEast)],linkCorner,...arc(drum,arcEnd,arcStart,16),
@@ -85,17 +88,23 @@ export const naturalWalls:XY[][]=[labWalls,lobbyWalls]
 export const labBay=3.353
 export const labBays=Array.from({length:14},(_,i)=>(west+labEast)/2+(i-6.5)*labBay)
 
-// Photovoltaic rows run true east-west across the rotated plan. Each row
-// lists the western end, eastern end and the elevation of its lower edge.
-export const solarRows:[u:number,v:number,end:number,front:number,y:number][]=[
-  ...([[1362,205,1597,428],[1300,245,1553,478],[1180,220,1512,510],[1135,268,1465,565],
-    [1085,315,1415,608],[1105,420,1430,720],[1055,468,1385,768],[1095,590,1400,880],
-    [1040,635,1370,940],[1060,745,1250,900],[1005,790,1180,960]] as const).map(([a,b,c,d])=>
-      [a/30.83-49.6,b/30.83-23.9,c/30.83-49.6,d/30.83-23.9,labRoof+.57] as [number,number,number,number,number]),
-  ...([[650,510,835,695],[595,560,780,745],[545,615,725,800],[490,665,672,855],
-    [435,725,615,910]] as const).map(([a,b,c,d])=>
-      [a/35.57-1.95,b/35.57-24.75,c/35.57-1.95,d/35.57-24.75,officeRoof+.57] as [number,number,number,number,number]),
-  ...([[635,265,820,440],[580,315,765,490],[490,325,845,665],[440,380,795,715],
-    [480,515,835,860],[425,565,785,895],[460,700,735,935],[405,755,685,1000]] as const).map(([a,b,c,d])=>
-      [a/33.2+12.23,b/33.2-5.35,c/33.2+12.23,d/33.2-5.35,officeRoof+.57] as [number,number,number,number,number]),
+// Photovoltaic rows run true east-west across the rotated plan. The scan
+// resolves each row separately: offset across the rows and both ends along
+// them, in axes turned by the fitted angle of that array. The centres are
+// kept and the direction is regularised to the common east-west bearing.
+type Row=[u:number,v:number,end:number,front:number,y:number]
+const eastWest=.7786
+const array=(angle:number,roof:number,rows:[across:number,from:number,to:number][]):Row[]=>rows.map(([q,a,b])=>{
+  const t=(a+b)/2,h=(b-a)/2,u=t*Math.cos(angle)-q*Math.sin(angle),v=t*Math.sin(angle)+q*Math.cos(angle)
+  const x=h*Math.cos(eastWest),z=h*Math.sin(eastWest)
+  return [u-x,v-z,u+x,v+z,roof+.52]
+})
+export const solarRows:Row[]=[
+  ...array(.76,labRoof,[[-8.43,-16.4,-5.95],[-6.21,-16.5,-5.95],[-4.05,-20.1,-6.1],[-1.85,-19.9,-3.3],
+    [.22,-19.6,-6],[2.44,-17.2,-3.35],[4.56,-17.2,-3.25],[6.72,-13.8,-.55],[8.92,-13.8,0],
+    [10.99,-11,-3.1],[13.23,-10.5,-4.2]]),
+  ...array(.761,officeRoof,[[-18.36,4.75,11.35],[-16.23,4.35,11.2],[-14.04,4.45,11.3],[-11.85,4.2,11.2],
+    [-9.8,4.25,11.3]]),
+  ...array(.796,officeRoof,[[-20.52,22.2,30.2],[-18.3,23.35,30.25],[-16.21,21.7,35.75],[-14,21.7,35.85],
+    [-11.89,25.45,39.6],[-9.74,25.3,39.55],[-7.57,28.9,39.7],[-5.41,28.9,39.5]]),
 ]

@@ -40,12 +40,12 @@ function plant(s:Section,detail:boolean) {
 }
 function photovoltaics(s:Section,detail:boolean) {
   for(const [u,v,e,w,y] of solarRows)run(s,[u,v],[e,w],(t,d)=>{
-    const p=t.at,z=.5,hi=y+.4
+    const p=t.at,z=.65,hi=y+.44
     t.g.quad(p(0,hi,-z),p(0,y,z),p(d,y,z),p(d,hi,-z),'#1f2b3c',SOLAR,Math.max(1,Math.round(d/1.02)),1)
     t.g.quad(p(d,hi-.04,-z),p(d,y-.04,z),p(0,y-.04,z),p(0,hi-.04,-z),'#74777a')
     t.face(0,d,y-.045,y,z,'#a7aaaa',ALUMINUM)
     if(!detail)return
-    const n=Math.max(2,Math.round(d/3)),deck=y-.57
+    const n=Math.max(2,Math.round(d/3)),deck=y-.52
     for(let i=0;i<=n;i++){
       const x=.12+(d-.24)*i/n
       t.box(x,(deck+hi)/2,-z+.08,.055,hi-deck,.055,steel,ALUMINUM)

@@ -151,17 +151,20 @@ export function outdoorStair(s:Section,detail:boolean) {
       ...[15.1,inner+.07].map(r=>polar(r,end+.25)),...[-84.2,-79.9,far].map(t=>polar(inner+.07,t))],()=>half)
   })
   // Concrete columns carry both landing ends and the canopy above.
-  for(const [r,t] of [[split,spring-.2],[split,far-.9],[drum+.5,start-1.3]]){
-    const q=radial(s,t),top=r>12?33.2:levels[4]-.7
+  // A darker post beside the doors stops below the third-floor landing.
+  const post=radial(s,start-1.3),under=levels[2]-.7
+  post.box(drum+.32,(10.4+under)/2,0,.36,under-10.4,.42,'#4d453e',ALUMINUM)
+  for(const [r,t] of [[split,spring-.2],[split,far-.9]]){
+    const q=radial(s,t),top=33.2
     q.box(r,(10.4+top)/2,0,.52,top-10.4,.56,concrete,FORMED)
-    if(detail&&r>12&&t> -70)for(const y of levels.slice(1))for(const z of [-.14,.14])
+    if(detail&&t> -70)for(const y of levels.slice(1))for(const z of [-.14,.14])
       q.box(r-.3,y+1.9,z,.07,1.32,.09,'#ffe9bd',LIGHT)
   }
 }
 // The curved granite blade has a single vertical slot across all storeys.
 export const slot=[-61.6,-64.3] as const
 function graniteBlade(s:Section,detail:boolean) {
-  const [a,b]=blade,last=-76.2,c='#9a756f'
+  const [a,b]=blade,last=-76.2,c='#97837d'
   sector(s,a,b,slot[0],stair.edge,10.4,bladeTop,c,GRANITE,3)
   sector(s,a,b,last,slot[1],10.4,bladeTop,c,GRANITE,5)
   sector(s,a,b,slot[1],slot[0],29.8,bladeTop,c,GRANITE,1)
@@ -222,7 +225,7 @@ function canopy(s:Section,detail:boolean) {
     if(i===17)continue
     const mid=t+(rimEnd+1-eaveStart)/34
     for(const r of deep?[9.6,12.3,14.9]:[9.55])
-      sector(s,r-.24,r+.24,mid-1.6,mid+1.6,low+.07,low+.092,'#d5e6ee',LIGHT)
+      sector(s,r-.33,r+.33,mid-1.95,mid+1.95,low+.06,low+.092,'#e3eff5',LIGHT)
   }
   for(const r of [11.0,13.6])sector(s,r-.09,r+.09,rimEnd+1,canopyStep-.6,beam-.26,beam+.28,copper,ALUMINUM,8)
   for(let u=stripWest+1.1;u<canopyWest-.3;u+=1.216){

@@ -1,9 +1,9 @@
 import type {Section} from './construction'
-import {ALUMINUM,FORMED,PLINTH_BLOCK,ROOF} from './mesh'
+import {ALUMINUM,FORMED,LOUVER,PLINTH_BLOCK,ROOF} from './mesh'
 import {outlineAt,type XY} from './surveySites'
-import {annexU,annexV,arc,bearing,coping,court,drumWest,east,ground,joint,labBays,labCap,labEast,labRoof,
-  linkCorner,linkFace,lobbyWalls,labWalls,north,northEast,notchU,notchV,officeCap,officeRoof,officeWest,
-  onDrum,polar,south,southEast,southFace,storefront,terrace,west} from './naturalPlan'
+import {annexU,annexV,arc,bearing,coping,court,drumWest,east,footing,ground,joint,labBays,labCap,labEast,labRoof,
+  levels,linkCorner,linkFace,lobbyWalls,labWalls,north,northEast,notchU,notchV,officeCap,officeRoof,officeWest,
+  onDrum,polar,serviceBay,serviceDepth,south,southEast,southFace,storefront,terrace,west} from './naturalPlan'
 import {bronze,concrete,elevation,ledge,parapet,run,sash,slate,upper,type Bay,type Elevation,type Punch} from './naturalFacade'
 
 export const membrane='#a8908f',pads='#9b5651'
@@ -45,11 +45,30 @@ function laboratory(s:Section,detail:boolean) {
     parapet(t,d,labRoof,labCap,concrete,FORMED)
   })
   // The short elevations returned continuous plain wall in the scan.
-  const plain=(a:XY,b:XY,joints:number[])=>run(s,a,b,(t,d)=>{
-    elevation(t,d,{bays:[],joints,top:labCap},detail)
+  const plain=(a:XY,b:XY,joints:number[],top=labCap)=>run(s,a,b,(t,d)=>{
+    elevation(t,d,{bays:[],joints,top},detail)
+    if(top===labCap)parapet(t,d,labRoof,labCap,concrete,FORMED)
+  })
+  // Between two of these piers the scan found no wall at any storey and
+  // paving continued behind the wall line. The depth is an estimate.
+  const [n,f]=serviceBay,back=west+serviceDepth,lintel=29.35
+  plain([west,north],[west,n],[4.6])
+  plain([west,f],[west,south],[5,10])
+  plain([west,n],[back,n],[],lintel);plain([back,f],[west,f],[],lintel)
+  run(s,[back,n],[back,f],(t,d)=>{
+    t.face(0,d,footing,ground+.35,0,concrete,FORMED,-1,-1)
+    for(let i=0;i<4;i++){
+      const y=i?levels[i]-.12:ground+.35,top=i===3?lintel:levels[i+1]-.42
+      t.face(0,d,y,top,-.05,'#85847d',LOUVER,6,5)
+      t.face(0,d,top,i===3?lintel:levels[i+1]-.12,0,concrete,FORMED,-1,-1)
+    }
+  })
+  run(s,[west,n],[west,f],(t,d)=>{
+    const p=t.at,e=-serviceDepth
+    t.face(0,d,lintel,labCap,0,concrete,FORMED,-1,-1)
+    t.g.quad(p(d,lintel,e),p(d,lintel,0),p(0,lintel,0),p(0,lintel,e),concrete)
     parapet(t,d,labRoof,labCap,concrete,FORMED)
   })
-  plain([west,north],[west,south],[5.7,11.5,17.23,23,28.8])
   plain([labEast,south],[labEast,court],[3.34])
   plain([labEast,linkFace(labEast)],[labEast,north],[])
   s.g.cap(outlineAt(s.grid,labWalls),[],labRoof,membrane,ROOF)

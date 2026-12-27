@@ -5,8 +5,8 @@ import {footing,ground,heads,plinth,sills} from './naturalPlan'
 
 // Cast-in-place walls with green slate linings, red granite at grade and
 // oxblood window frames. +v is outside and u runs along the finished face.
-export const concrete='#a39a88',ledge='#cbc6b8',slate='#69736d',slateDark='#59635f'
-export const granite='#8d625c',oxblood='#4d2c30',pane='#8da4b0',seam='#5d584e'
+export const concrete='#9f9789',ledge='#c6c1b4',slate='#6b6f69',slateDark='#595e59'
+export const granite='#83706a',oxblood='#4d2c30',pane='#8da4b0',seam='#5d584e'
 export const bronze='#3f342f',steel='#b6b9b7',panel='#8f9c9b'
 export const reveal=.3
 
@@ -49,10 +49,14 @@ export function sash(s:Section,a:number,b:number,lo:number,hi:number,v:number,li
 export function recess(s:Section,bay:Bay,lo:number,hi:number,detail:boolean) {
   const {a,b,lights,from,to}=bay,e=reveal,p=s.at
   const a1=a+(from??0)*e,b1=b-(to??0)*e
+  // Grade-level openings pass from the set-back granite to the concrete.
+  const stone=lo<plinth,f=stone?-.085:0
   s.g.quad(p(b1,hi,-e),p(b,hi,0),p(a,hi,0),p(a1,hi,-e),concrete)
-  s.g.quad(p(a1,lo,-e),p(a,lo,0),p(b,lo,0),p(b1,lo,-e),ledge)
-  if(from===undefined)s.g.quad(p(a,lo,-e),p(a,hi,-e),p(a,hi,0),p(a,lo,0),concrete)
-  if(to===undefined)s.g.quad(p(b,lo,0),p(b,hi,0),p(b,hi,-e),p(b,lo,-e),concrete)
+  s.g.quad(p(a1,lo,-e),p(a-(from??0)*f,lo,f),p(b+(to??0)*f,lo,f),p(b1,lo,-e),ledge)
+  for(const [y,top,v,c] of stone?[[lo,plinth,f,granite],[plinth,hi,0,concrete]] as const:[[lo,hi,0,concrete]] as const){
+    if(from===undefined)s.g.quad(p(a,y,-e),p(a,top,-e),p(a,top,v),p(a,y,v),c)
+    if(to===undefined)s.g.quad(p(b,y,v),p(b,top,v),p(b,top,-e),p(b,y,-e),c)
+  }
   const wa=from===undefined?a+.47:a1,wb=to===undefined?b-.47:b1
   const base=lo+.07,top=hi-.39
   if(from===undefined)s.face(a1,wa,lo,hi,-e,slate,PLINTH_BLOCK,-1,-1)
@@ -62,7 +66,7 @@ export function recess(s:Section,bay:Bay,lo:number,hi:number,detail:boolean) {
   sash(s,wa,wb,base,top,-e-.015,lights,detail)
   // The pale sill laps each jamb and casts a thin line on the concrete.
   const l=from===undefined?a-.07:a,r=to===undefined?b+.07:b
-  s.box((l+r)/2,lo-.062,.02,r-l,.134,.13,ledge)
+  s.box((l+r)/2,lo-.052,f-.008,r-l,.112,.112,ledge)
 }
 // Thirteen horizontal rustication grooves span the solid between windows.
 export function rustication(s:Section,a:number,b:number,lo:number,hi:number) {
