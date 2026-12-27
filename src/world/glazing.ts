@@ -1,7 +1,8 @@
 import {studentMainGrid,plan} from './surveySites'
 import {dohenyY,dohenyBays} from './studentDohenyPlan'
-import {northwest} from './studentMainPlan'
+import {northwest,atrium} from './studentMainPlan'
 
+const [studyX,studyZ]=plan(studentMainGrid,38.637,33.065)
 const [hallX,hallZ]=plan(studentMainGrid,northwest+.275,dohenyBays[1])
 // A closed room behind every glass module. Ray-box intersections keep
 // ceilings, jambs, blinds and the back wall apart as a visitor walks by.
@@ -67,6 +68,67 @@ vec3 meetingRoom(vec3 position,vec3 along,vec3 ray,vec3 exterior,float facing){
   return inner*(1.-weight)*.68+exterior*vec3(.911,.986,1.025)*weight;
 }
 
+// Ma Garden faces an indoor study room across a nine-panel wall.
+// All panes use a shared, metre-scaled room. The low soffit, light strips
+// and pinboard stay in register as the observer passes the paired doors.
+vec3 studyRoom(vec3 position,vec3 along,vec3 ray,vec3 exterior,float facing){
+  vec2 axis=vec2(${studentMainGrid.c.toFixed(7)},${studentMainGrid.s.toFixed(7)});
+  vec2 delta=position.xz-vec2(${studyX.toFixed(5)},${studyZ.toFixed(5)});
+  bool lobby=abs(dot(axis,along.xz))>.8;
+  vec3 o=vec3(dot(delta,along.xz),position.y+${(-atrium.y).toFixed(3)},0.);
+  float span=lobby?7.218:6.265;
+  float top=lobby?4.019:2.968;
+  float end=lobby?9.556:6.739;
+  vec3 edge=vec3(ray.x>0.?span:-span,ray.y>0.?top:0.,end);
+  vec3 safe=sign(ray)*max(vec3(.00001),abs(ray));
+  vec3 reach=(edge-o)/(safe+vec3(.0000001));
+  vec3 q=o+min(reach.x,min(reach.y,reach.z))*ray;
+  float ceiling=step(top-.001,q.y);
+  float floorSide=1.-step(.001,q.y);
+  float rear=step(end-.001,q.z);
+  float wall=1.-ceiling-floorSide;
+  vec2 uv=vec2(mix(q.z,q.x,rear),q.y);
+  vec2 grid=q.xz/vec2(.6096,1.2192);
+  vec2 tile=abs(fract(grid)-.5);
+  vec2 aa=clamp(fwidth(grid),vec2(.014),vec2(.39));
+  vec2 seam=smoothstep(vec2(.488)-aa*.31,vec2(.497)+aa*.29,tile);
+  float shadow=max(seam.x,seam.y);
+  vec2 lamp=abs(fract((grid+.5)/vec2(3.,2.))-.5);
+  vec2 strip=1.-smoothstep(vec2(.308,.058)-aa*.22,vec2(.308,.058)+aa*.22,lamp);
+  vec3 inner=mix(vec3(.106,.087,.071),vec3(.145,.134,.136),ceiling);
+  inner=mix(inner,vec3(.035,.031,.033),floorSide);
+  inner*=1.-.227*ceiling*shadow;
+  inner*=1.-.49*wall*step(uv.y,.126);
+  if(lobby){
+    // Light from the upper gallery behind the stair, and nosings on
+    // the steps leading out of the lower lobby.
+    float landing=step(1.627,uv.y)*step(abs(uv.x),4.667)*rear;
+    inner=mix(inner,vec3(.175,.206,.232),landing);
+    float rail=1.-smoothstep(.021,.047,abs(fract(uv.x/1.145)-.5));
+    inner*=1.-.688*rail*landing;
+    float stair=rear*step(q.y,.928)*step(abs(q.x+.941),2.054);
+    float band=smoothstep(.73,.899,fract(q.y/.153));
+    inner=mix(inner,vec3(.084,.079,.073)+band*.176,stair);
+  }else{
+    vec2 panel=uv/vec2(.489,.541);
+    float group=fract(sin(dot(floor(panel),vec2(23.183,7.723)))*37.849);
+    vec2 pin=abs(fract(panel)-.5+vec2(.073,-.091)*(group-.5));
+    vec2 dv=clamp(fwidth(panel),vec2(.023),vec2(.265));
+    vec2 page=1.-smoothstep(vec2(.306,.371)-dv*.5,vec2(.306,.371)+dv*.5,pin);
+    float section=fract(uv.x/3.912+.106);
+    float board=step(.107,section)*step(section,.861)*wall*step(1.04,q.y)*step(q.y,2.186);
+    float sheet=page.x*page.y*step(.42,group);
+    inner=mix(inner,vec3(.057,.057,.064)+sheet*vec3(.161,.152,.146)*(.361+group*.771),board);
+    float edgeDesk=(1.-smoothstep(.028,.065,abs(q.y-.789)))*wall;
+    inner*=1.-edgeDesk*.63;
+  }
+  float reachLight=exp(-.145*q.z);
+  inner*=.331+reachLight*(.618+.133*daylight);
+  inner+=vec3(.986,.947,.889)*ceiling*strip.x*strip.y*(.804+.628*night);
+  float blend=.161+.714*pow(1.-facing,3.473);
+  return mix(inner,exterior*vec3(.986,.978,1.041),blend);
+}
+
 vec3 glazing(vec3 pos,vec3 normal,vec3 eye,vec3 dye,vec2 maskUV,vec2 fw,float seed,float mode){
   float facing=clamp(-dot(eye,normal),.028,1.);
   float fresnel=.105+.68*pow(1.-facing,4.3);
@@ -83,16 +145,17 @@ vec3 glazing(vec3 pos,vec3 normal,vec3 eye,vec3 dye,vec2 maskUV,vec2 fw,float se
     vec4 hit=reflectedSite(origin,reflected);
     reflection=bounceColor(hit,origin.xz+reflected.xz*hit.w,sky);
     vec2 bend=vec2(sin(seed*6.28),seed-.5)+.256*maskUV;
-    if(mode==57.||mode==60.){
+    if(mode==57.||mode==60.||mode==62.){
       // Small, coherent deformations from the rolling mill. Solar glare
       // and the paving remain aligned across all the pressure plates.
       vec2 p=vec2(dot(pos,along),pos.y);
       bend=vec2(sin(p.x*4.36+p.y*.42),sin(p.x*.648+p.y*2.99))*.378;
     }
-    reflection=planarReflection(pos,normal,reflection,bend*.0019,(mode==57.||mode==60.)?.071:.26+.479*seed);
+    reflection=planarReflection(pos,normal,reflection,bend*.0019,(mode==57.||mode==60.||mode==62.)?.071:.26+.479*seed);
   }else{
     reflection=mix(vec3(.04,.062,.069),reflection,smoothstep(-.18,.25,reflected.y));
   }
+  if(mode==62.)return studyRoom(pos,along,dir,reflection,facing);
   if(mode==60.)return meetingRoom(pos,along,dir,reflection,facing);
   if(mode==57.){
     // A continuous, deep display area with clerestory strip lights and

@@ -1,3 +1,4 @@
+import {maGarden} from './studentAtriumGarden'
 import {dohenyBeds} from './studentDohenyGarden'
 import {diningPots} from './studentFood'
 import {cafeGarden} from './studentCafeGarden'
@@ -77,4 +78,5 @@ export function studentGarden(list:BankPlant[],rng:()=>number){
     for(let k=0;k<3;k++)shrub(x+.258*rng(),z+.489*k,floor-.174,1.398+.568*rng(),1.133+.265*rng(),0,false)
   }
   dohenyBeds(list,rng)
+  maGarden(list)
 }

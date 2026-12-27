@@ -14,6 +14,7 @@ from PIL import Image
 from embreex import rtcore_scene, mesh_construction
 from ray_batches import fingerprint, trace_batches
 from interreflection import interreflection
+from textile import sheet_transport, optical_split
 from sky_transfer import moments, sky_codes
 from lightcharts import assign, inner_coordinates
 from solar_exchange import canopy, sectors, illumination, quantize, DIRECTIONS
@@ -50,10 +51,13 @@ def sky_exchange(root, meshes, pts, faces, ambient, uv, directional):
     mode = np.concatenate([np.fromfile(root / f'{m["id"]}.f', 'u1') for m in meshes])
     # Coated vision glass reflects mostly specularly. The diffuse lobe
     # excludes the energy that will be carried by planar reflections.
-    albedo[np.isin(mode, [1, 22, 57, 60])] *= .159
+    albedo[np.isin(mode, [1, 22, 57, 60, 62])] *= .159
     albedo[np.isin(mode, [2, 7, 9, 10])] *= .518
     albedo[np.isin(mode, [14, 17, 26])] *= .364
     albedo[mode == 8] = 0.
+    membranes = np.flatnonzero(mode[faces[:, 0]] == 30)
+    textile = albedo[faces[membranes, 0]]
+    albedo[mode == 30] = optical_split(albedo[mode == 30])[0]
     pos, tris, floor = terrain(root)
     albedo = np.vstack((albedo, floor))
     uv_floor = np.rint(pos[:, (0, 2)]+512.5).astype(uv.dtype)
@@ -83,7 +87,7 @@ def sky_exchange(root, meshes, pts, faces, ambient, uv, directional):
     lookup[:, 1:] -= lookup[:, 0:1]
     light = (ambient.astype('f')/63.)**1.51
     light[0, 0] = .806
-    return structure, geo, P, F, transfer, lookup, normal, light, reflectance
+    return structure, geo, P, F, transfer, lookup, normal, light, reflectance, membranes, textile
 
 
 def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
@@ -135,8 +139,10 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
     directional = paths > 0
     angular = directional and os.getenv('SKY_ANGULAR', '1') != '0'
     grid = sectors(rays, paths) if directional else None
-    scene, geometry, P, F, colour, coords, hit_normal, sky, pigment = sky_exchange(
+    scene, geometry, P, F, colour, coords, hit_normal, sky, pigment, fabric, dye = sky_exchange(
         root, meshes, pts, faces, visibility, uv, directional)
+    sheet_id, cloth_sky, cloth_sun = sheet_transport(scene, P, F, hit_normal, fabric, dye, grid)
+    log("fabric transmission", len(fabric), "triangles")
     if directional:
         log('diffuse sunlight', paths, 'rays per sector,', len(P)-len(pts)-512*512, 'canopy vertices')
 
@@ -176,6 +182,14 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
         front = np.where(inc < -.00001, 1., .054).astype('f')
         energy = front*(.072+.928*sky[y, x])
         flux = colour[surface]*energy[:, None]
+        # Replace the opaque response, keeping the solid angle already
+        # accounted for by cosine sampling from the receiving surface.
+        row = sheet_id[surface]
+        sheets = np.flatnonzero(row >= 0)
+        if len(sheets):
+            side = (inc[sheets] >= 0).astype('i')
+            front[sheets] = 0.
+            flux[sheets] = cloth_sky[row[sheets], side]
         total = np.zeros((len(point), 4), 'f')
         receiver = valid // rays
         for k in range(3):
@@ -188,6 +202,8 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
         if directional:
             sun = illumination(scene, rays, paths, grid, point+normal*.032, dirs, hit, valid,
                                surface, receiver, front, hit_normal, pigment)
+            if len(sheets):
+                np.add.at(sun, receiver[sheets], cloth_sun[row[sheets], side]/rays)
             packed = np.hstack((packed, quantize(sun)))
         if angular:
             packed = np.hstack((packed, sky_codes(moments(dirs, empty, rays))))
@@ -218,7 +234,8 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
     block = min(4096, max(512, 286720//rays))
     work = [(j, min(j+block, pixels)) for j in range(0, pixels, block)]
     shape = (edge, edge, 10 if angular else 8 if directional else 4)
-    signature = fingerprint('exchange-4' if angular else 'exchange-3', key, rays, paths, DIRECTIONS, P, F, colour, texel)
+    signature = fingerprint('exchange-6' if angular else 'exchange-5', key, rays, paths,
+                            DIRECTIONS, P, F, colour, texel, fabric, cloth_sky, cloth_sun)
     result = trace_batches("bounce", signature, gather, work, np.zeros(shape, 'u1'), jobs, log)
     extra = min(rays, int(os.getenv('SECONDARY_RAYS', '72')))
     if directional and extra > 0:

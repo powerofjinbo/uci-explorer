@@ -41,6 +41,13 @@ float outdoorExposure(float l,float z){
   float lower=.54+.46*smoothstep(.001,.025,l);
   float upper=1.-.843*smoothstep(.19,1.54,l)*step(.0,shift);
   scene*=mix(1.,gain,lower*upper);
+  // A shaded arcade may include a patch of full sun. Increase shadow
+  // exposure according to the whole frame, then ease back before the
+  // specular highlights. The response remains monotone through the knee.
+  float shadeField=1.-smoothstep(-5.408,-3.232,meanEV);
+  float detail=smoothstep(.00029,.0047,l)/(1.+pow(max(l,.000001)/.069,1.339));
+  float bright=smoothstep(.218,.861,l);
+  scene*=exp2(metered*shadeField*(1.811*detail-.252*bright));
   return mix(1.,mix(scene,1.076,smoothstep(780.,3300.,z)),day);
 }
 `

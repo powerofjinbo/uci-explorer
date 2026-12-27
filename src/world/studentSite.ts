@@ -1,6 +1,6 @@
 import {metric,plan,studentGrid,studentMainGrid,type XY} from './surveySites'
 import {terraceY,westY,left,near} from './studentSouthPlan'
-import {portalFlights,stairEnd,stairIn,frontSet,hillFlight,hillLanding,hillFloor,cafeBound} from './studentMainPlan'
+import {portalFlights,stairEnd,stairIn,frontSet,hillFlight,hillLanding,hillFloor,cafeBound,atrium,insideAtrium} from './studentMainPlan'
 import {dohenyGround} from './studentDohenyPlan'
 import {studentEntry,entryTerrain,inDrive} from './studentPereiraSite'
 import type {Tree} from './campus'
@@ -83,6 +83,7 @@ export function studentGround(x:number,z:number){
   const patio=dohenyGround(x,z)
   if(patio!==undefined)return patio
   if(!nearStudent(x,z))return
+  if(z>-306&&z< -279&&x>52&&x<76&&insideAtrium(...metric(studentMainGrid,x,z)))return atrium.y
   if(z>-284&&x>43){
     const grade=bookGrade(...metric(studentMainGrid,x,z))
     if(grade!==undefined)return grade
@@ -94,6 +95,8 @@ export function studentSubstrate(x:number,z:number,raw:number){
   const patio=dohenyGround(x,z,.784)
   if(patio!==undefined)raw=Math.min(raw,patio-.119)
   if(!nearStudent(x,z))return raw
+  if(z>-306&&z< -279&&x>52&&x<76&&insideAtrium(...metric(studentMainGrid,x,z),1.476))
+    return Math.min(raw,atrium.y-.137)
   if(z>-284&&x>43){
     const [a,b]=metric(studentMainGrid,x,z)
     // A one-metre survey cell can cross a diagonal façade. Lower

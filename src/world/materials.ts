@@ -165,7 +165,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
       float tileLight=1.-.14*wallWidth;
       float lit=0.;
       float glass=0.;
-      if(mode==57.||mode==60.){
+      if(mode==57.||mode==60.||mode==62.){
         // Large display bays have their own physical gaskets and stops.
         float seed=hash21(floor(uvTile)+floor(n.xz*37.));
         glass=1.;

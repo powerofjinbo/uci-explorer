@@ -11,6 +11,50 @@ from lightcharts import assign, charts, inner_coordinates
 from interreflection import incident, reflected, decode, combine
 from sky_transfer import moments, sky_codes, SPAN
 from solar_exchange import illumination, quantize, sectors
+from textile import optical_split, sheet_transport
+
+
+class ShadeFabric(unittest.TestCase):
+    @staticmethod
+    def shade(covered=False, n=2):
+        class Courtyard:
+            def run(self, origins, directions, query):
+                # An opaque roof directly over the second triangle.
+                blocked = (origins[:, 0] > 2.) & (directions[:, 1] > 0.)
+                return np.where(blocked & covered, 1., 1.e12)
+
+        points = np.array([[0., 0., 0.], [0., 0., 1.], [1., 0., 0.],
+                           [4., 0., 0.], [4., 0., 1.], [5., 0., 0.]], 'f')
+        faces = np.array([[0, 1, 2], [3, 4, 5], [2, 1, 0], [1, 4, 3]])
+        normals = np.array([[0., 1., 0.], [0., 1., 0.], [0., -1., 0.], [0., 1., 0.]], 'f')
+        dye = np.tile(np.array([.813, .424, .067], 'f'), (n, 1))
+        return sheet_transport(Courtyard(), points, faces, normals, np.arange(n),
+                               dye, sectors(48, 24))
+
+    def test_pigments_absorb_some_light(self):
+        dye = np.linspace(0., 1., 256)
+        r, t = optical_split(dye)
+        self.assertLess(np.max(r+t), 1.)
+        self.assertTrue(np.all(np.diff(t) >= 0.))
+        self.assertEqual(t[0]+r[0], 0.)
+
+    def test_reverse_winding_preserves_receiver_side(self):
+        indices, rgb, sun = self.shade(n=3)
+        np.testing.assert_array_equal(indices, [0, 1, 2, -1])
+        np.testing.assert_allclose(rgb[0], rgb[2, ::-1], atol=1.e-6)
+        np.testing.assert_allclose(sun[0], sun[2, ::-1], atol=1.e-6)
+        self.assertGreater(rgb[0, 1, 0], 2.*rgb[0, 1, 2])
+        self.assertGreater(sun[0, 1, 6], .08)
+        self.assertGreater(sun[0, 0, 6], sun[0, 1, 6])
+
+    def test_upper_obstruction_and_empty_lookup(self):
+        _, rgb, sun = self.shade(covered=True)
+        self.assertGreater(rgb[0, 1].sum(), .3)
+        np.testing.assert_array_equal(rgb[1], 0.)
+        np.testing.assert_array_equal(sun[1], 0.)
+        index, rgb, _ = self.shade(n=0)
+        self.assertEqual(len(rgb), 0)
+        np.testing.assert_array_equal(index, -1)
 
 
 class IndirectReflection(unittest.TestCase):

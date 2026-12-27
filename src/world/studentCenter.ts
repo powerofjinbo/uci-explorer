@@ -1,8 +1,9 @@
 import type {Inscriptions} from './craft'
 import {Section} from './construction'
-import {type Batch,BUFF_BLOCK,EXPOSED} from './mesh'
+import {type Batch,BUFF_BLOCK} from './mesh'
 import {studentGrid,studentMainGrid} from './surveySites'
-import {studentMainOutline,northwestFace,retailBoundary,eastWalk,westFloor,skylight} from './studentMainPlan'
+import {studentMainOutline,northwestFace,retailBoundary,eastWalk,westFloor} from './studentMainPlan'
+import {atriumEnvelope} from './studentAtrium'
 import {mainRoof} from './studentMainRoof'
 import {westGallery} from './studentWestGallery'
 import {westCourt} from './studentWestCourt'
@@ -44,13 +45,7 @@ function outer(t:Section,detail:boolean,text?:Inscriptions){
     }
     e.block(0,w,2.417,high-.127,-.392,0,straw,BUFF_BLOCK)
   })
-  t.edges(skylight,(e,_i,w)=>{
-    e.block(0,w,-4.478,3.863,-.11,.133,straw,BUFF_BLOCK)
-  })
-  t.g.cap(skylight.flatMap(([u,v])=>{
-    const [x,,z]=t.at(u,0,v)
-    return [x,z]
-  }),[],-4.478,'#b49873',EXPOSED)
+  atriumEnvelope(t,detail)
 }
 
 export function studentCenter(g:Batch,text?:Inscriptions){

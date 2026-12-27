@@ -73,6 +73,12 @@ export const westMouth:XY[]=[
   [-63.725,galleryZ],[-73.842,5.759]
 ]
 export const skylight=rect(35.348,24.19,41.135,40.227)
+// The level-one room continues under the lip of the red roof on three sides.
+export const atrium={left:35.348,right:41.926,back:23.337,end:41.726,y:-4.472}
+export function insideAtrium(x:number,z:number,r=0){
+  const {left,right,back,end}=atrium
+  return x>=left-r&&x<=right+r&&z>=back-r&&z<=end+r
+}
 export const studentMainOutline:XY[]=[...northwestFace,...retailBoundary,...patioEdge,...westMouth]
 export const mainRoofOutline:XY[]=[...studentMainOutline.slice(0,-4),
   cross(stairEnd,frontSet),cross(stairEnd,stairIn),cross(centralDoor,stairIn),
@@ -112,6 +118,10 @@ export const studentMainWalls:XY[][]=[
   [cross(-1.724,-5.13),cross(-1.724,11.533),[-41.424,15.841],[-46.524,13.26],[-43.016,.108]],
   [cross(-65.513,-1.497),cross(-65.513,6.291),cross(-61.082,6.291),cross(-61.082,-1.497)],
   [cross(openEnd-.37,hillFace-.379),cross(southPlaza-.58,hillFace-.379),
-    [33.75,39.44],[42.179,39.44],[42.179,57.85],[38.857,58.211],[36.738,58.722]],
+    [33.75,39.44],[34.941,39.44],[34.941,atrium.end],[42.179,atrium.end],[42.179,57.85],[38.857,58.211],[36.738,58.722]],
   ...hillPiers.map(([a,b])=>rect(a,59.275,b,61.026)),
+  rect(atrium.left-.337,atrium.back,atrium.left,atrium.end),
+  rect(atrium.right,atrium.back,atrium.right+.29,atrium.end),
+  rect(atrium.left,atrium.back-.174,atrium.right,atrium.back),
+  rect(atrium.left,atrium.end,atrium.right,atrium.end+.215),
 ]
