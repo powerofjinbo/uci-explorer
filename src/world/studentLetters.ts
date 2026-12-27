@@ -1,13 +1,34 @@
 import {ShapeUtils,Vector2} from 'three'
 import type {Section} from './construction'
-import {BRONZE} from './mesh'
+import {BRONZE,BURNISHED} from './mesh'
 
-// Small Roman capitals for the two freestanding nameplates. These cast
-// shadows through the counters and read in relief from across Pereira.
+// Roman capitals used for the cast letters at the Student Center,
+// Student Services and the low Cross-Cultural Center monument.
 type Line=[number,number]
 type Curve=[number,number,number,number]
 type Outline=(Line|Curve)[]
 const capitals:Record<string,Outline[]>={
+  '-':[[[1,35],[1,45],[39,45],[39,35]]],
+  '.':[[[0,6],[0,13,7,13],[14,13,14,6],[14,-1,7,-1],[0,-1,0,6]]],
+  '4':[[[1,30],[52,100],[64,100],[64,34],[78,34],[78,25],[64,25],[64,7],
+    [75,4],[75,0],[34,0],[34,4],[47,7],[47,25],[1,25]],[[14,34],[47,34],[47,81]]],
+  '7':[[[3,100],[72,100],[72,94],[34,-1],[21,-1],[62,86],[17,86],[8,71],[3,71]]],
+  H:[[[0,0],[0,4],[11,7],[11,93],[0,96],[0,100],[39,100],[39,96],[27,93],[27,55],
+    [70,55],[70,93],[59,96],[59,100],[98,100],[98,96],[86,93],[86,7],[98,4],[98,0],
+    [59,0],[59,4],[70,7],[70,48],[27,48],[27,7],[39,4],[39,0]]],
+  J:[[[12,100],[53,100],[53,96],[41,93],[41,22],[41,-12,5,-17],[2,-12],[25,-4,25,20],
+    [25,93],[12,96]]],
+  '0':[[[36,101],[72,101,72,50],[72,-2,36,-2],[0,-2,0,50],[0,101,36,101]],
+    [[36,94],[17,94,17,50],[17,5,36,5],[55,5,55,50],[55,94,36,94]]],
+  '5':[[[10,100],[62,100],[60,86],[17,86],[14,64],[65,65,65,33],[65,-1,28,-1],
+    [12,-1,1,7],[0,23],[5,24],[12,6,28,6],[47,6,47,30],[47,54,6,54]]],
+  A:[[[0,0],[0,4],[10,8],[44,101],[50,101],[86,8],[96,4],[96,0],[58,0],[58,4],
+    [68,8],[59,32],[28,32],[20,8],[31,4],[31,0]],[[31,40],[56,40],[43,76]]],
+  I:[[[0,0],[0,4],[10,8],[10,92],[0,96],[0,100],[36,100],[36,96],[26,92],[26,8],[36,4],[36,0]]],
+  L:[[[0,0],[0,4],[10,8],[10,92],[0,96],[0,100],[39,100],[39,96],[26,92],[26,7],
+    [57,7],[67,24],[72,23],[68,0]]],
+  V:[[[0,100],[39,100],[39,96],[27,92],[52,25],[77,92],[66,96],[66,100],[97,100],
+    [97,96],[87,92],[51,-1],[44,-1],[9,92],[0,96]]],
   '1':[[[0,77],[0,85],[32,100],[38,100],[38,10],[52,5],[52,0],[4,0],[4,5],[20,10],[20,83]]],
   '3':[[[2,74],[7,94,28,101],[58,102,58,78],[58,64,39,54],[65,53,65,31],[65,-1,27,-1],
     [3,-1,0,21],[5,24],[14,6,27,6],[47,6,47,30],[47,49,18,49],[18,56],[42,59,42,78],
@@ -65,7 +86,7 @@ const alphabet=Object.fromEntries(Object.entries(capitals).map(([name,paths])=>{
 }))
 
 export function channelLetters(s:Section,title:string,length:number,y:number,height:number,v:number,
-                               face='#ffda84',side='#94652f',back='#75522f',depth=.066){
+                               face='#ffda84',side='#94652f',back='#75522f',depth=.066,bevel=0,polished=false){
   const run=Array.from(title,k=>alphabet[k])
   const total=run.reduce((acc,g)=>acc+(g?g.w+10:38),-10)
   let advance=0
@@ -73,14 +94,28 @@ export function channelLetters(s:Section,title:string,length:number,y:number,hei
     if(!glyph){advance+=38;continue}
     const at=(p:Vector2,d:number)=>s.at(length*((p.x+advance)/total-.5),y+p.y*.01*height,v+d)
     const {points,triangles,rings}=glyph
+    const metal=polished?BURNISHED:BRONZE
     const front=points.map(p=>at(p,depth)),rear=points.map(p=>at(p,0))
     for(const [a,b,c] of triangles){
-      s.g.tri(front[a],front[b],front[c],face,BRONZE)
+      s.g.tri(front[a],front[b],front[c],face,metal)
       s.g.tri(rear[c],rear[b],rear[a],back)
     }
-    for(const loop of rings)for(let i=0;i<loop.length;i++){
-      const a=loop[i],b=loop[(i+1)%loop.length]
-      s.g.quad(at(a,0),at(b,0),at(b,depth),at(a,depth),side,BRONZE)
+    for(const loop of rings){
+      // Offset the outline in metres, after fitting each row. The
+      // counters are clockwise, so the lip turns into the opening.
+      const sx=length/total,sy=.01*height
+      const flank=(a:Vector2,b:Vector2)=>new Vector2(sy*(b.y-a.y),-sx*(b.x-a.x)).normalize()
+      const rim=bevel?loop.map((p,i)=>{
+        const a=flank(loop[(i+loop.length-1)%loop.length],p),b=flank(p,loop[(i+1)%loop.length])
+        const d=bevel/Math.max(.65,1+a.dot(b))
+        return new Vector2(p.x+d*(a.x+b.x)/sx,p.y+d*(a.y+b.y)/sy)
+      }):loop
+      for(let i=0;i<loop.length;i++){
+        const j=(i+1)%loop.length,a=rim[i],b=rim[j]
+        const edgeA=at(a,depth-bevel),edgeB=at(b,depth-bevel)
+        s.g.quad(at(a,0),at(b,0),edgeB,edgeA,side,BRONZE)
+        if(bevel)s.g.quad(edgeA,edgeB,at(loop[j],depth),at(loop[i],depth),face,metal)
+      }
     }
     advance+=glyph.w+10
   }

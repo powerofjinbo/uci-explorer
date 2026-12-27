@@ -1,3 +1,4 @@
+import {plazaTree} from './croulMall'
 import type {Tree} from './campus'
 import type {BankPlant} from './flowerBanks'
 import {croulGrid,metric,plan} from './surveySites'
@@ -26,6 +27,13 @@ export function croulTrees(trees:Tree[]){
     }else if(at(mallTwin))twin=t
     else if(at(mallTree,1.2))present=true
   }
+  // The canopy occupies almost the full paving module on the Ring Road
+  // crossing. Both city images show a single crown here. A cluster of
+  // 728 elevated returns provides its axes, lean and directional radii.
+  // The last three words use the profile packing in scripts/crowns.py.
+  const [x,z]=plan(croulGrid,plazaTree.u,plazaTree.v)
+  if(!trees.some(t=>Math.hypot(x-t[0],z-t[1])<3))
+    trees.push([x,z,7.933,'oak',9.708,8.959,1.04,0,42,3110829176,2391248493,1986823564])
   if(!twin||present)return
   const tree=[...twin] as Tree
   ;[tree[0],tree[1]]=plan(croulGrid,mallTree[0],mallTree[1])
@@ -61,6 +69,9 @@ export function croulGarden(list:BankPlant[],rng:()=>number){
       shrub(x,z,w*(.94+.13*rng()),h*(.93+.15*rng()),light)
     }
   }
+  // A low, clipped bed breaks the paving next to the two rows of stands.
+  for(let u=23.51;u<26.36;u+=.884)for(let v=46.07;v<50.04;v+=.942)
+    shrub(u,v,1.198+.071*rng(),.411+.142*rng(),.728)
   // Large rounded pittosporum between the footpath and the parking lot.
   for(let v=-14.2;v<18.2;v+=2.13){
     if(v>-.6&&v<1.3)continue

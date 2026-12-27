@@ -1,7 +1,10 @@
+import {bedArc,mallEdge,onMall,onRim,rimArc,terrace,terracePlane,walkGrade} from './croulMall'
 import {includes} from './plazaSite'
 import {rect} from './plazaPlan'
 import {croulGrid,metric} from './surveySites'
 import {bend,cellar,croulOutline,diagonal,eastPier,glassEnd,glassV,namePier,onGlass,out,run,slotU,type P} from './croulPlan'
+
+export {mallEdge,onRim,terrace,terracePlane}
 
 // Finished ground around Croul Hall. Levels follow bare-earth returns.
 // Paving outlines come from the 2026 orthophoto, checked in street photos.
@@ -11,7 +14,10 @@ export type Slab={path:P[],level:(u:number,v:number)=>number,kind:Ground,skirt:n
 
 // Mulched beds climb half a metre from the wall to the mall on the south.
 export const southLevel=(u:number,v:number)=>
-  14.5+clamp((v-20)/15.92)*(.358-.0066*Math.min(u,20))
+  14.5+clamp((v-20)/(mallEdge-20))*(walkGrade(u,mallEdge)-14.516)
+// The approach starts just above the mulch and is flush at the sidewalk.
+export const padLevel=(u:number,v:number)=>
+  southLevel(u,v)+.016+.009*clamp((mallEdge-v)/(mallEdge-28.6))
 export const eastLevel=(u:number,v:number)=>
   14.55-.052*(u-26.5)-.07*Math.max(0,-11-v)
 export const westLevel=(_u:number,v:number)=>14.36+(v< -10?.029:.0055)*(v+10)
@@ -20,13 +26,9 @@ export const pathLevel=(u:number)=>14.41+.0122*Math.min(u,3)
 const serviceLevel=(u:number,v:number)=>14.13+.005*(u+21)+.02*(v+20)
 
 // The round terrace in front of the lobby has a dark perimeter band.
-export const terrace={u:24,v:19,r:12.2,from:-55*Math.PI/180,to:195*Math.PI/180,band:.46}
-export const onRim=(a:number,r=terrace.r):P=>[terrace.u+r*Math.cos(a),terrace.v+r*Math.sin(a)]
-const arc=(a:number,b:number,n:number):P[]=>Array.from({length:n+1},(_,i)=>onRim(a+(b-a)*i/n))
 export const terracePath:P[]=[
-  ...arc(terrace.from,terrace.to,60),bend,glassEnd,[eastPier.b,eastPier.d],
+  ...rimArc,bend,glassEnd,[eastPier.b,eastPier.d],
 ]
-export const terracePlane=(v:number)=>14.5+.0115*(v-terrace.v)
 // Within four metres of the entrance doors the paving rises to the sill.
 export const apron={d:4,sill:14.61,stops:[1.6,2.9,4.2,6.3,8.4,10.49,11.6,diagonal]}
 export function terraceLevel(u:number,v:number){
@@ -47,7 +49,6 @@ export const tables=[
 
 // Four concrete bicycle pads open onto the pedestrian mall. Only the
 // first and third show rack shadows in the orthophoto.
-export const mallEdge=35.92
 export const bikePads=[
   {a:-20.2,b:-17,v:28.6,racks:8},{a:-11.1,b:-8,v:28.9,racks:0},
   {a:-1.7,b:1.4,v:28.6,racks:8},{a:7.5,b:10.6,v:28.9,racks:0},
@@ -79,14 +80,15 @@ function bank(a:number,b:number,v:number,d:number,[l,r]:[number,number],[p,q]:[n
   },.2)
 }
 
-const paveLift=(u:number,v:number)=>southLevel(u,v)+.025
-const columns=[-25.3,...bikePads.flatMap(p=>[p.a,p.b])]
+const columns=bikePads.flatMap(p=>[p.a,p.b])
 export const slabs:Slab[]=[
   slab('terrace',terracePath,terraceLevel,.35),
-  ...bikePads.map(p=>box('walk',p.a,p.v,p.b,mallEdge,paveLift)),
+  ...bikePads.map(p=>box('walk',p.a,p.v,p.b,mallEdge,padLevel)),
   ...bikePads.map(p=>box('bed',p.a,20,p.b,p.v,southLevel)),
-  ...[0,2,4,6].map(i=>box('bed',columns[i],20,columns[i+1],mallEdge,southLevel)),
-  slab('bed',[[namePier.b,glassV],...arc(terrace.to,126.2*Math.PI/180,18),
+  // Same skew as the west ISEB walk where it crosses the mall.
+  slab('bed',[[-25.677,20],[columns[0],20],[columns[0],mallEdge],[-25.207,mallEdge]],southLevel),
+  ...[1,3,5].map(i=>box('bed',columns[i],20,columns[i+1],mallEdge,southLevel)),
+  slab('bed',[[namePier.b,glassV],...bedArc.slice().reverse(),
     [16.8,mallEdge],[10.6,mallEdge],[10.6,21.55],[namePier.b,21.55]],southLevel),
   // West doors: a short sloped slab joins each threshold to the footpath.
   box('walk',-26,11.2,-23,13.9,u=>14.45+.05*clamp(u+26,0,3)),
@@ -117,15 +119,16 @@ const limits=slabs.map(({path})=>({
   v:Math.min(...path.map(p=>p[1])),d:Math.max(...path.map(p=>p[1])),
 }))
 
-export const nearCroul=(x:number,z:number)=>Math.abs(x+172)<51&&Math.abs(z-242)<51
+export const nearCroul=(x:number,z:number)=>Math.abs(x+167)<60&&Math.abs(z-258)<78
 export function hallLevel(u:number,v:number){
+  if(onMall(u,v))return walkGrade(u,v)
   if(u< -26.1||u>36.3||v< -23.1||v>mallEdge)return
   if(Math.hypot(u-planter.u,v-planter.v)<planter.r)return planter.soil
   for(const p of wells)if(u>p.a&&u<p.b&&v>p.v&&v<p.d)return p.floor
   for(let i=0;i<slabs.length;i++){
     const q=limits[i]
     if(u<q.a||u>q.b||v<q.v||v>q.d)continue
-    if(slabs[i].path.length===4||includes(slabs[i].path,u,v))return slabs[i].level(u,v)
+    if(includes(slabs[i].path,u,v))return slabs[i].level(u,v)
   }
 }
 export function croulLevel(x:number,z:number){
@@ -143,6 +146,8 @@ export function croulGround(x:number,z:number,raw:number){
   if(u>namePier.a&&v>-2&&includes(croulOutline,u,v))return Math.min(raw,14.3)
   // The bare-earth grid includes the raised planter as a small mound.
   if(Math.hypot(u-planter.u,v-planter.v)<planter.r+margin)raw=Math.min(raw,terracePlane(v)-.17)
+  if(onMall(u,v,margin))raw=Math.min(raw,walkGrade(u,v)-.033)
+  if(onMall(u,v))return raw
   const h=hallLevel(u,v)
   if(h!==undefined)return Math.min(raw,h-.17)
   const d=Math.hypot(u-terrace.u,v-terrace.v)

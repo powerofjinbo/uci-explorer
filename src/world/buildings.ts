@@ -1,3 +1,5 @@
+import {studentServices} from './studentServices'
+import {culturalCenter} from './culturalCenter'
 import {studentCenter} from './studentCenter'
 import {studentSouth} from './studentSouth'
 import {croul} from './croul'
@@ -53,8 +55,6 @@ const palettes = {
 }
 const facade: Record<string, [string, number, number?]> = {
   '1': ['#e9b188', WALL],
-  '103': ['#bd966e', WINDOWS],
-  '105': [limestone, RIBS],
   '210': ['#cea083', WINDOWS],
   '211': ['#daa780', WINDOWS],
   '212': ['#dcb48b', WALL],
@@ -322,6 +322,8 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 // branch used to replace a detailed roof with a generic extrusion.
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
+  '103':culturalCenter,
+  '105':studentServices,
   '157979894':studentCenter,'157979900':studentSouth,
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
   '200':socialHall,'201':socialTower,'202':socialLab,

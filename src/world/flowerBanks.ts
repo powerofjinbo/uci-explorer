@@ -1,3 +1,5 @@
+import {servicesGarden} from './servicesGarden'
+import {culturalGarden} from './culturalGarden'
 import {studentGarden} from './studentGarden'
 import {behaviorPlanting} from './behaviorGrove'
 import {oneGarden} from './ecologyOneGarden'
@@ -43,6 +45,7 @@ export type BankPlant={
   yaw:number
   low:boolean
   flower:number
+  gold?:boolean
   light:number
   hedge?:boolean
   trained?:boolean
@@ -97,6 +100,8 @@ function layout(){
   behaviorPlanting(plant,rng)
   studentGarden(plant,rng)
   croulGarden(plant,rng)
+  culturalGarden(plant,rng)
+  servicesGarden(plant,rng)
   return plant
 }
 export const bankPlants=layout()

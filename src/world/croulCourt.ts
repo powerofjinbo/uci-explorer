@@ -1,4 +1,6 @@
 import {ShapeUtils,Vector2} from 'three'
+import {mallWalk} from './croulWalk'
+import {bikeCourt,rimArc,walkGrade} from './croulMall'
 import {Section} from './construction'
 import {bearing,random} from './campus'
 import {parkedBike} from './fixtures'
@@ -10,7 +12,7 @@ import {croulGrid,metric,outlineAt,plan} from './surveySites'
 import {courtyardTable,umbrella} from './terraceFurniture'
 import {namePier,onGlass,south,west} from './croulPlan'
 import {servicePen,croulYard} from './croulYard'
-import {apron,bikePads,eastLevel,eastPad,hallLevel,mallEdge,onRim,planter,seatPath,seatWall,slabs,
+import {apron,bikePads,eastLevel,eastPad,hallLevel,mallEdge,onRim,padLevel,planter,seatPath,seatWall,slabs,
   southLevel,tables,terrace,terraceLevel,terracePlane,type Ground,type Slab} from './croulSite'
 
 const paving='#cbc2b1',grey='#aaa69b',band='#5d5c58',mulch='#6b4e39',joint='#8f8878'
@@ -52,9 +54,9 @@ function roundTerrace(s:Section){
     return s.at(u,terracePlane(v)+h,v)
   }
   // Perimeter band, laid as separate cast lengths with a fine edge strip.
-  const n=96,step=(terrace.to-terrace.from)/n
-  for(let i=0;i<n;i++){
-    const a=terrace.from+i*step,b=a+step
+  const angle=([u,v]:[number,number])=>Math.atan2(v-terrace.v,u-terrace.u)
+  for(let i=1;i<rimArc.length;i++){
+    const a=angle(rimArc[i-1]),b=angle(rimArc[i])
     for(const [near,far,c] of [[terrace.r-terrace.band,terrace.r-.07,band],[terrace.r-.07,terrace.r,'#817e77']] as const)
       g.quad(at(a,near,.006),at(b,near,.006),at(b,far,.006),at(a,far,.006),i%4?c:shade(c,.94),EXPOSED)
   }
@@ -171,7 +173,7 @@ function racks(s:Section){
     parkedBike(s.g,x,y,z,s.grid.angle+yaw,tone[i%tone.length])
   }
   for(const [k,p] of bikePads.entries()){
-    const level=(u:number,v:number)=>southLevel(u,v)+.025
+    const level=padLevel
     for(let v=p.v+1.46;v<mallEdge-.3;v+=1.46)strip(s,[p.a,v],[p.b,v],.012,joint,level)
     strip(s,[p.a,mallEdge],[p.b,mallEdge],.016,joint,level)
     if(!p.racks)continue
@@ -179,6 +181,13 @@ function racks(s:Section){
     stands(t,p.racks,.87,x=>level(u,v+x))
     for(const [i,j] of (k?[1,4]:[2,3,6]).entries())
       park(u+.24,v+(j-(p.racks-1)/2)*.87+.2,.09*(i%2?1:-1),i+k)
+  }
+  // Nine and ten ring shadows are unobstructed in the older aerial.
+  for(const [k,{u,v,n}] of bikeCourt.racks.entries()){
+    stands(s.turn(u,v),n,bikeCourt.pitch,x=>walkGrade(u+x,v))
+    for(const [i,j] of (k?[2,7]:[3,4,7]).entries()){
+      park(u+(j-(n-1)/2)*bikeCourt.pitch+.194,v+.232,Math.PI/2+.069*(i%2?1:-1),2*k+i)
+    }
   }
   for(let u=eastPad.a+1.5;u<eastPad.b;u+=1.5)
     strip(s,[u,eastPad.v],[u,eastPad.d],.012,joint,(a,b)=>eastLevel(a,b)+.02)
@@ -189,8 +198,8 @@ function racks(s:Section){
   }
 }
 
-const lampSites=[{u:34.1,v:9.7},{u:8.6,v:27.4}]
-const lampLevel=({u,v}:{u:number,v:number})=>u>30?14.36:southLevel(u,v)
+const lampSites=[{u:34.1,v:9.7},{u:8.6,v:27.4},{u:26.435,v:47.517}]
+const lampLevel=({u,v}:{u:number,v:number})=>v>mallEdge?walkGrade(u,v):u>30?14.36:southLevel(u,v)
 export const croulLights=():Luminaire[]=>lampSites.map(p=>{
   const [x,z]=plan(croulGrid,p.u,p.v)
   return {x,z,y:lampLevel(p)+3.464,reach:8.05,intensity:.67}
@@ -200,6 +209,7 @@ export function croulCourt(g:Batch,seats:Seat[]){
   const s=new Section(g,croulGrid)
   for(const p of slabs)lay(s,p)
   roundTerrace(s)
+  mallWalk(s)
   seating(s,seats)
   roundPlanter(s)
   racks(s)

@@ -1,6 +1,8 @@
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
 // Elevations throughout the architectural models use the terrain datum.
+import {servicesOutline,servicesWalls,servicesTurn,westGrade,redTop} from './servicesPlan'
+import {culturalOutline,culturalWalls,cultureAngle,lowFloor,screenTop} from './culturalPlan'
 import {studentMainOutline,studentMainWalls,skylight,westFloor} from './studentMainPlan'
 import {southOutline,southWalls,westY} from './studentSouthPlan'
 import {gatewayPlan,gatewayWalls} from './behaviorPlan'
@@ -125,10 +127,20 @@ export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
 export const labGrid=pivot(socialGrid,labU,labV)
 
+export const cultureGrid=axis(57,-216,cultureAngle)
+export const servicesGrid=pivot(cultureGrid,0,0,servicesTurn)
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
 export const surveys:Record<string,Survey>={
+  '105':{
+    axis:servicesGrid,base:westGrade,roof:10.705,top:redTop,levels:2,
+    outline:servicesOutline,groundWalls:servicesWalls,label:[-20.539,6.993],
+  },
+  '103':{
+    axis:cultureGrid,base:lowFloor,roof:9.69,top:screenTop,levels:2,
+    outline:culturalOutline,groundWalls:culturalWalls,label:[25.661,-4.055],
+  },
   '157979894':{
     axis:studentMainGrid,base:westFloor,roof:7.623,top:14.13,levels:3,
     outline:studentMainOutline,groundWalls:studentMainWalls,label:[-28.2,-8.474],holes:[skylight],

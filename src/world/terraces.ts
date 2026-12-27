@@ -1,3 +1,5 @@
+import {serviceSubstrate,serviceSurface} from './servicesSite'
+import {culturalLevel,culturalSubstrate} from './culturalSite'
 import {mesaTerrain} from './mesaSite'
 import {studentGround,studentSubstrate} from './studentSite'
 import {behaviorGround,belowStreet} from './behaviorSite'
@@ -194,7 +196,7 @@ function site(x: number, z: number) {
   if (x > -136 && x < -43 && z > 115 && z < 235) return physical
 }
 export function paved(x: number, z: number) {
-  const student=studentGround(x,z)
+  const student=studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
@@ -282,6 +284,7 @@ export function paved(x: number, z: number) {
 // Undercut the terrain grid beneath the risers, so even the sloping
 // diagonal of a terrain triangle cannot break through the tread.
 export function underDeck(x: number, z: number, raw: number) {
+  raw=serviceSubstrate(x,z,culturalSubstrate(x,z,raw))
   raw=mesaTerrain(x,z,studentSubstrate(x,z,belowStreet(x,z,raw)))
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return Math.min(raw,eco-.276)

@@ -1,3 +1,5 @@
+import {bedLip,bedTop,serviceTrees} from './servicesSite'
+import {porchTrees,reconcilePorch} from './culturalSite'
 import {mesaID,mesaLevel,nearMesa,surveyedMesa} from './mesaSite'
 import {patioTrees} from './studentDohenyGarden'
 import {studentTrees} from './studentSite'
@@ -17,7 +19,7 @@ import { pavilionTrees } from './pavilionSite'
 import { onRotundaSeat, scienceTrees } from './scienceSite'
 import { isebTrees } from './isebSite'
 import { calitTrees } from './calitSite'
-import { registerBuilding, outlineAt, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
+import { registerBuilding, outlineAt, servicesGrid, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
 import { decodeContours } from './contours'
 import { approaches,edgeSite,smoothApproach } from './parkApproach'
 import { libraryLimits } from './libraryPlan'
@@ -156,6 +158,11 @@ export class Campus {
     if (relief.length !== (this.width / this.spacing + 1) * (this.depth / this.spacing + 1))
       throw new Error('Invalid elevation grid')
     if(this.width>1400){
+      if(data.buildings.some(b=>b.c==='105'))serviceTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='103')){
+        reconcilePorch(data.paths)
+        porchTrees(data.trees)
+      }
       if(data.buildings.some(b=>b.c==='325'))calitTrees(data.trees)
       if(data.buildings.some(b=>b.c==='419'))isebTrees(data.trees)
       if(data.buildings.some(b=>b.c==='520'))scienceTrees(data.trees)
@@ -304,6 +311,9 @@ export class Campus {
     }
     if(data.buildings.some(b=>b.c==='417')){
       for(const {path,top} of croulBlocks)this.block({p:outlineAt(croulGrid,path),holes:[],top})
+    }
+    if(data.buildings.some(b=>b.c==='105')){
+      this.block({p:outlineAt(servicesGrid,bedLip),holes:[],top:bedTop})
     }
     if(data.buildings.some(b=>b.c==='215')){
       for(const {rect,rim} of ecoBeds)this.block({p:outlineAt(ecologyGrid,rect),holes:[],top:rim})

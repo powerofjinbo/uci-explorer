@@ -97,6 +97,7 @@ test('each growth form has a grounded, outward-facing trunk and four levels of d
 })
 test('the inner sun only draws the nearby subset, independent of lens crops',()=>{
  const sky=new Sky(new Scene())
+ sky.quality(2048,true)
  const trees=new Groves(world,sky.uniforms)
  const camera=new PerspectiveCamera(56,1.65,.08,2000)
  const [x,z]=via(188,0)
@@ -106,8 +107,8 @@ test('the inner sun only draws the nearby subset, independent of lens crops',()=
  assert.ok(trees.update(camera,3))
  assert.equal(trees.update(camera,3),false)
  const measure=()=>{
-   trees.prepare(camera,sky.light,sky.closeSun)
-   let eye=0,far=0,near=0
+   trees.prepare(camera,sky.light,sky.closeSun,sky.detailSun)
+   let eye=0,far=0,near=0,detail=0
    const outside=new Set(),visible=new Set()
    const ids=(mesh,set)=>{
      const a=mesh.instanceMatrix.array
@@ -123,8 +124,14 @@ test('the inner sun only draws the nearby subset, independent of lens crops',()=
        continue
      }
      assert.equal(mesh.count,0)
+     mesh.onBeforeShadow(null,null,null,sky.detailSun.shadow.camera)
+     const first=mesh.count
+     mesh.onAfterShadow()
+     assert.equal(mesh.count,0)
      mesh.onBeforeShadow(null,null,null,sky.closeSun.shadow.camera)
      const n=mesh.count
+     assert.ok(first<=n)
+     if(mesh.name.includes('Canopy'))detail+=first
      mesh.onAfterShadow()
      assert.equal(mesh.count,0)
      mesh.onBeforeShadow(null,null,null,sky.light.shadow.camera)
@@ -139,19 +146,54 @@ test('the inner sun only draws the nearby subset, independent of lens crops',()=
    }
    for(const k of visible)outside.delete(k)
    assert.ok(outside.size>50)
-   return {eye,near,far}
+   return {eye,near,far,detail}
  }
  const main=measure()
  assert.ok(main.eye>100&&main.eye<world.data.trees.length*.5)
  assert.ok(main.near>1&&main.near<main.far*.4)
  camera.setViewOffset(3840,2160,0,0,1122,938)
  const tile=measure()
+ assert.ok(main.detail<main.near)
+ assert.equal(main.detail,tile.detail)
  assert.equal(main.near,tile.near)
  assert.equal(main.far,tile.far)
  assert.ok(tile.eye<main.eye)
- sky.light.shadow.needsUpdate=sky.closeSun.shadow.needsUpdate=false
- trees.prepare(camera,sky.light,sky.closeSun)
+ sky.light.shadow.needsUpdate=sky.closeSun.shadow.needsUpdate=sky.detailSun.shadow.needsUpdate=false
+ trees.prepare(camera,sky.light,sky.closeSun,sky.detailSun)
  for(const mesh of trees.group.children)assert.equal(mesh.castShadow,false)
+})
+
+test('centimetre-scale casters share a stable sun across all three projections',()=>{
+ const scene=new Scene(),sky=new Sky(scene)
+ const camera=new PerspectiveCamera(34,1.5,.08,2000)
+ camera.position.set(71.54,2.71,-239.51)
+ camera.lookAt(80.509,3.79,-226.26)
+ sky.live=false
+ sky.date='2026-05-27'
+ sky.minutes=862
+ const aim=()=>sky.update(0,camera,camera.position,0,true,false)
+ const energy=()=>scene.children.filter(l=>l.visible&&l.isDirectionalLight).reduce((s,l)=>s+l.intensity,0)
+ sky.quality(1536,true)
+ aim()
+ assert.equal(sky.detailSun.visible,false)
+ const baseline=energy()
+ sky.quality(2048,true)
+ aim()
+ assert.equal(sky.detailSun.visible,true)
+ assert.equal(energy(),baseline)
+ const fine=sky.detailSun.shadow
+ assert.ok((fine.camera.right-fine.camera.left)/fine.mapSize.width<.0051)
+ assert.ok(fine.normalBias<.0025)
+ const axes=[sky.light,sky.closeSun,sky.detailSun].map(l=>l.position.clone().sub(l.target.position).normalize())
+ for(const dir of axes)assert.ok(dir.dot(axes[0])>1-1e-9)
+ const p=sky.detailSun.target.position.clone()
+ camera.setViewOffset(3840,2160,1100,120,1280,1080)
+ aim()
+ assert.ok(p.distanceTo(sky.detailSun.target.position)<1e-6)
+ sky.quality(1024)
+ aim()
+ assert.equal(sky.detailSun.visible,false)
+ assert.equal(energy(),baseline)
 })
 
 test('a small focus change moves the solar projection by an integer number of texels',()=>{

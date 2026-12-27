@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 
 test('opening on foot, ground picking, lighting, the gallery, and a 4K PNG', async ({ page }) => {
   test.setTimeout(260000)
@@ -34,9 +34,16 @@ test('opening on foot, ground picking, lighting, the gallery, and a 4K PNG', asy
     )
     .toBe(true)
   await expect(page.locator('#toast')).toBeHidden()
-  await expect(page.locator('.vista')).toHaveCount(40)
+  const previews = (await readdir('public/data'))
+    .filter(name => /^view-.*\.webp$/.test(name))
+    .map(name => 'vista:' + name.slice(5, -5))
+    .sort()
+  const cards = page.locator('.vista')
+  expect(await cards.evaluateAll(items => items.map(i => i.getAttribute('data-action')).sort())).toEqual(previews)
   await act('view-group:life').click()
-  await expect(page.locator('.vista:visible')).toHaveCount(4)
+  const life = page.locator('.vista[data-collection="life"]')
+  await expect(page.locator('.vista:visible')).toHaveCount(await life.count())
+  await expect(act('vista:cafe')).toBeVisible()
   await expect(act('vista:robots')).toBeVisible()
   await expect(act('vista:rain')).toBeHidden()
   await act('view-group:light').click()
@@ -49,7 +56,7 @@ test('opening on foot, ground picking, lighting, the gallery, and a 4K PNG', asy
   await page.keyboard.press('ArrowDown')
   await expect(act('vista:barclay')).toBeFocused()
   await page.keyboard.press('End')
-  await expect(act('vista:lamps')).toBeFocused()
+  await expect(page.locator('.vista[data-collection="light"]').last()).toBeFocused()
   await page.keyboard.press('Home')
   await page.keyboard.press('ArrowRight')
   await expect(act('vista:rain')).toBeFocused()

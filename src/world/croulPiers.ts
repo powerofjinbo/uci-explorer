@@ -1,5 +1,5 @@
 import type {Section} from './construction'
-import type {Inscriptions} from './craft'
+import {channelLetters} from './studentLetters'
 import {ALUMINUM,GLASS,MEMBRANE,PLINTH_BLOCK,SANDED,WALL,shade} from './mesh'
 import {outlineAt} from './surveySites'
 import {rect} from './plazaPlan'
@@ -43,7 +43,13 @@ function crown(s:Section,path:P[],rim:number,well:number,t:number){
   })
 }
 
-export function croulPiers(s:Section,detail:boolean,text?:Inscriptions){
+// Separate cast letters are mounted on both block colours. Each row
+// projects just clear of the joints, with a bevel to pick up the sky.
+export function inscription(s:Section,name:string,w:number,y:number,h:number,z=.006){
+  channelLetters(s,name,w,y-h/2,h,z,'#754b32','#442f25','#352822',.029,.0022)
+}
+
+export function croulPiers(s:Section,detail:boolean){
   const n=namePier,e=eastPier
   const name=rect(n.a,n.v,n.b,n.d) as P[]
   s.edges(name,(t,_i,w)=>t.face(0,w,foot,n.rim-.04,0,ashlar,PLINTH_BLOCK,w,n.rim-foot))
@@ -57,16 +63,16 @@ export function croulPiers(s:Section,detail:boolean,text?:Inscriptions){
     }else t.face(0,w,foot,e.rim-.04,0,ashlar,PLINTH_BLOCK,w,e.rim-foot)
   })
   crown(s,rect(e.a,e.v,e.b,e.d) as P[],e.rim,e.well,.24)
-  if(text){
+  if(detail){
     const face=s.turn(n.b,18.48,-quarter)
-    text.put(face.at(0,18.385,.022),face.grid.angle,'JOHN V. CROUL HALL',4.72,.44,'#4b4032')
-    text.put(s.at(26.97,18.15,e.d+.02),s.grid.angle,'417',.53,.3,'#4b4032')
+    inscription(face,'JOHN V. CROUL HALL',4.53,18.385,.292)
+    inscription(s.turn(26.97,e.d),'417',.499,18.15,.209)
     // The expansion joint next to the lettering splits the wide face.
     s.turn(n.b,n.d,-quarter).face(2.35,2.366,grade,n.rim-.1,.004,'#77736b')
   }
 }
 
-export function stairTower(s:Section,detail:boolean,text?:Inscriptions){
+export function stairTower(s:Section,detail:boolean){
   const w=tower.d-tower.v,at=(v:number)=>v-tower.v
   const slits=[[-2.11,24.86],[-5.17,23.47],[-2.09,20.78],[-5.27,19.17]]
     .map(([v,y])=>({a:at(v),b:at(v)+.95,y,top:y+1.12}))
@@ -93,8 +99,7 @@ export function stairTower(s:Section,detail:boolean,text?:Inscriptions){
   }
   const side=s.turn(tower.a,tower.d)
   side.box(.62,18.35,.06,.27,.27,.11,'#c98276',WALL)
-  if(text){
-    const face=s.turn(tower.a,-4.4,quarter)
-    text.put(face.at(.9,18.02,.02),face.grid.angle,'417',.42,.2,'#4b4032')
+  if(detail){
+    inscription(s.turn(tower.a,-3.5,quarter),'417',.404,18.02,.171)
   }
 }

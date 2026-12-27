@@ -277,7 +277,7 @@ function signs(world: Campus, guide: Guide, parent: T.Group) {
   }
   const frame = new Batch()
   for (const p of entries) {
-    if (['400', '401', '111', '1', '520', '605'].includes(p.no ?? '') || ['park', 'ring', 'utc'].includes(p.id)) continue
+    if (['400', '401', '111', '1', '520', '605', '103'].includes(p.no ?? '') || ['park', 'ring', 'utc'].includes(p.id)) continue
     const yaw = bearing(p.entry, p)
     const theta = -yaw
     const offset = local(p.entry.x, p.entry.z, theta)
@@ -435,7 +435,7 @@ function studentLife(world: Campus, g: Batch) {
     [45, 86],
     [-126, 41],
     [124, -35],
-    [48, -225],
+    // The terrace at Student Services has its own tables and umbrellas.
     [-252, -21],
     [293, -80],
     [-330, -389],

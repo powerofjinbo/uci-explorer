@@ -97,36 +97,53 @@ function ring(t:Section,detail:boolean){
   }
 }
 
+// Sweep one closed profile around each bed. Intersect both offset lines
+// at every bend so the blockwork, the overhang and the top share mitres.
 function wall(t:Section,line:XY[],height:(x:number,z:number)=>number,w:number,depth:number){
-  for(let i=1;i<line.length;i++){
-    const [x,z]=line[i-1],[u,v]=line[i]
-    const angle=Math.atan2(v-z,u-x)
-    const len=Math.hypot(u-x,v-z)
-    const a=height(x,z),b=height(u,v)
-    const s=t.turn(x,z,angle)
-    for(const k of [1,-1]){
-      const l=k*w*.5
-      const p=(left:boolean,d:number,h:number)=>left?s.at(0,a+h,d):s.at(len,b+h,d)
-      t.g.quad(p(k<0,l,-depth),p(k<0,l,-.074),p(k>0,l,-.074),p(k>0,l,-depth),base,BUFF_BLOCK)
-      t.g.quad(p(k<0,l+k*.025,-.086),p(k<0,l+k*.025,0),p(k>0,l+k*.025,0),
-        p(k>0,l+k*.025,-.086),rim,SANDED)
+  const normals=line.slice(1).map(([u,v],i)=>{
+    const [x,z]=line[i],length=Math.hypot(u-x,v-z)
+    if(length<.001)throw RangeError('Coincident planter stations')
+    return [(z-v)/length,(u-x)/length]
+  })
+  const r=w*.5,d=r+.025
+  const profiles=line.map(([x,z],i)=>{
+    const [a,b]=normals[Math.max(0,i-1)],[u,v]=normals[Math.min(i,normals.length-1)]
+    const k=1+a*u+b*v,y=height(x,z)
+    if(k<.25)throw RangeError('Planter corner too sharp for a mitre')
+    const p=(q:number,h:number)=>t.at(x+(a+u)*q/k,y+h,z+(b+v)*q/k)
+    return [p(-r,-depth),p(r,-depth),p(r,-.086),p(d,-.086),p(d,0),p(-d,0),p(-d,-.086),p(-r,-.086)]
+  })
+  for(let i=1;i<profiles.length;i++){
+    const a=profiles[i-1],b=profiles[i]
+    for(let j=0;j<8;j++){
+      const k=(j+1)%8,body=j<2||j===7
+      t.g.quad(a[j],b[j],b[k],a[k],body?base:rim,body?BUFF_BLOCK:j===4?EXPOSED:SANDED)
     }
-    const d=w*.5+.026
-    t.g.quad(s.at(-.013,a,-d),s.at(-.013,a,d),s.at(len+.013,b,d),s.at(len+.013,b,-d),rim,EXPOSED)
-    for(const [l,h] of [[0,a],[len,b]])s.box(l,h-depth*.5,0,.029,depth,w,base,SANDED)
+  }
+  for(const [p,last] of [[profiles[0],false],[profiles[profiles.length-1],true]] as const){
+    const pt=(i:number)=>p[last?[1,0,7,6,5,4,3,2][i]:i]
+    t.g.quad(pt(0),pt(1),pt(2),pt(7),base,BUFF_BLOCK)
+    t.g.quad(pt(2),pt(4),pt(5),pt(7),rim,SANDED)
+    t.g.tri(pt(2),pt(3),pt(4),rim,SANDED)
+    t.g.tri(pt(5),pt(6),pt(7),rim,SANDED)
   }
 }
 
 export function shopSteps(t:Section,detail:boolean){
   for(const f of bookFlights)stairs(t,f,detail)
   ring(t,detail)
+  bookWalls(t)
+}
+
+export function bookWalls(t:Section){
   const line=(a:number,b:number,x:number,space:number):XY[]=>divisions(a,b,space).map(z=>[x,z])
   const y=(x:number,z:number)=>bookstoreSurface(x,z)??vestibuleY
   wall(t,line(-40.997,-36.137,61.311,.534),(x,z)=>Math.max(-1.483,y(x,z)+.148),.188,1.651)
   wall(t,line(-30.34,-24.116,68.939,.53),(x,z)=>y(x-.043,z)+.171,.142,.679)
   wall(t,line(6.245,16.795,70.446,1.652),()=>-.385,.166,.444)
-  const terrace:XY[]=divisions(29.031,52.034,1.045,[38.52,39.41,51.041,51.481])
+  const terrace:XY[]=divisions(29.031,turnWall[0][1],1.045,[38.52,39.41,51.041,51.481])
     .map(z=>[wallX(z)+.016,z])
-  wall(t,turnWall,turnHeight,.201,1.116)
-  wall(t,terrace,(x,z)=>Math.max(terracePaving(x,z)+.312,terraceGround(x,z)+.122),.181,1.092)
+  const end=turnWall[0][1]
+  wall(t,[...terrace,...turnWall.slice(1)],(x,z)=>z>=end?turnHeight(x,z):
+    Math.max(terracePaving(x,z)+.312,terraceGround(x,z)+.122),.201,1.116)
 }

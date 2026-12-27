@@ -194,6 +194,60 @@ function blossom(lod:number) {
   return geo
 }
 
+// A low, open flower with a dark disc, eight narrow ray petals and
+// a thin stalk. Its stem shares the actual tip of a low foliage spray.
+// In the distance each corolla reduces to a four-sided patch.
+function rayFlowers(near:boolean){
+  const pos:number[]=[],rgb:number[]=[],indices:number[]=[]
+  const rng=random(328705)
+  const vertex=(v:V,t:Color)=>{
+    pos.push(v.x,v.y,v.z)
+    rgb.push(t.r,t.g,t.b)
+    return pos.length/3-1
+  }
+  const stem=new T.Color('#697037'),disc=new T.Color('#b1550c')
+  const yellow=new T.Color('#ffdb30'),cream=new T.Color('#fff1a7')
+  for(let j=0;j<94;j++){
+    const {a,end}=crown(j,true)
+    if(end.y<.49||j%3===0)continue
+    const c=along(end,a,.029+.058*rng(),.112+.133*rng())
+    const r=.017+.011*rng()
+    const tint=yellow.clone().lerp(cream,rng()*.433).multiplyScalar(.91+.452*rng())
+    const axis=at(a,.52*rng()+.05,1).normalize()
+    const u=vec(-axis.z,0,axis.x).normalize()
+    const v=axis.clone().cross(u)
+    const pt=(b:number,d:number,h=0)=>c.clone().addScaledVector(u,r*d*Math.cos(b))
+      .addScaledVector(v,r*d*Math.sin(b)).addScaledVector(axis,r*h)
+    if(!near){
+      const k=vertex(pt(0,1.174),tint)
+      for(let i=1;i<4;i++)vertex(pt(i*Math.PI/2,1.174),tint)
+      indices.push(k,k+1,k+2,k,k+2,k+3)
+      continue
+    }
+    const root=vertex(end.clone().addScaledVector(u,-.002),stem)
+    vertex(end.clone().addScaledVector(u,.002),stem)
+    vertex(pt(0,.058),stem)
+    vertex(pt(Math.PI,.058),stem)
+    indices.push(root,root+1,root+2,root+2,root+3,root)
+    const m=vertex(pt(0,0,.139),disc)
+    for(let i=0;i<8;i++){
+      const t=i*Math.PI/4
+      const k=vertex(pt(t,.298),disc)
+      vertex(pt(t+.152,.946,.153),tint)
+      vertex(pt(t+.413,1.044,.243),tint)
+      vertex(pt(t+.68,.949,.142),tint)
+      vertex(pt(t+Math.PI/4,.298),disc)
+      indices.push(m,k,k+4,k,k+1,k+2,k,k+2,k+4,k+4,k+2,k+3)
+    }
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  g.setIndex(indices)
+  g.computeVertexNormals()
+  return g
+}
+
 function leafLighting(sky:SkyUniforms,flower=false){
   const m=new T.MeshLambertMaterial({
     side:T.DoubleSide,shadowSide:T.DoubleSide,vertexColors:true,
@@ -260,10 +314,10 @@ export class Brush{
       o.updateMatrix()
       const green=new T.Color(p.hedge?'#cbe687':'#f3ffed').multiplyScalar(p.light)
       const red=new T.Color('#ffe0da').multiplyScalar((.162+.711*p.flower*p.flower)*p.light)
-      return {o,green,red,low:p.low,flower:p.flower,trained:p.trained,climber:p.climber}
+      return {o,green,red,low:p.low,flower:p.flower,gold:p.gold,trained:p.trained,climber:p.climber}
     })
-    const add=(geo:T.BufferGeometry,material:T.Material,label:string,shadow=true)=>{
-      const mesh=new T.InstancedMesh(geo,material,this.plants.length)
+    const add=(geo:T.BufferGeometry,material:T.Material,label:string,shadow=true,capacity=this.plants.length)=>{
+      const mesh=new T.InstancedMesh(geo,material,capacity)
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
       mesh.castShadow=shadow
       mesh.receiveShadow=true
@@ -280,6 +334,8 @@ export class Brush{
     add(canes(),wood,'Cane')
     for(let k=0;k<3;k++)add(trainedFoliage(k),mat,'Trained foliage')
     for(let k=0;k<3;k++)add(climbingFoliage(k),mat,'Climbing foliage')
+    const blooms=this.plants.filter(p=>p.gold).length
+    for(const near of [false,true])add(rayFlowers(near),red,'Yellow flowers',false,blooms)
   }
   update(position:V,tier:number){
     const season=this.sky.bloomCycle.value.z
@@ -294,13 +350,14 @@ export class Brush{
       m.setMatrixAt(m.count,o.matrix)
       m.setColorAt(m.count++,color)
     }
-    for(const {o,green,red,low,flower,trained,climber} of this.plants){
+    for(const {o,green,red,low,flower,gold,trained,climber} of this.plants){
       const d=position.distanceToSquared(o.position)
       if(d>[67,114,167,214,271][tier]**2)continue
       const lod=d<[0,0,3.8,7.2,9.6][tier]**2?2:d<[0,5,11,19.4,29][tier]**2?1:0
       if(trained){put((climber?13:10)+lod,o,green);continue}
       put(lod*3+Number(low),o,green)
       if(lod&&d<343)put(9,o,green)
+      if(gold&&flower*season>.311&&d<28*28)put(lod===2?17:16,o,green)
       if(!low&&flower*season>.32&&d<[39,71,85,140,181][tier]**2)put(lod*3+2,o,red)
     }
     for(const m of sets){

@@ -2,12 +2,12 @@ import {Section} from './construction'
 import {isebGrid} from './surveySites'
 import {type Batch,type XYZ,ALUMINUM,AGGREGATE,CONCRETE,MULCH,SANDSTONE,LIGHT,WOOD,FORMED} from './mesh'
 import {cement,steel,dark,zinc,stone} from './isebPlan'
-import {forecourt,hallSteps,westSteps,southGrade,westGrade,walkAxis,walkLevel,porchEdge,westSlope,lotEdge,lotLevel,crossLevel} from './isebSite'
+import {forecourt,hallSteps,westSteps,southGrade,westGrade,mallJoint,westLink,stepEdge,southLink,porchEdge,westSlope,lotEdge,lotLevel} from './isebSite'
 import {bikeBank,bins,bench} from './fixtures'
 import type {Seat} from './streets'
 import {lounge} from './terraceFurniture'
 
-const pavement='#c7bdad',edge='#b6ab9c',terra='#ad6651',wood='#826243'
+const pavement='#c7bdad',edge='#b6ab9c',wood='#826243'
 const low=-18.221,high=-5.77
 function steps(a:Section,v0:number,v1:number,grade:number[],rail:number[]){
   const {box}=a
@@ -53,29 +53,27 @@ function graded(s:Section,a:Point,b:Point,c:Point,d:Point,tint:string,mode=CONCR
 }
 
 function boulevard(s:Section){
-  // Red concrete pairs down the axis of the west pedestrian mall.
-  const band=(a:number,b:number,z:number,v:number,tint:string,height=0,mode=CONCRETE)=>{
-    const p=(u:number,d:number):Point=>[walkAxis(d)+u,d,walkLevel(d)+height]
-    graded(s,p(a,z),p(a,v),p(b,v),p(b,z),tint,mode,height?0:.474)
+  // The crosswalks terminate on the single continuous Ring Road slab.
+  const [start,end,a,b]=westLink
+  const grade=(x:number,v:number):Point=>[x,v,westGrade(x)]
+  graded(s,grade(start,a),grade(start,b),mallJoint(b),mallJoint(a),pavement)
+  graded(s,mallJoint(a,true),mallJoint(b,true),grade(end,stepEdge[1]),grade(end,stepEdge[0]),pavement)
+  const lot=(v:number):Point=>[lotEdge,v,lotLevel(lotEdge,v)]
+  for(const [v,last]of [[3.59,6.63],[21.79,29.411]]){
+    graded(s,lot(v),lot(last),mallJoint(last),mallJoint(v),pavement)
   }
-  const grade=(x:number,v:number,h=0):Point=>[x,v,westGrade(x)+h]
-  for(const [x,end] of [[-85.622,-67.368],[-61.682,-42.709]]){
-    graded(s,grade(x,-14.631),grade(x,-10.143),grade(end,-10.143),grade(end,-14.631),pavement)
-  }
-  for(let j=0;j<12;j++){
-    const v=-41.653+j*6.1
-    band(-2.947,2.947,v,v+6.101,j%2?'#cfc6b7':'#cfc5b5')
-    for(const a of [.124,2.171])band(-.971,.971,v+a,v+a+1.938,terra,.012,AGGREGATE)
-    if(j%2)band(-4.233,4.233,v+4.222,v+5.941,'#dfd3bf',.017)
-  }
-  const cross=(u:number,v:number):Point=>[u,v,crossLevel(u,v)+.002]
-  for(const [v,end]of [[3.59,6.63],[21.79,29.411]]) {
-    graded(s,cross(lotEdge,v),cross(lotEdge,end),cross(walkAxis(end)-2.91,end),cross(walkAxis(v)-2.91,v),pavement)
-  }
-  for(const [x,b] of [[-62.868,-49.578],[-49.578,-31.291],[-31.291,-8.902],[-8.902,17.062],[17.062,39.193]]){
-    const q=(u:number,v:number,h=0):Point=>[u,v,southGrade(u)+h]
-    const base=(v:number,v1:number,tint:string,h:number)=>graded(s,q(x,v,h),q(x,v1,h),q(b,v1,h),q(b,v,h),tint,CONCRETE,h?0:.49)
-    base(21.791,29.409,'#cbbfac',0)
+  const cuts=[southLink,-31.291,-8.902,17.062,39.193]
+  for(let i=0;i<cuts.length;i++){
+    const q=(j:number,v:number,h:number):Point=>{
+      if(j<0){
+        const [u,,y]=mallJoint(v,true)
+        return [u,v,y+h]
+      }
+      return [cuts[j],v,southGrade(cuts[j])+h]
+    }
+    const base=(v:number,d:number,tint:string,h:number)=>
+      graded(s,q(i-1,v,h),q(i-1,d,h),q(i,d,h),q(i,v,h),tint,CONCRETE,h?0:.49)
+    base(21.79,29.411,'#cbbfac',0)
     base(27.198,27.426,'#a89681',.011)
   }
 }

@@ -5,7 +5,7 @@ import {croulGrid} from './surveySites'
 import {course,crowns,east,eastBay,eastPier,ledge,namePier,north,slotU,slotV,south,southBay,
   soffit,stairTower as tower,west,westBay,type Crown} from './croulPlan'
 import {cast,concrete,grid,jambs,masonry,overhang,ribbon,tan,type Bay} from './croulWall'
-import {croulPiers,stairTower} from './croulPiers'
+import {croulPiers,inscription,stairTower} from './croulPiers'
 import {curtainWall} from './croulGlass'
 import {croulLobby} from './croulLobby'
 import {croulRoof} from './croulRoof'
@@ -23,7 +23,7 @@ function southFront(s:Section,detail:boolean){
   masonry(s.turn(west,south),end,bays,detail)
 }
 
-function westFront(s:Section,detail:boolean,text?:Inscriptions){
+function westFront(s:Section,detail:boolean){
   const t=s.turn(west,tower.d,quarter),{start,step,w,lights}=westBay
   const bays:Bay[]=[0,1,2,3].map(i=>{
     const a=start-step*i-tower.d
@@ -33,8 +33,8 @@ function westFront(s:Section,detail:boolean,text?:Inscriptions){
   masonry(t,south-tower.d,bays,detail)
   masonry(s.turn(west,north,quarter),tower.v-north,
     [1.2,5.36].map(a=>({a,b:a+w,lights})),detail)
-  if(!text)return
-  text.put(t.at(17-tower.d,18.31,-.19),t.grid.angle,'JOHN V. CROUL HALL',2.56,.24,'#463c32')
+  if(!detail)return
+  inscription(t.turn(start+w/2-tower.d),'JOHN V. CROUL HALL',2.499,18.31,.18,-.199)
   t.box(1.98,16.5,.05,.22,.36,.08,'#8d8f8b',ALUMINUM)
   t.box(13.93,17.4,-.17,.1,.13,.07,'#a5382e',ALUMINUM)
 }
@@ -97,15 +97,16 @@ function terraceCurbs(s:Section){
 export function croul(g:Batch,text?:Inscriptions,film?:Batch){
   const s=new Section(g,croulGrid),detail=!!text
   southFront(s,detail)
-  westFront(s,detail,text)
+  westFront(s,detail)
   northFront(s,detail)
   eastFront(s,detail)
   for(const c of crowns)topFloor(s,c,detail)
   terraceCurbs(s)
-  croulPiers(s,detail,text)
-  stairTower(s,detail,text)
+  croulPiers(s,detail)
+  stairTower(s,detail)
+  // Draw the inner guard glass before the outer curtain wall.
+  if(film)croulLobby(s,film)
   curtainWall(s,film?new Section(film,croulGrid):undefined)
-  if(film)croulLobby(s)
   croulRoof(s,detail)
   if(!detail)return
   // Recessed downlights beneath the south overhang.

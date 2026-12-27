@@ -27,6 +27,17 @@ function down(u,v,top=45,model=near){
 }
 const finish=hit=>hit.object.geometry.getAttribute('finish').getX(hit.face.a)
 
+test('the inner guard glass sits behind the curtain wall with no daylight gap at the gallery',()=>{
+  const finishIds=glazing.geometry.getAttribute('finish')
+  const pane=Array.from(finishIds.array)
+  assert.equal(pane[0],mesh.RAIL_GLASS)
+  assert.ok(pane.filter(x=>x===mesh.RAIL_GLASS).length>=8*36)
+  assert.ok(pane.lastIndexOf(mesh.RAIL_GLASS)<pane.indexOf(mesh.SMOKED_GLASS))
+  for(let u=9;u<20.9;u+=.247)for(const y of [15.4,17.071,20.523,24.917,25.391]){
+    const p=ray(u,3.877,y,[0,0,-1])
+    assert.ok(p&&p.distance<2.359,'open gallery at '+[u,y])
+  }
+})
 test('low wings, piers, plant shelter, drum and lantern keep separate roof levels in both meshes',()=>{
   for(const m of [near,far]){
     close(down(-12,15.5,45,m),hall.flat,.03)
@@ -67,7 +78,7 @@ test('the cantilevered eave has a thin edge and a raised soffit',()=>{
 test('the lobby glazing is clear nearby and opaque in the distant mesh',()=>{
   const pane=ray(13.8,22,19,[0,0,-1],glazing)
   close(22-pane.distance,hall.glassV-.06,.01)
-  assert.equal(finish(pane),mesh.COATED_GLASS)
+  assert.equal(finish(pane),mesh.SMOKED_GLASS)
   const beyond=ray(13.8,22,19,[0,0,-1])
   assert.ok(beyond.distance>pane.distance+1,'a solid surface blocks the lobby glass')
   const block=ray(13.8,22,19,[0,0,-1],far)

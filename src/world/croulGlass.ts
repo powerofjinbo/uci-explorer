@@ -1,5 +1,5 @@
 import type {Section} from './construction'
-import {AGED_BRONZE,ALUMINUM,COATED_GLASS,EXPOSED,GLASS,LIGHT,SANDED} from './mesh'
+import {AGED_BRONZE,ALUMINUM,SMOKED_GLASS,EXPOSED,GLASS,LIGHT,SANDED} from './mesh'
 import {bend,diagonal,eave,flat,glassV,namePier,onGlass,run} from './croulPlan'
 import {concrete,maroon,red,tint} from './croulWall'
 
@@ -18,7 +18,7 @@ function lattice(s:Section,film:Section|undefined,w:number,ribs:number[],gaps:nu
   for(let i=1;i<all.length;i++){
     const a=all[i-1],b=all[i]
     const open=gaps.some(([l,r])=>a>=l-.6&&b<=r+.6)
-    g.face(a,b,transom[1],top,-.06,film?'#66787c':tint,film?COATED_GLASS:GLASS,1,4)
+    g.face(a,b,transom[1],top,-.06,film?'#66787c':tint,film?SMOKED_GLASS:GLASS,1,4)
     g.face(a,b,open?16.82:base+.16,transom[0],-.06,film?'#6f7f80':tint,GLASS,1,2)
   }
   s.box(w/2,14.75,-.08,w,.27,.3,ledge,EXPOSED)

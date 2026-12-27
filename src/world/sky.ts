@@ -46,6 +46,9 @@ export class Sky extends CampusTime {
   readonly topColor = this.uniforms.topColor.value
   readonly light = new T.DirectionalLight(0xffffff, 2.1)
   readonly closeSun=new T.DirectionalLight(0xffffff,0)
+  readonly detailSun=new T.DirectionalLight(0xffffff,0)
+  private detailFocus=new T.Vector3()
+  private sight=new T.Vector3()
   private readonly hemi = new T.HemisphereLight(0xdcecff, 0xc2af90, 1.85)
   private readonly sky: T.Mesh
   private readonly stars: ReturnType<typeof starField>
@@ -99,14 +102,24 @@ export class Sky extends CampusTime {
     this.closeSun.castShadow=true
     this.closeSun.shadow.autoUpdate=false
     this.closeSun.shadow.mapSize.set(2048,2048)
+    this.detailSun.castShadow=true
+    this.detailSun.shadow.autoUpdate=false
+    this.detailSun.visible=false
     scene.fog = this.fog
-    scene.add(this.sky, this.hemi, this.light, this.light.target,this.closeSun,this.closeSun.target, this.stars, this.rain)
+    scene.add(this.sky, this.hemi, this.light, this.light.target,this.closeSun,this.closeSun.target,this.detailSun,this.detailSun.target, this.stars, this.rain)
   }
   quality(size: number, detailed = false) {
     const outer=shadowSize(this.light,size===4096?3584:size)
     const close = size === 2048 && detailed ? 2816 : size === 1536 ? 1024 : size===1024 ? 768 : size
     const inner = shadowSize(this.closeSun, close)
-    if(inner||outer)this.shadowSpan=0
+    const enabled=detailed&&size>=2048
+    const resized=enabled&&shadowSize(this.detailSun,size===4096?3584:2304)
+    if(inner||outer||resized||enabled!==this.detailSun.visible)this.shadowSpan=0
+    this.detailSun.visible=enabled
+    if(!enabled&&this.detailSun.shadow.map){
+      this.detailSun.shadow.map.dispose()
+      this.detailSun.shadow.map=null
+    }
   }
   update(dt: number, camera: T.Camera, focus: T.Vector3, flyHeight: number, still = false, animate = true) {
     this.clock += dt
@@ -177,7 +190,14 @@ export class Sky extends CampusTime {
     const reduced=this.light.shadow.mapSize.width<=1024
     const span=flyHeight>20?Math.min(1430,Math.round((flyHeight*4.6+241)/64)*64):reduced?212:328
     const width=flyHeight>20?Math.max(113,span*.418):reduced?35:53
-    if(this.lastLight.distanceToSquared(focus)>(width*.133)**2 ||
+    // Bias the finest map towards the geometry in front of the eye.
+    // Use the uncropped direction so a reflection or tile cannot shift it.
+    const detail=width*(11.4/53)
+    const centre=this.detailFocus.copy(focus)
+    if(this.detailSun.visible&&flyHeight<=20)
+      centre.addScaledVector(camera.getWorldDirection(this.sight),detail*.255)
+    const shifted=this.detailSun.visible&&this.detailSun.target.position.distanceToSquared(centre)>(detail*.094)**2
+    if(shifted||this.lastLight.distanceToSquared(focus)>(width*.133)**2 ||
         Math.abs(this.lastInstant-this.utc)>19250 || this.shadowSpan!==span) {
       this.lastLight.copy(focus)
       this.lastInstant=this.utc
@@ -186,6 +206,7 @@ export class Sky extends CampusTime {
       direction.y=Math.max(.009,direction.y)
       aimSun(this.light,focus,direction,span,false)
       aimSun(this.closeSun,focus,direction,width,true)
+      if(this.detailSun.visible)aimSun(this.detailSun,centre,direction,detail,'detail')
     }
     this.stars.visible = h < 0.06 && cloud < 0.9
     if (this.stars.visible) {

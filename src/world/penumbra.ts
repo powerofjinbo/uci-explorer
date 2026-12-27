@@ -2,8 +2,8 @@
 // the sun disc subtends a radius of roughly 4.65 mm per metre between
 // occluder and receiver. The outer map covers the rest of the district.
 export const sunFilter = `
-#if defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_BASIC) && NUM_DIR_LIGHT_SHADOWS == 2
-uniform vec2 shadowExtent;
+#if defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_BASIC) && NUM_DIR_LIGHT_SHADOWS >= 2
+uniform vec3 shadowExtent;
 uniform float lightRadius;
 const mat2 stepDisc=mat2(-.737368878,.675490294,-.675490294,-.737368878);
 
@@ -81,10 +81,16 @@ float solarShadow(sampler2D depths,vec2 resolution,float bias,vec4 coord,float e
   float reach=clamp(lightRadius*26./pixel,1.31,10.3);
   float blocked=0.,sum=0.,distanceWeight=0.;
   float rotation=6.2831853*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  // On the tight projection the disc often covers a hundred texels of
+  // foliage. Limit the random turn to part of one angular interval so
+  // neighbouring receivers see the same silhouette, including in motion.
+  bool macro=extent<15.;
+  if(macro)rotation=.419+.036*rotation;
   vec2 axis=vec2(cos(rotation),sin(rotation));
   vec2 ray=axis;
-  for(int i=0;i<9;i++){
-    float r=reach*(float(i)+.139)/8.537;
+  int searches=macro?15:9;
+  for(int i=0;i<searches;i++){
+    float r=reach*(float(i)+.139)/(float(searches)-.463);
     vec2 t=floor(origin.xy+ray*r);
     float separation=range*signedBlocker(depths,ivec2(t),t+.5-origin.xy,origin,slope);
     float hit=step(.0001,separation);
@@ -98,7 +104,7 @@ float solarShadow(sampler2D depths,vec2 resolution,float bias,vec4 coord,float e
   }
   if(blocked<.5&&contact>.999&&coverage>.999)return 1.;
   float radius=clamp(lightRadius*sum/(pixel*max(.0001,distanceWeight)),.0,11.6);
-  if(blocked>8.5&&contact<.001&&coverage<.001&&radius<reach*.87)return .0;
+  if(blocked>float(searches)-.5&&contact<.001&&coverage<.001&&radius<reach*.87)return .0;
   // Reconstruct the narrow edge with a compact tent. A single bilinear
   // comparison follows the shadow texel grid at grazing angles, most
   // visibly where a long rail meets pale concrete. Use the same projected
@@ -117,13 +123,16 @@ float solarShadow(sampler2D depths,vec2 resolution,float bias,vec4 coord,float e
   // continuous taps, and wide ones stratify over the same disc.
   float light=contact;
   vec2 v=vec2(axis.y,-axis.x);
-  for(int j=0;j<12;j++){
-    float r=radius*sqrt((float(j)+.947)/12.5);
+  // Densify only the soft portion of the third map. Hard contact on
+  // small raised lettering has already been resolved by the tent.
+  int taps=(macro&&radius>2.18)?36:12;
+  for(int j=0;j<taps;j++){
+    float r=radius*sqrt((float(j)+.947)/(float(taps)+.5));
     float along=(fract(float(j)*.4166667+.0416667)-.5)*weight;
     light+=softTap(depths,origin.xy+v*r+segment*along,origin,slope);
     v=stepDisc*v;
   }
-  return mix(contact,light/13.,smoothstep(.72,1.28,radius));
+  return mix(contact,light/(1.+float(taps)),smoothstep(.72,1.28,radius));
 }
 #endif
 `

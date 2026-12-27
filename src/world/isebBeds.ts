@@ -1,5 +1,5 @@
 import {isebGrid,plan} from './surveySites'
-import {walkAxis,porchEdge,southGrade,westGrade} from './isebSite'
+import {byCroulPads,walkAxis,porchEdge,southGrade,westGrade} from './isebSite'
 import type {BankPlant} from './flowerBanks'
 
 // Drought-tolerant planting on the two sides of the tiled mall,
@@ -7,8 +7,10 @@ import type {BankPlant} from './flowerBanks'
 export function isebBeds(plants:BankPlant[],random:()=>number){
   function patch(u:number,v:number,w:number,d:number,h:number,base?:number){
     const [x,z]=plan(isebGrid,u,v)
+    const yaw=isebGrid.angle+(random()-.5)*.85,light=.638+.547*random()
+    if(byCroulPads(u,v))return
     plants.push({x,z,base,w,d,top:h,low:true,hedge:true,relative:true,flower:0,
-      yaw:isebGrid.angle+(random()-.5)*.85,light:.638+.547*random()})
+      yaw,light})
   }
   for(let i=0;i<16;i++){
     const u=-37.256+i*1.512

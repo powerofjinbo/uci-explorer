@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { DoubleSide, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
 import { createCampus, modules } from './load.mjs'
 
-const [{Campus,random},sites,mesh,{croulCourt,croulLights},site,garden,hall,{includes},{treeGround}]=
+const [{Campus,random},sites,mesh,{croulCourt,croulLights},site,garden,hall,{includes},{treeGround},mall]=
   await modules('world/campus','world/surveySites','world/mesh','world/croulCourt',
-    'world/croulSite','world/croulGarden','world/croulPlan','world/plazaSite','world/trees')
+    'world/croulSite','world/croulGarden','world/croulPlan','world/plazaSite','world/trees','world/croulMall')
 const {croulGrid:grid,plan,metric}=sites
 const world=createCampus(Campus)
 const batch=new mesh.Batch(),seats=[]
@@ -145,4 +145,106 @@ test('seat wall and lamps rest on the ground around the terrace',()=>{
     const y=world.deck(p.x,p.z)
     close(p.y-y,3.464,.16)
   }
+})
+test('the south walk and the Ring Road insets follow the measured falls',()=>{
+  for(const [u,v,y] of [[-27,39,15.05],[-12,39,14.95],[0,39,14.86],[15,39,14.75],
+    [24,36,14.65],[33,39,14.63],[42,39,14.63],[48,45,14.57],[39,27,14.54],[36,14,14.4]]){
+    close(deck(u,v),y,.036,'surveyed level '+u+', '+v)
+    close(down(u,v,deck(u,v)+.126),deck(u,v),.012)
+  }
+  for(let u=-71.1;u<51.8;u+=.32)for(let v=12.55;v<47.85;v+=.37){
+    if(!mall.onMall(u,v))continue
+    assert.ok(soil(u,v)<deck(u,v)-.003,'exposed soil at '+u+', '+v)
+  }
+})
+test('twenty red insets sit on a single slab across both building grids',async()=>{
+  const [{ringPairs},{isebCourt}]=await modules('world/croulFinish','world/isebCourt')
+  const b=new mesh.Batch()
+  isebCourt(b,[])
+  const other=b.mesh(new MeshBasicMaterial({side:DoubleSide}))
+  assert.equal(ringPairs.length,10)
+  for(const pair of ringPairs)for(const i of [0,2]){
+    const u=(pair[i]+pair[i+1])/2,v=mall.mall.centre-.284
+    assert.ok(pair[i+1]-pair[i]>1.5)
+    const [x,z]=plan(grid,u,v)
+    const h=mall.walkGrade(u,v)
+    close(deck(u,v),h,.002)
+    close(down(u,v,h+.081),h,.012)
+    const r=new Raycaster(new Vector3(x,h+.1,z),new Vector3(0,-1,0),0,.13)
+    assert.equal(r.intersectObject(other,false).length,0,'second slab at '+u)
+  }
+})
+test('five ISEB approach edges meet the shared grade within six millimetres',async()=>{
+  const [{mallJoint},{isebCourt}]=await modules('world/isebSite','world/isebCourt')
+  const b=new mesh.Batch()
+  isebCourt(b,[])
+  const other=b.mesh(new MeshBasicMaterial({side:DoubleSide}))
+  for(const [a,d,far] of [[-14.3006,-9.469,false],[-14.3006,-9.469,true],
+    [3.59,6.63,false],[21.79,29.411,false],[21.79,29.411,true]]){
+    for(let k=0;k<7;k++){
+      const v=a+(d-a)*(k+.5)/7
+      const [u,,y]=mallJoint(v,far)
+      const [p,q]=metric(grid,...plan(sites.isebGrid,u,v))
+      close(q,far?mall.mall.south:mall.mallEdge,.00001)
+      close(y,mall.walkGrade(p,q),.001)
+      for(const t of [-.041,.041]){
+        const [x,z]=plan(sites.isebGrid,u+(far?1:-1)*t,v)
+        const hits=new Raycaster(new Vector3(x,y+.083,z),new Vector3(0,-1,0),0,.1)
+          .intersectObjects([court,other],false)
+        const loc='near '+u+', '+v+' offset '+t
+        assert.equal(hits.length,1,loc)
+        close(hits[0].point.y,y,.006,loc)
+        close(world.deck(x,z),y,.004,loc)
+        assert.ok(world.surface(x,z)<y-.004,loc)
+      }
+    }
+  }
+})
+test('each approach meets the same arc without a dark gap below the band',()=>{
+  for(const arc of [mall.eastArc,mall.walkArc]){
+    for(let i=1;i<arc.length;i++){
+      const x=(arc[i][0]+arc[i-1][0])/2,z=(arc[i][1]+arc[i-1][1])/2
+      const a=Math.atan2(z-site.terrace.v,x-site.terrace.u)
+      const levels=[]
+      for(const e of [-.074,.016,.082,.617]){
+        // Beyond the band follow the paving when the end of the arc
+        // turns towards a bed. Test both sides of every segment.
+        const [u,v]=e<.1?site.onRim(a,site.terrace.r+e):arc===mall.eastArc?[x+e,z]:[x,z+e]
+        const y=deck(u,v)
+        levels.push(y)
+        close(down(u,v,y+.123),y,.014,'near perimeter at '+a)
+      }
+      assert.ok(Math.max(...levels)-Math.min(...levels)<.029)
+    }
+  }
+})
+test('the mall runs through both bicycle courts without a raised threshold',()=>{
+  for(const {a,b} of site.bikePads)for(const k of [.077,.31,.742,.913]){
+    const u=a+(b-a)*k
+    close(site.padLevel(u,mall.mallEdge),mall.walkGrade(u,mall.mallEdge),.00001)
+    for(const dv of [-.08,.08]){
+      const y=deck(u,mall.mallEdge+dv)
+      close(down(u,mall.mallEdge+dv,y+.079),y,.006)
+      close(y,mall.walkGrade(u,mall.mallEdge),.004)
+    }
+  }
+  assert.deepEqual(mall.bikeCourt.racks.map(r=>r.n),[9,10])
+  for(const u of [7.52,12.021,15.843,19.006,23.381,26.993,29.581])
+    for(const v of [41.91,42.013,43.823,45.271,46.844,48.96,50.301]){
+      if(v>mall.mall.end&&u>mall.bikeCourt.return)continue
+      const y=deck(u,v)
+      close(y,mall.walkGrade(u,v),.002)
+      assert.ok(y-soil(u,v)>.004,'soil at '+u+', '+v)
+      close(down(u,v,y+.05),y,.014)
+    }
+})
+test('one broad crown stands on the east tree square clear of the main entrance',()=>{
+  const {u,v}=mall.plazaTree
+  const [x,z]=plan(grid,u,v)
+  const stems=world.data.trees.filter(t=>Math.hypot(t[0]-x,t[1]-z)<3.1)
+  assert.equal(stems.length,1)
+  const t=stems[0]
+  assert.ok(t[4]>9&&t[5]>8&&t[2]>7)
+  close(treeGround(t,world)+t[2],22.48,.084)
+  close(down(u,v,deck(u,v)+.22),deck(u,v),.015)
 })

@@ -2,31 +2,41 @@ import { sunFilter } from './penumbra'
 import * as T from 'three'
 import { clamp } from './campus'
 
-// Use the existing directional shadow samplers. The second light writes
-// only depth. Surfaces still receive the energy of a single sun.
+// The two wider projections cover the district and plaza. On higher
+// tiers a third depth map resolves cast letters, railings and window
+// reveals. All projections share one sun, including the specular lobe.
 const direct=T.ShaderChunk.lights_fragment_begin
 const start=direct.indexOf('#if ( NUM_DIR_LIGHTS > 0 )')
 const end=direct.indexOf('#if ( NUM_RECT_AREA_LIGHTS',start)
-const shadowExtent={value:new T.Vector2(328,53)}
+const shadowExtent={value:new T.Vector3(328,53,11.4)}
 const lightRadius={value:.00465}
 const sample=(i:number)=>`solarShadow(directionalShadowMap[${i}],directionalLightShadows[${i}].shadowMapSize,
           directionalLightShadows[${i}].shadowBias,vDirectionalShadowCoord[${i}],shadowExtent[${i}])`
 const edge=(i:number)=>`max(abs(vDirectionalShadowCoord[${i}].x-.5),abs(vDirectionalShadowCoord[${i}].y-.5))`
 const cascades=direct.slice(0,start)+`
-#if defined(RE_Direct) && defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_BASIC) && NUM_DIR_LIGHT_SHADOWS == 2 && NUM_DIR_LIGHTS == 2
+#if defined(RE_Direct) && defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_BASIC) && NUM_DIR_LIGHT_SHADOWS >= 2 && NUM_DIR_LIGHTS == NUM_DIR_LIGHT_SHADOWS
   getDirectionalLightInfo(directionalLights[0],directLight);
   bool relight=receiveShadow&&directLight.visible;
   #ifndef CAMPUS_FOLIAGE
     relight=relight&&dot(geometryNormal,directLight.direction)>.0001;
   #endif
   if(relight){
-     float innerWeight=1.-smoothstep(.396,.487,${edge(1)});
      float shadowLight=1.;
-     if(innerWeight<1.){
-       float k=1.-smoothstep(.402,.494,${edge(0)});
-       if(k>0.)shadowLight=mix(1.,${sample(0)},k);
+     float detailWeight=0.;
+     #if NUM_DIR_LIGHT_SHADOWS == 3
+       detailWeight=1.-smoothstep(.332,.485,${edge(2)});
+     #endif
+     if(detailWeight<1.){
+       float innerWeight=1.-smoothstep(.396,.487,${edge(1)});
+       if(innerWeight<1.){
+         float k=1.-smoothstep(.402,.494,${edge(0)});
+         if(k>0.)shadowLight=mix(1.,${sample(0)},k);
+       }
+       if(innerWeight>0.)shadowLight=mix(shadowLight,${sample(1)},innerWeight);
      }
-     if(innerWeight>0.)shadowLight=mix(shadowLight,${sample(1)},innerWeight);
+     #if NUM_DIR_LIGHT_SHADOWS == 3
+       if(detailWeight>0.)shadowLight=mix(shadowLight,${sample(2)},detailWeight);
+     #endif
      directLight.color*=shadowLight;
      #ifdef CAMPUS_SURFACE
        beamVisibility=shadowLight;
@@ -81,9 +91,9 @@ export function shadowSize(lamp:T.DirectionalLight,size:number){
 
 // Quantise only the light-space coordinates parallel to the image plane.
 // A small recentering therefore translates the shadow by whole texels.
-export function aimSun(lamp:T.DirectionalLight,focus:T.Vector3,dir:T.Vector3,span:number,close:boolean) {
+export function aimSun(lamp:T.DirectionalLight,focus:T.Vector3,dir:T.Vector3,span:number,close:boolean|'detail') {
   const s=lamp.shadow
-  shadowExtent.value.setComponent(close?1:0,span)
+  shadowExtent.value.setComponent(close==='detail'?2:close?1:0,span)
   const step=span/s.mapSize.width
   const forward=dir.clone().normalize()
   const u=new T.Vector3(forward.z,0,-forward.x)
@@ -97,8 +107,11 @@ export function aimSun(lamp:T.DirectionalLight,focus:T.Vector3,dir:T.Vector3,spa
   }
   const reach=span*.752+144
   lamp.position.copy(target).addScaledVector(forward,reach)
-  s.normalBias=clamp(step*(close?.487:.439),.007,.189)
-  s.bias=-clamp(step*(close?.193:.175),.003,.094)/(reach*2)
+  // A fixed 7 mm normal offset can swallow a serif or detach the
+  // bottom of a baluster from its base on the small projection.
+  const detail=close==='detail'
+  s.normalBias=clamp(step*(detail?.406:close?.487:.439),detail?.0007:.007,.189)
+  s.bias=-clamp(step*(detail?.164:close?.193:.175),detail?.0003:.003,.094)/(reach*2)
   s.radius=close?clamp(.0158/step+.792,1.03,2.23):clamp(.054/step+.808,.857,1.66)
   const half=.5*span
   Object.assign(s.camera,{left:-half,right:half,bottom:-half,top:half,near:1,far:reach*2})
