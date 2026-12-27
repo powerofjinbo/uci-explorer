@@ -500,10 +500,12 @@ export class Game {
         }
         return
       }
-      if (p.y <= this.world.deck(p.x, p.z)) {
+      // Look through overhead bridge levels when aiming at a lower turn.
+      const floor = this.world.deck(p.x, p.z, undefined, p.y + stride + 0.217)
+      if (p.y <= floor) {
         if (m.immersive) {
           this.nav.pause()
-          const ok = this.walkTo.start(m, { x: p.x, z: p.z })
+          const ok = this.walkTo.start(m, { x: p.x, z: p.z, y: floor })
           if (!ok)
             this.hud.toast(
               distance(p, m) > 60
@@ -590,6 +592,8 @@ export class Game {
       ? -clamp(Math.atan((p.building.h * 0.4) / Math.max(distance(q, p), 4)) * 0.51, 0.026, 0.25)
       : 0.037
     if (p.id === 'park') pitch = 0.037
+    if (p.id === 'flagpoles') pitch = -0.249
+    if (p.id === 'aldrich') pitch = -0.25
     this.motion.lookAt(q, p, 'walk', 0, pitch)
   }
   jump(p: Place) {

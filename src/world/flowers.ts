@@ -2,7 +2,8 @@ import * as T from 'three'
 import { random, TAU, clamp } from './campus'
 import { Batch, type XYZ } from './mesh'
 import { roses } from './gardenSites'
-import { physical, onAxis } from './terraces'
+import { roseU, roseV, roseHeight, plantedAt } from './roseLayout'
+import { physical, onAxis, via } from './terraces'
 import type { SkyUniforms } from './materials'
 
 type V = T.Vector3
@@ -239,6 +240,45 @@ export class Gardens {
     this.group.name = 'Rose beds'
     const [x, z] = onAxis(physical, roses.u, roses.v)
     this.bed(x, 14.834, z, roses.r - 0.215, 22, 8251)
+    const rng = random(602426)
+    const palette = [
+      '#ea315a',
+      '#d92252',
+      '#f192b2',
+      '#ee4261',
+      '#ffce43',
+      '#fff6da',
+      '#ffcbcc',
+      '#efa42f',
+      '#fff1e6',
+      '#ea6147',
+      '#ad1843',
+      '#f9b63d',
+    ]
+    // Drifts of one or two cultivars, with irregular gaps around the central
+    // sculpture. Keep the ends of the paths and the octagon clear.
+    for (let j = -11; j <= 11; j++)
+      for (let i = -9; i <= 10; i++) {
+        const a = (i + 0.5) * 1.276 + 0.27 * (j % 2) + rng() * 0.289 - 0.154
+        const b = (j + 0.5) * 1.301 + rng() * 0.334 - 0.19
+        if (!plantedAt(a, b, 0.48) || rng() < 0.076) continue
+        const p = via(roseU + a, roseV + b)
+        const tint =
+          Math.floor(rng() * 0.955 + Math.abs(Math.floor(a * 0.328) * 7 + Math.round(b * 0.388) * 5)) %
+          palette.length
+        const color = rng() < 0.758 ? tint : Math.floor(rng() * palette.length)
+        const height = 0.918 + 0.617 * rng() + (a < -2 ? 0.208 : 0)
+        this.bed(
+          p[0],
+          roseHeight(a, b) + 0.054,
+          p[1],
+          0.108,
+          1,
+          390978 + i * 293 + j * 17,
+          [palette[color]],
+          height
+        )
+      }
     const mat = gardenSurface(sky)
     const count = this.bushes.reduce((n, b) => n + b.stems.length, 0)
     for (let lod = 0; lod < 3; lod++) {
@@ -247,20 +287,29 @@ export class Gardens {
         part.name = 'Rose canes'
         part.castShadow = part.receiveShadow = true
         part.count = 0
-        part.frustumCulled = false
+        part.frustumCulled = true
         this.sets.push(part)
         this.group.add(part)
       }
     }
   }
-  private bed(x: number, y: number, z: number, r: number, count: number, seed: number) {
+  private bed(
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    count: number,
+    seed: number,
+    palette?: string[],
+    scale = 1
+  ) {
     const rng = random(seed)
-    const plants = ['#ffb918', '#ffcb1c', '#ffce39', '#ffc818', '#ffe076', '#df3156', '#ec7280']
+    const plants = palette ?? ['#ffb918', '#ffcb1c', '#ffce39', '#ffc818', '#ffe076', '#df3156', '#ec7280']
     for (let i = 0; i < count; i++) {
-      const turn = i * 2.39996 + 0.081 * rng()
+      const turn = i * 2.39996 + (palette ? TAU : 0.081) * rng()
       const radius = r * Math.sqrt((i + 0.5) / count)
       const pos = new T.Vector3(x + radius * Math.sin(turn), y, z + radius * Math.cos(turn))
-      const stemHeight = 0.861 + 0.329 * rng()
+      const stemHeight = (0.861 + 0.329 * rng()) * scale
       const tint = plants[Math.floor(rng() * plants.length)]
       const stems: Cane[] = []
       for (let j = 0; j < 8; j++) {
@@ -283,13 +332,16 @@ export class Gardens {
     this.previous.copy(position)
     this.detail = tier
     for (const part of this.sets) part.count = 0
-    const near = [0, 0, 3, 5.5, 10][tier] ** 2,
-      medium = [0, 6, 10, 15, 25][tier] ** 2
+    const near = [0, 0, 2.8, 4.415, 7.8][tier] ** 2,
+      medium = [0, 5, 8.43, 12.8, 20.5][tier] ** 2
     for (const bush of this.bushes) {
       const d = position.distanceToSquared(bush.center)
-      if (d > (tier === 0 ? 32 : 97) ** 2) continue
+      if (d > (tier === 0 ? 28 : 113) ** 2) continue
       const lod = d < near ? 2 : d < medium ? 1 : 0
-      for (const stem of bush.stems) {
+      for (let k = 0; k < bush.stems.length; k++) {
+        if (d > (tier >= 3 ? 52 : 26) ** 2 && k > 2) break
+        if (tier === 0 && d > 5.8 ** 2 && k > 2) break
+        const stem = bush.stems[k]
         const part = this.sets[lod * 3 + stem.style]
         part.setMatrixAt(part.count, stem.matrix)
         part.setColorAt(part.count++, stem.color)

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { drawCentreDistances } from './centreSite'
+import { drawCourtDistances } from './courtSites'
 import { type Campus } from './campus'
 
 type Segment = { x: number; z: number; dx: number; dz: number; r: number; inv: number; channel: number }
@@ -23,6 +25,22 @@ export class PathCover {
     dest.height = world.depth
     const c = dest.getContext('2d', { willReadFrequently: true })!
     c.drawImage(map, 0, 0, dest.width, dest.height)
+    // Keep lawn blades out of lobbies with real transparent windows.
+    // Do this once in the coverage mask, including open courtyards,
+    // instead of testing tens of thousands of blades against polygons.
+    c.save()
+    c.translate(-world.left, -world.top)
+    c.fillStyle = '#a99983'
+    for (const { p, holes } of world.data.buildings) {
+      c.beginPath()
+      for (const ring of [p, ...holes]) {
+        c.moveTo(ring[0], ring[1])
+        for (let i = 2; i < ring.length; i += 2) c.lineTo(ring[i], ring[i + 1])
+        c.closePath()
+      }
+      c.fill('evenodd')
+    }
+    c.restore()
     this.soil = c.getImageData(0, 0, dest.width, dest.height).data
     this.left = world.left
     this.top = world.top
@@ -96,6 +114,8 @@ export class PathCover {
         }
       }
     }
+    drawCourtDistances(array, left, top, scale, n)
+    drawCentreDistances(array, left, top, scale, n)
     this.tex.needsUpdate = true
   }
   distance(x: number, z: number) {

@@ -1,5 +1,9 @@
+import { theatreCourt } from './theatreCourt'
+import { forecourt } from './forecourt'
+import { watsonBridge } from './watson'
+import { roseCourt } from './roseCourt'
 import { patio } from './patio'
-import { Batch, AGGREGATE, MULCH, TILES, LIGHT, type XYZ } from './mesh'
+import { Batch, AGGREGATE, MULCH, CONCRETE, TILES, LIGHT, type XYZ } from './mesh'
 import {
   gateway,
   physical,
@@ -22,7 +26,7 @@ const ash = '#c4b7a7',
   salmon = '#c89980',
   charcoal = '#2e3b40',
   cream = '#e8e2d5'
-function deck(
+export function deck(
   g: Batch,
   p: Placement,
   start: number,
@@ -49,7 +53,7 @@ function deck(
     g.quad(left, down(left), down(right), right, ash, AGGREGATE)
   }
 }
-function flight(
+export function flight(
   g: Batch,
   p: Placement,
   grade: Grade,
@@ -224,7 +228,13 @@ function gatewayPlaza(g: Batch, seats: Seat[]) {
   for (const u of [240.09, 245.2, 253.4, 263.1, 271.22]) {
     slab(u, 0, 0.45, 48.72, '#bf896d')
   }
-  for (const sign of [-1, 1]) bins(g, f(272.3, 3.02, 13.25 * sign), theta)
+  for (const sign of [-1, 1]) {
+    // Rose-tinted strip against the planters, with an uncoloured curb.
+    slab(272.148, 19.986 * sign, 2.035, 9.028, '#b28273', CONCRETE, 0.017)
+    slab(273.48, 19.986 * sign, 0.629, 9.028, '#9c9a93', CONCRETE, 0.038)
+    frame(273.566, 3.072, 19.986 * sign, 0.553, 0.121, 9.015, '#a6a49c', CONCRETE)
+    bins(g, f(272.3, 3.02, 13.25 * sign), theta)
+  }
   for (const u of [285.83, 291.92]) {
     for (let j = -2; j <= 2; j++) slab(u, j * 5.55, 4.9, 4.67, '#9b8c7c')
   }
@@ -284,6 +294,10 @@ function physicsPlaza(g: Batch, seats: Seat[]) {
 export function plazas(world: Campus, g: Batch, seats: Seat[]) {
   gatewayPlaza(g, seats)
   physicsPlaza(g, seats)
+  roseCourt(g, world)
+  watsonBridge(world, g)
+  forecourt(world, g, seats)
+  theatreCourt(world, g)
   // The approach to each elevated terrace rejoins the original contour.
   for (const t of [gateway, physical]) {
     const theta = Math.atan2(t.s, t.c)

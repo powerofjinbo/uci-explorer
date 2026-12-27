@@ -1,4 +1,6 @@
+import { ambientMap } from './skylight'
 import { travelGround, type TravelLight } from './preview'
+import { mirrorFunctions, mirrorUniforms } from './reflection'
 import { contactFunctions, contactUniforms } from './contact'
 import { underDeck } from './terraces'
 import { fieldFunctions, siteField } from './siteField'
@@ -15,7 +17,8 @@ function groundMaterial(grain: T.Texture, sky: SkyUniforms, paths: PathCover) {
     core = atlas.subsoil
   const mat = new T.MeshLambertMaterial({ map })
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, contactUniforms, sky, groundMaps, paths.uniforms, {
+    Object.assign(s.uniforms, mirrorUniforms, contactUniforms, sky, groundMaps, paths.uniforms, {
+      ambientMap,
       siteMap: siteField,
       core: { value: core },
       noiseMap: { value: grain },
@@ -33,11 +36,13 @@ function groundMaterial(grain: T.Texture, sky: SkyUniforms, paths: PathCover) {
       pathCode +
       `
       varying vec3 geoPos;
+      uniform sampler2D ambientMap;
       uniform sampler2D core,noiseMap,survey,turfMap,roadMap,pavingMap,turfNormal,roadNormal,pavingNormal;
       uniform vec3 sunDir,fogTint;
       uniform float night,daylight,cloud,windTime;
       ${fieldFunctions}
       ${contactFunctions}
+      ${mirrorFunctions}
       float contour(vec2 st,float width) {
         vec2 f=abs(fract(st-.5)-.5);
         vec2 pixel=max(fwidth(st),vec2(.0001));
@@ -118,6 +123,10 @@ function groundMaterial(grain: T.Texture, sky: SkyUniforms, paths: PathCover) {
         .replace(
           '#include <opaque_fragment>',
           `
+      vec2 skyPos=(geoPos.xz+512.)/4096.;
+      float locality=1.-smoothstep(471.,511.,max(abs(geoPos.x),abs(geoPos.z)));
+      float obscured=(1.-texture2D(ambientMap,skyPos).r)*locality;
+      outgoingLight-=obscured*.92*reflectedLight.indirectDiffuse;
       vec3 ray=normalize(geoPos-cameraPosition);
       vec3 reflection=reflect(ray,flatN);
       float fres=pow(1.-max(0.,-dot(ray,flatN)),4.);
@@ -128,6 +137,8 @@ function groundMaterial(grain: T.Texture, sky: SkyUniforms, paths: PathCover) {
         vec3 reflected=normalize(mix(vec3(ray.x,-ray.y,ray.z),reflection,.28));
         vec4 hit=reflectedSite(geoPos+vec3(.0,.22,.0),reflected);
         skySpec=bounceColor(hit,p+hit.w*reflected.xz,skySpec);
+        vec2 ripple=vec2(bump.x*.051,bump.y*.098)*(1.29-.91*pooling);
+        skySpec=planarReflection(geoPos,vec3(.0,1.,.0),skySpec,ripple,1.61+1.73*(1.-pooling));
       }
       outgoingLight+=wet*skySpec*(.123+.58*fres);
       outgoingLight+=reflectedLight.directDiffuse*specular*(.11+wet*1.04)*(1.-mask*.7);

@@ -1,3 +1,4 @@
+import { nearWatson, watsonLevel } from './watsonSite'
 import { paved } from './terraces'
 import { siteField } from './siteField'
 import * as T from 'three'
@@ -172,6 +173,7 @@ export class GroundCover {
         if ((x - x0) ** 2 + (z - z0) ** 2 > 13 * 13) continue
         const green = paths.vegetated(x, z)
         if (!green || paved(x, z) != null || paths.distance(x, z) < 0.205) continue
+        if (nearWatson(x, z) && watsonLevel(x, z) != null) continue
         if (lawn.count === lawn.instanceMatrix.count) break
         const key = hash(i - 67, j + 119)
         const y = world.ground(x, z)

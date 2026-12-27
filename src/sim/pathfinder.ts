@@ -1,3 +1,4 @@
+import { watsonRoute } from './watsonPath'
 import { gateway, physical, onAxis, toAxis } from '../world/terraces'
 import { type Campus, type Point, LIMIT, distance, clamp, nearestOnLine } from '../world/campus'
 
@@ -132,6 +133,11 @@ export class Pathfinder {
         }
       }
     }
+    // The new Aldrich podium is several metres above the service road.
+    // Test incident edges as well as their end points, so its rear wall
+    // cannot be used to step onto the upper balcony from below.
+    for (let i = col(79); i <= col(262); i++)
+      for (let j = row(-344); j <= row(-205); j++) cells.add(j * nx + i)
     for (const k of cells) {
       const from = coords(k)
       for (const i of [1, 2, 4, 5]) {
@@ -142,7 +148,7 @@ export class Pathfinder {
           const x = from.x + ((to.x - from.x) * n) / 7,
             z = from.z + ((to.z - from.z) * n) / 7
           const next = world.deck(x, z)
-          if (Math.abs(next - y) > 0.34) {
+          if (Math.abs(next - y) > 0.34 || world.blockedAt(x, z, next, 0.304)) {
             rails[k] |= 1 << i
             rails[j] |= 1 << inverse[i]
             break
@@ -230,7 +236,8 @@ export class Pathfinder {
   find(start: Point, end: Point, parked: readonly Point[] = []): Point[] | undefined {
     // Carts can be moved between searches. Temporarily block only the occupied
     // cells, leaving the much larger campus grid untouched after the search.
-    if (!parked.length) return this.search(start, end)
+    const solve = () => watsonRoute(start, end, (a, b) => this.search(a, b)) ?? this.search(start, end)
+    if (!parked.length) return solve()
     const saved = new Map<number, number>()
     try {
       for (const cart of parked) {
@@ -243,7 +250,7 @@ export class Pathfinder {
           }
         }
       }
-      return this.search(start, end)
+      return solve()
     } finally {
       for (const [k, v] of saved) this.cost[k] = v
     }

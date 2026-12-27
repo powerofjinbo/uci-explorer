@@ -106,7 +106,7 @@ test('indoor directory, English preferences, routes and a full guided tour', asy
   await expect(page.locator('#selected h3')).toHaveText('Donald Bren Hall')
   await click(page, 'enter:bren-hall')
   await expect(page.locator('#room-name')).toContainText('计算机教室')
-  await expect(page.locator('#progress-count')).toHaveText('1/60')
+  await expect(page.locator('#progress-count')).toHaveText('1/61')
   await page.keyboard.press('Escape')
   await expect(page.locator('#room-name')).toBeHidden()
   await page.keyboard.press('m')
@@ -125,7 +125,12 @@ test('indoor directory, English preferences, routes and a full guided tour', asy
   await page.keyboard.press('j')
   await click(page, 'tour-start:first')
   await expect(page.locator('.route-info')).toContainText('Watson')
-  for (let n = 0; n < 9; n++) await click(page, 'skip')
+  const itinerary = await page.evaluate(() => window.game.activeTour!.ids)
+  expect(itinerary.slice(0, 3)).toEqual(['watson', 'rose-garden', 'barclay'])
+  for (const stop of itinerary.slice(1)) {
+    expect(await page.evaluate(() => window.game.nav.target?.id)).toBe(stop)
+    await click(page, 'skip')
+  }
   await expect(page.locator('#nav')).toBeHidden()
   expect(await page.evaluate(() => window.game.profile.tours.has('first'))).toBe(true)
   await click(page, 'settings')

@@ -185,9 +185,14 @@ export function travelMaterial(sky: SkyUniforms, light: TravelLight) {
           vec2 uv=(geoPos.xz+vec2(1280.,1152.))/vec2(3072.,2304.);
           vec3 a=texture2D(roof,vec2(uv.x,1.-uv.y)).rgb;
           c=mix(c,a*a*daylight,.63*(1.-smoothstep(.011,.074,a.g-a.r)));
+        }else if(m==16.){
+          vec2 v=geoPos.xz;
+          float grain=texture2D(concrete,v*.253).g;
+          c*=.709+.381*grain;
+          if(nrm.y>.86)c*=contactAt(v);
         }else if(m==11.){
           vec3 chip=texture2D(aggregateMap,repeats*.58+floor(geoPos.y*.13)*vec2(.071,.033)).rgb*vec3(2.032,2.233,2.534);
-          c*=mix(chip*chip,vec3(1.),.27);
+          c*=mix(chip*chip,vec3(1.),.36);
           if(nrm.y>.86)c*=contactAt(geoPos.xz);
           else c*=.81;
         }else if(m==13.){

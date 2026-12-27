@@ -49,6 +49,7 @@ export const tours: Tour[] = [
     en: 'First visit',
     ids: [
       'watson',
+      'rose-garden',
       'barclay',
       'flagpoles',
       'gateway-plaza',
@@ -141,6 +142,7 @@ const label: Record<string, string> = {
   trevor: 'Trevor Theatre',
   cac: 'Contemporary Arts',
   flagpoles: 'Flagpoles',
+  'rose-garden': 'Rose Garden',
   crawford: 'Crawford Pool',
   tennis: 'Tennis Courts',
   'basic-needs': 'Basic Needs',

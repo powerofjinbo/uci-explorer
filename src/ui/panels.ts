@@ -1,4 +1,4 @@
-import { campusImage, vistas, vistaName } from '../content/vistas'
+import { campusImage, vistas, vistaName, nearestVista, collections, collectionOf } from '../content/vistas'
 import { closestPanorama, panoramas } from '../content/panoramas'
 import { busMap } from '../content/transit'
 import type { Game } from '../sim/game'
@@ -368,53 +368,139 @@ export class Panels {
   }
   private views() {
     const t = this.t
+    const {
+      sky,
+      game: { motion },
+    } = this
+    const focus = nearestVista(motion, 6, sky.minutes, sky.weather)
+    const filters = collections
+      .map(({ id, cn, name, tiny, compact }) =>
+        button(
+          'view-group:' + id,
+          `<span>${esc(t(cn, name))}</span><span>${esc(t(compact, tiny))}</span>`,
+          t(cn, name),
+          'collection',
+          `aria-pressed="${id === 'all'}" aria-controls="view-list"`
+        )
+      )
+      .join('')
     const cards = vistas
       .map((v) => {
-        const weather =
+        const light =
           v.weather === 'rain'
             ? 'CloudRain'
-            : v.time > 1200
+            : v.time >= 1200
               ? 'Moon'
               : v.time >= 1080
                 ? 'Sunset'
-                : v.time < 487
+                : v.time < 630
                   ? 'Sunrise'
                   : 'Sun'
-        const photo =
-          '<img src="' + campusImage('view-' + v.id + '.webp') + '" width="512" height="288" alt="">'
-        const label = esc(vistaName(v, t))
+        const time = timeStr(v.time)
+        const title = esc(vistaName(v, t))
+        const current = focus?.id === v.id
+        const here = current ? t('当前位置', 'Here') : ''
         return button(
           'vista:' + v.id,
-          photo +
-            '<span>' +
-            icon(weather) +
-            timeStr(v.time) +
-            '</span>' +
-            '<b>' +
-            label +
-            icon('ArrowUpRight') +
-            '</b>',
-          label + ' · ' + timeStr(v.time),
-          'vista'
+          `
+        <img src="${campusImage('view-' + v.id + '.webp')}" width="512" height="288" alt="">
+        <span>${icon(light)}${time}</span>
+        ${current ? ' <em>' + icon('LocateFixed') + here + '</em>' : ''}
+        <b>${title}${icon('ArrowUpRight')}</b>`,
+          [title, time, here].filter(Boolean).join(' · '),
+          'vista',
+          `data-collection="${collectionOf(v.id)}" ${current ? 'aria-current="location"' : ''}`
         )
       })
       .join('')
     this.open(
       'views',
-      t('选择漫游起点', 'Choose a starting point'),
+      t('选择漫游起点', 'Starting points'),
       'Footprints',
       `
-      <div class="views-actions">
-        <label><input id="preserve-light" type="checkbox">${t('保留当前时间和天气', 'Keep my time and weather')}</label>
-        <div>${button('map', icon('Map') + t('校园地图', 'Map'), '', 'light')}${button('tour', icon('BookMarked') + t('导览路线', 'Tours'), '', 'light')}</div>
+      <div class="views-toolbar">
+        <div class="view-filter" role="group" aria-label="${t('场景分类', 'Collections')}">${filters}</div>
+        <label class="keep-light"><input id="preserve-light" type="checkbox"><i></i>${t('保留当前时间和天气', 'Keep my time and weather')}</label>
       </div>
-      <div class="views-grid">${cards}</div>
-      <div class="views-footer">${credit()}${button('panorama', icon('View') + t('打开 UCI 的 360° 实拍全景', 'Open UCI’s 360° panoramas') + icon('ChevronRight'))}</div>
-    `,
+      <div id="view-list" class="views-grid">${cards}</div>
+      <div class="views-footer">
+        <div>${button('map', icon('Map') + t('地图', 'Map'))}${button('tour', icon('BookMarked') + t('导览', 'Tours'))}
+        ${button('panorama', icon('View') + t('360° 实景', '360° photos'))}</div>
+        ${credit()}
+      </div>
+      `,
       false,
       'views'
     )
+    const section = at('.panel.views')
+    const header = at('header', section)
+    const body = at('.panel-body', section)
+    const count = document.createElement('span')
+    count.id = 'views-count'
+    count.setAttribute('role', 'status')
+    count.textContent = this.viewCount(vistas.length)
+    at('header > div', section).append(count)
+    header.after(at('.views-toolbar', section))
+    body.after(at('.views-footer', section))
   }
+  private viewCount(n: number) {
+    return this.t(n + ' 个场景', n + ' views')
+  }
+  private showCollection(filter: string) {
+    if (this.current !== 'views') return
+    const section = at('.panel.views')
+    const body = at('.panel-body', section)
+    let count = 0
+    for (const node of section.querySelectorAll<HTMLElement>('[data-collection]')) {
+      node.hidden = filter !== 'all' && node.dataset.collection !== filter
+      if (!node.hidden) count++
+    }
+    for (const node of section.querySelectorAll<HTMLButtonElement>('.collection')) {
+      const selected = node.dataset.action === 'view-group:' + filter
+      node.setAttribute('aria-pressed', String(selected))
+      if (selected) node.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+    el('views-count').textContent = this.viewCount(count)
+    body.scrollTop = 0
+  }
+  private viewKey(code: string) {
+    if (code === 'KeyX') {
+      this.game.close()
+      return true
+    }
+    if (!code.startsWith('Arrow') && !['Home', 'End'].includes(code)) return false
+    const filter = document.activeElement?.classList.contains('collection')
+    const first = at<HTMLButtonElement>('.vista:not([hidden])')
+    if (filter && code === 'ArrowDown') {
+      first.focus({ preventScroll: true })
+      first.scrollIntoView({ block: 'nearest' })
+      return true
+    }
+    const targets = Array.from(
+      at('.views').querySelectorAll<HTMLButtonElement>(filter ? '.collection' : '.vista:not([hidden])')
+    )
+    if (!targets.length) return false
+    const selected = targets.indexOf(document.activeElement as HTMLButtonElement)
+    const columns = filter ? 1 : getComputedStyle(el('view-list')).gridTemplateColumns.split(' ').length
+    if (!filter && selected >= 0 && selected < columns && code === 'ArrowUp') {
+      at<HTMLButtonElement>('.collection[aria-pressed="true"]').focus()
+      return true
+    }
+    const step =
+      code === 'ArrowLeft' ? -1 : code === 'ArrowRight' ? 1 : code === 'ArrowUp' ? -columns : columns
+    const next =
+      code === 'Home'
+        ? 0
+        : code === 'End'
+          ? targets.length - 1
+          : selected < 0
+            ? 0
+            : Math.max(0, Math.min(targets.length - 1, selected + step))
+    targets[next].focus({ preventScroll: true })
+    targets[next].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    return true
+  }
+
   private panorama(stop?: Place) {
     const { game: g, t } = this
     const view = stop ?? g.stage.interior?.place
@@ -621,6 +707,10 @@ export class Panels {
       `
       <div class="byline"><img src="./mark.svg" alt=""><b>UC Irvine Explorer</b></div>
       <p>${t('这是一个非官方、单人校园漫游项目。以实地数据为基础，还原了校园的大致比例和地形。建筑细节、植被、室内和人物均为艺术化表现。游戏路线仅供探索，实地出行请查阅学校地图。', 'An independent, single-player campus experience. The terrain and layout use geographic data. Facades, foliage, rooms and characters are artistic interpretations. For real-world travel, consult the university map.')}</p>
+      <p>${t(
+        `可从 ${vistas.length} 个场景开始漫游，在地图上查找 ${this.guide.places.length} 个地点。按 X 换景，按 Y 查看校方提供的 ${panoramas.length} 处实拍全景。实拍全景需要联网。`,
+        `Choose from ${vistas.length} starting points and search ${this.guide.places.length} places. Press X to change your view or Y to see ${panoramas.length} UCI panoramas online.`
+      )}</p>
       <p>${t('足迹、设置与挑战纪录只保存在本机浏览器。', 'Stamps, settings and records are stored in this browser.')}</p>
       <h4>${t('地图与资料', 'Map and sources')}</h4>
       <ul class="sources">
@@ -657,6 +747,7 @@ export class Panels {
     }
   }
   key(code: string, e: KeyboardEvent) {
+    if (this.current === 'views' && this.viewKey(code)) return true
     if (code === 'Tab') {
       const items = Array.from(
         document.querySelectorAll<HTMLElement>('.panel :is(button,input,a,select):not(:disabled)')
@@ -680,6 +771,9 @@ export class Panels {
   async action(k: string, arg: string, p?: Place) {
     const { game: g, sky, profile, chart } = this
     switch (k) {
+      case 'view-group':
+        this.showCollection(arg)
+        break
       case 'views':
         this.views()
         break

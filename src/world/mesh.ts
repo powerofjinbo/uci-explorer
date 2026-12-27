@@ -37,7 +37,13 @@ export const WALL = 0,
   WOOD = 12,
   TILES = 13,
   BRONZE = 14,
-  MULCH = 15
+  MULCH = 15,
+  CONCRETE = 16,
+  POLISHED = 17,
+  GLAZED_TILE = 18,
+  PANTILES = 19,
+  FOYER = 20,
+  UPLIT = 21
 // A district shares one geometry and one material, including roof fixtures
 // and window panels. Surface codes select finishes without extra draw calls.
 export class Batch {
@@ -62,14 +68,18 @@ export class Batch {
     const base = this.pos.length / 3,
       col = color(tint)
     // Plaza paving is measured along the actual rotated slab, not the world axes.
-    if (mat === TILES || mat === AGGREGATE) {
+    if (mat === TILES || mat === AGGREGATE || mat === CONCRETE) {
       u = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2])
       v = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     }
-    this.vertex(a, n, col, 0, 0, mat, ao)
-    this.vertex(b, n, col, 0, v, mat)
-    this.vertex(c, n, col, u, v, mat)
-    this.vertex(d, n, col, u, 0, mat, ao)
+    // Each detached window carries the origin of its bay. Integer offsets
+    // keep the glass mask aligned and let blinds and lights vary per pane.
+    const du = mat === GLASS ? Math.floor((a[0] * n.z - a[2] * n.x) * 1.54) % 71 : 0
+    const dv = mat === GLASS ? Math.floor(a[1] * 1.73) % 79 : 0
+    this.vertex(a, n, col, du, dv, mat, ao)
+    this.vertex(b, n, col, du, v + dv, mat)
+    this.vertex(c, n, col, u + du, v + dv, mat)
+    this.vertex(d, n, col, u + du, dv, mat, ao)
     this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3)
   }
   tri(a: XYZ, b: XYZ, c: XYZ, tint: Tint, mat = 0) {
@@ -161,7 +171,8 @@ export class Batch {
         b = ((i + 1) / sides) * TAU
       const at = (q: number, r: number, dy: number): XYZ => [x + r * Math.cos(q), y + dy, z + r * Math.sin(q)]
       this.quad(at(a, r, 0), at(a, rt, h), at(b, rt, h), at(b, r, 0), c, m, 1, 1, 0.7)
-      if (rt > 0) this.tri([x, y + h, z], at(b, rt, h), at(a, rt, h), c, m === MULCH ? m : 0)
+      if (rt > 0)
+        this.tri([x, y + h, z], at(b, rt, h), at(a, rt, h), c, m === MULCH || m === POLISHED ? m : 0)
     }
   }
   rod(a: XYZ, b: XYZ, r: number, c: Tint, sides = 5, r2 = r) {

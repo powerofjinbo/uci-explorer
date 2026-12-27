@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { type Point, clamp, distance, bearing, deltaAngle } from '../world/campus'
+import type { Footpoint } from './watsonPath'
+import { clamp, distance, bearing, deltaAngle } from '../world/campus'
 import type { Motion, Input } from './motion'
 import type { Walkway } from './walkway'
 
@@ -8,7 +9,7 @@ import type { Walkway } from './walkway'
 export class WalkTo {
   private ring = new T.Group()
   private pulse = new T.MeshBasicMaterial({ color: '#fff4c8', transparent: true, depthWrite: false })
-  private route: Point[] = []
+  private route: Footpoint[] = []
   private clock = 0
   private previous = Infinity
   private stalled = 0
@@ -39,18 +40,22 @@ export class WalkTo {
     this.previous = Infinity
     this.stalled = 0
   }
-  start(m: Motion, dest: Point) {
+  start(m: Motion, dest: Footpoint) {
     this.stop()
-    if (distance(m, dest) < 0.415 || m.world !== this.paths.world) return true
-    const plan = this.paths.route({ x: m.x, z: m.z }, dest)
+    if (
+      (distance(m, dest) < 0.415 && (dest.y == null || Math.abs(dest.y - m.y) < 0.33)) ||
+      m.world !== this.paths.world
+    )
+      return true
+    const plan = this.paths.route({ x: m.x, z: m.z, y: m.y }, dest)
     if (!plan?.length) return false
     this.route = plan
     m.seated = false
-    const { x, z } = plan[plan.length - 1]
-    const flat = this.paths.world.deck(x, z)
+    const { x, z, y } = plan[plan.length - 1]
+    const flat = this.paths.world.deck(x, z, y)
     const slope = (dx: number, dz: number) =>
       clamp(
-        (this.paths.world.deck(x + dx, z + dz) - this.paths.world.deck(x - dx, z - dz)) / 0.49,
+        (this.paths.world.deck(x + dx, z + dz, flat) - this.paths.world.deck(x - dx, z - dz, flat)) / 0.49,
         -0.48,
         0.48
       )

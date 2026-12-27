@@ -1,0 +1,249 @@
+import * as T from 'three'
+import { type Campus, pick, random, TAU } from './campus'
+import { hedged } from './centreSite'
+import { plantedEnds } from './courtSites'
+import { roseU, roseV, clipped } from './roseLayout'
+import { via } from './terraces'
+import type { SkyUniforms } from './materials'
+
+type V = T.Vector3
+
+// Each section has a shaped dark interior surrounded by individual shoots.
+// Close leaves curve about their central vein. The LODs keep the same crown.
+function branchSection(tier: number) {
+  const rng = random(4402 + tier)
+  const pos: number[] = [],
+    tint: number[] = [],
+    indices: number[] = []
+  const vertex = (p: V, c: T.Color, a: number) => {
+    pos.push(p.x, p.y, p.z)
+    tint.push(c.r * a, c.g * a, c.b * a)
+    return pos.length / 3 - 1
+  }
+  const tri = (a: number, b: number, c: number) => {
+    indices.push(a, b, c)
+  }
+  const core = new T.Color('#354d19')
+  const arr = [
+    [-0.29, 0.04],
+    [-0.426, 0.217],
+    [-0.462, 0.812],
+    [-0.411, 0.925],
+    [-0.313, 0.961],
+    [0.304, 0.961],
+    [0.418, 0.924],
+    [0.46, 0.814],
+    [0.426, 0.217],
+    [0.29, 0.04],
+  ]
+  let last: number[] = []
+  for (let j = 0; j < 6; j++) {
+    const x = j * 0.2015 - 0.50375
+    const ids: number[] = []
+    for (const [z, y] of arr) {
+      const q = vertex(
+        new T.Vector3(x, y + rng() * 0.026, z + (rng() - 0.5) * 0.022),
+        core,
+        (0.28 + 1.158 * y * y) * (0.74 + 0.45 * rng())
+      )
+      if (j > 0 && ids.length) {
+        const k = ids.length
+        tri(last[k - 1], ids[k - 1], q)
+        tri(q, last[k], last[k - 1])
+      }
+      ids.push(q)
+    }
+    if (j === 0 || j === 5) {
+      const center = vertex(new T.Vector3(x, 0.52, 0), core, 0.41)
+      for (let k = 1; k < ids.length; k++) {
+        if (j === 0) tri(center, ids[k], ids[k - 1])
+        else tri(center, ids[k - 1], ids[k])
+      }
+    }
+    last = ids
+  }
+  const green = ['#58722c', '#44651f', '#5a7728', '#587b2f', '#69832b', '#3a5e1b', '#729532', '#779733']
+  for (let k = 0; k < [48, 471, 1860][tier]; k++) {
+    const top = rng() < 0.368,
+      end = !top && rng() < 0.292
+    const sign = rng() < 0.5 ? 1 : -1
+    const x = end ? 0.484 * sign : rng() - 0.5
+    const y = top ? 0.974 + (rng() - 0.45) * 0.055 : 0.112 + 0.811 * rng()
+    const z = top || end ? (rng() - 0.5) * 0.904 : (0.425 + 0.052 * rng()) * sign
+    const color = new T.Color(pick(rng, green)).multiplyScalar((0.279 + 0.921 * y) * (0.703 + 0.54 * rng()))
+    const angle = top
+      ? rng() * TAU
+      : (end ? (sign > 0 ? 0 : Math.PI) : (sign * Math.PI) / 2) + (rng() - 0.5) * 2.961
+    const size = [0.172, 0.108, 0.073][tier] * (0.772 + 0.526 * rng())
+    const up = 0.135 + rng() * 0.747
+    const across = new T.Vector3(-Math.sin(angle), 0.31 * (rng() - 0.5), Math.cos(angle)).multiplyScalar(
+      size * 0.344
+    )
+    const front = new T.Vector3(Math.cos(angle), up, Math.sin(angle)).multiplyScalar(size)
+    const a = new T.Vector3(x, y, z).addScaledVector(front, -0.372)
+    const b = a.clone().addScaledVector(front, 0.46)
+    const c = a.clone().add(front)
+    c.y -= size * (0.024 + 0.22 * rng())
+    const l = b.clone().sub(across),
+      r = b.clone().add(across)
+    l.y += size * 0.087
+    r.y += size * 0.087
+    const i = vertex(a, color, 0.446),
+      j = vertex(l, color, 0.833),
+      m = vertex(c, color, 1.32),
+      n = vertex(r, color, 0.959)
+    if (tier === 2) {
+      const o = vertex(b, color, 1.158)
+      const outer = across.clone().multiplyScalar(0.765)
+      const tip = a.clone().lerp(c, 0.779)
+      tip.y += 0.121 * size
+      const u = vertex(tip.clone().sub(outer), color, 1.119)
+      const v = vertex(tip.add(outer), color, 1.208)
+      tri(i, o, j)
+      tri(j, o, u)
+      tri(u, o, m)
+      tri(m, o, v)
+      tri(v, o, n)
+      tri(n, o, i)
+    } else {
+      tri(i, m, j)
+      tri(i, n, m)
+    }
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  geo.setAttribute('color', new T.Float32BufferAttribute(tint, 3))
+  geo.setIndex(indices)
+  geo.computeVertexNormals()
+  return geo
+}
+
+type Section = { center: V; matrix: T.Matrix4; color: T.Color }
+export class Hedges {
+  readonly group = new T.Group()
+  private rows: Section[] = []
+  private sets: T.InstancedMesh[] = []
+  private last = new T.Vector3(1e6, 1e6, 1e6)
+  private tier = -1
+  constructor(world: Campus, sky: SkyUniforms) {
+    this.group.name = 'Clipped hedges'
+    for (const [u, a, b] of plantedEnds) {
+      this.row(world, via(u + 0.668, a), via(u + 0.668, b), 1.522, 0.891, 3.146)
+    }
+    for (const [u, v, x, z, w, h] of hedged) {
+      this.row(world, via(u, v), via(x, z), w, h, undefined, true)
+    }
+    for (const edge of clipped) {
+      for (let i = 1; i < edge.length; i++) {
+        const [a, b] = edge[i - 1],
+          [u, v] = edge[i]
+        const east = a > 0 || u > 0
+        const depth = Math.abs(a - u) > Math.abs(b - v) ? 1.547 : east ? 1.412 : 0.948
+        const du = Math.abs(a - u) > Math.abs(b - v) ? 0 : -Math.sign(a) * depth * 0.432
+        const dv = du === 0 ? -Math.sign(b) * depth * 0.418 : 0
+        this.row(
+          world,
+          via(roseU + a + du, roseV + b + dv),
+          via(roseU + u + du, roseV + v + dv),
+          depth,
+          east ? 0.97 : 0.898
+        )
+      }
+    }
+    const leaves = new T.MeshLambertMaterial({
+      side: T.DoubleSide,
+      vertexColors: true,
+      shadowSide: T.DoubleSide,
+    })
+    leaves.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, sky)
+      s.vertexShader =
+        `uniform float windTime;
+     varying vec3 shrubPos;
+     ` +
+        s.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+       #include <begin_vertex>
+       shrubPos=(instanceMatrix*vec4(position,1.)).xyz;
+       float wind=sin(2.3*windTime+shrubPos.z*2.81+shrubPos.x*.611);
+       transformed.z+=.009*wind*position.y*position.y;
+     `
+        )
+      s.fragmentShader =
+        `uniform float daylight,cloud;
+       uniform vec3 sunDir;
+       varying vec3 shrubPos;
+     ` +
+        s.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
+        float forward=pow(max(.0,dot(sunDir,normalize(shrubPos-cameraPosition))),2.1);
+        vec3 H=normalize(mat3(viewMatrix)*sunDir+normalize(vViewPosition));
+        float wax=pow(max(0.,dot(normal,H)),21.);
+        wax*=smoothstep(.026,.41,length(outgoingLight)/(.001+length(diffuseColor.rgb)));
+        outgoingLight+=(.32*forward*diffuseColor.rgb+.248*wax)*daylight*(1.-.86*cloud);
+        #include <opaque_fragment>
+     `
+        )
+    }
+    for (let i = 0; i < 3; i++) {
+      const m = new T.InstancedMesh(branchSection(i), leaves, this.rows.length)
+      m.name = 'Boxwood'
+      m.instanceMatrix.setUsage(T.DynamicDrawUsage)
+      m.castShadow = m.receiveShadow = true
+      m.count = 0
+      this.group.add(m)
+      this.sets.push(m)
+    }
+  }
+  private row(
+    world: Campus,
+    a: [number, number],
+    b: [number, number],
+    depth: number,
+    height: number,
+    base?: number,
+    under = false
+  ) {
+    const dx = b[0] - a[0],
+      dz = b[1] - a[1]
+    const length = Math.hypot(dx, dz)
+    const rng = random(2069 + Math.round(a[0] * 1000))
+    const count = Math.ceil(length / 0.92)
+    for (let i = 0; i < count; i++) {
+      const x = a[0] + dx * ((i + 0.5) / count),
+        z = a[1] + dz * ((i + 0.5) / count)
+      const p = new T.Object3D()
+      p.position.set(x, base ?? (under ? world.ground(x, z) - 0.053 : world.deck(x, z) - 0.08), z)
+      p.rotation.y = -Math.atan2(dz, dx) + (rng() < 0.5 ? Math.PI : 0)
+      p.scale.set(length / count, height * (0.987 + 0.053 * rng()), depth)
+      p.updateMatrix()
+      this.rows.push({
+        matrix: p.matrix,
+        center: p.position,
+        color: new T.Color('#f7ffeb').multiplyScalar(0.932 + 0.124 * rng()),
+      })
+    }
+  }
+  update(position: V, tier: number) {
+    if (tier === this.tier && this.last.distanceToSquared(position) < 0.55) return
+    this.last.copy(position)
+    this.tier = tier
+    for (const m of this.sets) m.count = 0
+    for (const { center, matrix, color } of this.rows) {
+      const d = position.distanceToSquared(center)
+      if (d > (tier ? 205 : 72) ** 2) continue
+      const k = d < [0, 1.5, 3.1, 7.3, 11][tier] ** 2 ? 2 : d < [0, 9, 13, 21, 32][tier] ** 2 ? 1 : 0
+      const m = this.sets[k]
+      m.setMatrixAt(m.count, matrix)
+      m.setColorAt(m.count++, color)
+    }
+    for (const m of this.sets) {
+      m.visible = m.count > 0
+      if (!m.visible) continue
+      m.instanceMatrix.needsUpdate = m.instanceColor!.needsUpdate = true
+      m.computeBoundingSphere()
+    }
+  }
+}

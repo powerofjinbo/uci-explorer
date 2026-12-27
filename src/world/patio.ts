@@ -33,11 +33,18 @@ function chair(g: Batch, x: number, y: number, z: number, angle: number) {
   for (let i = 0; i < 9; i++) b(0, 0.448, 0.197 - i * 0.049, 0.399, 0.023, 0.042, powder)
 }
 
-function shadeTable(g: Batch, x: number, z: number, angle: number, seed: number) {
-  const y = 14.671,
-    rng = random(seed),
+export function shadeTable(
+  g: Batch,
+  x: number,
+  z: number,
+  angle: number,
+  seed: number,
+  y = 14.671,
+  ochre = false
+) {
+  const rng = random(seed),
     p = placement(x, y, z, angle)
-  const cloth = seed % 3 === 0 ? '#215593' : '#214778'
+  const cloth = ochre ? '#f6c84b' : seed % 3 === 0 ? '#215593' : '#214778'
   const dark = '#53544e'
   g.cylinder(x, y, z, 0.31, 0.072, dark, 16, 0.262)
   g.cylinder(x, y + 0.05, z, 0.086, 0.688, metal, 10, 0.074)
@@ -76,13 +83,13 @@ function shadeTable(g: Batch, x: number, z: number, angle: number, seed: number)
         g.quad(a, b, c0, d, c)
         g.quad(d, c0, b, a, shade(c, 0.688))
       }
-      g.rod(sample(j, 3), sample(j + 1, 3), 0.009, '#496d97', 4)
+      g.rod(sample(j, 3), sample(j + 1, 3), 0.009, ochre ? '#bf8c2a' : '#496d97', 4)
     }
     g.rod(edge(i, 0, -0.049), edge(i, 0.58, -0.056), 0.0135, powder, 5)
     g.rod(p(0, 1.744, 0), edge(i, 0.536, -0.048), 0.0115, rim, 5)
     g.rod(edge(i, 0.58, -0.056), edge(i, 1, -0.019), 0.012, powder, 5)
-    g.rod(edge(i, 0, 0.003), edge(i, 0.58, -0.033), 0.006, '#4371a5', 3)
-    g.rod(edge(i, 0.58, -0.033), edge(i, 1, 0.002), 0.006, '#4873a2', 3)
+    g.rod(edge(i, 0, 0.003), edge(i, 0.58, -0.033), 0.006, ochre ? '#f4d66d' : '#4371a5', 3)
+    g.rod(edge(i, 0.58, -0.033), edge(i, 1, 0.002), 0.006, ochre ? '#f4d66d' : '#4873a2', 3)
     g.rod(edge(i, 0.98, -0.017), edge(i, 1.018, -0.016), 0.016, powder, 6)
   }
   for (let i = 0; i < 4; i++) {

@@ -183,7 +183,7 @@ export class Hud {
   private location() {
     const { motion, guide, interior } = this.stage,
       { t } = this.profile
-    const close = nearestVista(motion, 21)
+    const close = nearestVista(motion, 21, this.stage.sky.minutes, this.stage.sky.weather)
     const place = interior?.place ?? guide.nearest(motion, 51, true)
     const text =
       close && !interior

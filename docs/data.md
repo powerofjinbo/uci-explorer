@@ -13,8 +13,10 @@
 | `public/data/horizon.bin` | 601 × 601 个远景样本，间隔 100 米，小端有符号 16 位整数，每单位 1 米 |
 | `public/data/aerial.webp` | 4096 × 3072 航摄颜色网格，间隔 0.75 米，与高程数据同向 |
 | `public/data/basepaths.webp` · `subsoil.webp` | 远景路面、植被与地块的预计算底图 |
+| `public/data/skylight.bin` | 4096 × 4096 天空可见度贴图、分块索引和表面采样坐标 |
+| `public/data/union.webp` · `bear.webp` | 室外两面旗帜使用的图案 |
 | `public/data/portraits.bin` · `portraits.webp` | 六种行人头部的压缩几何和纹理 |
-| `src/content/stops.json` | 60 个打卡点的中英文说明、入口位置、出处和检索别名 |
+| `src/content/stops.json` | 61 个打卡点的中英文说明、入口位置、出处和检索别名 |
 | `src/content/waves.json` | 三个事件各 40 秒的三分量历史波形及其时间和缩放信息 |
 
 `x` 朝东，`z` 朝南，`y` 向上，单位是米。经纬度到本地平面的近似变换为 `x = (lon + 117.84274) × 92767`，`z = (33.64593 − lat) × 110917`。地面网格从 `(−1280, −1152)` 开始，行内向东，逐行向南。建筑的 `p` 是外轮廓平铺坐标，`holes` 是中庭，`h` 是处理后的高度，`base` 是地面基准，`c` 是楼号。楼号和邮寄地址的数字含义不同。
@@ -38,11 +40,21 @@
 
 [USDA NAIP](https://planetarycomputer.microsoft.com/dataset/naip) 在 2024 年 5 月 6 日拍摄的 [60 厘米原始影像](https://naipeuwest.blob.core.windows.net/naip/v002/ca/2024/ca_060cm_2024/33117/m_3311718_sw_11_060_20240506.tif) 经 `scripts/aerial.py` 重采样。屋顶、绿地和地面在着色时读取局部颜色。路面近景独立绘制步道边缘、接缝和材质。航摄影像只提供俯视信息。
 
-`scripts/details.py` 从地表高程网格和航摄影像提取 215 幢建筑上的 718 组屋顶凸起，并对部分树冠估算长短轴和方位。包括广场人工调整的树在内，3,574 条树木记录带有额外的冠幅参数。地形、航片、地图和照片的时间不同，树冠尺度、设备用途和建筑细节都可能与今天的现场有差异。
+`scripts/details.py` 从地表高程网格和航摄影像提取 214 幢建筑上的 713 组屋顶凸起，并对部分树冠估算长短轴和方位。包括广场人工调整的树在内，3,574 条树木记录带有额外的冠幅参数。地形、航片、地图和照片的时间不同，树冠尺度、设备用途和建筑细节都可能与今天的现场有差异。
 
 [UCI 广场平面](https://studentcenter.uci.edu/events/venue-information/outdoor-plazas/)、[Ring Mall 资料](https://studentcenter.uci.edu/events/venue-information/ring-mall/)、[校园设计文件](https://planningandsustainability.uci.edu/physical/pdf/UCI-Physical-Design-Framework.pdf)、[Langson Library](https://evanescentlight.com/UCI/LangsonLibrary.html) 与[物理科学区照片](https://evanescentlight.com/UCI/Physical%20Sciences.html)用于比对广场、楼体轮廓、柱距和铺装。台阶和露台的可行走面与模型共享标高。天气、光照和天空均为模拟。天空和表面素材来自 [Poly Haven](https://polyhaven.com/license) 与 [ambientCG](https://docs.ambientcg.com/license/)。行人的面部使用 [MakeHuman 核心资源](https://static.makehumancommunity.org/about/license.html)，服饰、步态和校园角色由应用生成。
 
 [UCI Admissions 的虚拟导览](https://tour.admissions.uci.edu/uci/home/)按需在独立面板中打开。`src/content/panoramas.ts` 保存 44 个可切换的站点链接，按地点匹配到附近的三维区域。各站实际镜位与三维镜头可能不同。实景和讲解由原服务提供，离线包不含校方播放器的素材。
+
+### 从旗杆广场到 University Center
+
+[Aldrich Hall](https://www.dfa.uci.edu/aldrich-hall/about/index.php) 的体量、钟面和架空走廊参照[校园照片](https://evanescentlight.com/UCI/Aldrich%20Hall_Langston%20Library.html)与点云搭建。[旗杆场地平面图](https://studentcenter.uci.edu/wp-content/uploads/2025/09/Ring-Mall-Flag-Poles.pdf)用于放置旗杆。加州旗的图案取自[公有领域矢量图](https://commons.wikimedia.org/wiki/File:Flag_of_California.svg)。配送机器人的外形参考[设备尺寸](https://collection.sciencemuseumgroup.org.uk/objects/co8697500/starship-technologies-self-driving-delivery-robot)，路线与让行逻辑为模拟。玫瑰园中央的青铜造型是对 [Form No. 2](https://brianpellar.com/form-no-2-gallery) 的简化表现。剧院入口、玻璃幕墙和广场参照[市政资料](https://irvine.granicus.com/MetaViewer.php?event_id=2755&meta_id=179728&view_id=#page=44)，透过门窗看到的厅内陈设为推测。
+
+[Watson Bridge](https://newuniversity.org/2025/07/21/building-history-forty-years-of-uc-irvines-watson-bridge/) 的桥面、折返梯和螺旋坡道从激光点云拟合，用[桥头照片](https://www.physics.uci.edu/~silverma/build/bridgeouter.jpg)比对。两端接入地面路网，同一平面位置可能有不同高度的通路。选点和自动步行用所在层区分桥下、桥上和坡道。对岸的办公塔楼和临街店铺分别参考[塔楼资料](https://orionpropertypartners.com/content/uploads/2015/09/University-Tower-Brochure3.pdf)与[商场总平面图](https://assets.ctfassets.net/l16b5usqno44/umb-media-18825/1b0f3155b68e61da0b86be23bb7c2e7d/SitePlan_6100_UniversityCenter.pdf)。沿街业态、门牌和铺装存在简化。
+
+### 光影
+
+固定建筑和广场的漫射天光用 Embree 预计算。每个面按实际尺寸分配采样点，对法线一侧的半球做遮挡测试。地面使用独立的 1,024 × 1,024 米区域。运行时按网格校验数据，叠加动态阳光、树影和近处的屏幕空间遮蔽。玻璃反射会依据可见性选择一个主要平面，用裁切过的镜像相机重绘街景。其余玻璃仍使用近似的环境反射。分块拍照时各块沿用同一镜面和投影。
 
 ### 历史波形
 
@@ -71,11 +83,12 @@ python scripts/details.py
 python scripts/horizon.py
 npx playwright install chromium
 node scripts/bake.mjs
+SKY_RAYS=192 node scripts/skylight.mjs
 node scripts/directory.mjs
 npm test
 ```
 
-运行 `node` 命令前先执行 `npm ci`。`bake.mjs` 和预览图脚本调用 ImageMagick 的 `convert`，需要 WebP 编码支持。修改街道、树木、地块或 `src/world/paint.ts` 后运行 `node scripts/bake.mjs`。修改近景外观后可运行 `node scripts/views.mjs` 重拍所有起点，或用 `node scripts/views.mjs langson infinity` 指定场景。树叶图集由 `node scripts/foliage.mjs` 生成。可选的 `python scripts/portraits.py` 从 CC0 素材重建行人头像。这些资源都已随源码提供。
+运行 `node` 命令前先执行 `npm ci`。`bake.mjs` 和预览图脚本调用 ImageMagick 的 `convert`，需要 WebP 编码支持。修改街道、树木、地块或 `src/world/paint.ts` 后运行 `node scripts/bake.mjs`。修改固定建筑或广场网格后重新运行 `node scripts/skylight.mjs`。默认每个采样点发出 64 条射线，`SKY_RAYS=192` 为本版使用的精度，可用 `SKY_JOBS` 限制进程数。`node scripts/flags.mjs <加州旗.svg>` 生成旗帜纹理。修改近景外观后可运行 `node scripts/views.mjs` 重拍所有起点，或用 `node scripts/views.mjs langson infinity` 指定场景。树叶图集由 `node scripts/foliage.mjs` 生成。可选的 `python scripts/portraits.py` 从 CC0 素材重建行人头像。这些资源都已随源码提供。
 
 下载缓存保存在 `.cache/` 中，包括原始数据和派生的点云网格。重建已更新的瓦片时，使用一个新的工作目录或同时更新对应网格缓存。`campus.py` 会调用 `terrain.py` 和 `shuttle.py`。OSM 会随时间变化，重新抓取时标识符、建筑和道路连接可能改变。若站点或楼号失配，请检查 `scripts/campus.py`、`scripts/shuttle.py` 与 `src/content/` 中的对应关系并重跑测试。
 

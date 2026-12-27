@@ -134,7 +134,9 @@ export class Motion implements Pose {
     this.mode = p.mode === 'cart' ? 'walk' : p.mode
     this.yaw = p.yaw
     this.pitch = clamp(p.pitch, -1.17, 1.38)
-    const pos = this.flying ? p : this.world.landing(p.x, p.z, 1.1)
+    // Tight walks through clipped hedges can fit a pedestrian while leaving
+    // less than a vehicle's clearance. Preserve a safe, authored eye point.
+    const pos = this.flying ? p : this.world.landing(p.x, p.z, this.mode === 'walk' ? 0.53 : 1.1)
     this.x = clamp(pos.x, LIMIT.west, LIMIT.east)
     this.z = clamp(pos.z, LIMIT.north, LIMIT.south)
     const ground = this.world.deck(this.x, this.z)
@@ -307,7 +309,12 @@ export class Motion implements Pose {
           !this.walkway.free(x, z, 0.243, this)
         )
           return false
-        if (Math.abs(world.deck(x, z, this.y) - this.y) > 0.5) return false
+        const next = world.deck(x, z, this.y)
+        if (
+          Math.abs(next - this.y) > 0.5 ||
+          world.blockedAt(x, z, next, this.vehicle ? Math.min(0.817, margin) : 0.239)
+        )
+          return false
         if (this.carts.some((c) => c !== this.current && Math.hypot(x - c.x, z - c.z) < margin + 0.83))
           return false
         this.x = x

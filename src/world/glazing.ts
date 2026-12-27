@@ -45,6 +45,8 @@ vec3 glazing(vec3 pos,vec3 normal,vec3 eye,vec3 dye,vec2 maskUV,vec2 fw,float se
     vec3 origin=pos+normal*mix(1.72,.75,facing);
     vec4 hit=reflectedSite(origin,reflected);
     reflection=bounceColor(hit,origin.xz+reflected.xz*hit.w,sky);
+    vec2 bend=vec2(sin(seed*6.28),seed-.5)+.256*maskUV;
+    reflection=planarReflection(pos,normal,reflection,bend*.0019,.26+.479*seed);
   }else{
     reflection=mix(vec3(.04,.062,.069),reflection,smoothstep(-.18,.25,reflected.y));
   }
@@ -66,7 +68,11 @@ vec3 glazing(vec3 pos,vec3 normal,vec3 eye,vec3 dye,vec2 maskUV,vec2 fw,float se
   float tone=clamp(dot(dye,vec3(.23,.62,.15)),.05,.48);
   float tintStrength=mix(.27,.46,step(.225,tone));
   vec3 tint=mix(vec3(.64,.878,.99),clamp(dye*2.45,vec3(.19),vec3(1.)),tintStrength);
-  float mirror=mix(.46,.79,fresnel)*(.91+.16*seed);
+  float mirror=mix(.304,.864,fresnel)*(.902+.162*seed);
+  // Deep bronze and smoke glass reflect less sky at normal incidence.
+  float smoke=smoothstep(.013,.149,dot(dye,vec3(.221,.718,.061)));
+  transmission*=mix(.59,1.,smoke+night*(1.-smoke));
+  tint*=mix(.671,1.,smoke);
   vec3 glass=mix(transmission,reflection*tint,mirror);
   glass+=daylightGlow*dye*.57;
   float lobe=pow(max(.0,dot(reflected,sunDir)),252.)*(1.-cloud)*daylight;

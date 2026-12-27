@@ -10,7 +10,8 @@
 
 **离线单文件**可直接在桌面浏览器里打开 `UC-Irvine-Explorer.html`。三维地图、音频、室内和游戏都包含在文件里。实拍全景和校方资料需要联网。拿到源码或静态网站压缩包时，请先解压，按下方的运行说明打开。
 
-- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 选择另一个起点。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
+- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 20 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
+- 从旗杆广场经过玫瑰园，走上 Watson Bridge。对岸可走阶梯或沿螺旋坡道下到 University Center，在伞下坐一会儿。入夜可以回到剧院门前看灯光和玻璃里的街景。
 - 按 `Y` 查看 [UCI 实拍全景](https://tour.admissions.uci.edu/uci/home/)。从列表选一个站点，在校方播放器里拖动环顾。关闭面板后回到刚才的三维位置，继续自由行走。
 - 想先逛一圈，按 `J`，在「初访尔湾」旁点「出发」。自动步行会在每站展示一段介绍，拖动画面或移动就能自己接着走。小旗可以直接跳到下一站。
 - 想找教学楼，按 `M`，输入 `DBH`、`314` 或「布伦」，选择 Donald Bren Hall。点「导航」查看路线，点「计算机教室」进入示意室内。网页里的地点卡还可以复制链接。
@@ -21,6 +22,10 @@
 | 图书馆林荫道 | 无穷喷泉 |
 | --- | --- |
 | ![树荫下的图书馆广场](docs/promenade.jpg) | ![物理科学区的无穷喷泉](docs/infinity.jpg) |
+| **Wilkening 玫瑰园** | **剧院夜景** |
+| ![玫瑰园小径与青铜雕塑](docs/roses.jpg) | ![Irvine Barclay Theatre](docs/barclay.jpg) |
+| **沃森天桥** | **大学城商业区** |
+| ![从桥面看向 University Tower](docs/watson.jpg) | ![University Center 街角和露台](docs/utc.jpg) |
 | **公园内环骑行** | **环校巴士** |
 | ![骑车经过内环路的树荫和长椅](docs/inner-ring.jpg) | ![乘坐模拟校车环游校园](docs/bus.jpg) |
 | **校园地图** | **Donald Bren Hall** |
@@ -64,6 +69,9 @@
 | --- | --- |
 | `#walk` · `#walk/langson` · `#overview` | Gateway 广场、兰森图书馆步行视角、空中全景 |
 | `?4k#walk` · `#view/infinity` · `#view/lamps` | 4K 漫游、无穷喷泉、图书馆夜色 |
+| `#view/aldrich` · `#view/robots` · `#view/roses` | 行政楼、配送机器人、玫瑰园 |
+| `#view/watson` · `#view/spiral` · `#view/utc` | 沃森天桥、螺旋坡道、商业区 |
+| `?4k#view/barclay` · `#view/twilight` | 4K 剧院夜景、天桥晚霞 |
 | `#park` · `#langson` · `#inside/bren-hall` | Aldrich Park、图书馆、计算机教室 |
 | `#bike` · `#carts` · `#bus` | 骑车、校园电瓶车旁、环校巴士 |
 | `#tour/first` · `#tour/ics` | 初访尔湾、理工科的一天 |
@@ -106,7 +114,7 @@ npm run standalone
 node tests/offline.mjs
 ```
 
-单元与模拟测试检查地形、通行、桥面、检索、路线、站点、挑战和波形。Playwright 覆盖桌面操作、触控模拟、存档、二维模式和截图下载。最后一条命令在网络关闭的情况下打开实际的离线文件，检查运行中有没有发出 HTTP 请求。
+单元与模拟测试检查地形、通行、桥面、检索、路线、站点、挑战和波形。Playwright 覆盖桌面操作、触控模拟、存档、二维模式和截图下载。布局测试按 44 种视口尺寸、中英两种语言以及两种输入方式检查 9 种旅行状态和起点图库。最后一条命令在网络关闭的情况下打开实际的离线文件，检查运行中有没有发出 HTTP 请求。
 
 ## 继续修改
 

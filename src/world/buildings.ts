@@ -1,10 +1,19 @@
+import { marqueeText } from './theatreCourt'
+import { barclay } from './barclay'
+import { clearGlazing } from './clearGlass'
+import type { SkyUniforms } from './materials'
+import { shops, shop } from './shopping'
+import { centreText } from './forecourt'
 import { reines, rowland } from './sciences'
 import { library } from './libraries'
+import { towerID, universityTower } from './university'
+import { bridgeText } from './watson'
+import { roseLettering } from './roseCourt'
 import { Inscriptions } from './craft'
 import * as T from 'three'
 import { type Building, type Campus, random, pick, clamp } from './campus'
 import { Batch, GLASS, WINDOWS, WALL, CLAD, LOUVER, SOLAR, SLITS, RIBS, shade, local } from './mesh'
-import { canvas } from './paint'
+import { administration, officeSilhouette } from './administration'
 
 const bone = '#ede3cf',
   limestone = '#e2d4b8',
@@ -72,57 +81,6 @@ const facade: Record<string, [string, number, number?]> = {
   '856': ['#bec3bc', CLAD],
   '900': ['#abb8b9', WALL],
   '901': ['#e9d8b3', WALL],
-}
-
-function aldrich(g: Batch, b: Building, scene: T.Group) {
-  const theta = -0.925,
-    frame = g.frame(b.x, b.base, b.z, theta)
-  const top = Math.max(18.5, b.h),
-    w = 75,
-    d = 28.5,
-    base = top - 12.2
-  g.shell(b.p, [], b.base - 5, b.base + 3.8, '#a9a08d', limestone, WINDOWS, 1, 2.8)
-  frame(0, 4.28, 0, 56, 1, 49, bone)
-  frame(0, (base + 4) / 2, 0, 61, base - 4, 23, dark, GLASS, 28)
-  frame(0, (base + top) / 2, 0, w - 1, top - base, d - 1, '#416579', GLASS, 42, 3)
-  for (let s = 0; s < 4; s++) {
-    const f = g.frame(b.x, b.base, b.z, theta + (s * Math.PI) / 2)
-    const width = s % 2 ? d : w,
-      depth = s % 2 ? w : d,
-      n = s % 2 ? 16 : 42
-    for (let i = 0; i <= n; i++) {
-      const u = (width - 0.45) * (i / n - 0.5)
-      f(u, (base + top) / 2, depth / 2 - 0.25, 0.38, top - base, 0.89, bone)
-      if (i % 3 === 1) f(u, (4 + base) / 2, depth / 2 - 1.1, 0.62, base - 3.8, 0.62, limestone)
-    }
-    for (let row = 0; row <= 3; row++)
-      f(0, base + ((top - base) * row) / 3, depth / 2 - 0.25, width, 0.55, 1, bone)
-  }
-  frame(0, top + 0.14, 0, w + 0.1, 0.31, d + 0.1, bone)
-  frame(0, top + 0.32, 0, w - 0.7, 0.15, d - 0.7, '#bdb7ad')
-  frame(2.5, top + 1.76, 0.8, 52, 2.8, 15, '#7d6656', LOUVER)
-  frame(2.5, top + 3.24, 0.8, 52.5, 0.26, 15.4, '#a69989')
-  frame(-19, top + 2.83, 11.4, 6.3, 5.1, 4.1, bone)
-  const clock = canvas(256)
-  clock.fillStyle = bone
-  clock.fillRect(0, 0, 256, 256)
-  clock.translate(128, 128)
-  clock.fillStyle = '#2b3f47'
-  for (let i = 0; i < 12; i++) {
-    clock.fillRect(-3, -113, 6, 20)
-    clock.rotate(Math.PI / 6)
-  }
-  clock.rotate(-0.9)
-  clock.fillRect(-6, -74, 12, 83)
-  clock.rotate(2.07)
-  clock.fillRect(-4, -100, 8, 105)
-  const map = new T.CanvasTexture(clock.canvas)
-  map.colorSpace = T.SRGBColorSpace
-  const mesh = new T.Mesh(new T.PlaneGeometry(4.6, 4.6), new T.MeshLambertMaterial({ map }))
-  const [x, z] = local(b.x, b.z, theta)(-19, 13.49)
-  mesh.rotation.y = -theta
-  mesh.position.set(x, b.base + top + 2.83, z)
-  scene.add(mesh)
 }
 
 function engineering(g: Batch, b: Building) {
@@ -465,30 +423,38 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
   }
   if (b.c !== '900' && b.c !== '901' && b.id !== 781126068 && b.id !== 781125197) roofscape(g, b)
 }
-export function createBuildings(world: Campus, material: T.Material) {
+export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()
   group.name = 'Architecture'
   const text = new Inscriptions()
+  roseLettering(text)
+  bridgeText(text)
+  centreText(world, text)
+  marqueeText(text)
   const cells = new Map<string, Building[]>()
   for (const b of world.data.buildings) {
     const mid = b.x * b.x + b.z * b.z < 385 * 385
     const size = mid ? 84 : 190
-    const separate = [
-      '101',
-      '102',
-      '111',
-      '400',
-      '401',
-      '303',
-      '113',
-      '314',
-      '308',
-      '611',
-      '605',
-      '419',
-      '901',
-      '520',
-    ].includes(b.c)
+    const separate =
+      shop(b.id) ||
+      b.id === towerID ||
+      [
+        '1',
+        '101',
+        '102',
+        '111',
+        '400',
+        '401',
+        '303',
+        '113',
+        '314',
+        '308',
+        '611',
+        '605',
+        '419',
+        '901',
+        '520',
+      ].includes(b.c)
     const key = separate
       ? 'building' + b.id
       : [size, Math.floor(b.x / size), Math.floor(b.z / size)].join(',')
@@ -497,12 +463,19 @@ export function createBuildings(world: Campus, material: T.Material) {
   }
   for (const buildings of cells.values()) {
     const g = new Batch()
+    const film = new Batch()
     for (const b of buildings) {
+      if (b.c === '1') {
+        barclay(g, text, film)
+        continue
+      }
       if (b.c === '101' || b.c === '102') library(g, b.c === '102', text)
-      else if (b.c === '111') aldrich(g, b, group)
+      else if (b.c === '111') administration(g, text)
       else if (b.c === '400') rowland(g, text)
       else if (b.c === '401') reines(g, text)
       else if (b.c === '303') engineering(g, b)
+      else if (b.id === towerID) universityTower(g, b, text)
+      else if (shop(b.id)) shops(g, b, text)
       else {
         ordinary(g, b, Math.hypot(b.x, b.z) < 490 || !!b.c || b.id === 781125197)
         special(g, b)
@@ -510,9 +483,26 @@ export function createBuildings(world: Campus, material: T.Material) {
     }
     const m = g.mesh(material)
     m.name = 'Buildings'
-    m.userData.precise = buildings.length === 1 && !!buildings[0].c
+    m.userData.precise =
+      buildings.length === 1 && (!!buildings[0].c || buildings[0].id === towerID || shop(buildings[0].id))
     const far = new Batch()
     for (const b of buildings) {
+      if (b.c === '1') {
+        barclay(far)
+        continue
+      }
+      if (b.id === towerID) {
+        universityTower(far, b)
+        continue
+      }
+      if (shop(b.id)) {
+        shops(far, b)
+        continue
+      }
+      if (b.c === '111') {
+        officeSilhouette(far)
+        continue
+      }
       const material = facade[b.c]
       const color = material?.[0] ?? palettes[b.style][0]
       far.shell(
@@ -529,7 +519,13 @@ export function createBuildings(world: Campus, material: T.Material) {
     m.userData.full = m.geometry
     m.userData.far = far.geo()
     group.add(m)
+    if (sky && film.pos.length) {
+      const glass = film.mesh(clearGlazing(sky), false, false)
+      glass.name = 'Clear glazing'
+      glass.userData.facade = m
+      group.add(glass)
+    }
   }
-  group.add(text.mesh())
+  if (labels) group.add(text.mesh())
   return group
 }

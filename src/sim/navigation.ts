@@ -14,11 +14,18 @@ import {
 import { type Place } from '../content/guide'
 import { Batch, type XYZ } from '../world/mesh'
 import type { Input, Motion } from './motion'
+import { nearWatson } from '../world/watsonSite'
+import type { Footpoint } from './watsonPath'
 import { Pathfinder, line } from './pathfinder'
 
 export class Navigation {
   target?: Place
   path: number[] = []
+  private elevations: number[] = []
+  private locate(m: Motion) {
+    const multi = !m.flying && nearWatson(m.x, m.z) && this.elevations.length > 1
+    return nearestOnLine(m.x, m.z, this.path, false, multi ? this.elevations : undefined, m.y)
+  }
   left = 0
   direction = 0
   direct = false
@@ -77,6 +84,7 @@ export class Navigation {
     const dest = this.target.entry
     const route = this.finder!.find(from, dest, this.parked)
     this.path = line(route ?? [from, dest])
+    this.elevations = route?.map((p: Footpoint) => p.y ?? this.world.deck(p.x, p.z)) ?? []
     this.direct = !route
     this.left = nearestOnLine(from.x, from.z, this.path).len
     this.progress = 0
@@ -86,9 +94,9 @@ export class Navigation {
     if (route && this.left > 1) {
       const g = new Batch()
       let len = 0
-      const vertex = (p: Point, x: number, z: number, y: number): XYZ => [
+      const vertex = (p: Footpoint, x: number, z: number, y: number): XYZ => [
         p.x + x,
-        this.world.deck(p.x + x, p.z + z) + y,
+        this.world.deck(p.x + x, p.z + z, p.y) + y,
         p.z + z,
       ]
       for (let j = 1; j < route.length; j++) {
@@ -100,7 +108,11 @@ export class Navigation {
           cx = Math.cos(ang),
           cz = Math.sin(ang)
         for (let step = 0; step < n; step++) {
-          const sample = (i: number) => ({ x: lerp(a.x, b.x, i / n), z: lerp(a.z, b.z, i / n) })
+          const sample = (i: number) => ({
+            x: lerp(a.x, b.x, i / n),
+            z: lerp(a.z, b.z, i / n),
+            y: lerp(this.elevations[j - 1], this.elevations[j], i / n),
+          })
           const p = sample(step),
             q = sample(step + 1)
           const side = (p: Point, k: number) => vertex(p, k * cx, k * cz, 0.12)
@@ -172,7 +184,7 @@ export class Navigation {
     // Keep steering independent of the view. The camera anticipates turns
     // but the walker tracks the path closely through narrow gaps.
     const end = this.target.entry
-    const next = nearestOnLine(m.x, m.z, this.path)
+    const next = this.locate(m)
     if (!m.flying && distance(m, this.lastPoint) < 0.32) {
       this.stationary += dt
       if (this.stationary > 1.4) {
@@ -222,7 +234,7 @@ export class Navigation {
     this.cooldown -= dt
     this.marker.rotation.y += dt * 1.9
     const end = this.target.entry
-    const near = nearestOnLine(m.x, m.z, this.path)
+    const near = this.locate(m)
     const direct = distance(m, end)
     if (direct < 6.2 && (!m.flying || m.altitude < 19 || (this.following && direct < 3.7 && m.altitude < 50)))
       return this.target

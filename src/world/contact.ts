@@ -1,10 +1,13 @@
-import { canopies, planters, roses } from './gardenSites'
+import { roseU, roseV, clipped, tablet } from './roseLayout'
+import { pots, hedged, cafe, waiting, bay } from './centreSite'
+import { courtPots, plantedEnds, deliveries } from './courtSites'
+import { figRow, canopies, planters, roses } from './gardenSites'
 import * as T from 'three'
 import type { Campus } from './campus'
 import type { Luminaire } from './siteField'
 import { canvas, stroke, trace } from './paint'
 import type { Seat } from './streets'
-import { onAxis, physical, via } from './terraces'
+import { flagSites, offsite, officePiers, onAxis, physical, via } from './terraces'
 import { local } from './mesh'
 
 export const contactUniforms = {
@@ -92,7 +95,7 @@ export class ContactField {
       c.drawImage(this.pad, -rx, -rz, 2 * rx, 2 * rz)
       c.restore()
     }
-    for (const [x, z, h, kind, w, d, angle] of this.world.data.trees) {
+    for (const [x, z, h, kind, w, d, angle] of [...this.world.data.trees, ...figRow]) {
       if (Math.abs(x - x0) > 92 || Math.abs(z - z0) > 92) continue
       const r = w ?? h * 0.825
       const h0 = Math.max(0.316, r * 0.055)
@@ -109,6 +112,55 @@ export class ContactField {
         blob(a, b, 0.68, 0.62, yaw, 0.446)
         blob(a, b, 0.24, 0.355, yaw, 0.698)
       }
+    }
+    blob(...via(roseU, roseV), 2.12, 2.12, 0, 0.56)
+    blob(...via(roseU, roseV), 1.65, 1.65, 0, 0.94)
+    blob(...via(roseU + tablet[0], roseV + tablet[1]), 0.72, 0.557, 1.31, 0.82)
+    for (const edge of clipped) {
+      for (let i = 1; i < edge.length; i++) {
+        const [a, b] = edge[i - 1],
+          [u, v] = edge[i]
+        const n = Math.ceil(Math.hypot(a - u, b - v) / 0.568)
+        for (let j = 0; j <= n; j++)
+          blob(...via(roseU + a + ((u - a) * j) / n, roseV + b + ((v - b) * j) / n), 1.16, 1.16, 0, 0.512)
+      }
+    }
+    for (const [u, v, x, z, w] of hedged) {
+      const count = Math.ceil(Math.hypot(x - u, z - v) / 0.74)
+      for (let i = 0; i < count; i++)
+        blob(
+          ...via(u + ((x - u) * (i + 0.5)) / count, v + ((z - v) * (i + 0.5)) / count),
+          w * 1.24,
+          w * 1.24,
+          0,
+          0.68
+        )
+    }
+    for (const [u, v] of cafe) blob(...via(u, v), 1.54, 1.54, 0, 0.53)
+    for (const v of waiting) blob(...via(bay(v), v), 3.87, 1.31, 0.642, 0.647)
+    for (const [u, v] of [...courtPots, ...pots]) {
+      blob(...via(u, v), 1.23, 1.23, 0, 0.56)
+      blob(...via(u, v), 0.813, 0.813, 0, 0.78)
+    }
+    for (const [u, a, b] of plantedEnds) {
+      for (let i = 0; i < 16; i++)
+        blob(...via(u + 0.726, a + ((b - a) * (i + 0.5)) / 16), 1.626, 0.844, -0.929, 0.773)
+    }
+    for (const d of deliveries) {
+      blob(...via(d.u, d.v), 0.779, 0.596, d.yaw, 0.61)
+      blob(...via(d.u, d.v), 0.548, 0.448, d.yaw, 0.79)
+    }
+    for (const [x, z] of flagSites) {
+      blob(x, z, 0.832, 0.832, 0, 0.58)
+      blob(x, z, 0.466, 0.466, 0, 0.92)
+    }
+    for (const v of officePiers) {
+      blob(...offsite(-35.19, v), 1.137, 1.137, 0, 0.46)
+      blob(...offsite(-35.19, v), 0.624, 0.624, 0, 0.88)
+    }
+    for (const u of [-1, 1]) {
+      for (let j = 0; j < 8; j++)
+        blob(...offsite(-20.183 + j * 6.293, 1.317 + u * 22.42), 0.945, 0.853, 0, 0.73)
     }
     for (const { x, z } of this.lamps) {
       blob(x, z, 0.75, 0.75, 0, 0.434)

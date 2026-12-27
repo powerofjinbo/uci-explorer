@@ -12,9 +12,17 @@ export function placement(x: number, y: number, z: number, theta: number): Place
 }
 
 export class Inscriptions {
-  private items: { pose: XYZ; theta: number; text: string; width: number; height: number; ink: string }[] = []
-  put(pose: XYZ, theta: number, text: string, width: number, height: number, ink = '#263847') {
-    this.items.push({ pose, theta, text, width, height, ink })
+  private items: {
+    pose: XYZ
+    theta: number
+    text: string
+    width: number
+    height: number
+    ink: string
+    tilt: number
+  }[] = []
+  put(pose: XYZ, theta: number, text: string, width: number, height: number, ink = '#263847', tilt = 0) {
+    this.items.push({ pose, theta, text, width, height, ink, tilt })
   }
   mesh() {
     const length = this.items.length,
@@ -29,7 +37,7 @@ export class Inscriptions {
       uv: number[] = [],
       indices: number[] = []
     for (let i = 0; i < length; i++) {
-      const { pose, theta, text, width, height, ink } = this.items[i]
+      const { pose, theta, text, width, height, ink, tilt } = this.items[i]
       const col = i % columns,
         row = Math.floor(i / columns)
       c.save()
@@ -47,7 +55,9 @@ export class Inscriptions {
         [1, 1],
         [0, 1],
       ]) {
-        points.push(...f((x - 0.5) * width, (y - 0.5) * height, 0))
+        points.push(
+          ...f((x - 0.5) * width, (y - 0.5) * height * Math.cos(tilt), -(y - 0.5) * height * Math.sin(tilt))
+        )
         uv.push((col + 0.005 + 0.99 * x) / columns, 1 - (row + 0.975 - 0.95 * y) / rows)
       }
       const k = i * 4

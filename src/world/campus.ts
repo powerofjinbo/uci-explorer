@@ -1,4 +1,6 @@
-import { paved, via, physical, onAxis, heightAt } from './terraces'
+import { round, spans, onWatson, nearWatson, watsonLevel, onStructure } from './watsonSite'
+import { roseU, roseV, plantings } from './roseLayout'
+import { barVia, barBorders, offsite, paved, via, physical, onAxis, heightAt } from './terraces'
 export type Point = { x: number; z: number }
 export type Path = { k: string; w: number; p: number[]; n?: string; bridge?: boolean; id?: number }
 export type Area = { k: string; p: number[]; r?: number[]; id?: number }
@@ -62,7 +64,7 @@ export function inside(x: number, z: number, p: number[]) {
   }
   return odd
 }
-export function nearestOnLine(x: number, z: number, p: number[], close = false) {
+export function nearestOnLine(x: number, z: number, p: number[], close = false, levels?: number[], foot = 0) {
   let dist2 = Infinity,
     nx = 0,
     nz = 0,
@@ -79,7 +81,10 @@ export function nearestOnLine(x: number, z: number, p: number[], close = false) 
     const t = clamp(((x - p[i]) * dx + (z - p[i + 1]) * dz) / d)
     const a = p[i] + dx * t,
       b = p[i + 1] + dz * t
-    const q = (x - a) ** 2 + (z - b) ** 2
+    // The same point in plan can be more than one full turn apart on a
+    // ramp. Ignore normal stair rise, then prefer the current elevation.
+    const dh = levels ? Math.max(0, Math.abs(lerp(levels[i / 2], levels[j / 2], t) - foot) - 0.207) : 0
+    const q = (x - a) ** 2 + (z - b) ** 2 + dh * dh * 1.868
     if (q < dist2) {
       dist2 = q
       nx = a
@@ -131,7 +136,7 @@ export class Campus {
       this.byId.set(b.id, b)
       if (b.c && !this.byNumber.has(b.c)) this.byNumber.set(b.c, b)
       const extra =
-        b.id === 781126068 ? 24 : b.id === 781125197 ? 23 : b.c === '111' ? 6 : b.c === '113' ? 10 : 2.8
+        b.id === 781126068 ? 24 : b.id === 781125197 ? 23 : b.c === '111' ? 7.2 : b.c === '113' ? 10 : 2.8
       const equipment = b.rooftop?.reduce((max, f) => Math.max(max, f[5] + 0.5), 0) ?? 0
       let footprint = b.p
       // The original footprints include the open balconies. Keep the passage
@@ -140,6 +145,46 @@ export class Campus {
         const [u0, u1, v0, v1] =
           b.c === '102' ? [167.1, 230.5, 20.11, 61.24] : [166.92, 211.38, -44.88, -18.45]
         footprint = [...via(u0, v0), ...via(u1, v0), ...via(u1, v1), ...via(u0, v1)]
+      }
+      if (b.c === '1') {
+        // The shallow lobbies occupy the two chamfered street faces.
+        // The survey polygon includes both canopies and the open portico.
+        footprint = [
+          ...b.p.slice(0, 8),
+          ...via(426.108, -46.924),
+          ...via(420.084, -46.781),
+          ...barVia(12.849, -28.119),
+          ...barVia(12.849, -2.834),
+          ...barVia(-12.433, -2.834),
+          ...via(379.114, -47.021),
+          ...via(370.823, -46.976),
+          ...b.p.slice(18),
+        ]
+      }
+      if (b.c === '111') {
+        // The podium perimeter and two colonnades are open circulation space.
+        footprint = [
+          [-35.42, -10.055],
+          [-20.47, -10.055],
+          [-20.47, -20.61],
+          [24.47, -20.61],
+          [24.47, -10.03],
+          [35.46, -10.03],
+          [35.46, 12.916],
+          [24.47, 12.916],
+          [24.47, 23.09],
+          [5.23, 23.09],
+          [5.23, 19.747],
+          [-2.912, 19.747],
+          [-2.912, 23.09],
+          [-20.47, 23.09],
+          [-20.47, 12.916],
+          [-35.42, 12.916],
+          [-35.42, 9.844],
+          [-32.08, 9.844],
+          [-32.08, -7.242],
+          [-35.42, -7.242],
+        ].flatMap(([u, v]) => offsite(u, v))
       }
       if (b.c === '400') {
         footprint = b.p.slice()
@@ -172,6 +217,26 @@ export class Campus {
         building: b,
       })
     }
+    this.block({
+      p: Array.from({ length: 40 }, (_, i) =>
+        via(round.u + 4.723 * Math.cos((i * TAU) / 40), round.v + 4.723 * Math.sin((i * TAU) / 40))
+      ).flat(),
+      holes: [],
+      top: -3.51,
+    })
+    for (const outline of barBorders)
+      this.block({ p: outline.flatMap(([u, v]) => barVia(u, v)), holes: [], top: -0.85 })
+    for (const outline of plantings) {
+      const p = outline.flatMap(([x, z]) => via(roseU + x, roseV + z))
+      this.block({ p, holes: [], top: 1.174 })
+    }
+    this.block({
+      p: Array.from({ length: 24 }, (_, i) =>
+        via(roseU + 1.064 * Math.cos((i * TAU) / 24), roseV + 1.064 * Math.sin((i * TAU) / 24))
+      ).flat(),
+      holes: [],
+      top: 0.465,
+    })
     for (const a of data.areas) {
       if (a.id === 469369161) {
         const w = 3.67
@@ -190,21 +255,20 @@ export class Campus {
       if (['water', 'pool', 'fountain'].includes(a.k))
         this.block({ p: a.p, holes: [], top: this.ground(a.p[0], a.p[1]) + 0.45 })
     }
-    for (const path of data.paths.filter((v) => v.bridge)) {
+    this.bridges.push(...spans)
+    for (const path of data.paths.filter((v) => v.bridge && !onWatson(v.id))) {
       const p = path.p,
         len = nearestOnLine(0, 0, p).len
-      const rise = path.id === 171194239 || path.id === 171194269 ? 3.75 : 0
       // The bare-earth survey has no deck elevations. Restore clearance
       // where footbridges cross the shuttle road, preserving each endpoint.
       const lift: Record<number, number> = {
-        171194239: 0.85,
         171169264: 2.35,
         624135494: 1.94,
         1196280279: 1.45,
       }
       const crown = Math.min(1.1, len * 0.019) + (lift[path.id ?? 0] ?? 0)
       const start = this.ground(p[0], p[1]) + 0.08
-      const end = this.ground(p[p.length - 2], p[p.length - 1]) + 0.08 + rise
+      const end = this.ground(p[p.length - 2], p[p.length - 1]) + 0.08
       this.bridges.push({
         ...path,
         len,
@@ -287,11 +351,18 @@ export class Campus {
         : h[k + w + 1] + (h[k + w] - h[k + w + 1]) * (1 - u) + (h[k + 1] - h[k + w + 1]) * (1 - v))
     )
   }
-  deck(x: number, z: number, previous?: number) {
+  // The two levels of the spiral access ramp share horizontal positions.
+  // Headroom, side rails and the through road depend on the current floor.
+  blockedAt(x: number, z: number, y: number, r = 0.24) {
+    return nearWatson(x, z) && onStructure(x, z, y, r)
+  }
+  deck(x: number, z: number, previous?: number, ceiling?: number) {
     const ground = paved(x, z) ?? this.ground(x, z)
+    if (nearWatson(x, z)) return watsonLevel(x, z, previous, ceiling) ?? ground
     let y = ground,
       closest = Infinity
     for (const b of this.bridges) {
+      if (onWatson(b.id)) continue
       if (Math.abs(x - b.p[0]) > b.len + 9 || Math.abs(z - b.p[1]) > b.len + 9) continue
       const loc = nearestOnLine(x, z, b.p)
       if (loc.distance > b.w * 0.5 + 0.12 || loc.distance >= closest) continue

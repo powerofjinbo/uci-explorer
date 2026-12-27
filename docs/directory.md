@@ -2,7 +2,7 @@
 
 [回到项目](../README.md) · [地图制作与资料](data.md) · [校方地图](https://map.uci.edu/)
 
-本版有 299 个可搜索地点，包含校园周边的建筑和交通站点。按 `M` 后输入中文、英文、简称或楼号。也可以把下表中的 `#` 片段加到游戏地址末尾，直接前往。已有片段时，请先替换原片段。
+本版有 300 个可搜索地点，包含校园周边的建筑和交通站点。按 `M` 后输入中文、英文、简称或楼号。也可以把下表中的 `#` 片段加到游戏地址末尾，直接前往。已有片段时，请先替换原片段。
 
 例如 `#bren-hall` 到达 Donald Bren Hall 门口，`#inside/bren-hall` 进入示意教室。中文名用于游戏检索，查实地位置请以学校地图为准。
 
@@ -10,7 +10,7 @@
 
 ### 初访尔湾 · First visit `#tour/first`
 
-Watson Bridge → Irvine Barclay Theatre → Flagpoles → Gateway Plaza → Langson Library → Aldrich Park → Infinity Fountain → Inner Ring → Ring Road → Student Center
+Watson Bridge → Rose Garden → Irvine Barclay Theatre → Flagpoles → Gateway Plaza → Langson Library → Aldrich Park → Infinity Fountain → Inner Ring → Ring Road → Student Center
 
 ### 理工科的一天 · A day in STEM `#tour/ics`
 
@@ -80,7 +80,8 @@ Social Sciences Plaza → Education Building → Law Building → Verano Place �
 | 680 | ARC | [Anteater Recreation Center](https://www.campusrec.uci.edu/arc/) | 食蚁兽健身中心 | 运动 | 健身房 | `#arc` |
 | — | — | [Arroyo Vista](https://housing.uci.edu/arroyo-vista/) | 阿罗约景观宿舍区 | 住宿 | — | `#arroyo` |
 | — | — | [Anteater Plaza](https://studentcenter.uci.edu/wp-content/uploads/2025/09/Ring-Mall-Combined.pdf) | 食蚁兽广场与旗杆 | 景点 | — | `#flagpoles` |
-| — | — | [Watson Bridge](https://ce.uci.edu/uci/media/Documents/campus-map.pdf) | 沃森人行天桥 | 景点 | — | `#watson` |
+| — | — | [Laurel Wilkening Rose Garden](https://brianpellar.com/form-no-2-gallery) | 劳蕾尔·威尔肯宁玫瑰园 | 景点 | — | `#rose-garden` |
+| — | — | [Watson Bridge](https://newuniversity.org/2025/07/21/building-history-forty-years-of-uc-irvines-watson-bridge/) | 沃森人行天桥 | 景点 | — | `#watson` |
 | 113 | SC | [The Hill Bookstore](https://studentcenter.uci.edu/learn-and-enjoy/dine-play-shop/) | 校园书店 | 生活 | 校园书店 | `#hill` |
 | — | — | [Brandywine](https://housing.uci.edu/middle-earth/) | Brandywine 餐厅 | 生活 | 餐厅 | `#brandywine` |
 | — | — | [The Anteatery](https://housing.uci.edu/mesa-court/) | 食蚁兽餐厅 | 生活 | 餐厅 | `#anteatery` |

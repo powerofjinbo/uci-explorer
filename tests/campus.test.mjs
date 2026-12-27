@@ -66,7 +66,7 @@ test('spatial hash respects footprints, interior courtyards, and exterior bounda
 })
 
 test('each stop has unique links, bilingual text and a safe landing', () => {
-  assert.equal(guide.stops.length, 60)
+  assert.equal(guide.stops.length, 61)
   assert.ok(guide.places.length >= 280)
   assert.equal(guide.lookup.size, guide.places.length)
   for (const p of guide.stops) {
@@ -104,6 +104,8 @@ test('directory search prioritizes exact campus codes over incidental substrings
     'Puerta del Sol': 'puerta-del-sol',
     CAliT2: 'calit2',
     'Watson Bridge': 'watson',
+    玫瑰园: 'rose-garden',
+    Pellar: 'rose-garden',
     'GateWay plaza': 'gateway-plaza',
   }
   for (const [term, id] of Object.entries(terms)) assert.equal(guide.query(term)[0]?.id, id, term)
@@ -140,7 +142,7 @@ test('all five tours and every destination are reachable without crossing a buil
   }
   for (const p of guide.stops) connect('park', p.id)
   for (const tour of tours) for (let i = 1; i < tour.ids.length; i++) connect(tour.ids[i - 1], tour.ids[i])
-  assert.equal(count, 101)
+  assert.equal(count, 103)
 })
 
 test('Watson Bridge is above street level and joins the other end of the ramp', () => {
@@ -156,7 +158,11 @@ test('Watson Bridge is above street level and joins the other end of the ramp', 
       const p = sampleLine(span.p, at),
         y = world.deck(p.x, p.z, prev)
       assert.ok(Math.abs(y - prev) < 0.1, span.id + ' at ' + at)
-      assert.ok(Math.abs(y - Math.max(world.ground(p.x, p.z) + 0.06, span.height(at))) < 0.01)
+      const expect =
+        span === bridge || span === ramp
+          ? span.height(at)
+          : Math.max(world.ground(p.x, p.z) + 0.06, span.height(at))
+      assert.ok(Math.abs(y - expect) < 0.01, span.id + ' at ' + at + ' got ' + y + ' instead of ' + expect)
       prev = y
     }
   }

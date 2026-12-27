@@ -1,4 +1,4 @@
-import { shrubs } from './gardenSites'
+import { shrubs, figRow } from './gardenSites'
 import { paved } from './terraces'
 import * as T from 'three'
 import { type Campus, pick, random, TAU, clamp } from './campus'
@@ -99,7 +99,7 @@ export class Groves {
     const rand = random(1933)
     const counts = Array(9).fill(0)
     const temp = new T.Object3D()
-    for (const [x, z, raw, kind, dx, dz, theta] of [...world.data.trees, ...shrubs]) {
+    for (const [x, z, raw, kind, dx, dz, theta] of [...world.data.trees, ...shrubs, ...figRow]) {
       const gum = kind === 'gum',
         palm = kind === 'palm',
         pine = kind === 'pine',

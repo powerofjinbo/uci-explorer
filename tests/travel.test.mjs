@@ -46,7 +46,7 @@ function simulate(from, to, mode, dt) {
   }
   assert.fail('Timed out ' + name)
 }
-test('all 41 walking legs can be followed without leaving the bridge deck or getting stuck', () => {
+test('all 42 walking legs can be followed without leaving the bridge deck or getting stuck', () => {
   for (const tour of tours) {
     const ids = tour.ids
     for (let i = 1; i < ids.length; i++) simulate(ids[i - 1], ids[i], 'walk', 0.085)

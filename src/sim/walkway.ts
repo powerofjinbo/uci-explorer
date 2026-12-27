@@ -1,6 +1,23 @@
+import { watsonRoute, type Footpoint } from './watsonPath'
+import { roseU, roseV, tablet } from '../world/roseLayout'
+import { barVia, barRails, barGrade, barColumns } from '../world/terraces'
+import { centreBlocks } from '../world/centreSite'
+import { courtBounds } from '../world/courtSites'
 import { patioBounds } from '../world/gardenSites'
 import { type Campus, type Point, clamp, distance, lerp } from '../world/campus'
-import { onAxis, via, entries, gateway, physical } from '../world/terraces'
+import {
+  officeBalcony,
+  officePiers,
+  flagSites,
+  officeRibs,
+  officeEntrance,
+  offsite,
+  onAxis,
+  via,
+  entries,
+  gateway,
+  physical,
+} from '../world/terraces'
 import type { Seat } from '../world/streets'
 import { Queue } from './pathfinder'
 
@@ -23,7 +40,30 @@ export class Walkway {
     seats: Seat[],
     lamps: Point[]
   ) {
+    for (const [x, z] of flagSites) this.add(x, z, 0.178)
+    this.add(...via(roseU + tablet[0], roseV + tablet[1]), 0.353)
+    courtBounds((x, z, r, a, b) => this.add(x, z, r, a, b))
+    for (const u of barRails)
+      this.add(...barVia(u, barGrade[0] - 0.435), 0.066, ...barVia(u, barGrade[1] + 0.278))
+    for (const u of barColumns) this.add(...barVia(u, -0.249), 0.157)
+    for (const z of [-6.972, -13.724, -20.477, -27.21]) this.add(...barVia(15.061, z), 0.149)
+    this.add(...barVia(-15.221, 3.378), 0.172)
+    this.add(...barVia(-4.597, 7.045), 0.086)
+    centreBlocks((x, z, r, a, b) => this.add(x, z, r, a, b))
     patioBounds((x, z, r) => this.add(x, z, r))
+    for (const [a, b, c, d] of officeBalcony) this.add(...offsite(a, b), 0.114, ...offsite(c, d))
+    for (const v of officePiers) this.add(...offsite(-35.19, v), 0.229)
+    for (const offset of officeRibs) {
+      const u = officeEntrance + offset
+      this.add(...offsite(u, 26.113), 0.061, ...offsite(u, 32.731))
+    }
+    for (const h of [-1.541, 3.941]) this.add(...offsite(-46.25, h), 0.121, ...offsite(-38.93, h))
+    for (const [u, v] of [
+      [9.64, 31.16],
+      [19.23, 31.25],
+      [28.84, 31.34],
+    ])
+      this.add(...offsite(u, v), 0.396)
     for (const [x, z, h, kind] of world.data.trees) {
       this.add(x, z, clamp(h * (kind === 'palm' ? 0.013 : 0.024), 0.096, 0.53))
     }
@@ -99,24 +139,39 @@ export class Walkway {
       !this.carts.some((c) => distance(c, p) < 1.47)
     )
   }
-  private clear(from: Point, to: Point) {
+  private clear(from: Footpoint, to: Footpoint) {
     const count = Math.ceil(distance(from, to) / 0.204)
-    let h = this.world.deck(from.x, from.z)
+    let h = this.world.deck(from.x, from.z, from.y)
     for (let i = 1; i <= count; i++) {
       const t = i / count
       const x = lerp(from.x, to.x, t),
         z = lerp(from.z, to.z, t)
       const level = this.world.deck(x, z, h)
-      if (Math.abs(level - h) > 0.42 || !this.open({ x, z })) return false
+      if (Math.abs(level - h) > 0.42 || this.world.blockedAt(x, z, level, 0.308) || !this.open({ x, z }))
+        return false
       h = level
     }
-    return true
+    return to.y == null || Math.abs(h - to.y) < 0.36
   }
   // Bounded, finer A* for a tap a few metres away. Far destinations
   // continue to use the path-weighted campus graph and turn-by-turn UI.
-  route(from: Point, point: Point): Point[] | undefined {
-    const dest = { ...point }
+  route(from: Footpoint, point: Footpoint): Footpoint[] | undefined {
     if (distance(from, point) > 60) return
+    if (this.clear(from, point)) return [point]
+    const levels = watsonRoute(from, point, (a, b) => {
+      const path = this.search(a, b)
+      return path && [a, ...path]
+    })
+    if (
+      levels?.length &&
+      this.open(point) &&
+      !this.world.blockedAt(point.x, point.z, this.world.deck(point.x, point.z, point.y))
+    )
+      return levels.slice(1)
+    return this.search(from, point)
+  }
+  private search(from: Footpoint, point: Footpoint): Footpoint[] | undefined {
+    const dest = { ...point }
     if (!this.open(point)) {
       let best = Infinity
       for (let i = 0; i < 56; i++) {
@@ -152,7 +207,7 @@ export class Walkway {
     })
     const queue = new Queue()
     cost[src] = 0
-    heights[src] = this.world.deck(from.x, from.z)
+    heights[src] = this.world.deck(from.x, from.z, from.y)
     queue.put(src, 0)
     const moves = [1, -1, width, -width, width + 1, width - 1, 1 - width, -width - 1]
     let remaining = 6900
@@ -188,10 +243,11 @@ export class Walkway {
             state[v] = 2
             continue
           }
-          heights[v] = this.world.deck(pt.x, pt.z)
+          heights[v] = this.world.deck(pt.x, pt.z, heights[u])
           state[v] = 1
         }
-        if (Math.abs(heights[u] - heights[v]) > 0.43) continue
+        if (Math.abs(heights[u] - heights[v]) > 0.43 || this.world.blockedAt(pt.x, pt.z, heights[v], 0.306))
+          continue
         if (j >= 4 && !this.open({ x: (pt.x + here.x) * 0.5, z: (pt.z + here.z) * 0.5 })) continue
         cost[v] = price
         prev[v] = u

@@ -1,4 +1,7 @@
-import { paved, onAxis, physical } from './terraces'
+import { theatreBulbs } from './theatreCourt'
+import { footlights } from './watson'
+import { figRow, shrubs } from './gardenSites'
+import { barVia, barRails, paved, onAxis, physical, via } from './terraces'
 import * as T from 'three'
 import { type Campus, clamp } from './campus'
 import { canvas, trace } from './paint'
@@ -25,7 +28,7 @@ export function bakeSite(world: Campus, lamps: Luminaire[], small: boolean) {
   c.fillRect(0, 0, w, h)
   c.scale(scale, scale)
   c.translate(-world.left, -world.top)
-  for (const [x, z, h, kind, crown, other, theta] of world.data.trees) {
+  for (const [x, z, h, kind, crown, other, theta] of [...world.data.trees, ...figRow, ...shrubs]) {
     const width = crown || h * (kind === 'gum' ? 0.62 : kind === 'pine' ? 0.56 : 1.02)
     c.fillStyle =
       'rgb(' +
@@ -99,6 +102,18 @@ export function bakeSite(world: Campus, lamps: Luminaire[], small: boolean) {
     const a = 2.695 + (i + 0.5) * 0.068
     pool(...onAxis(physical, -43.612 + 16.884 * Math.cos(a), 42.969 + 16.884 * Math.sin(a)), 6.16, 0.492)
   }
+  for (const u of barRails) pool(...barVia(u, 14.331), 4.014, 0.594)
+  for (let i = 0; i < 7; i++) {
+    const u = -10.877 + i * 3.429
+    pool(...barVia(u, -5.626), 5.722, 0.757)
+    pool(...barVia(u, -1.041), 6.016, 0.572)
+    pool(...barVia(10.11, -5.217 - i * 3.134), 4.896, 0.614)
+  }
+  pool(...barVia(-13.84, 10.71), 6.051, 0.948)
+  pool(...barVia(-17.618, -0.411), 5.637, 0.741)
+  for (const bulb of theatreBulbs) pool(bulb.x, bulb.z, 4.76, 0.053)
+  for (const v of [-4.201, 12.643]) pool(...via(473.917 - 0.017 * v, v), 6.341, 0.853)
+  for (const p of footlights) pool(p.x, p.z, 4.47, 0.61)
   for (const l of lamps) pool(l.x, l.z, l.reach, l.intensity)
   const map = new T.DataTexture(pixels, w, h)
   map.minFilter = map.magFilter = T.LinearFilter
@@ -141,8 +156,9 @@ export function halos(lamps: Luminaire[], sky: SkyUniforms) {
       }
     `,
   })
-  const mesh = new T.InstancedMesh(geometry, material, lamps.length)
-  lamps.forEach(({ x, z, y, reach }, i) => {
+  const all = [...lamps, ...theatreBulbs, ...footlights.map((p) => ({ ...p, reach: 1.974 }))]
+  const mesh = new T.InstancedMesh(geometry, material, all.length)
+  all.forEach(({ x, z, y, reach }, i) => {
     const matrix = new T.Matrix4().makeScale(reach * 0.345, 1, 1)
     matrix.setPosition(x, y, z)
     mesh.setMatrixAt(i, matrix)

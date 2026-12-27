@@ -150,8 +150,8 @@
       -438.0
     ],
     "entry": [
-      291.0,
-      -388.0
+      300.8767,
+      -395.7818
     ],
     "alias": "University Town Center (UTC)",
     "en": "By the Barclay, a pedestrian bridge crosses Campus Drive to the shops and restaurants students call UTC.",
@@ -822,23 +822,42 @@
     "source": "https://studentcenter.uci.edu/wp-content/uploads/2025/09/Ring-Mall-Combined.pdf"
   },
   {
+    "id": "rose-garden",
+    "name": "Laurel Wilkening Rose Garden",
+    "cn": "劳蕾尔·威尔肯宁玫瑰园",
+    "kind": "park",
+    "no": "",
+    "ref": [
+      224.737,
+      -295.923
+    ],
+    "entry": [
+      216.271,
+      -284.599
+    ],
+    "alias": "Laurel L Wilkening Rose Garden roses Brian Pellar Form No. 2 Chancellor 花园 玫瑰 铜像 雕塑",
+    "en": "Walk from Pereira Drive along the rose beds to Form No. 2, a bronze by UCI alumnus Brian R. Pellar. Walk around the base to see the hands emerge from the folds.",
+    "zh": "从佩雷拉车道沿花径走到中央，能看到 UCI 校友布赖恩·佩拉尔的青铜雕塑《Form No. 2》。绕到底座另一侧，可以看到从衣褶中伸出的手。",
+    "source": "https://brianpellar.com/form-no-2-gallery"
+  },
+  {
     "id": "watson",
     "name": "Watson Bridge",
     "cn": "沃森人行天桥",
     "kind": "park",
     "no": "",
     "ref": [
-      264.0,
-      -350.0
+      271.5139,
+      -357.8699
     ],
     "entry": [
-      248.0,
-      -330.0
+      249.5758,
+      -328.8231
     ],
-    "alias": "Watson Bridge UTC bridge 天桥",
-    "en": "This pedestrian crossing links the main campus to University Center across Campus Drive. Look back toward the Barclay Theatre.",
-    "zh": "这座人行桥跨过 Campus Drive，把校门口与 UTC 商业区连在一起。从这里能望见巴克利剧院。",
-    "source": "https://ce.uci.edu/uci/media/Documents/campus-map.pdf"
+    "alias": "Watson Bridge UTC bridge 天桥 沃森 Raymond L Watson",
+    "en": "Opened in 1985, the bridge links UCI with University Center across Campus Drive. Take the spiral ramp or the stairs, then look back toward the rose garden.",
+    "zh": "这座人行桥于 1985 年建成，横跨 Campus Drive，通往 UTC 商业区。走到桥头，可以选择螺旋坡道或台阶下桥。回头能看见校园里的玫瑰园。",
+    "source": "https://newuniversity.org/2025/07/21/building-history-forty-years-of-uc-irvines-watson-bridge/"
   },
   {
     "id": "hill",

@@ -1,3 +1,4 @@
+import { roseHeight, roseMargin, roseU, roseV } from './roseLayout'
 // Shared walking grades and geometry. The bare-earth grid underneath the
 // pedestrian decks cannot resolve these stair treads or elevated landings.
 export type Grade = [
@@ -29,7 +30,94 @@ export const gateway: Terrace = {
     [280.5, 297, 0.75, 0.56, 0, 18.8],
   ],
 }
+// The 3DEP returns along the 42 bays of Aldrich Hall drift by 0.25 m
+// over 50 m relative to the promenade. Its two approaches meet the same
+// 3.41 m deck, one from the flagpoles, one from Ring Mall.
+export const officeAngle = angle + 0.0053
+export const office: Terrace = {
+  x: 139.99,
+  z: -275.21,
+  c: Math.cos(officeAngle),
+  s: Math.sin(officeAngle),
+  segments: [],
+}
+
+// Counterclockwise edges in plan, broken at both pedestrian approaches.
+// The guard caps and walking boundaries refer to these same vertices.
+export const officeBalcony: [number, number, number, number][] = [
+  [-24.12, 26.43, -2.48, 26.43],
+  [4.75, 26.43, 27.76, 26.43],
+  [27.76, 26.43, 27.76, 16.197],
+  [27.76, 16.197, 39.18, 16.197],
+  [39.18, 16.197, 39.18, -13.93],
+  [39.18, -13.93, 27.76, -13.93],
+  [27.76, -13.93, 27.76, -23.75],
+  [27.76, -23.75, -24.12, -23.75],
+  [-24.12, -23.75, -24.12, -13.93],
+  [-24.12, -13.93, -38.91, -13.93],
+  [-38.91, -13.93, -38.91, -1.55],
+  [-38.91, 3.95, -38.91, 16.197],
+  [-38.91, 16.197, -24.12, 16.197],
+  [-24.12, 16.197, -24.12, 26.43],
+]
+export const officePiers = [-5.1, -1.9, 1.3, 4.5, 7.7]
+export const officeDeck = 3.413
+export const officeStairs: Grade = [26.43, 32.39, officeDeck, 0.646, 18, 3.48]
+export const officeBridge: Grade = [-46.52, -38.91, 3.173, officeDeck, 0, 2.817]
+export const officeEntrance = 1.135
+export const officeRibs = [-3.31, -1.14, 1.14, 3.31]
+export const officePath: Grade = [33.43, 36.18, 0.642, 0.284, 0, 3.91]
+export const offsite = (u: number, v: number) => onAxis(office, u, v)
 export const rowlandStairs: Grade = [6.77, 15.88, 10.091, 14.65, 30, 1.562]
+
+// The Barclay house is square to the promenade. The public lobby and the
+// incised forecourt are turned 45 degrees to it. The handrails divide the
+// broad stair into four open runs. Coordinates are measured at the fascia.
+export const barAngle = angle + Math.PI * 0.25
+export const theatre: Terrace = {
+  x: 204.045637,
+  z: -333.328643,
+  c: Math.cos(barAngle),
+  s: Math.sin(barAngle),
+  segments: [],
+}
+export const barVia = (u: number, v: number) => onAxis(theatre, u, v)
+export const barGrade: Grade = [14.137, 15.654, -2.069, -1.386, 4, 7.48]
+export const barWalk = [-10.516, 4.444]
+export const barRails = [-10.194, -6.586, -2.892, 0.774, 4.174]
+export const barColumns = [-12.41, -5.768, 0.873, 7.516, 14.158]
+export const barBorders = [
+  [
+    [-19.537, 7.125],
+    [-17.911, 5.471],
+    [-14.328, 7.456],
+    [-10.516, 7.486],
+    [-10.516, 15.803],
+    [-13.835, 15.803],
+  ],
+  [
+    [4.444, 7.683],
+    [11.941, 7.683],
+    [14.954, 5.618],
+    [14.954, 8.794],
+    [7.995, 15.803],
+    [4.444, 15.803],
+  ],
+]
+export function theatreMargin(u: number, v: number) {
+  return Math.min(
+    u + 19.528,
+    15.962 - u,
+    v + 4.725,
+    16.22 - v,
+    Math.max(7.929 - v, 4.444 - u),
+    Math.max(7.766 - v, u + 10.516)
+  )
+}
+export function lobbyGrade(u: number, v: number) {
+  return u >= barWalk[0] && u <= barWalk[1] ? heightOn(barGrade, v) : barGrade[2]
+}
+
 const angleF = Math.atan2(-0.873, 0.487)
 export const physical: Terrace = {
   x: -77.88,
@@ -68,6 +156,10 @@ export const entries = [
   { u: 206, sign: 1, width: 5.72, start: 13.56, end: 17.65 },
   { u: 193, sign: -1, width: 6.48, start: 11.84, end: 15.69 },
 ]
+export const flagSites = [
+  [180.29, -227.98, 'union'],
+  [167.7, -237.2, 'bear'],
+] as const
 export const balcony = 5.86
 export const approachGrade = (entry: (typeof entries)[number]): Grade => [
   entry.start,
@@ -83,6 +175,26 @@ function site(x: number, z: number) {
   if (x > -136 && x < -43 && z > 115 && z < 235) return physical
 }
 export function paved(x: number, z: number) {
+  if (x > 179 && x < 227 && z > -346 && z < -309) {
+    const [u, v] = toAxis(theatre, x, z)
+    if (theatreMargin(u, v) >= 0) return lobbyGrade(u, v)
+  }
+  if (x > 185 && x < 264 && z < -251 && z > -356) {
+    const [a, b] = toAxis(gateway, x, z)
+    if (roseMargin(a - roseU, b - roseV) >= 0) return roseHeight(a - roseU, b - roseV)
+  }
+  if (x > 83 && x < 201 && z < -211 && z > -335) {
+    const [u, v] = toAxis(office, x, z)
+    if (
+      (u > -38.91 && u < 39.18 && v > -13.93 && v < 16.197) ||
+      (u > -24.12 && u < 27.76 && v > -23.75 && v < 26.43)
+    )
+      return officeDeck
+    if (u <= -38.91 && u >= officeBridge[0] && Math.abs(v - 1.2) < officeBridge[5])
+      return heightOn(officeBridge, u)
+    if (v >= 26.43 && v <= officePath[1] && Math.abs(u - officeEntrance) < officePath[5])
+      return v < 32.39 ? heightOn(officeStairs, v) : heightOn(officePath, v)
+  }
   const t = site(x, z)
   if (!t) return undefined
   const [u, v] = toAxis(t, x, z)
@@ -108,6 +220,27 @@ export function paved(x: number, z: number) {
 // Undercut the terrain grid beneath the risers, so even the sloping
 // diagonal of a terrain triangle cannot break through the tread.
 export function underDeck(x: number, z: number, raw: number) {
+  if (x > 178 && x < 228 && z > -371 && z < -309) {
+    const [u, v] = toAxis(theatre, x, z)
+    if (u > -13.14 && u < 13.552 && v < -0.66 && v > -31.05) raw = Math.min(raw, -2.376)
+    const d = theatreMargin(u, v)
+    if (d >= -3.359 && v < 15.7) raw = Math.min(raw, lobbyGrade(-3, v - 2.99) - 0.238)
+    if (d > -2.02) {
+      const h = heightOn(barGrade, Math.min(v - 1.67, v < 12 ? 10 : 16.2))
+      raw = Math.min(raw, h - 0.169 - 0.023 * Math.min(d, 0))
+    }
+  }
+  if (x > 185 && x < 264 && z < -251 && z > -356) {
+    const [a, b] = toAxis(gateway, x, z)
+    const m = roseMargin(a - roseU, b - roseV)
+    if (a > 399.2 && a < 406 && Math.abs(b - 1.5) < 4.3) raw = Math.min(raw, -1.434 + (a - 402) * 0.043)
+    if (m > -2.247) raw = Math.min(raw, roseHeight(a - roseU, b - roseV) - 0.154 - Math.min(m, 0) * 0.045)
+  }
+  if (x > 83 && x < 201 && z < -211 && z > -335) {
+    const [u, v] = toAxis(office, x, z)
+    if (v > 25 && v < 37.8 && Math.abs(u - officeEntrance) < 5.51) raw = Math.min(raw, v < 34 ? 0.323 : 0.254)
+    if (u <= -38 && u >= -46.4 && Math.abs(v - 1.2) < 4.1) raw = Math.min(raw, 3.07)
+  }
   const t = site(x, z)
   if (!t) return raw
   const [u, v] = toAxis(t, x, z)

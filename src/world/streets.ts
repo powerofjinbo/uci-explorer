@@ -1,8 +1,12 @@
+import { nearWatson, onWatson, axes } from './watsonSite'
+import { arrival } from './arrival'
+import { lanterns as centreLanterns } from './centreSite'
 import { Neighbours } from './lampPosts'
 import { infinityFountain } from './infinity'
 import { plazas } from './plazas'
 import { bench } from './fixtures'
-import { paved } from './terraces'
+import { standards } from './flags'
+import { via, offsite, paved } from './terraces'
 import { type Luminaire } from './siteField'
 import * as T from 'three'
 import {
@@ -114,6 +118,7 @@ function roadPaint(world: Campus, group: T.Group) {
 function bridges(world: Campus, g: Batch) {
   const roads = world.data.paths.filter((p) => p.k === 'street')
   for (const b of world.bridges) {
+    if (onWatson(b.id)) continue
     const count = Math.ceil(b.len / 2.15)
     const side = (i: number) => {
       const d = (b.len * i) / count
@@ -134,7 +139,7 @@ function bridges(world: Campus, g: Batch) {
       for (const s of [-1, 1]) {
         g.quad(a(r * s, 0), a(r * s, -0.67), c(r * s, -0.67), c(r * s, 0), '#c3b198')
         const off = (r - 0.08) * s
-        const rail = b.n === 'Watson Bridge' ? '#657375' : '#636666'
+        const rail = '#636666'
         g.rod(a(off, 0), a(off, 1.24), 0.064, rail, 5)
         for (const y of [0.18, 0.55, 0.89, 1.22])
           g.rod(a(off, y), c(off, y), y === 1.22 ? 0.061 : 0.026, rail, 5)
@@ -248,7 +253,6 @@ function signs(world: Campus, guide: Guide, parent: T.Group) {
       [
         'park',
         'ring',
-        'utc',
         'arc',
         'middle-earth',
         'mesa',
@@ -297,7 +301,7 @@ function signs(world: Campus, guide: Guide, parent: T.Group) {
   }
   const frame = new Batch()
   for (const p of entries) {
-    if (['400', '401'].includes(p.no ?? '') || ['park', 'ring'].includes(p.id)) continue
+    if (['400', '401', '111', '1'].includes(p.no ?? '') || ['park', 'ring', 'utc'].includes(p.id)) continue
     const yaw = bearing(p.entry, p)
     const theta = -yaw
     const offset = local(p.entry.x, p.entry.z, theta)
@@ -330,6 +334,14 @@ function lighting(world: Campus, g: Batch) {
   for (const [x, z] of world.data.trees) trees.insert(x, z)
   function place(x: number, z: number, small: boolean, banner: boolean, precise = false) {
     if (!precise && paved(x, z) != null) return false
+    if (!precise && x > 200 && x < 378 && z < -266 && z > -457) {
+      const [u, v] = axes(x, z)
+      if (u > 460.5 && u < 502.2 && v > -26 && v < 38.5) return false
+    }
+    if (!precise && nearWatson(x, z)) {
+      const [u, v] = axes(x, z)
+      if ((u > 396 && u < 495 && v >= -6 && v <= 6) || (u > 469 && u < 495 && v > 3 && v < 23.1)) return false
+    }
     if (!precise && (!world.free(x, z, 0.55) || occupied.nearby(x, z, small ? 12 : 16))) return false
     if (!precise && trees.nearby(x, z, 1.3, true)) return false
     const y = world.deck(x, z),
@@ -361,6 +373,16 @@ function lighting(world: Campus, g: Batch) {
     [296, -14],
   ]) {
     place(0.5988 * u + 0.8009 * (v + 1.5), -0.8009 * u + 0.5988 * (v + 1.5), false, false, true)
+  }
+  for (const u of [-41.813, -38.312]) {
+    for (const s of [-1, 1]) {
+      const [x, z] = offsite(u, 1.2 + s * (u < -40 ? 2.761 : 4.244))
+      place(x, z, true, false, true)
+    }
+  }
+  for (const s of [-1, 1]) {
+    const [x, z] = offsite(1.135 + s * 4.166, 25.611)
+    place(x, z, true, false, true)
   }
   for (const u of [-14.2, -31.5, -50.13, -68.24]) {
     for (const v of [-6.42, 6.42]) {
@@ -401,18 +423,9 @@ function lighting(world: Campus, g: Batch) {
       frame(0, 2.824, -0.56, 0.055, 0.047, 0.31, white)
     }
   }
-  for (const [x, z] of [
-    [180.29, -227.98],
-    [167.7, -237.2],
-  ]) {
-    const y = world.deck(x, z)
-    g.cylinder(x, y - 0.2, z, 0.69, 0.55, stone)
-    g.rod([x, y, z], [x, y + 13.5, z], 0.096, '#adadb0', 9, 0.062)
-    g.cylinder(x, y + 13.49, z, 0.105, 0.19, gold)
-    const frame = g.frame(x, y, z, 0.33)
-    frame(1.44, 12.36, 0, 2.89, 1.72, 0.045, x > 175 ? blue : gold)
-    frame(1.44, 11.8, 0, 2.9, 0.19, 0.058, x > 175 ? gold : blue)
-  }
+  for (const [u, v] of centreLanterns) place(...via(u, v), false, false, true)
+  standards(g, world)
+  arrival(world, g)
   return lamps
 }
 

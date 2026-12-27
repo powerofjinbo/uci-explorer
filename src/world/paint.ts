@@ -1,3 +1,5 @@
+import { drawCentre } from './centreSite'
+import { drawCourt } from './courtSites'
 import { type Campus, type Area, type Path, random, pick, nearestOnLine, sampleLine, TAU } from './campus'
 
 export function canvas(width: number, height = width) {
@@ -330,6 +332,8 @@ export function drawSurface(c: Paint, world: Campus, chart: boolean, soil = fals
     for (const p of data.paths)
       if (p.k === k && (!p.bridge || chart) && (!soil || k === 'dirt' || k === 'stairs'))
         pathPaint(c, p, chart)
+  drawCourt(c, chart)
+  drawCentre(c, chart)
   if (chart) {
     for (const [x, z, h] of data.trees) {
       c.beginPath()

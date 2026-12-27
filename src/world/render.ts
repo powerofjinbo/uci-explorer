@@ -1,3 +1,10 @@
+import { gardenBronze } from './bronze'
+import { Couriers } from './couriers'
+import { Hedges } from './hedges'
+import { applyDaylight, daylightData } from './skylight'
+import { MirrorView } from './reflection'
+import { CampusClock } from './administration'
+import { FlagCourt } from './flags'
 import { Gardens } from './flowers'
 import { Walkway } from '../sim/walkway'
 import { travelMaterial, travelIndex, TravelLight } from './preview'
@@ -42,6 +49,9 @@ export class Scene {
   posts!: LampPosts
   people!: People
   groves!: Groves
+  flags!: FlagCourt
+  hedges!: Hedges
+  couriers!: Couriers
   gardens!: Gardens
   contacts!: ContactField
   paths!: PathCover
@@ -52,6 +62,9 @@ export class Scene {
   interior?: Interior
   readonly renderer: T.WebGLRenderer
   readonly optics: Optics
+  litBatches = 0
+  readonly mirror = new MirrorView()
+  readonly clock = new CampusClock()
   readonly scene = new T.Scene()
   readonly camera = new T.PerspectiveCamera(55, 1, 0.08, 42000)
   readonly sky: Sky
@@ -123,13 +136,14 @@ export class Scene {
     this.optics = new Optics(this.renderer, this.sky, this.software)
     this.preview = travelMaterial(this.sky.uniforms, this.travelLight)
     this.material = facades(this.sky.uniforms, this.grain)
-    this.scene.add(this.outdoor)
+    this.scene.add(this.outdoor, this.clock.group)
     this.motion = new Motion(world, this.scene)
     this.setQuality('auto')
   }
   async build(progress: Progress) {
     await progress(16, '准备光照和地表纹理', 'Loading lighting and surface textures')
     const assets = loadMaterials(this.mobile)
+    const patches = daylightData().catch(() => undefined)
     const portraits = readPortraits()
     await progress(22, '绘制道路与地形', 'Tracing footpaths and hills')
     this.paths = new PathCover(this.world)
@@ -138,11 +152,17 @@ export class Scene {
       distanceScene(this.world, this.sky.uniforms)
     )
     await progress(46, '搭建学院与图书馆', 'Building the academic quads')
-    this.outdoor.add(createBuildings(this.world, this.material))
+    const architecture = createBuildings(this.world, this.material, true, this.sky.uniforms)
+    this.mirror.catalog.survey(architecture)
+    this.outdoor.add(architecture)
     await progress(64, '种植奥德里奇公园的林木', 'Growing the park canopy')
     this.groves = new Groves(this.world, this.sky.uniforms)
     this.gardens = new Gardens(this.sky.uniforms)
-    this.scene.add(this.gardens.group)
+    this.hedges = new Hedges(this.world, this.sky.uniforms)
+    this.couriers = new Couriers(this.world, this.sky.uniforms)
+    this.scene.add(this.hedges.group, this.couriers.group)
+    this.flags = new FlagCourt(this.world, this.sky.uniforms)
+    this.scene.add(this.gardens.group, this.flags.group, gardenBronze(this.sky.uniforms))
     this.cover = new GroundCover(this.world, this.paths, this.sky.uniforms)
     this.scene.add(this.groves.group, this.cover.group)
     await progress(74, '放置路牌和长椅', 'Placing signs and benches')
@@ -172,6 +192,7 @@ export class Scene {
     this.walkway = this.motion.walkway = new Walkway(this.world, this.motion.carts, this.seats, details.lamps)
     this.contacts = new ContactField(this.world, details.lamps, this.seats, this.mobile)
     this.outdoor.add(details.group)
+    this.litBatches = applyDaylight(await patches, [architecture, details.group])
     await assets
     if (!this.mobile) this.paths.register(this.world, atlas.subsoil.image as HTMLImageElement)
     for (const group of this.outdoor.children)
@@ -318,6 +339,15 @@ export class Scene {
       )
     }
     this.sky.update(dt, cam, this.focus, motion.flying ? motion.altitude : 0, frozen, this.ambient)
+    if (!frozen && this.ambient && this.pedestrians)
+      this.couriers.advance(
+        dt,
+        this.people.students,
+        motion.flying ? undefined : motion,
+        this.sky.weather === 'rain'
+      )
+    this.clock.update(this.sky.minutes)
+    this.flags.update(cam.position)
   }
   render(moving = false, force = false) {
     const now = performance.now()
@@ -385,6 +415,8 @@ export class Scene {
     if (adapt) this.travelLight.sync(this.sky.light.shadow, this.sky.uniforms.sunDir.value)
     this.cover.update(this.camera.position, tier)
     this.gardens.update(this.camera.position, tier)
+    this.hedges.update(this.camera.position, tier)
+    this.couriers.update(this.camera.position, tier, this.pedestrians)
     this.posts.update(x, z, tier)
     for (const { mesh, bounds, name, shadow } of this.visibleChunks) {
       mesh.receiveShadow = shadow && !adapt
@@ -402,6 +434,9 @@ export class Scene {
         const localDetail =
           adapt && air ? false : d < (adapt ? (mesh.userData.precise ? 62 : 13) : structures)
         mesh.geometry = localDetail ? mesh.userData.full : mesh.userData.far
+      } else if (mesh.name === 'Clear glazing') {
+        const source = mesh.userData.facade
+        mesh.visible = source.visible && source.geometry === source.userData.full
       } else if (mesh.name === 'Furniture') mesh.visible = d < furniture && (!adapt || !air)
       else if (mesh.name === 'Plaza') mesh.visible = d < (adapt ? (air ? 118 : 77) : 465)
       else if (mesh.name === 'Parked cars') mesh.visible = !adapt && (air || high)
@@ -412,6 +447,20 @@ export class Scene {
       this.sky.light.shadow.needsUpdate = true
       this.shadowTime = now
     }
+    if (high && !adapt && !air) {
+      const edge =
+        this.active === 'ultra' ? (this.mobile ? 1008 : 1536) : this.software ? 640 : this.mobile ? 576 : 1008
+      this.mirror.update(
+        this.renderer,
+        this.scene,
+        this.camera,
+        this.sky,
+        this.world,
+        edge,
+        this.software,
+        force
+      )
+    } else this.mirror.hide()
     if (high && !adapt)
       this.optics.draw(
         this.scene,

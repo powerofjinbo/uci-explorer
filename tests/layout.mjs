@@ -160,12 +160,59 @@ try {
             }
             if (err.length) results.push([state, ...err])
           }
+          game.exit()
+          game.cancel()
+          game.deepLink()
+          await game.act('views')
+          const panel = document.querySelector('.panel.views')
+          if (!panel) throw new Error('Starting point gallery is missing')
+          const err = []
+          const frame = panel.getBoundingClientRect()
+          if (
+            frame.left < 0 ||
+            frame.right > innerWidth + 0.1 ||
+            frame.top < 0 ||
+            frame.bottom > innerHeight + 0.1
+          )
+            err.push('gallery bounds')
+          for (const node of panel.querySelectorAll(
+            'header,.panel-body,.views-toolbar,.views-footer,.vista,.vista b,.keep-light'
+          )) {
+            if (node.scrollWidth > node.clientWidth + 1)
+              err.push(
+                (node.className || node.nodeName) + ' overflows by ' + (node.scrollWidth - node.clientWidth)
+              )
+          }
+          if (rect('.views .panel-body').height < 78) err.push('gallery is too short')
+          for (const node of panel.querySelectorAll('.vista')) {
+            const badge = node.querySelector('span').getBoundingClientRect()
+            const title = node.querySelector('b').getBoundingClientRect()
+            const tag = node.querySelector('em')?.getBoundingClientRect()
+            if (tag && tag.x < badge.right + 1) err.push('location overlaps the clock')
+            if (title.top < badge.bottom) err.push('title overlaps badge ' + node.dataset.action)
+          }
+          if (rect('.views header h2').height > 34) err.push('wrapped gallery heading')
+          if (rect('#views-count').height > 24) err.push('wrapped count')
+          if (
+            rect('.views header').bottom > rect('.views-toolbar').y + 0.2 ||
+            rect('.views-toolbar').bottom > rect('.views .panel-body').y + 0.2 ||
+            rect('.views .panel-body').bottom > rect('.views-footer').y + 0.2
+          )
+            err.push('controls overlap')
+          if (err.length) results.push(['gallery', ...new Set(err)])
+          game.close()
           return results
         })
         if (results.length) failures.push([language, touch ? 'touch' : 'desktop', width, height, results])
       }
 
-      console.log(sizes.length, 'viewport sizes', touch ? 'touch' : 'desktop', language, 'in 9 travel states')
+      console.log(
+        sizes.length,
+        'viewport sizes',
+        touch ? 'touch' : 'desktop',
+        language,
+        'in 9 travel states and the gallery'
+      )
     }
     await p.close()
   }

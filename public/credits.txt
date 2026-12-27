@@ -38,6 +38,52 @@ Boarding locations and journey times are approximate.
 Furnishings, facades, trees and interiors are illustrative. The game is
 not a navigation service.
 
+FLAG COURT
+
+California flag artwork by Donald Graeme Kelley, SVG by Devin Cook
+Public domain in the United States
+https://commons.wikimedia.org/wiki/File:Flag_of_California.svg
+US flag, fabric shaders, hardware and folds built for this project.
+https://studentcenter.uci.edu/wp-content/uploads/2025/09/Ring-Mall-Flag-Poles.pdf
+Aldrich Hall architecture and photographic references
+https://www.dfa.uci.edu/aldrich-hall/about/index.php
+https://evanescentlight.com/UCI/Aldrich%20Hall_Langston%20Library.html
+
+Delivery robots, built from original geometry and materials.
+Reference dimensions for a similar model from the Science Museum Group
+https://collection.sciencemuseumgroup.org.uk/objects/co8697500/starship-technologies-self-driving-delivery-robot
+https://exhibits.lib.uci.edu/sites/exhibits/files/anteater-experience/uci-60th-exhhibit-item-list.pdf#page=19
+Parking layout and decal interpretation informed by Ian Parker's photographs.
+Routes and movements are fictional.
+
+Laurel Wilkening Rose Garden and an interpretive 3D study of Form No. 2,
+the bronze by Brian R. Pellar. Hand-built surfaces, no photo textures.
+https://brianpellar.com/form-no-2-gallery
+https://evanescentlight.com/UCI/Sculptures.html
+https://newuniversity.org/2025/05/02/frozen-in-time-taking-a-tour-of-the-statues-at-uci/
+
+BRIDGE, THEATRE AND NEIGHBOURHOOD
+
+Raymond L. Watson Bridge and the approach to the rose garden
+https://newuniversity.org/2025/07/21/building-history-forty-years-of-uc-irvines-watson-bridge/
+https://www.physics.uci.edu/~silverma/build/bridgeouter.jpg
+https://www.physics.uci.edu/~silverma/build/rosebridge.jpg
+
+University Tower and University Center
+https://orionpropertypartners.com/content/uploads/2015/09/University-Tower-Brochure3.pdf
+https://commons.wikimedia.org/wiki/File:UC_Irvine_University_Tower.jpg
+https://www.irvinecompanyretail.com/leasing/overview/centers/irvine/university-center/
+https://assets.ctfassets.net/l16b5usqno44/umb-media-18825/1b0f3155b68e61da0b86be23bb7c2e7d/SitePlan_6100_UniversityCenter.pdf
+
+Irvine Barclay Theatre and plaza
+https://irvine.granicus.com/MetaViewer.php?event_id=2755&meta_id=179728&view_id=#page=44
+https://irvine.granicus.com/MetaViewer.php?event_id=1572&meta_id=102631&view_id=#page=1
+
+Site plans and photographs were consulted for proportions and appearance.
+The models are original interpretations. Windows, signs, shops, lighting,
+sculpture, lobby and furnishings are approximate. Tenant names and
+transport stops may have changed. No endorsement is implied.
+
 VISUAL REFERENCES AND EXTERNAL TOURS
 
 UCI Student Center · Outdoor Plazas and Ring Mall
