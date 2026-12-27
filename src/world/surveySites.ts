@@ -1,6 +1,7 @@
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
 // Elevations throughout the architectural models use the terrain datum.
+import {mstbOutline,mstbWalls,floor as mstbBase,cap as mstbCap,screenTop as mstbTop} from './mstbPlan'
 import {servicesOutline,servicesWalls,servicesTurn,westGrade,redTop} from './servicesPlan'
 import {culturalOutline,culturalWalls,cultureAngle,lowFloor,screenTop} from './culturalPlan'
 import {studentMainOutline,studentMainWalls,skylight,westFloor} from './studentMainPlan'
@@ -132,7 +133,12 @@ export const servicesGrid=pivot(cultureGrid,0,0,servicesTurn)
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
+export const mstbGrid=axis(-156.58,431.074,-.0152)
 export const surveys:Record<string,Survey>={
+  '415':{
+    axis:mstbGrid,base:mstbBase,roof:mstbCap,top:mstbTop,levels:2,
+    outline:mstbOutline,groundWalls:[mstbWalls],
+  },
   '105':{
     axis:servicesGrid,base:westGrade,roof:10.705,top:redTop,levels:2,
     outline:servicesOutline,groundWalls:servicesWalls,label:[-20.539,6.993],
