@@ -1,10 +1,12 @@
 # UC Irvine Explorer · 尔湾校园漫游
 
-站在 Social & Behavioral Sciences Gateway 南面，能透过几层彩色玻璃看到折返楼梯。沿着东侧的弧形窗走过树池，街角的台阶和坡道通往行人广场。往西走，Social Ecology II 的外廊接上三层连桥，另一头是 Social Science Plaza 和 Schonfeld 纪念喷泉。
+从 Ring Mall 走进学生中心，经过露天舞台，抬头能看到玻璃幕墙前悬挂的铜色食蚁兽。穿过西庭，Mesa Court 步行桥从露台上方经过。向书店一侧走，日光从 Ma Garden 的四片曲面遮阳帆之间落到木桌上。
 
-![Social & Behavioral Sciences Gateway 的五层立面和入口](docs/sbsg.jpg)
+![学生中心露台主入口、玻璃幕墙和悬挂雕塑](docs/student.jpg)
 
-[东侧弧形窗](docs/sbsg-east.jpg) · [采光楼梯](docs/sbsg-stairs.jpg) · [Social Ecology 西庭](docs/se.jpg) · [Social Ecology II](docs/se2.jpg) · [北侧连桥](docs/se2-cross.jpg)
+[学生中心的同机位对照与测量记录](docs/student-center.md) · [西庭](docs/west-court.jpg) · [Ma Garden](docs/ma-garden.jpg) · [书店北侧入口](docs/hill-stairs.jpg) · [咖啡店花园](docs/cafe.jpg)
+
+[社会与行为科学楼](docs/sbsg.jpg) · [东侧弧形窗](docs/sbsg-east.jpg) · [采光楼梯](docs/sbsg-stairs.jpg) · [Social Ecology 西庭](docs/se.jpg) · [Social Ecology II](docs/se2.jpg) · [北侧连桥](docs/se2-cross.jpg)
 
 [建筑与光影校核](docs/architecture.md) · [Schonfeld 纪念喷泉](docs/schonfeld.jpg) · [Ring Mall](docs/social.jpg) · [科学图书馆东侧](docs/science.jpg) · [Gateway 广场](docs/walk.jpg)
 
@@ -14,7 +16,7 @@
 
 **离线单文件**可直接在桌面浏览器里打开 `UC-Irvine-Explorer.html`。三维地图、音频、室内和游戏都包含在文件里。实拍全景和校方资料需要联网。拿到源码或静态网站压缩包时，请先解压，按下方的运行说明打开。
 
-- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 51 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
+- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 61 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
 - 从旗杆广场经过玫瑰园，走上 Watson Bridge。对岸可走阶梯或沿螺旋坡道下到 University Center，在伞下坐一会儿。入夜可以回到剧院门前看灯光和玻璃里的街景。
 - 按 `Y` 查看 [UCI 实拍全景](https://tour.admissions.uci.edu/uci/home/)。从列表选一个站点，在校方播放器里拖动环顾。关闭面板后回到刚才的三维位置，继续自由行走。
 - 想先逛一圈，按 `J`，在「初访尔湾」旁点「出发」。自动步行会在每站展示一段介绍，拖动画面或移动就能自己接着走。小旗可以直接跳到下一站。

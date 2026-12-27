@@ -72,6 +72,16 @@ export const vistas: Vista[] = [
   vista('se', 'Social Ecology', '社会生态楼西庭', [307.156, -16.621], 1.2765, -0.0332, 927),
   vista('se2', 'Social Ecology II', '社会生态二号楼', [290.469, -63.125], 1.3972, -0.0257, 768),
   vista('se2-cross', 'Social Ecology II north bridge', '二号楼北侧连桥', [340.575, -92.828], 2.6952, -0.3212, 770),
+  vista('student', 'Student Center terrace entrance', '学生中心露台主入口', [28.115, -336.840], -0.1680, -0.254, 716),
+  vista('west-court', 'West Courtyard', '西庭与餐厅外廊', [-16.475, -373.791], 2.2145, -0.0775, 820),
+  vista('doheny', 'Doheny Patio', '多亨尼露台', [-15.105, -396.955], -2.4750, -0.0832, 863),
+  vista('mesa-bridge', 'Mesa Court Bridge', '梅萨步行桥', [-58.949, -428.710], 2.0652, -0.1642, 894),
+  vista('terrace-stage', 'Student Center stage', '学生中心露天舞台', [42.439, -312.057], -1.7687, -0.1017, 637),
+  vista('student-south', 'Student Center South', '学生中心南楼', [37.299, -262.390], -0.7616, -0.2335, 661),
+  vista('ma-garden', 'Ma Garden', 'Ma Garden 下沉庭院', [59.815, -286.464], 0.6568, -0.0825, 783),
+  vista('hill', 'The Hill on Ring Mall', '环路书店 The Hill', [37.241, -254.570], 0.5448, -0.0352, 739),
+  vista('hill-stairs', 'Bookstore stairs on Pereira Drive', '书店北侧弧窗与双梯', [134.289, -328.762], -1.4202, 0.1385, 625),
+  vista('cafe', 'Café garden', '咖啡店的廊架与花池', [71.594, -262.376], 2.5156, 0.0713, 734),
   vista('samueli', 'ISEB west stairs', 'ISEB 西侧折墙', [-174.115, 327.051], 1.4601, -0.376, 892),
   vista('iseb', 'Samueli courtyard', 'ISEB 连桥庭院', [-130.150, 302.949], 2.0506, -0.2227, 1037),
   vista('engineering', 'Engineering Tower', '工程塔', [108.393, 168.551], 0.908, -0.393, 965),
@@ -89,8 +99,8 @@ export const collections = [
   { id: 'light', cn: '光影与天气', name: 'Light & weather', tiny: 'Light', compact: '光影' },
 ] as const
 export function collectionOf(id: string) {
-  if (['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'grove', 'canopies'].includes(id)) return 'gardens'
-  if (['robots', 'watson', 'spiral', 'utc'].includes(id)) return 'life'
+  if (['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'grove', 'canopies', 'mesa-bridge', 'ma-garden'].includes(id)) return 'gardens'
+  if (['robots', 'watson', 'spiral', 'utc', 'west-court', 'doheny', 'terrace-stage', 'cafe'].includes(id)) return 'life'
   if (['barclay', 'rain', 'sunset', 'twilight', 'lamps', 'science-dusk', 'alp-dusk'].includes(id)) return 'light'
   return 'landmarks'
 }

@@ -2,6 +2,14 @@
 
 几何坐标以米为单位，x 向东，z 向南，y 为相对项目高程基准的高度。楼号与 [UC Irvine 校园图](https://map.uci.edu/) 对照。各楼的局部坐标系、首层实体边界和标记位置集中在 [surveySites.ts](../src/world/surveySites.ts)。项目保留了原始地图轮廓，以便改进后的网格仍能和同一批测量点比较。
 
+## 113 号学生中心、书店和 Mesa Court 步行桥
+
+[学生中心专页](student-center.md)记录露台、西庭、Doheny Patio、Ma Garden、书店及下层车道的建模依据和同机位对照。主楼与南楼沿用原始地图中的两个编号。对同一批高处点，主楼与模型相差一米以内的比例从 5.73% 提升至 83.35%，南楼从 68.75% 提升至 95.09%。原始范围内的主楼高处覆盖率下降了 2.78 个百分点，详见[范围和样本说明](student-center.md#怎样理解误差)。
+
+| [舞台和餐厅之间的露台](terrace-stage.jpg) | [Ma Garden 的织物帆顶](ma-garden.jpg) |
+| --- | --- |
+| ![露天舞台与外廊](terrace-stage.jpg) | ![下沉庭院与四片相叠的遮阳帆](ma-garden.jpg) |
+
 ## Social & Behavioral Sciences Gateway 与两栋 Social Ecology
 
 [Gateway 的玻璃楼梯](sbsg-stairs.jpg)从室外折返到五层。向右沿着窗台走，最东面的墙逐渐转弯，树池和街角坡道贴着墙脚展开。经过[社会生态楼的西庭](se.jpg)，可以从 [Social Ecology II 楼下](se2.jpg) 看见挑出的走廊，以及跨到社科广场的[北侧连桥](se2-cross.jpg)。
@@ -269,7 +277,7 @@
 ```bash
 export BAKE_DIR="$(mktemp -d)"
 EXPORT_SCENE=1 node scripts/skylight.mjs
-python scripts/check_roofs.py "$BAKE_DIR" 200 201 202 210 211 212 213 214 215 302 303 305 308 314 325 419 520 605 --save "$BAKE_DIR/architecture.json"
+python scripts/check_roofs.py "$BAKE_DIR" 157979894 157979900 200 201 202 210 211 212 213 214 215 302 303 305 308 314 325 419 520 605 --save "$BAKE_DIR/architecture.json"
 python scripts/check_court.py "$BAKE_DIR"
 python scripts/check_plaza.py "$BAKE_DIR"
 python scripts/check_ecology.py "$BAKE_DIR"

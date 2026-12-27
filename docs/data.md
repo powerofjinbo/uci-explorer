@@ -45,6 +45,8 @@
 
 `scripts/details.py` 从地表高程网格和航摄影像提取 214 幢建筑上的 713 组屋顶凸起，并对部分树冠估算长短轴和方位。地形、航片、地图和照片的时间不同，树冠尺度、设备用途和建筑细节都可能与今天的现场有差异。
 
+[学生中心建模记录](student-center.md)列出 113 号楼的楼层图、露台布置、设备层与桥面测量。局部位置参考尔湾市 [2024](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2024/ImageServer)、[2025](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2025/ImageServer) 和 [2026](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer) 航片的地面控制点。航片用于辨认边界和植被，立面按实景照片和可见测点手工建模。西庭、书店入口和咖啡店附近的一部分树木被重新定位或补植，因此场景加载后有 17,375 条乔木记录。灌木、花带和独立建模的庭院树不计入文件内的原始树木总数。
+
 ### Aldrich Park 与树木
 
 `scripts/park-survey.json` 保存内环与公园中 19 段路径的线位和宽度拟合值。重建时，`park.py` 按两端点匹配路段，同步调整邻接小径。绘图、寻路与碰撞检测使用同一份几何。路边的长椅、花丛和灌木有独立的近景模型。
