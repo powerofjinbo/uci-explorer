@@ -1,6 +1,6 @@
 import type {Section} from './construction'
 import {SANDED,type XYZ} from './mesh'
-import {bay,east,north,south,west} from './humanitiesHallPlan'
+import {bay,ceiling,east,north,south,terrace,west} from './humanitiesHallPlan'
 
 const ivory='#f0e7d7',bone='#e7ded0',chalk='#e6d7c6'
 const base=6.213,cap=10.195
@@ -18,8 +18,8 @@ function round(w:number,lo:number,hi:number,d:number,r:number):Ring{
 }
 const lip=round(.503,7.311,9.454,1.054,.129)
 const bevel=round(.439,7.381,9.384,1.039,.113)
-const bore=round(.381,7.478,9.254,.671,.086)
-const back=round(.397,7.457,9.287,.531,.098)
+const bore=round(.394,7.478,9.254,.671,.089)
+const back=round(.409,7.457,9.287,.531,.101)
 const rectangle=(w:number,lo:number,hi:number,d:number):Ring=>[[w,lo,d],[w,hi,d],[-w,hi,d],[-w,lo,d]]
 const farLip=rectangle(.501,7.312,9.45,1.02)
 const farBack=rectangle(.391,7.461,9.262,.541)
@@ -73,6 +73,10 @@ function screen(s:Section,n:number,near:boolean){
   strip(10.836,.112,10.897,-.031,'#e4dacc')
   strip(5.632,.083,base,.099,'#ede2d3')
   strip(base,.099,base,near?.444:.45,'#cdbca8')
+  // Sloping returns between the outer frame, the walking surface and
+  // the soffit. The inner faces are visible from the stair landing.
+  strip(base,near?.444:.45,terrace,-.042,'#d3c3ae')
+  strip(ceiling+.018,-.036,cap,near?.445:.45,'#bca990')
   if(near){
     for(let i=1;i<n;i+=2){
       const x=bay*i

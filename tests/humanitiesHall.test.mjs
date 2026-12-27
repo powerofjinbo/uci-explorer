@@ -130,3 +130,19 @@ test('the theatre and classroom entries follow the public floor diagrams',()=>{
   close(pane.distance,1.127)
   assert.ok(ray(near,x,north-1,-.354,[0,0,1]).distance>pane.distance+.08)
 })
+
+test('the roof terrace has an inward-facing sill and cornice on every side',()=>{
+  for(const m of [near,far]){
+    for(const [x,z,dir] of [[u(.5),north+1,[0,0,-1]],[u(.5),south-1,[0,0,1]],
+      [west+1,v(.5),[-1,0,0]],[east-1,v(.5),[1,0,0]]]){
+      for(const y of [6.186,10.259]){
+        const hit=ray(m,x,z,y,dir,1.57)
+        assert.ok(hit,'missing return at '+[x,z,y])
+        assert.equal(finish(hit),mesh.SANDED)
+      }
+    }
+  }
+  const pendant=ray(near,u(.5),v(.5),7.7,[0,1,0])
+  assert.equal(finish(pendant),mesh.LIGHT)
+  close(surface(near,-9.383,40.382,4),middle+.759)
+})

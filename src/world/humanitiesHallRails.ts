@@ -21,6 +21,10 @@ export function humanitiesRails(s:Section,near:boolean){
     for(let j=0;j<=n;j++){
       const at=j*d
       if(j<n&&near)t.face(at+d/2-.005,at+d/2+.005,2.186,2.795,-.015,joint)
+      if(near&&j%5===2&&j<n){
+        t.box(at,2.397,-.248,.338,.146,.036,'#504a42')
+        t.turn(at,-.269,Math.PI).face(-.136,.136,2.345,2.446,.003,'#272724')
+      }
       if(!j||j===n)continue
       if(near){
         tapered(t,at,0,[[2.596,.131,.09,.019],[2.81,.17,.346,-.097],

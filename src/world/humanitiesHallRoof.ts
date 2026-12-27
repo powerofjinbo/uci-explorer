@@ -1,10 +1,11 @@
 import type {Section} from './construction'
-import {ALUMINUM,LOUVER,MEMBRANE,PANTILES,SANDED,type XYZ} from './mesh'
+import {ALUMINUM,LIGHT,LOUVER,MEMBRANE,PANTILES,SANDED,type XYZ} from './mesh'
+import {tapered} from './humanitiesHallStructure'
 import {duct,roofUnit} from './roofWorks'
 import {ceiling,depth,east,north,south,span,u,v,west} from './humanitiesHallPlan'
 
-const tile=['#ba6d59','#bc705d','#bf735f','#b96c59']
-const zinc='#c3b9ac',stone='#e3d9c9',soffit='#c7b8a3'
+const tile=['#ad634e','#b26857','#b46d5b','#ac614f']
+const zinc='#c3b9ac',stone='#e3d9c9',soffit='#b09f89'
 export const valley=10.915,rise=.909
 const corners=(x:number,z:number,h:number,w:number,d:number):XYZ[]=>[
   [x-w,h,z-d],[x-w,h,z+d],[x+w,h,z+d],[x+w,h,z-d],
@@ -51,10 +52,10 @@ function canopy(s:Section,i:number,j:number,near:boolean){
   const color=tile[(i+j*3)%tile.length]
   slopes(s,corners(x,z,valley,w,d),corners(x,z,h,a,b),color,PANTILES)
   if(open||sky){
-    s.curb(x-a,x+a,z-b,z+b,ceiling,h+.067,stone,zinc,.143)
+    s.curb(x-a,x+a,z-b,z+b,ceiling,h+.067,stone,zinc,.182)
     if(open){
       for(const pt of corners(x,z,h+.107,a-.076,b-.076)){
-        diagonal(s,pt,[x,11.934,z],.204,.374)
+        diagonal(s,pt,[x,11.934,z],.294,.414)
       }
       s.box(x,11.757,z,.455,.402,.455,stone,SANDED)
     }else{
@@ -76,7 +77,24 @@ function canopy(s:Section,i:number,j:number,near:boolean){
     const q:XYZ=[x+(t[0]-x)*f,h+.022,z+(t[2]-z)*f]
     s.pipe(t,q,.046,'#b66351',6)
   }
+  if(open)pendant(s,x,z)
   if(sky)s.block(x-a,x+a,ceiling-.043,ceiling+.024,z-b,z+b,'#ede7db')
+}
+
+// A central pendant hangs under each cruciform beam. The short neck
+// and turned amber globe can be seen through the upper screen.
+function pendant(s:Section,x:number,z:number){
+  s.post(x,8.756,z,.011,2.871,'#645545',5)
+  s.post(x,8.721,z,.057,.09,'#685948',8,.038,ALUMINUM)
+  const bulb=(i:number,j:number)=>{
+    const t=Math.PI*i/5,a=Math.PI*2*j/9,r=.166*Math.sin(t)
+    return s.at(x+r*Math.cos(a),8.575-.167*Math.cos(t),z+r*Math.sin(a))
+  }
+  for(let j=0;j<9;j++){
+    s.g.tri(bulb(0,j),bulb(1,j),bulb(1,j+1),'#efbd71',LIGHT)
+    for(let i=1;i<4;i++)s.g.quad(bulb(i,j),bulb(i+1,j),bulb(i+1,j+1),bulb(i,j+1),'#efbd71',LIGHT)
+    s.g.tri(bulb(4,j),bulb(5,j),bulb(4,j+1),'#efbd71',LIGHT)
+  }
 }
 
 // The long opening is a third-floor court. Four cross beams remain
@@ -90,7 +108,7 @@ function court(s:Section,near:boolean){
   }
   for(const x of [a,7.646,b])s.box(x,10.365,(c+d)/2,.216,.765,d-c,stone,SANDED)
   for(const x of [10.676,13.736,16.784,19.832]){
-    s.box(x,9.913,(c+d)/2,.308,.423,d-c,stone,SANDED)
+    tapered(s,x,(c+d)/2,[[9.525,.868,d-c],[9.86,.601,d-c],[10.1245,.308,d-c]],stone,SANDED)
   }
   s.block(21.655,b,9.764,10.237,54.21,56.898,zinc,ALUMINUM)
   s.box(21.644,9.992,55.549,.043,.327,2.554,'#807972',LOUVER,3,2)

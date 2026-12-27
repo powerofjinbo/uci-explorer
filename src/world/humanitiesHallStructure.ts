@@ -97,8 +97,8 @@ function cantilever(s:Section,len:number){
 }
 
 export function humanitiesStructure(s:Section,near:boolean){
-  deckSlab(s,[deck.left,deck.front,deck.right,deck.back],[stairBounds(lowerStair)],apron,middle,'#b9876e')
-  deckSlab(s,[west-.067,north-.067,east+.067,south+.067],voids,5.947,terrace,'#bd8970')
+  deckSlab(s,[deck.left,deck.front,deck.right,deck.back],[stairBounds(lowerStair)],apron,middle,'#a77c6c')
+  deckSlab(s,[west-.067,north-.067,east+.067,south+.067],voids,5.947,terrace,'#b58771')
   for(const [x,z] of columnCenters){
     const outside=x===west||x===east||z===north||z===south
     const tint=outside?stone:'#c7b8a0'

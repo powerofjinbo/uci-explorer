@@ -69,7 +69,7 @@ function opening(s:Section,y:number,w:number,name:string,text?:Inscriptions,film
 
 function rooms(s:Section,areas:Area[],faces:Level,y:number,top:number,text?:Inscriptions,film?:Batch){
   const exposed=y===middle
-  const shade=exposed?'#aa9279':cream,mat=exposed?PRECAST:SANDED
+  const shade=exposed?'#ac9782':y===terrace?'#796855':cream,mat=exposed?PRECAST:SANDED
   for(const [i,[x,z,a,b]] of areas.entries()){
     if(!text){
       s.block(x,a,y-.023,top,z,b,shade,mat)

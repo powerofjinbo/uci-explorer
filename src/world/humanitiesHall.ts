@@ -8,6 +8,7 @@ import {humanitiesStairs} from './humanitiesHallStairs'
 import {humanitiesRooms} from './humanitiesHallRooms'
 import {humanitiesStructure} from './humanitiesHallStructure'
 import {humanitiesRails} from './humanitiesHallRails'
+import {humanitiesFurniture} from './humanitiesHallFurniture'
 
 export function humanitiesHall(g:Batch,text?:Inscriptions,film?:Batch){
   const s=new Section(g,humanitiesHallGrid),near=!!text
@@ -17,4 +18,5 @@ export function humanitiesHall(g:Batch,text?:Inscriptions,film?:Batch){
   humanitiesScreen(s,near)
   humanitiesRoof(s,near)
   humanitiesRails(s,near)
+  if(near)humanitiesFurniture(s)
 }
