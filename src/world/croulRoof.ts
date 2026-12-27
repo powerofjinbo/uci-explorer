@@ -39,9 +39,14 @@ function lowRoofs(s:Section,detail:boolean){
   cap(main,flat)
   cap([[20.15,-14.42],[26.26,-14.42],[26.26,-9.35],[23.8,-8.2],[19.4,-12.3]],flat)
   const strip=(path:P[])=>sheet(s,path,(_u,v)=>lobbyRoof(v),skin)
-  strip([[8.76,-10.4],[17.4,-10.4],[17.4,-4],[8.76,-4]])
+  // Stop inside the drum wall, clear of its separate roof 4 cm lower.
+  const round=(a:number,b:number,n:number)=>Array.from({length:n+1},(_,i):P=>{
+    const t=a+(b-a)*i/n,r=drum.r-.12
+    return [drum.x+r*Math.cos(t),drum.z+r*Math.sin(t)]
+  })
+  strip([[8.76,-10.4],...round(3.888,2.929,9),[8.76,-4]])
   strip([[8.76,-10.4],[15.6,-12.3],[17.4,-10.4]])
-  strip([[8.76,-4],[23.4,-4],[26.2,-2.1],[26.2,1.95],[25.2,3],[8.76,3]])
+  strip([[8.76,-4],...round(2.929,.3256,24),[26.2,-2.1],[26.2,1.95],[25.2,3],[8.76,3]])
   strip([[8.76,3],[25.2,3],[24.6,5.5],[17.2,15.7],[8.76,15.7]])
   // Two terraces at the foot of the exposed drum.
   cap([[14.2,-14.6],[20.6,-14.6],[20.6,-11],[14.2,-11]],ledge)

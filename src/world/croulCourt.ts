@@ -20,7 +20,14 @@ function lay(s:Section,p:Slab){
   const flat=p.kind==='terrace'?(_u:number,v:number)=>terracePlane(v):p.level
   const at=p.path.map(([u,v])=>s.at(u,flat(u,v),v)),c=colours[p.kind]
   const m=p.kind==='bed'||p.kind==='bank'?MULCH:p.kind==='walk'?SANDED:EXPOSED
-  for(const [i,j,k] of ShapeUtils.triangulateShape(p.path.map(([u,v])=>new Vector2(u,v)),[]))
+  if(p.kind==='bank'){
+    // The toe follows the lane, so the slope twists along its length.
+    const [[a,v],,[b,d]]=p.path,n=Math.ceil((b-a)/.76),q=(u:number,z:number)=>s.at(u,p.level(u,z),z)
+    for(let i=0;i<n;i++){
+      const l=a+(b-a)*i/n,r=a+(b-a)*(i+1)/n
+      s.g.quad(q(l,v),q(l,d),q(r,d),q(r,v),c,m)
+    }
+  }else for(const [i,j,k] of ShapeUtils.triangulateShape(p.path.map(([u,v])=>new Vector2(u,v)),[]))
     s.g.tri(at[k],at[j],at[i],c,m)
   s.edges(p.path,(t,_i,w)=>{
     const [u,v]=metric(s.grid,t.grid.x,t.grid.z)

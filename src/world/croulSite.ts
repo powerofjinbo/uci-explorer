@@ -1,7 +1,7 @@
 import {includes} from './plazaSite'
 import {rect} from './plazaPlan'
 import {croulGrid,metric} from './surveySites'
-import {bend,cellar,diagonal,eastPier,glassEnd,glassV,namePier,onGlass,out,run,slotU,type P} from './croulPlan'
+import {bend,cellar,croulOutline,diagonal,eastPier,glassEnd,glassV,namePier,onGlass,out,run,slotU,type P} from './croulPlan'
 
 // Finished ground around Croul Hall. Levels follow bare-earth returns.
 // Paving outlines come from the 2026 orthophoto, checked in street photos.
@@ -11,9 +11,9 @@ export type Slab={path:P[],level:(u:number,v:number)=>number,kind:Ground,skirt:n
 
 // Mulched beds climb half a metre from the wall to the mall on the south.
 export const southLevel=(u:number,v:number)=>
-  14.5+clamp((v-21)/15)*(.358-.0066*Math.min(u,20))
+  14.5+clamp((v-20)/15.92)*(.358-.0066*Math.min(u,20))
 export const eastLevel=(u:number,v:number)=>
-  14.47-.055*Math.max(0,u-28)-.07*Math.max(0,-11-v)
+  14.55-.052*(u-26.5)-.07*Math.max(0,-11-v)
 export const westLevel=(_u:number,v:number)=>14.36+(v< -10?.029:.0055)*(v+10)
 export const hedgeLevel=(u:number,v:number)=>14.47+.0108*u+.04*(v+16)
 export const pathLevel=(u:number)=>14.41+.0122*Math.min(u,3)
@@ -53,6 +53,9 @@ export const bikePads=[
   {a:-1.7,b:1.4,v:28.6,racks:8},{a:7.5,b:10.6,v:28.9,racks:0},
 ]
 export const eastPad={a:27.9,b:34.8,v:-7.4,d:-4.4}
+export const onPad=(u:number,v:number,r=0)=>
+  bikePads.some(p=>u>p.a-r&&u<p.b+r&&v>p.v-r&&v<mallEdge+r)||
+  u>eastPad.a-r&&u<eastPad.b+r&&v>eastPad.v-r&&v<eastPad.d+r
 
 // Two light wells expose the north wall of the lower level. A narrow
 // bridge between them reaches the north door.
@@ -136,6 +139,10 @@ export function croulGround(x:number,z:number,raw:number){
   for(const p of wells){
     if(u>p.a-margin&&u<p.b+margin&&v>p.v-margin&&v<p.d+margin)return Math.min(raw,p.floor-.35)
   }
+  // Keep soil under the lobby floor so none shows at the foot of the glass.
+  if(u>namePier.a&&v>-2&&includes(croulOutline,u,v))return Math.min(raw,14.3)
+  // The bare-earth grid includes the raised planter as a small mound.
+  if(Math.hypot(u-planter.u,v-planter.v)<planter.r+margin)raw=Math.min(raw,terracePlane(v)-.17)
   const h=hallLevel(u,v)
   if(h!==undefined)return Math.min(raw,h-.17)
   const d=Math.hypot(u-terrace.u,v-terrace.v)

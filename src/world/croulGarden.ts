@@ -1,26 +1,36 @@
 import type {Tree} from './campus'
 import type {BankPlant} from './flowerBanks'
 import {croulGrid,metric,plan} from './surveySites'
-import {hallLevel,planter,terrace} from './croulSite'
+import {hallLevel,onPad,planter,terrace} from './croulSite'
 
 // Three crowns lay on the roof edge: 10.8 to 11.2 m returns from the eaves,
 // eleven metres above grade. Neither orthophoto shows a tree at those spots.
 const eaveReturns=[[-23.23,21.7],[-7.98,22.38],[11.93,17.03]]
 // The magnolia in the round planter, sized against the pier behind it.
 const magnolia=[29.45,7.42]
+// One of the evenly spaced young trees along the mall is absent from the
+// survey. Laser returns and the orthophoto both show its crown.
+const mallTree=[-4.25,33.62],mallTwin=[-13.38,34.05]
 
 export function croulTrees(trees:Tree[]){
+  let twin:Tree|undefined,present=false
   for(let i=trees.length-1;i>=0;i--){
     const t=trees[i]
     if(Math.abs(t[0]+172)>51||Math.abs(t[1]-242)>51)continue
     const [u,v]=metric(croulGrid,t[0],t[1])
-    const at=([a,b]:number[])=>Math.hypot(u-a,v-b)<.11
-    if(eaveReturns.some(at))trees.splice(i,1)
+    const at=([a,b]:number[],r=.11)=>Math.hypot(u-a,v-b)<r
+    if(eaveReturns.some(p=>at(p)))trees.splice(i,1)
     else if(at(magnolia)){
       ;[t[0],t[1]]=plan(croulGrid,planter.u,planter.v)
       t[2]=6.6;t[4]=4.3;t[5]=4.1
-    }
+    }else if(at(mallTwin))twin=t
+    else if(at(mallTree,1.2))present=true
   }
+  if(!twin||present)return
+  const tree=[...twin] as Tree
+  ;[tree[0],tree[1]]=plan(croulGrid,mallTree[0],mallTree[1])
+  tree[2]=3.6;tree[4]=3.4;tree[5]=3.1;tree[6]=.83
+  trees.push(tree)
 }
 
 // Clipped shrubs in rows. Each area gives u, v, end u, end v, the row
@@ -47,7 +57,7 @@ export function croulGarden(list:BankPlant[],rng:()=>number){
     const n=Math.max(1,Math.round((b-a)/step)),m=Math.max(1,Math.round((d-v)/step))
     for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
       const x=a+(b-a)*i/n+(rng()-.5)*.17,z=v+(d-v)*j/m+(rng()-.5)*.17
-      if(v>15&&onTerrace(x,z,1.05))continue
+      if(v>15&&onTerrace(x,z,1.05)||onPad(x,z,.27))continue
       shrub(x,z,w*(.94+.13*rng()),h*(.93+.15*rng()),light)
     }
   }
@@ -90,7 +100,7 @@ export function croulTufts(rng:()=>number):Tuft[]{
     const n=Math.max(1,Math.round((b-a)/step)),m=Math.max(1,Math.round((d-v)/step))
     for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
       const x=a+(b-a)*(i+.5*(j%2)*(n>1?.8:.3))/n+(rng()-.5)*.24,z=v+(d-v)*j/m+(rng()-.5)*.25
-      if(v>15&&onTerrace(x,z))continue
+      if(v>15&&onTerrace(x,z)||onPad(x,z,.12))continue
       const base=hallLevel(x,z)
       if(base!==undefined)list.push({u:x,v:z,size:size*(.91+.17*rng()),base,tint})
     }
