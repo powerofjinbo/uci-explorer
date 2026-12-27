@@ -9,6 +9,9 @@ import {D,bay,bisector,canopy,columnAt,columns,cream,deep,frame,glass,grout,lamp
 const {r,seat,low,high,soffit,ceiling}=canopy
 export const transomY=17.42
 export const slope=(high-low)/(seat-13.95)
+// About twenty folded ribs fall between two columns, on the photograph and
+// on the 2024 aerial (.82 degrees).
+export const rib=bay/20
 export const canopyHeight=(radius:number)=>low+(seat-radius)*slope
 export const words:[string,number,number][]=[['FREDERICK',2.73,1.97],['REINES',-1.72,1.19],['HALL',-4.94,.97]]
 
@@ -16,16 +19,16 @@ export function portico(s:Section,detail:boolean,text?:Inscriptions) {
   // Its ends pass a little way into both wings, behind their wall planes.
   const a=turnEnd(13.95),b=mainEnd(13.95)
   const from=turnEnd(r)-.012,to=mainEnd(r)+.012
-  const rib=.9*D,n=Math.round((b-a)/rib)
+  const n=Math.round((b-a)/rib)
   for(let i=0;i<4;i++){
     const p=seat+(13.95-seat)*i/4,q=seat+(13.95-seat)*(i+1)/4
     revolve(s,[p,canopyHeight(p)],[q,canopyHeight(q)],a,b,red,STANDING_SEAM,.05,(b-a)/n)
   }
   if(detail)for(let i=0;i<=n;i++){
     // Folded seams converge towards the drum.
-    const az=a+(b-a)*i/n,h=.042
+    const az=a+(b-a)*i/n,h=.034
     const p=(radius:number,side:number,up:number)=>spot(s,radius,az+side/radius,canopyHeight(radius)+up)
-    const w=.021
+    const w=.034
     s.g.quad(p(13.96,-w,0),p(13.96,0,h),p(seat,0,h),p(seat,-w,0),red)
     s.g.quad(p(seat,w,0),p(seat,0,h),p(13.96,0,h),p(13.96,w,0),red)
   }

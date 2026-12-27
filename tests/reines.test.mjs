@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DoubleSide, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
+import { Box3, DoubleSide, MeshBasicMaterial, Raycaster, Triangle, Vector3 } from 'three'
 import { modules, createCampus } from './load.mjs'
 
 const [{ Campus }, { Batch, GLASS }, { Inscriptions }, { reines }, sites, plan, { lights, transom },
@@ -22,11 +22,50 @@ const at = (u, v, y) => { const [x, z] = place(reinesGrid, u, v); return new Vec
 const polar = (r, a, y) => at(r * Math.cos(a), r * Math.sin(a), y)
 const T = (u, v, y) => at(...turned(u, v), y)
 const codes = near.surface, order = near.idx
+// Nested boxes over the triangles. Several thousand rays would otherwise
+// each visit the whole model.
+function boxes(mesh) {
+  const p = mesh.geometry.attributes.position, q = mesh.geometry.index
+  const faces = Array.from({ length: q.count / 3 }, (_, id) => {
+    const points = [0, 1, 2].map(j => new Vector3().fromBufferAttribute(p, q.getX(id * 3 + j)))
+    const box = new Box3().setFromPoints(points)
+    return { id, points, box, middle: box.getCenter(new Vector3()) }
+  })
+  const split = list => {
+    const box = list.reduce((b, f) => b.union(f.box), new Box3()).expandByScalar(1e-4)
+    if (list.length < 9) return { box, list }
+    const size = new Box3().setFromPoints(list.map(f => f.middle)).getSize(new Vector3())
+    const axis = size.x > size.y && size.x > size.z ? 'x' : size.y > size.z ? 'y' : 'z'
+    list.sort((a, b) => a.middle[axis] - b.middle[axis])
+    const half = list.length >> 1
+    return { box, parts: [split(list.slice(0, half)), split(list.slice(half))] }
+  }
+  return split(faces)
+}
+const trees = new Map([model, distant, panes].map(m => [m, boxes(m)]))
+const spot = new Vector3()
+function first(mesh) {
+  let hit, limit = ray.far
+  const visit = part => {
+    const enter = ray.ray.intersectBox(part.box, spot)
+    if (!enter || !part.box.containsPoint(ray.ray.origin) && enter.distanceTo(ray.ray.origin) > limit) return
+    if (part.parts) return part.parts.forEach(visit)
+    for (const { id, points } of part.list) {
+      if (!ray.ray.intersectTriangle(...points, false, spot)) continue
+      const distance = spot.distanceTo(ray.ray.origin)
+      if (distance > limit || hit && distance === limit && id > hit.faceIndex) continue
+      limit = distance
+      hit = { distance, point: spot.clone(), faceIndex: id, points }
+    }
+  }
+  visit(trees.get(mesh))
+  return hit && { ...hit, face: { normal: Triangle.getNormal(...hit.points, new Vector3()) } }
+}
 function cast(from, to, mesh = model, beyond = 0) {
   const d = to.clone().sub(from)
   ray.far = d.length() + beyond
   ray.set(from, d.normalize())
-  const [hit] = ray.intersectObject(mesh, false)
+  const hit = first(mesh)
   if (!hit) return
   const [u, v] = metric(reinesGrid, hit.point.x, hit.point.z)
   return { ...hit, u, v, y: hit.point.y, r: Math.hypot(u, v), code: mesh === model ? codes[order[hit.faceIndex * 3]] : undefined }
