@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { atriumReflection } from './atriumReflection'
 import { skyFunctions } from './atmosphere'
 import { skyMaps } from './textures'
 import { siteField, fieldFunctions } from './siteField'
@@ -18,6 +19,7 @@ export function clearGlazing(sky: SkyUniforms) {
      varying vec3 face;
      varying vec2 coord;
      varying float coated;
+     varying float grille;
    `
     s.vertexShader =
       'attribute float finish;\n'+vars +
@@ -29,6 +31,7 @@ export function clearGlazing(sky: SkyUniforms) {
        face=normal;
        coord=uv;
        coated=step(34.5,finish);
+       grille=step(39.5,finish);
    `
       )
     s.fragmentShader =
@@ -36,6 +39,7 @@ export function clearGlazing(sky: SkyUniforms) {
       skyFunctions +
       fieldFunctions +
       mirrorFunctions +
+      atriumReflection +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
@@ -47,22 +51,55 @@ export function clearGlazing(sky: SkyUniforms) {
        vec4 hit=reflectedSite(start,ray);
        vec3 low=bounceColor(hit,start.xz+ray.xz*hit.w,skyRGB);
        float warp=sin(6.2831853*coord.x)*sin(3.14159*coord.y);
+       vec2 campus=worldPoint.xz-rotundaCenter;
+       float radius2=dot(campus,campus);
+       bool court=radius2>225.41&&radius2<229.28&&worldPoint.y>8.54&&worldPoint.y<28.166&&dot(campus,normalWorld.xz)<-14.90;
+       bool fold=false;
+       if(court){
+         low=courtReflection(worldPoint,ray,skyRGB);
+       }else if(radius2<3532.&&coated>.5&&worldPoint.y>16.1&&worldPoint.y<28.15){
+         vec2 local=roomLocal*campus;
+         fold=local.x>44.36||local.x< -40.3;
+       }
        vec3 env=planarReflection(worldPoint,normalWorld,low,vec2(.0019,-.00047)*warp,.218);
        float mu=clamp(-dot(eye,normalWorld),.0,1.);
        float coating=coated*daylight;
        float f0=.154+.17*coating;
+       if(court)f0+=.114*daylight;
+       if(fold)f0-=.111*daylight;
        float f=f0+(.936-f0)*pow(1.-mu,4.1);
        float glint=pow(max(.0,dot(ray,sunDir)),386.)*daylight*(1.-cloud);
        // The upper curtain wall reflects more sky than a clear entrance.
        // Increase the optical path at grazing angles while keeping the
        // transmission, silvering and absorption weights normalised.
        float film=.351+.696*coating+.038*night;
+       if(court)film+=.405*daylight;
+       if(fold)film-=.192*daylight;
        float soak=(1.-exp(-film/(.37+.63*mu)))*(1.-f);
        float alpha=soak+f;
        vec3 tint=mix(vec3(.84,.91,.967),vec3(.512,.833,1.05),coating);
+       if(court)tint=mix(tint,vec3(.797,.937,.946),daylight);
+       if(fold)tint=mix(tint,vec3(.402,.637,.824),daylight);
        vec3 pane=f*(env*tint+vec3(2.78,2.27,1.65)*glint)+soak*vec3(.012,.021,.026);
        outgoingLight=pane/max(.001,alpha);
        diffuseColor.a=alpha;
+       if(grille>.5){
+         // A perforated outer skin on the top gallery at ALP. Resolve
+         // the individual holes only while they cover at least a pixel.
+         vec2 pitch=vec2(.021,.026);
+         vec2 cell=coord/pitch;
+         cell.x+=.5*mod(floor(cell.y),2.);
+         vec2 d=fract(cell)-.5;
+         float radial=length(d);
+         float footprint=clamp(length(fwidth(coord/pitch)),.001,1.);
+         float opening=smoothstep(.418-.431*footprint,.418+.431*footprint,radial);
+         float coverage=mix(opening,.426,smoothstep(.214,.89,footprint));
+         float edge=pow(1.-mu,2.);
+         vec3 incident=skyFill*.432+earthFill*.221+directLightColor*.718*max(.0,dot(normalWorld,sunDir));
+         vec3 mesh=vec3(.751,.763,.747)*incident+env*.155+night*vec3(.044,.053,.062);
+         outgoingLight=mesh;
+         diffuseColor.a=clamp(coverage*(1.+.961*edge),.013,.982);
+       }
        #include <opaque_fragment>
     `
       )

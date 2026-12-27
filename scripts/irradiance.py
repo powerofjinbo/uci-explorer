@@ -13,6 +13,8 @@ import numpy as np
 from PIL import Image
 from embreex import rtcore_scene, mesh_construction
 from ray_batches import fingerprint, trace_batches
+from lightcharts import assign, inner_coordinates
+from solar_exchange import canopy, sectors, illumination, quantize, DIRECTIONS
 
 
 def terrain(root):
@@ -39,7 +41,7 @@ def terrain(root):
     return p, tris, colour
 
 
-def sky_exchange(root, meshes, pts, faces, ambient, uv):
+def sky_exchange(root, meshes, pts, faces, ambient, uv, directional):
     albedo = np.concatenate([
         np.fromfile(root / f'{m["id"]}.color', '<f4').reshape(-1, 3) for m in meshes
     ])
@@ -56,13 +58,21 @@ def sky_exchange(root, meshes, pts, faces, ambient, uv):
     chart = np.vstack((uv, uv_floor)).astype('f')-1.
     F = np.vstack((faces, tris+len(pts))).astype('i')
     P = np.vstack((pts, pos)).astype('f')
+    if directional:
+        trees, leaves = canopy(root)
+        F = np.vstack((F, leaves+len(P)))
+        P = np.vstack((P, trees))
+        albedo = np.vstack((albedo, np.tile(np.array([.088, .143, .059], 'f'), (len(trees), 1))))
+        chart = np.vstack((chart, np.zeros((len(trees), 2), 'f')))
     surface = P[F]
     normal = np.cross(surface[:, 1]-surface[:, 0], surface[:, 2]-surface[:, 0])
     normal /= np.maximum(.00001, np.linalg.norm(normal, axis=1))[:, None]
     # Irradiance of a slope under a diffuse sky, with partial return
     # from the rest of the hemisphere for subsequent bounces.
     incoming = .084+.916*(.5+.5*normal[:, 1])
-    transfer = np.minimum(.827, albedo[F[:, 0]])*incoming[:, None]
+    pigment = np.minimum(.827, albedo[F[:, 0]])
+    transfer = pigment*incoming[:, None]
+    reflectance = (pigment[:, 0]*.2126+pigment[:, 1]*.7152+pigment[:, 2]*.0722).astype('f')
     structure = rtcore_scene.EmbreeScene()
     geo = mesh_construction.TriangleMesh(structure, P, F)
     structure.run(np.zeros((1, 3), 'f'), np.array([[0, 1, 0]], 'f'))
@@ -71,7 +81,7 @@ def sky_exchange(root, meshes, pts, faces, ambient, uv):
     lookup[:, 1:] -= lookup[:, 0:1]
     light = (ambient.astype('f')/63.)**1.51
     light[0, 0] = .806
-    return structure, geo, P, F, transfer, lookup, normal, light
+    return structure, geo, P, F, transfer, lookup, normal, light, reflectance
 
 
 def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
@@ -110,9 +120,8 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
     twist = corners[:, 2]-start-span-rise
     texel = np.zeros_like(uv)
     final_swap = swapped ^ raw_swap[keep]
-    for j, sign in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
-        offset = np.where(final_swap, (4-j) % 4, j)
-        texel[ids+offset] = origins+(sizes-1)*sign+1
+    assign(texel, ids, final_swap, origins, sizes)
+    triangles = ids[:, 2] < 0
 
     area = sizes[:, 0]*sizes[:, 1]
     end = area.cumsum()
@@ -120,8 +129,13 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
     log("bounce atlas", len(ids), "charts", pixels, "texels",
         round(pixels*rays/1e6, 2), "million rays")
     # Keep the vertex data and its owning buffers alive through all workers.
-    scene, geometry, P, F, colour, coords, hit_normal, sky = sky_exchange(
-        root, meshes, pts, faces, visibility, uv)
+    paths = min(rays, int(os.getenv('SOLAR_SAMPLES', '48')))
+    directional = paths > 0
+    grid = sectors(rays, paths) if directional else None
+    scene, geometry, P, F, colour, coords, hit_normal, sky, pigment = sky_exchange(
+        root, meshes, pts, faces, visibility, uv, directional)
+    if directional:
+        log('diffuse sunlight', paths, 'rays per sector,', len(P)-len(pts)-512*512, 'canopy vertices')
 
     t = (np.arange(rays, dtype='f') + .5)
     r = np.sqrt(t/rays)
@@ -160,7 +174,12 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
         # Six bits for projected sky, five for each diffuse channel.
         total[:, :3] = np.sqrt(np.clip(total[:, :3]*1.49, 0., 1.))
         codes = np.array([31., 31., 31., 63.], 'f')
-        return np.rint(np.rint(np.clip(total, 0., 1.)*codes)*(255./codes)).astype('u1')
+        packed = np.rint(np.rint(np.clip(total, 0., 1.)*codes)*(255./codes)).astype('u1')
+        if directional:
+            sun = illumination(scene, rays, paths, grid, point+normal*.032, dirs, hit, valid,
+                               surface, receiver, front, hit_normal, pigment)
+            packed = np.hstack((packed, quantize(sun)))
+        return packed
 
     def gather(bounds):
         lo, hi = bounds
@@ -176,14 +195,18 @@ def diffuse_light(root, meshes, pts, faces, patches, normals, scale, vertices,
             return np.where(b == 1, .5, t).astype('f')[:, None]
 
         u, v = along(i, w), along(j, h)
+        u, v = inner_coordinates(u, v, triangles[patch], w, h)
         p = start[patch]+span[patch]*u+rise[patch]*v+twist[patch]*(u*v)
         return offsets, hemisphere_light(p, n[patch])
 
     block = min(4096, max(512, 286720//rays))
     work = [(j, min(j+block, pixels)) for j in range(0, pixels, block)]
-    shape = (edge, edge, 4)
-    signature = fingerprint('exchange-1', key, rays, P, F, colour, texel)
+    shape = (edge, edge, 8 if directional else 4)
+    signature = fingerprint('exchange-3', key, rays, paths, DIRECTIONS, P, F, colour, texel)
     result = trace_batches("bounce", signature, gather, work, np.zeros(shape, 'u1'), jobs, log)
     # Four quadrants of the G channel share the R8 visibility texture.
     # The distinction matters on GPUs with only sixteen texture samplers.
-    return np.block([[result[..., 0], result[..., 1]], [result[..., 2], result[..., 3]]]), texel
+    def quadrants(k):
+        return np.block([[result[..., k], result[..., k+1]],
+                         [result[..., k+2], result[..., k+3]]])
+    return quadrants(0), texel, quadrants(4) if directional else None

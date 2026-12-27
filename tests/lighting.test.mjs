@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
-import { Group, MeshBasicMaterial, PerspectiveCamera, RGFormat, Vector3 } from 'three'
+import { Group, MeshBasicMaterial, PerspectiveCamera, RGFormat, RGBAFormat, Vector3, Vector4 } from 'three'
 import { modules, createCampus } from './load.mjs'
 
 const [
@@ -10,7 +10,8 @@ const [
   { Batch, GLASS },
   { createBuildings },
   { plazas },
-  { applyDaylight, ambientMap },
+  { applyDaylight, ambientMap, hasSolarPaths },
+  { solarWeights },
   { FacadePlanes, reflectedCamera, cropMirror },
 ] = await modules(
   'world/campus',
@@ -18,10 +19,26 @@ const [
   'world/buildings',
   'world/plazas',
   'world/skylight',
+  'world/solarExchange',
   'world/reflection'
 )
 const world = createCampus(Campus)
 const mat = new MeshBasicMaterial()
+
+test('the continuous solar transfer weights retain unit energy from sunrise to sunset',()=>{
+  const a=new Vector4(),b=new Vector4()
+  for(let i=0;i<=180;i++){
+    const t=i*Math.PI/180
+    const dir=new Vector3(Math.cos(t),Math.sin(t),.272).normalize()
+    solarWeights(dir,a,b)
+    const weights=a.toArray().concat(b.toArray())
+    assert.ok(weights.every(w=>w>=0&&w<=1))
+    assert.ok(Math.abs(weights.reduce((p,q)=>p+q)-1)<1e-7)
+    if(i===0)assert.ok(a.x>.51)
+    if(i===90)assert.ok(b.z>.7)
+    if(i===180)assert.ok(b.x>.51)
+  }
+})
 
 test('the daylight bake matches all static architecture and plaza positions', () => {
   const raw = inflateSync(readFileSync(new URL('../public/data/skylight.bin', import.meta.url)))
@@ -52,9 +69,9 @@ test('the daylight bake matches all static architecture and plaza positions', ()
   }
   assert.ok(mapped > 850000)
   const field = ambientMap.value.image.data
-  const channels = ambientMap.value.format === RGFormat ? 2 : 1
+  const channels = ambientMap.value.format === RGBAFormat ? 4 : ambientMap.value.format === RGFormat ? 2 : 1
   const at = (x, z) => field[channels * ((z + 512) * 4096 + x + 512)]
-  if (channels === 2) {
+  if (channels >= 2) {
     let lit = 0, bounced = 0
     for (const m of group.children) {
       const { position, bounceTexel } = m.geometry.attributes
@@ -64,8 +81,8 @@ test('the daylight bake matches all static architecture and plaza positions', ()
         if (!uv[i]) continue
         const x = uv[i] - 1, z = uv[i + 1] - 1
         if (x > 2047 || z > 2047 || z < 0) assert.fail('invalid transfer coordinates')
-        const offset = 2 * (4096 * z + x) + 1
-        if (field[offset + 2 * (2048 * 4096 + 2048)] > 32) lit++
+        const offset = channels * (4096 * z + x) + 1
+        if (field[offset + channels * (2048 * 4096 + 2048)] > 32) lit++
         if (field[offset] > 16) bounced++
       }
     }
@@ -73,6 +90,20 @@ test('the daylight bake matches all static architecture and plaza positions', ()
     assert.ok(bounced > 40000)
   }
   assert.ok(at(-2, 23) > at(140, -275) + 57)
+  if(channels===4){
+    assert.equal(hasSolarPaths.value,1)
+    let east=0, west=0, independent=0
+    for(let i=0;i<2048*2048;i+=11){
+      const p=4*(4096*(i>>11)+(i&2047))
+      const e=field[p+2],w=field[p+3]
+      if(e>34)east++
+      if(w>34)west++
+      if(Math.abs(e-w)>17)independent++
+      assert.equal(e%17,0)
+      assert.equal(w%17,0)
+    }
+    assert.ok(east>1600 && west>1600 && independent>1600)
+  }
 })
 test('opaque walls occlude panes when choosing a surface for reflections', () => {
   const make = (solid) => {

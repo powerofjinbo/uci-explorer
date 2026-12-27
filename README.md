@@ -1,8 +1,8 @@
 # UC Irvine Explorer · 尔湾校园漫游
 
-沿着 Ring Road 探索 UC Irvine。从 ISEB 西面的四道折墙转进庭院，透过玻璃看连桥和实验室。绕到 Calit2，可以从入口仰望弧形屋顶与金属支撑。往北穿过工程广场，沿台阶下到 Aldrich Park。
+从 Science Library 的圆形中庭出发，穿过柱廊，沿环道走到 Anteater Learning Pavilion，看看椭圆讲堂外的陶砖和玻璃楼梯。从 ISEB 西面的四道折墙转进庭院，透过玻璃看连桥和实验室。绕到 Calit2，可以从入口仰望弧形屋顶与金属支撑。往北穿过工程广场，沿台阶下到 Aldrich Park。
 
-![ISEB 的玻璃连桥、庭院和架空走廊](docs/iseb.jpg)
+![科学图书馆的折面玻璃和入口柱廊](docs/science.jpg)
 
 [建筑与光影校核](docs/architecture.md) · [Gateway 广场](docs/walk.jpg)
 
@@ -12,7 +12,7 @@
 
 **离线单文件**可直接在桌面浏览器里打开 `UC-Irvine-Explorer.html`。三维地图、音频、室内和游戏都包含在文件里。实拍全景和校方资料需要联网。拿到源码或静态网站压缩包时，请先解压，按下方的运行说明打开。
 
-- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 28 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
+- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 35 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
 - 从旗杆广场经过玫瑰园，走上 Watson Bridge。对岸可走阶梯或沿螺旋坡道下到 University Center，在伞下坐一会儿。入夜可以回到剧院门前看灯光和玻璃里的街景。
 - 按 `Y` 查看 [UCI 实拍全景](https://tour.admissions.uci.edu/uci/home/)。从列表选一个站点，在校方播放器里拖动环顾。关闭面板后回到刚才的三维位置，继续自由行走。
 - 想先逛一圈，按 `J`，在「初访尔湾」旁点「出发」。自动步行会在每站展示一段介绍，拖动画面或移动就能自己接着走。小旗可以直接跳到下一站。
@@ -69,6 +69,9 @@
 
 | 示例 | 场景 |
 | --- | --- |
+| `#view/science` · `#view/rotunda` · `#view/science-dusk` | 科学图书馆东入口、圆形中庭和阅览室 |
+| `#view/alp` · `#view/pavilion` | Anteater Learning Pavilion 庭院与西梯 |
+| `#view/lecture` · `#view/alp-dusk` | 椭圆讲堂外立面、连廊灯光 |
 | `#view/samueli` · `#view/iseb` | ISEB 西侧折墙、连桥和下沉庭院 |
 | `#view/engineering` · `#view/ics` | 工程塔、计算机科学楼 |
 | `#view/engineering-hall` · `#view/calit2` | 工程学院玻璃楼梯、Calit2 入口 |

@@ -1,8 +1,10 @@
+import { nearAlp,apDeck,apGround } from './pavilionSite'
+import { nearScience, scienceDeck, scienceGround } from './scienceSite'
 import { isebDeck,isebGround,onIseb } from './isebSite'
 import { atCalit,courtDeck,courtGround } from './calitSite'
 import { inHall,ehTop,ehGround } from './ehSite'
 import { inBren,brenDeck,brenGround } from './brenSite'
-import { isebGrid,calGrid,ehGrid,engineeringGrid,brenGrid,metric } from './surveySites'
+import { pavilionGrid,scienceGrid,isebGrid,calGrid,ehGrid,engineeringGrid,brenGrid,metric } from './surveySites'
 import { inEngineering,quadTop,quadGround } from './engineeringSite'
 import { pineLevel } from './pineCourt'
 import { atGallery, langson, studyHall } from './libraryPlan'
@@ -184,6 +186,14 @@ function site(x: number, z: number) {
   if (x > -136 && x < -43 && z > 115 && z < 235) return physical
 }
 export function paved(x: number, z: number) {
+  if(nearAlp(x,z)){
+    const h=apDeck(...metric(pavilionGrid,x,z))
+    if(h!==undefined)return h
+  }
+  if(nearScience(x,z)){
+    const h=scienceDeck(...metric(scienceGrid,x,z))
+    if(h!==undefined)return h
+  }
   if(onIseb(x,z)){
     const h=isebDeck(...metric(isebGrid,x,z))
     if(h!==undefined)return h
@@ -250,6 +260,8 @@ export function paved(x: number, z: number) {
 // Undercut the terrain grid beneath the risers, so even the sloping
 // diagonal of a terrain triangle cannot break through the tread.
 export function underDeck(x: number, z: number, raw: number) {
+  if(nearAlp(x,z))raw=apGround(x,z,raw)
+  if(nearScience(x,z))raw=scienceGround(x,z,raw)
   if(onIseb(x,z))raw=isebGround(x,z,raw)
   if(atCalit(x,z))raw=courtGround(x,z,raw)
   if(inHall(x,z))raw=ehGround(x,z,raw)

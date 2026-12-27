@@ -88,8 +88,6 @@ vec3 glazing(vec3 pos,vec3 normal,vec3 eye,vec3 dye,vec2 maskUV,vec2 fw,float se
   tint*=mix(.671,1.,smoke);
   vec3 glass=mix(transmission,reflection*tint,mirror);
   glass+=daylightGlow*dye*.57;
-  float lobe=pow(max(.0,dot(reflected,sunDir)),252.)*(1.-cloud)*daylight;
-  glass+=vec3(1.,.81,.55)*lobe*(.5+fresnel);
   if(mode==2.||mode==7.){
     float divider=1.-smoothstep(.012-width*.25,.023+width*.61,abs(maskUV.x));
     glass=mix(glass,vec3(.155,.18,.192)*(.15+.77*daylight),divider*.81);

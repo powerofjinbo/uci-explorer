@@ -28,21 +28,44 @@ vec3 lightSky(vec3 d, float lod) {
   float horizon=smoothstep(.0,.084,h);
   vec3 sky = textureLod(fairSky,vec2(.598+u+drift,.5+clamp(fairY,0.,.499)),lod).rgb;
   vec3 grey=textureLod(greySky,vec2(.59+u+drift,.5+height),lod).rgb;
-  vec3 dusk=textureLod(duskSky,vec2(.595+u+drift,.5+height*.85),lod).rgb;
+  vec2 twilightCoord=vec2(.595+u+drift,.5+height*.91);
+  vec3 dusk=textureLod(duskSky,twilightCoord,lod).rgb;
   vec3 sunset=mix(vec3(1.35,.36,.092),vec3(1.35,1.13,.87),w);
   vec3 twilight=mix(vec3(.82,.235,.12),vec3(.23,.18,.36),smoothstep(0.,.44,h));
   float afterglow = 1.-smoothstep(.035,.34,sunDir.y);
   vec3 golden=dusk*mix(vec3(1.64,.92,.58),vec3(.83,.78,1.),smoothstep(.035,.49,h));
   golden=mix(golden,twilight,.21);
   sky = mix(sky*vec3(.92,1.12,1.31),topColor,.17);
+  // The band of last light is confined to low elevations on the solar
+  // side of the sky. As the Earth's shadow rises the opposite horizon
+  // and the zenith turn blue, while cloud detail remains visible.
+  float blueHour=1.-smoothstep(-.044,.052,sunDir.y);
+  float horizonBand=exp(-h*7.72);
+  float west=pow(max(.0,cos(u*6.283185)),3.);
+  float bound=west*horizonBand;
+  float cloudRelief=dot(dusk,vec3(.2126,.7152,.0722));
+  vec3 cobalt=mix(vec3(.142,.242,.618),vec3(.017,.067,.277),smoothstep(.012,.519,h));
+  // The panorama carries the real cloud structure. Subtract its broad
+  // gradient before applying the elevation-dependent blue-hour tint.
+  if(blueHour>0.&&daylight>0.){
+    vec3 coarse=textureLod(duskSky,twilightCoord,max(lod,5.76)).rgb;
+    float local=(.036+cloudRelief)/(.036+dot(coarse,vec3(.2126,.7152,.0722)));
+    float shade=clamp(.56+.77*cloudRelief+.896*(local-1.),.29,1.49);
+    cobalt*=shade;
+    cobalt+=vec3(.176,.164,.124)*min(.41,max(.0,local-1.))*horizonBand;
+  }
+  cobalt+=vec3(.157,.045,.022)*horizonBand;
+  cobalt+=bound*vec3(.884,.251,.067);
+  golden=mix(golden,cobalt,blueHour*(1.-.472*bound));
   sky = mix(sky,golden,afterglow);
   sky=mix(sky,grey*vec3(.85,.924,1.)*(1.36-.58*cloud),smoothstep(.03,.96,cloud));
-  sky += (1.-cloud*.93)*sunset*(.17*pow(sd,8.)+.35*pow(sd,96.)+.82*pow(sd,614.));
+  sky += (1.-cloud*.93)*(1.-.862*blueHour)*sunset*(.17*pow(sd,8.)+.35*pow(sd,96.)+.82*pow(sd,614.));
   sky *= 1.+.16*(1.-spread);
-  vec3 starsky=mix(fogTint,vec3(.005,.010,.029),smoothstep(.0,.64,h));
+  vec3 starsky=mix(fogTint*mix(.58,1.,cloud),vec3(.005,.010,.029),smoothstep(.0,.425,h));
   starsky+=grey*.04*cloud;
   sky=mix(starsky,sky,daylight);
-  sky=mix(fogTint,sky,.10+.90*horizon);
+  vec3 rim=fogTint+vec3(.613,.121,.018)*west*daylight*afterglow*(1.-cloud);
+  sky=mix(rim,sky,.10+.90*horizon);
   return max(vec3(0.),sky);
 }
 `

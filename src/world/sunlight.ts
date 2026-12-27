@@ -28,6 +28,9 @@ const cascades=direct.slice(0,start)+`
      }
      if(innerWeight>0.)shadowLight=mix(shadowLight,${sample(1)},innerWeight);
      directLight.color*=shadowLight;
+     #ifdef CAMPUS_SURFACE
+       beamVisibility=shadowLight;
+     #endif
   }
   #ifdef CAMPUS_FOLIAGE
     // Transmission through the leaf comes from the same side of the

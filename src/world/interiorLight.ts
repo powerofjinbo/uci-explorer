@@ -71,6 +71,114 @@ vec3 samueliLight(vec3 pos,vec3 n){
   }
   return lamp*smoothstep(14.297,14.46,pos.y)*(1.-smoothstep(39.77,40.048,pos.y))*(.012+.76*night);
 }
+// Read from the same tilted plan as the building. Keep the light in
+// the space behind the glass so the folded window can still mirror sky.
+vec3 scienceLight(vec3 pos,vec3 n){
+  mat2 m=mat2(.9998955,.0144595,-.0144595,.9998955);
+  vec2 p=m*(pos.xz-vec2(-352.53,7.589));
+  vec2 t=m*n.xz;
+  vec3 q=vec3(t.x,n.y,t.y);
+  vec3 lit=vec3(.0);
+  float r=length(p);
+  vec3 tungsten=vec3(1.,.714,.417);
+  float y=pos.y;
+  if(y>8.339&&y<28.156){
+    float j=clamp(floor((y-8.52)*.2547),.0,4.);
+    float top=12.31+3.933*j;
+    if(p.x>38.47&&p.x<45.62&&y>=16.1){
+      // Three banks of task lights behind each east oriel.
+      float dz=abs(p.y)-8.8375;
+      if(abs(dz)<4.663){
+        float z=2.761*clamp(round(dz/2.761),-1.,1.);
+        vec3 d=vec3(41.251-p.x,top-.623-y,(z-dz)*sign(p.y));
+        float bay=1.-smoothstep(3.956,4.541,abs(dz));
+        float stop=smoothstep(38.24,38.91,p.x)*(1.-smoothstep(44.692,45.645,p.x));
+        float intensity=bay*stop*(.037+.963*night);
+        vec3 f=fixtureIrradiance(q,d,1.215)*4.6;
+        lit+=tungsten*intensity*(.37+f);
+      }
+    }
+    if(r>=15.012&&r<19.223){
+      float angle=atan(p.y,p.x);
+      float along=round(angle*4.774648)*.20943951;
+      vec3 d=vec3(17.021*cos(along)-p.x,top-.571-y,17.021*sin(along)-p.y);
+      float falloff=smoothstep(15.,15.42,r)*(1.-smoothstep(18.422,19.223,r));
+      lit+=vec3(1.,.806,.539)*falloff*(.044+.761*night)*(.279+fixtureIrradiance(q,d,1.142)*3.271);
+    }
+    if(p.x> -41.94&&p.x< -34.89&&abs(p.y)<3.598&&y>16.145){
+      vec3 d=vec3(-37.501-p.x,top-.614-y,2.34*round(p.y/2.34)-p.y);
+      lit+=tungsten*(.033+.884*night)*(.357+fixtureIrradiance(q,d,1.143)*4.188);
+    }
+  }
+  if(y<8.6&&r>9.671&&r<15.047){
+    // The sconces are mounted on the arc, above the small square
+    // reading-room openings. Use the nearest fitting on either side.
+    float angle=clamp(atan(abs(p.y),abs(p.x)),.447,1.163);
+    float a=.447+.2385*round((angle-.447)/.2385);
+    vec2 spot=sign(p)*14.289*vec2(cos(a),sin(a));
+    vec3 d=vec3(spot.x-p.x,7.104-y,spot.y-p.y);
+    lit+=tungsten*night*fixtureIrradiance(q,d,.616)*1.654;
+  }
+  if(abs(p.y)<3.485&&y<7.251&&(p.x< -14.07||p.x>14.07)){
+    float a=p.x>0.?15.795:-40.104;
+    float spacing=p.x>0.?3.361:3.47;
+    float x=a+spacing*clamp(round((p.x-a)/spacing),.0,p.x>0.?3.:7.);
+    vec3 d=vec3(x-p.x,7.036-y,-p.y);
+    float fade=1.-smoothstep(2.,6.54,abs(x-p.x));
+    lit+=vec3(1.,.834,.626)*fade*(.034+.891*night)*fixtureIrradiance(q,d,.871)*3.689;
+  }
+  if(abs(p.y)<9.163&&p.x>26.87&&p.x<48.687&&y<11.6){
+    float x=43.409-3.659*clamp(round((43.409-p.x)/3.659),.0,4.);
+    vec3 d=vec3(x-p.x,11.421-y,6.306*sign(p.y)-p.y);
+    lit+=tungsten*(.015+.975*night)*fixtureIrradiance(q,d,.961)*5.82;
+  }
+  return lit;
+}
+// ALP. Each row of pendants follows the rake of the east curtain
+// wall. Use the actual slab levels so that adjoining storeys stay dark
+// above the ceiling, including the higher third-floor ceiling.
+vec3 pavilionLight(vec3 pos,vec3 n){
+  mat2 axis=mat2(.447069,-.894499,.894499,.447069);
+  vec2 p=axis*(pos.xz-vec2(-163.81,-127.50));
+  vec3 q=vec3((axis*n.xz).x,n.y,(axis*n.xz).y);
+  float y=pos.y;
+  float ceiling=y>11.25?16.327:(y>6.833?11.032:6.6);
+  float high=ceiling-y;
+  vec3 glow=vec3(0.);
+  if(p.x>28.42&&p.y<2.56&&p.y> -25.31&&p.x<49.){
+    vec2 span=vec2(2.183,4.788);
+    vec2 from=vec2(32.442,-18.638)-p;
+    float k=clamp(round(-dot(from,span)/dot(span,span)),0.,3.);
+    vec2 delta=from+span*k;
+    vec3 cell=vec3(delta.x,high-(ceiling>15.?1.245:1.021),delta.y);
+    vec3 pendants=fixtureIrradiance(q,cell,1.075);
+    vec3 strips=fixtureIrradiance(q,vec3(delta.x,high-.194,delta.y-1.625),.984);
+    float edge=min(min(p.x-30.81,45.812+.5*p.y-p.x),min(p.y+22.99,-1.047-p.y));
+    float cover=smoothstep(-2.44,.91,edge);
+    glow+=(.421+pendants*5.73+strips*2.17)*vec3(1.,.833,.619)*cover;
+  }
+  if(p.x> -32.26&&p.x<38.115&&p.y> -9.1&&p.y<10.72){
+    float dx=p.x-1.945;
+    float du=2.145*round(dx/2.145)-dx;
+    float inRoom=1.-smoothstep(-1.76,-.53,p.y);
+    float z=mix(ceiling>9.?2.831:1.624,-4.561,inRoom);
+    vec3 lamp=vec3(du,high-.251,z-p.y);
+    vec3 beam=fixtureIrradiance(q,lamp,.838);
+    float end=min(p.x+29.362,36.47-p.x);
+    float falloff=smoothstep(-1.96,.985,end)*smoothstep(-2.114,2.418,6.849-abs(p.y+.119));
+    glow+=(vec3(.142+.116*inRoom)+beam*3.39)*vec3(1.,.815,.609)*falloff;
+  }
+  // Concealed warm fixtures wash the setback above the terra cotta.
+  vec2 ellipse=(p-vec2(-3.004,17.588))/vec2(17.383,12.826);
+  float r=length(ellipse);
+  if(r>.97&&r<1.246&&p.y>6.4&&y>7.48&&y<12.08){
+    float slope=smoothstep(7.48,8.641,y)*(1.-smoothstep(9.818,11.781,y));
+    float t=atan(ellipse.y,ellipse.x);
+    float pattern=.824+.227*cos(22.*t+.663);
+    glow+=vec3(1.,.703,.401)*slope*pattern*(1.-smoothstep(1.015,1.22,r))*.962;
+  }
+  return glow*(.027+.807*night);
+}
 vec3 entranceIrradiance(vec3 pos,vec3 n) {
   vec3 rgb=vec3(.0);
   vec2 a=pos.xz-vec2(143.54,250.5);
@@ -140,6 +248,12 @@ vec3 entranceIrradiance(vec3 pos,vec3 n) {
   }
   if(pos.x> -156.&&pos.x< -54.&&pos.z>291.&&pos.z<369.&&pos.y<40.1){
     rgb+=samueliLight(pos,n);
+  }
+  if(pos.x> -397.&&pos.x< -302.&&pos.z> -14.&&pos.z<29.&&pos.y<28.24){
+    rgb+=scienceLight(pos,n);
+  }
+  if(pos.x> -211.&&pos.x< -114.&&pos.z> -163.&&pos.z< -78.&&pos.y<16.515){
+    rgb+=pavilionLight(pos,n);
   }
   return rgb;
 }

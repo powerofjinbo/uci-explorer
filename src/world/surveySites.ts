@@ -1,6 +1,8 @@
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
 // Elevations throughout the architectural models use the terrain datum.
+import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
+import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -99,9 +101,20 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
   return points.filter(([x,z],i)=>x!==points[(i+1)%points.length][0]||z!==points[(i+1)%points.length][1])
 }
 
+export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const isebGrid=axis(-105.98,330.49,.47801)
 
+export const pavilionGrid=axis(-163.81,-127.50,1.10731)
+
 export const surveys:Record<string,Survey>={
+  '605':{
+    axis:pavilionGrid,base:1.913,roof:16.911,top:20.615,levels:3,label:[-1.175,-6.147],
+    outline:alpOutline,groundWalls:[alpWalls],
+  },
+  '520':{
+    axis:scienceGrid,base:3.815,roof:30.434,top:36.044,levels:6,label:[4.112,0],
+    outline:scienceOutline,holes:[ocular],groundWalls:scienceWalls,
+  },
   '419':{
     axis:isebGrid,base:14.372,roof:40.314,top:46.46,levels:6,label:[-1.369,3.184],
     outline:isebOutline,holes:[innerCourt],

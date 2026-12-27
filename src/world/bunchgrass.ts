@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {type Campus,random,TAU} from './campus'
-import {type Axis,plan,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
+import {type Axis,plan,pavilionGrid,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
+import {bank} from './pavilionSite'
 import {walkAxis,porchEdge,southGrade} from './isebSite'
 import type {SkyUniforms} from './materials'
 
@@ -109,6 +110,19 @@ function scatter(world:Campus){
   for(const [a,b] of [[-1.952,-1.19],[-.654,1.773],[2.398,3.594]]){
     for(let t=a;t<b;t+=.102)
       place(ehGrid,-17.036+7.754*Math.cos(t),25.575+7.754*Math.sin(t),.629,14.164)
+  }
+  // Wild grasses come down to within a hand's breadth of the top
+  // of the undulating seat wall at the Learning Pavilion.
+  for(let i=1;i<bank.length;i++){
+    const a=bank[i-1],b=bank[i],count=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.519)
+    for(let j=0;j<count;j++){
+      const t=(j+.12+.65*rnd())/count
+      const u=a[0]+(b[0]-a[0])*t,v=a[1]+(b[1]-a[1])*t
+      for(const k of [.574,1.442,2.827,3.445]){
+        const d=k+rnd()*.381
+        place(pavilionGrid,u+.621*d,v+.792*d,.476+rnd()*.421)
+      }
+    }
   }
   return list
 }

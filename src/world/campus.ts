@@ -1,3 +1,5 @@
+import { pavilionTrees } from './pavilionSite'
+import { onRotundaSeat, scienceTrees } from './scienceSite'
 import { isebTrees } from './isebSite'
 import { calitTrees } from './calitSite'
 import { registerBuilding, outlineAt } from './surveySites'
@@ -141,6 +143,8 @@ export class Campus {
     if(this.width>1400){
       if(data.buildings.some(b=>b.c==='325'))calitTrees(data.trees)
       if(data.buildings.some(b=>b.c==='419'))isebTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='520'))scienceTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='605'))pavilionTrees(data.trees)
       const w=this.width/this.spacing+1
       for(let z=-170;z< -71;z+=this.spacing){
         for(let x=43;x<139;x+=this.spacing){
@@ -376,7 +380,7 @@ export class Campus {
     const h=this.relief.slice()
     const firstRow=Math.max(0,Math.ceil((-505-top)/spacing))
     const lastRow=Math.min(depth/spacing,Math.floor((454-top)/spacing))
-    const firstCol=Math.max(0,Math.ceil((-254-left)/spacing))
+    const firstCol=Math.max(0,Math.ceil((-441-left)/spacing))
     const lastCol=Math.min(width/spacing,Math.floor((421-left)/spacing))
     for(let j=firstRow;j<=lastRow;j++)for(let i=firstCol;i<=lastCol;i++){
       const k=j*w+i
@@ -408,7 +412,7 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
-    return nearWatson(x, z) && onStructure(x, z, y, r)
+    return onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
     const ground = paved(x, z) ?? this.ground(x, z)

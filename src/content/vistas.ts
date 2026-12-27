@@ -49,6 +49,13 @@ export const vistas: Vista[] = [
   vista('sunset', 'Gateway at Dusk', '广场暮色', via(154.2, 0.221), 0.642, -0.079, 1155),
   vista('twilight', 'Bridge at Twilight', '晚霞与天桥', via(442.36, 1.67), -2.444, 0.024, 1176),
   vista('lamps', 'Library Lights', '图书馆夜色', via(189.1, 0.33), 0.64, 0.017, 1280),
+  vista('science', 'Science Library', '科学图书馆东立面', [-275.847, 6.538], -1.5863, -0.1988, 535),
+  vista('rotunda', 'Science Library courtyard', '科学图书馆圆形中庭', [-360.889, 1.318], 2.0003, -0.3141, 775),
+  vista('science-dusk', 'Reading rooms', '科学图书馆阅览室', [-269.997, 6.231], -1.6017, -0.1666, 1208),
+  vista('alp', 'Anteater Learning Pavilion', 'ALP 露天庭院', [-171.446, -96.953], 0.5364, -0.1697, 789),
+  vista('pavilion', 'ALP west stairs', 'ALP 西侧玻璃楼梯', [-193.768, -160.561], 2.0489, -0.2862, 928),
+  vista('lecture', 'ALP lecture halls', 'ALP 椭圆讲堂', [-201.732, -107.277], 0.905, -0.2158, 826),
+  vista('alp-dusk', 'ALP terrace', 'ALP 连廊灯光', [-174.769, -94.385], 0.7409, -0.1708, 1195),
   vista('samueli', 'ISEB west stairs', 'ISEB 西侧折墙', [-174.115, 327.051], 1.4601, -0.376, 892),
   vista('iseb', 'Samueli courtyard', 'ISEB 连桥庭院', [-130.150, 302.949], 2.0506, -0.2227, 1037),
   vista('engineering', 'Engineering Tower', '工程塔', [108.393, 168.551], 0.908, -0.393, 965),
@@ -68,7 +75,7 @@ export const collections = [
 export function collectionOf(id: string) {
   if (['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'grove'].includes(id)) return 'gardens'
   if (['robots', 'watson', 'spiral', 'utc'].includes(id)) return 'life'
-  if (['barclay', 'rain', 'sunset', 'twilight', 'lamps'].includes(id)) return 'light'
+  if (['barclay', 'rain', 'sunset', 'twilight', 'lamps', 'science-dusk', 'alp-dusk'].includes(id)) return 'light'
   return 'landmarks'
 }
 // Several scenes share an identical camera location. Use time and

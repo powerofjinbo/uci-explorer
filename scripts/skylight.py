@@ -11,6 +11,7 @@ from pathlib import Path
 from time import monotonic
 import json, sys, os, zlib, struct
 from ray_batches import trace_batches, fingerprint
+from lightcharts import charts, assign, inner_coordinates
 import numpy as np
 from embreex import rtcore_scene, mesh_construction
 
@@ -46,23 +47,20 @@ def input_scene():
         t = read(meta, "j", "<i4").reshape(-1, 3)
         pts.append(p)
         faces.append(t + offset)
-        # Batch.quad owns four distinct vertices. Caps, sub-centimetre
-        # details and luminous fixtures need no chart of their own.
-        idx = np.nonzero(
-            (t[:-1, 0] == t[1:, 0])
-            & (t[:-1, 2] == t[1:, 1])
-            & (t[:-1, 0] + 3 == t[1:, 2])
-            & (t[:-1, 0] + 2 == t[:-1, 2])
-        )[0]
-        a = t[idx, 0]
+        # Include isolated triangular surfaces such as plaza insets,
+        # roof fans, angled soffits and the ends of curtain walls.
+        ids4 = charts(p, t)
+        a = ids4[:, 0]
         keep = (f[a] != 8) & (np.sum(n[a] * n[a], axis=1) > 0.99)
-        a = a[keep]
-        corner = p[a[:, None] + np.arange(4)]
+        ids4 = ids4[keep]
+        corner = p[ids4]
+        tri = ids4[:, 2] < 0
+        corner[tri, 2] = corner[tri, 1]+corner[tri, 3]-corner[tri, 0]
         ext = norm(corner[:, [1, 3]] - corner[:, 0:1])
         area = ext[:, 0] * ext[:, 1]
         keep = area > 0.004
-        corner, a, area, ext = corner[keep], a[keep], area[keep], ext[keep]
-        side = n[a, 1]
+        corner, ids4, area, ext = corner[keep], ids4[keep], area[keep], ext[keep]
+        side = n[ids4[:, 0], 1]
         scale = {
             "plaza": 6.47,
             "landmark": 4.37,
@@ -84,7 +82,7 @@ def input_scene():
         k = np.where(np.max(ext, axis=1) < 0.083, 0, k)
         patches.append(corner)
         scales.append(k)
-        ids.append(a + offset)
+        ids.append(np.where(ids4 < 0, -1, ids4 + offset))
         offset += len(p)
     return (
         np.concatenate(pts),
@@ -188,10 +186,9 @@ B = Q[:, 1] - C
 D = Q[:, 3] - C
 twist = Q[:, 2] - C - B - D
 uv = np.zeros((len(P), 2), "<u2")
-for j in range(4):
-    hi = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], "i")[j]
-    corner = np.where(swapped, (4 - j) % 4, j)
-    uv[vertices + corner] = origins + (dims - 1) * hi + 1
+assign(uv, vertices, swapped, origins, dims)
+triangles = vertices[:, 2] < 0
+log(int(triangles.sum()), 'triangular charts')
 ground = np.fromfile(root / "ground.bin", "<f4").reshape(reserve, reserve)
 scene = rtcore_scene.EmbreeScene()
 geometry = mesh_construction.TriangleMesh(scene, P, F)
@@ -274,6 +271,7 @@ def run(bounds):
 
         u = along(i, w)
         v = along(j, h)
+        u, v = inner_coordinates(u, v, triangles[face], w, h)
         points = C[face] + B[face] * u + D[face] * v + twist[face] * (u * v)
         normal = N[face]
     return (y * edge + x).astype("i"), trace(points, normal)
@@ -282,12 +280,16 @@ def run(bounds):
 def write(transfer=None):
     # Keep samples linear. Six-bit visibility preserves soft falloffs and
     # compresses well on large exposed roofs. Texel zero in a UV is reserved.
-    kind = 0x35494355 if transfer is not None else 0x34494355
+    kind = 0x34494355
+    if transfer is not None:
+        kind = 0x36494355 if transfer[2] is not None else 0x35494355
     data = bytearray(struct.pack("<4I", kind, edge, edge, len(meshes)))
     data.extend(np.round(image.astype("f") * (255.0 / 63)).astype("u1").tobytes())
     if transfer is not None:
-        pixels, diffuse_uv = transfer
+        pixels, diffuse_uv, sunlight = transfer
         data.extend(pixels.tobytes())
+        if sunlight is not None:
+            data.extend(sunlight.tobytes())
     j = 0
     for m in meshes:
         data.extend(struct.pack("<II", m["stamp"], m["size"]))
@@ -318,7 +320,7 @@ log(
     "workers",
 )
 if __name__ == "__main__":
-    key = fingerprint('visibility-1', rays, P, F, uv, Q, ground)
+    key = fingerprint('visibility-2', rays, P, F, uv, Q, ground)
     image = trace_batches("sky", key, run, work, image, jobs, log)
     result = None
     if os.getenv('SKY_BOUNCE', '1') != '0':

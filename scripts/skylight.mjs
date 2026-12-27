@@ -8,14 +8,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 
-const [{ Campus }, { createBuildings }, { plazas }, { Batch }, { meshStamp }, { paved }] =
+const [{ Campus }, { createBuildings }, { plazas }, { Batch }, { meshStamp }, { paved },
+  { species, treeForm, unpack }, { treeGround }, { shrubs, figRow }] =
   await modules(
     'world/campus',
     'world/buildings',
     'world/plazas',
     'world/mesh',
     'world/skylight',
-    'world/terraces'
+    'world/terraces',
+    'world/species',
+    'world/trees',
+    'world/gardenSites'
   )
 const w = createCampus(Campus)
 const material = new MeshBasicMaterial()
@@ -64,6 +68,23 @@ try {
       substrate[i + 1024 * j] = level
       field[i + 1024 * j] = paved(x, z) ?? level
     }
+  // The approximate leaf envelopes only affect diffuse exchange.
+  // Keep the visual model and its detailed direct shadows independent.
+  const crowns = []
+  for (const tree of [...w.data.trees, ...shrubs, ...figRow]) {
+    const [x,z,h,,,,angle=0] = tree
+    if (Math.hypot(x,z)>876) continue
+    const form=treeForm(tree), shape=new Float32Array(12)
+    unpack(tree,false,shape)
+    const height=Math.max(2.6,Math.min(37,h))
+    const width=tree[4]??height*.928, depth=tree[5]??width*.919
+    const c=Math.cos(angle), s=Math.sin(angle)
+    const b=Math.min(.918,Math.max(.11,species[form].base+shape[2]))
+    const u=shape[0]*width, v=shape[1]*depth
+    crowns.push(x+u*c-v*s,treeGround(tree,w)+height*b,z+u*s+v*c,width,height*(1-b),
+      depth,angle,form,...shape.subarray(4))
+  }
+  writeFileSync(join(dir,'crowns.bin'),Buffer.from(new Float32Array(crowns).buffer))
   writeFileSync(join(dir, 'ground.bin'), Buffer.from(field.buffer))
   writeFileSync(join(dir, 'substrate.bin'), Buffer.from(substrate.buffer))
   if (process.env.EXPORT_SCENE !== '1' || !process.env.BAKE_DIR)

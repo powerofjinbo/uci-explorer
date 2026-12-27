@@ -269,7 +269,7 @@ function signs(world: Campus, guide: Guide, parent: T.Group) {
   }
   const frame = new Batch()
   for (const p of entries) {
-    if (['400', '401', '111', '1'].includes(p.no ?? '') || ['park', 'ring', 'utc'].includes(p.id)) continue
+    if (['400', '401', '111', '1', '520', '605'].includes(p.no ?? '') || ['park', 'ring', 'utc'].includes(p.id)) continue
     const yaw = bearing(p.entry, p)
     const theta = -yaw
     const offset = local(p.entry.x, p.entry.z, theta)

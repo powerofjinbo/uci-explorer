@@ -2,6 +2,41 @@
 
 几何坐标以米为单位，x 向东，z 向南，y 为相对项目高程基准的高度。楼号与 [UC Irvine 校园图](https://map.uci.edu/) 对照。各楼的局部坐标系、首层实体边界和标记位置集中在 [surveySites.ts](../src/world/surveySites.ts)。项目保留了原始地图轮廓，以便改进后的网格仍能和同一批测量点比较。
 
+## 科学图书馆与 Anteater Learning Pavilion
+
+| Science Library | Anteater Learning Pavilion |
+| --- | --- |
+| [东侧双翼](science.jpg) · `#view/science` | [讲堂前庭](alp.jpg) · `#view/alp` |
+| ![从林荫道看折面幕墙](science.jpg) | ![阶梯、玻璃连廊和讲堂外的桌椅](alp.jpg) |
+| [圆形中庭](rotunda.jpg) · `#view/rotunda` | [西侧入口](pavilion.jpg) · `#view/pavilion` |
+| ![圆形中庭内的悬挑阅览室](rotunda.jpg) | ![沿斜墙收边的楼板与露天楼梯](pavilion.jpg) |
+| [阅览室](science-dusk.jpg) · `#view/science-dusk` | [讲堂背面](lecture.jpg) · `#view/lecture` |
+| ![折面窗内的灯光与书架](science-dusk.jpg) | ![陶砖幕墙和遮阳格栅](lecture.jpg) |
+
+### 同机位对照
+
+下列各行的视点、焦距、时间和天气相同。两个版本的几何、日光计算和色调映射均有变化。
+
+| 重建前 | 重建后 |
+| --- | --- |
+| ![科学图书馆旧外墙](sl-gallery-prior.jpg) | ![科学图书馆折窗和深柱廊](sl-gallery-new.jpg) |
+| ![原来封闭的中庭](sl-study-prior.jpg) | ![天井、柱子与悬挑](sl-study-new.jpg) |
+| ![科学图书馆旧屋顶](sl-air-prior.jpg) | ![圆形屋顶和西翼](sl-air-new.jpg) |
+| ![ALP 旧楼体](alp-steps-prior.jpg) | ![ALP 连廊和椭圆讲堂](alp-steps-new.jpg) |
+| ![原有体量](alp-air-prior.jpg) | ![ALP 斜屋面、楼梯和光伏板](alp-air-new.jpg) |
+
+### 定位、平面和立面
+
+- **520 Science Library**。用 1,174 个外墙点拟合圆心和半径，圆心在原地图多边形形心以东约 11.48 米，半径取 27.595 米。东翼的折面窗跨三层，下方为架空柱廊。中庭内三个悬挑体量由弧形玻璃相接，穿过西侧坡道可到中央平台。东西通道、广场铺砖、六棵树和树池共用同一条实测轴线。参考 [Stirling 与 Wilford 在 CCA 的项目档案](https://www.cca.qc.ca/en/archives/364164/james-stirling-michael-wilford-fonds/364165/professional-papers/367438/projects/387203/science-library-university-of-california)、[Arquitectura Viva 的平面与照片](https://arquitecturaviva.com/works/biblioteca-de-ciencias-irvine)、[UCI 立面照片](https://sites.uci.edu/architecture/files/2014/12/aya3.jpg)、[中庭照片](https://writing.uci.edu/files/2023/10/Sciencelibrary_171016_02_sz.jpg)和[图书馆资料](https://www.lib.uci.edu/mrc)。
+- **605 Anteater Learning Pavilion**。用 1,048 个后墙点确定长轴。主楼沿轴线分为三层，东西两端外墙各自斜收。双层讲堂的陶砖墙、上层退台和倾斜屋盖分别建模。台阶按三组独立的方位和高程生成，共 30 级。西侧折返坡道、东侧蜿蜒坐凳、树池和庭院桌椅参照点云、[LMN 的楼层平面及建筑摄影](https://lmnarchitects.com/project/anteater-learning-pavilion-university-of-california-irvine)和 [UCI 教室资料](https://classrooms.uci.edu/classrooms/alp/)。[从讲堂前庭看连廊](alp-dusk.jpg)可检查玻璃、楼梯板与室内光源的遮挡。
+
+| 楼号及名称 | 样本数 | 高度绝对误差中位数，米 | 高度差不超过 1 米 | 模型覆盖率 |
+| --- | ---: | ---: | ---: | ---: |
+| 520 Science Library | 33,952 | 1.740 → 0.050 | 37.82% → 92.93% | 93.84% → 99.30% |
+| 605 Anteater Learning Pavilion | 26,642 | 0.814 → 0.061 | 51.04% → 97.40% | 95.22% → 99.13% |
+
+两栋合计 60,594 个高处样本。高度差不超过一米的比例从 43.63% 提升到 94.90%。这是建模所用点云的拟合统计，详见[检验范围与限制](#高处回波拟合)。
+
 ## 工程与计算机科学区
 
 | 位置 | 实时三维画面 |
@@ -34,7 +69,7 @@
 
 ### 高处回波拟合
 
-校核使用 [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) 的 CA_CaliforniaGaps_B23 点云。以原始平面向外扩展 6 米，选取相对楼基高度达到原始估计楼高 65% 的首回波。在水平半径 0.82 米、竖向半径 0.26 米的椭球邻域内，含自身至少有 5 个点才保留。随后从每个平面坐标向下投射一条射线，在建筑和广场三角网格中寻找第一处交点。无交点时以楼基高度代替。
+校核使用 [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) 的 CA_CaliforniaGaps_B23 点云。以原始平面向外扩展 6 米，选取相对楼基高度达到原始估计楼高 65% 的首回波。在水平半径 0.82 米、竖向半径 0.26 米的椭球邻域内，含自身至少有 5 个点才保留。随后从每个平面坐标向下投射一条射线，在建筑三角网格中寻找第一处交点，跳过广场网格。无交点时以楼基高度代替。
 
 | 楼号及名称 | 样本数 | 高度绝对误差中位数，米 | 高度差不超过 1 米 | 模型覆盖率 |
 | --- | ---: | ---: | ---: | ---: |
@@ -50,17 +85,20 @@
 
 本项检验复用了建模数据，反映屋面和其他高处结构的拟合程度，无法推断整栋建筑的定位误差或校园还原百分比。邻楼、女儿墙、树冠和细窄设备会影响统计。建筑外观、材料、室内布置与花木有部分艺术推断。照片仅用于核对外形，三维场景没有把照片铺到立面上。
 
-### 光线
+## 光线
 
-静态网格按面生成采样坐标。天空可见度使用 4096 × 4096 图集，间接光使用四块 2048 × 2048 图集，分别存储三个颜色通道和天空投影。射线命中近处墙面、铺装或屋顶后，估计其漫反射贡献。实时日光使用两级阴影图，根据遮挡距离调整半影宽度。架空层灯具按局部坐标照亮台阶与桌面，玻璃反射最多使用三组平面投影。树冠透光和空气散射受太阳方向与遮挡控制。间接光与室内灯具均为近似计算。
+静态网格按面生成采样坐标。天空可见度使用 4096 × 4096 图集，间接光使用四块 2048 × 2048 图集，分别存储三个颜色通道和天空投影。射线命中近处墙面、铺装或屋顶后，估计其漫反射贡献。狭窄的三角形面使用对角线延拓，避免斜墙和吊顶接缝串色。八个太阳方向共用第一次反射的交点，每个方向独立检查到太阳之间的遮挡。按太阳方向连续插值后，受光的铺装可以把颜色反射到檐下。核心区及周边 8,607 棵树的冠层参与间接光估计，细碎直射阴影来自实时枝叶。显存紧张时仅保留漫射颜色和天空投影。
 
-### 在本地复核
+实时日光使用两级阴影图，根据遮挡距离调整半影宽度。架空层灯具按局部坐标照亮台阶与桌面，玻璃反射最多使用三组平面投影。表面高光使用 GGX 分布，并沿用直射光的遮挡系数。树冠透光和空气散射受太阳方向与遮挡控制。间接光与室内灯具均为近似计算。
+
+## 在本地复核
 
 按照[数据说明](data.md)安装 Python 依赖并准备原始点云。以下操作只写入本地缓存和校核报告。
 
 ```bash
 export BAKE_DIR="$(mktemp -d)"
 EXPORT_SCENE=1 node scripts/skylight.mjs
-python scripts/check_roofs.py "$BAKE_DIR" 302 303 305 308 314 325 419 --save "$BAKE_DIR/engineering.json"
+python scripts/check_roofs.py "$BAKE_DIR" 302 303 305 308 314 325 419 520 605 --save "$BAKE_DIR/architecture.json"
+python -m unittest discover -s tests -p '*_test.py'
 node --test tests/survey.test.mjs tests/lighting.test.mjs
 ```

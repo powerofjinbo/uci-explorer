@@ -1,3 +1,5 @@
+import { pavilion } from './pavilion'
+import { scienceLibrary } from './scienceLibrary'
 import { iseb } from './iseb'
 import { calit } from './calit'
 import { engineeringHall } from './engineeringHall'
@@ -19,7 +21,7 @@ import { roseLettering } from './roseCourt'
 import { Inscriptions } from './craft'
 import * as T from 'three'
 import { type Building, type Campus, random, pick, clamp } from './campus'
-import { Batch, GLASS, WINDOWS, WALL, CLAD, LOUVER, SOLAR, SLITS, RIBS, shade, local } from './mesh'
+import { Batch, GLASS, WINDOWS, WALL, CLAD, LOUVER, SOLAR, RIBS, shade, local } from './mesh'
 import { administration, officeSilhouette } from './administration'
 
 const bone = '#ede3cf',
@@ -74,10 +76,8 @@ const facade: Record<string, [string, number, number?]> = {
   '503': ['#e2b483', RIBS],
   '517': ['#cea07d', WINDOWS],
   '519': ['#e8cba8', CLAD],
-  '520': [peach, SLITS, 3.55],
   '600': [bone, RIBS],
   '601': ['#e8d9bb', RIBS],
-  '605': ['#e8d5b8', CLAD],
   '610': ['#daa984', WINDOWS],
   '611': ['#c3d9c9', CLAD, 2.3],
   '680': ['#d5ac89', WINDOWS],
@@ -153,31 +153,6 @@ function special(g: Batch, b: Building) {
     h = b.h,
     roof = y + h
   if (b.id === 781126068 || b.id === 781125197) towers(g, b)
-  if (b.c === '520') {
-    const f = g.frame(-354.5, y, 7.2, -0.015)
-    for (const sign of [-1, 1]) {
-      f(34, h / 2, sign * 10, 25, h - 0.5, 10.8, '#e2af8d', SLITS, 7, 6)
-      f(46.5, h * 0.51, sign * 10, 1, h * 0.87, 10.5, glass, GLASS, 1, 5)
-      f(37, h + 0.2, sign * 10, 24, 0.65, 11.5, metal)
-      f(44, h + 1, sign * 10, 10, 0.4, 12.4, bone)
-      f(-40, h * 0.49, sign * 20, 13, h, 34, peach, WINDOWS, 4, 6)
-    }
-    f(38, 5.5, 0, 18, 0.64, 12, metal)
-    f(33, 2.55, 0, 0.6, 5, 9, glass, GLASS, 1, 2)
-    for (let j = 0; j < b.holes.length; j++) {
-      const hole = b.holes[j]
-      for (let i = 0; i < hole.length; i += 2) {
-        const k = (i + 2) % hole.length
-        const x = hole[i],
-          z = hole[i + 1],
-          dx = hole[k] - x,
-          dz = hole[k + 1] - z
-        const a = Math.atan2(dz, dx),
-          l = Math.hypot(dx, dz)
-        g.box(x + dx / 2, y + h / 2, z + dz / 2, l, h, 0.15, glass, a, GLASS, Math.round(l / 2.25), 6)
-      }
-    }
-  }
   if (b.c === '201') {
     const t = g.frame(b.x, b.base, b.z, -0.15)
     for (const sign of [-1, 1]) t(sign * 33.8, h / 2, 0, 2.5, h + 1, 20.6, limestone)
@@ -196,15 +171,6 @@ function special(g: Batch, b: Building) {
       t(i * 4, 5.6, 7, 3.95, 1.33, 0.3, i % 2 === 0 ? navy : '#dcad41')
       t(i * 4, 4.35, 7, 3.95, 1.2, 0.3, i % 2 !== 0 ? navy : '#dcad41')
     }
-  }
-  if (b.c === '605') {
-    const o = g.frame(b.x, y, b.z, 0.53)
-    for (let i=-17;i<=17;i+=7){
-      for(const r of [-1,1])o(i,h+1,r*7.5,.22,2.4,.25,dark)
-      o(i,h+2.4,0,.23,.43,23,dark)
-    }
-    o(0,h+2.73,0,38,.34,22,'#d4d4c9')
-    o(0,h+2.97,0,34,.13,18,'#4d5362',SOLAR)
   }
   if (b.c === '901') {
     const t = g.frame(b.x, y, b.z, 0.544)
@@ -304,7 +270,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
     const f = g.frame(x, b.base, z, a)
     if (w >= 1.8) f(0, b.h + 0.11, 0, w + 0.22, 0.31, 0.43, res ? '#885844' : limestone)
     if (w < 4 || b.c === '900') continue
-    if (ground && w >= 6 && b.c !== '520') {
+    if (ground && w >= 6) {
       f(
         0,
         level * 0.47,
@@ -328,14 +294,11 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
       b.c === '314' ||
       b.c === '201' ||
       b.c === '419' ||
-      b.c === '605' ||
       b.c === '503' ||
       b.c === '400' ||
-      b.c === '113' ||
-      b.c === '520'
+      b.c === '113'
     ) {
       for (let j = ground ? 2 : 1; j <= b.levels; j++) {
-        if (b.c === '520' && j < b.levels) continue
         f(
           0,
           j * level - 0.2,
@@ -343,7 +306,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
           w + 0.15,
           0.32,
           0.48,
-          b.c === '520' ? metal : b.c === '113' ? dark : parking ? zinc : bone
+          b.c === '113' ? dark : parking ? zinc : bone
         )
       }
     }
@@ -376,7 +339,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
   '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
-  '308':engineeringHall,'314':brenHall,'325':calit,'419':iseb,
+  '308':engineeringHall,'314':brenHall,'325':calit,'419':iseb,'520':scienceLibrary,'605':pavilion,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()

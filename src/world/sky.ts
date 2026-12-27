@@ -1,3 +1,4 @@
+import {solarWeights} from './solarExchange'
 import {flowering,springColor} from './season'
 import { aimSun, shadowSize,setSolarRadius } from './sunlight'
 import { skyFragment } from './atmosphere'
@@ -30,6 +31,8 @@ export class Sky extends CampusTime {
     airDensity: { value: 0.00054 },
     bloomCycle:{value:new T.Vector4()},
     springFlowers:{value:new T.Vector4()},
+    solarWeightA: {value:new T.Vector4()},
+    solarWeightB: {value:new T.Vector4()},
     daylight: { value: 1 },
     night: { value: 0 },
     sunDir: { value: this.orbit.sun },
@@ -119,6 +122,7 @@ export class Sky extends CampusTime {
     this.sunRadius.value=this.orbit.sunRadius
     this.moonRadius.value=this.orbit.moonRadius
     const {sun,moon,illumination}=this.orbit
+    solarWeights(sun,u.solarWeightA.value,u.solarWeightB.value)
     const h=sun.y
     const day = clamp((h + 0.145) * 5.05),
       dusk = clamp(1 - Math.abs(h - 0.025) * 3.25)
@@ -128,14 +132,15 @@ export class Sky extends CampusTime {
     setSolarRadius(h<-.005?this.moonRadius.value:this.sunRadius.value,cloud)
     u.daylight.value = day
     u.night.value = clamp((0.18 - h) * 3.1)
+    const westernGlow=T.MathUtils.smoothstep(h,-.121,.026)
     const tint = u.fogTint.value
       .set('#263860')
       .lerp(new T.Color('#c6daef'), day)
-      .lerp(new T.Color('#ffae7a'), dusk * 0.91)
+      .lerp(new T.Color('#ffba86'), dusk * .617*westernGlow)
     this.topColor
       .set('#091631')
       .lerp(new T.Color('#2462a8'), day)
-      .lerp(new T.Color('#60578f'), dusk * 0.52)
+      .lerp(new T.Color('#564f88'), dusk * .419*westernGlow)
     const overcast = new T.Color('#273245').lerp(new T.Color('#a5b7c7'), day)
     tint.lerp(overcast, cloud * 0.9)
     this.topColor.lerp(overcast, cloud * 0.78)
@@ -143,19 +148,19 @@ export class Sky extends CampusTime {
     this.fog.density = 0.00054 + cloud * 0.00087 + dusk * 0.0001
     this.hemi.color
       .set('#8ca6ef')
-      .lerp(new T.Color('#c1dcff'), day)
+      .lerp(new T.Color('#bfdcff'), day)
       .lerp(new T.Color('#e1e9fa'), cloud * 0.78)
-    this.hemi.groundColor.set('#566389').lerp(new T.Color('#f7d5b6'), day)
+    this.hemi.groundColor.set('#566389').lerp(new T.Color('#f5ddc7'), day)
     this.hemi.intensity = lerp(0.56, 1.32, day) + day * cloud * 0.74
     this.light.color
       .set('#8da5ed')
       .lerp(new T.Color('#ff8f43'), day)
-      .lerp(new T.Color('#fff2db'), sky)
+      .lerp(new T.Color('#fff7ef'), sky)
       .lerp(new T.Color('#dae7fd'), cloud * 0.85)
     const solarDisc=T.MathUtils.smoothstep(h,-.005,.031)
     const moonDisc=T.MathUtils.smoothstep(moon.y,-.004,.186)
     if(h<-.005)this.light.color.set('#9eb9f2')
-    this.light.intensity=(h<-.005?.259*moonDisc*illumination*(1.-day):solarDisc*(.833+2.47*sky))*(1.-cloud*.964)
+    this.light.intensity=(h<-.005?.259*moonDisc*illumination*(1.-day):solarDisc*(.833+2.47*sky+.42*(1.-T.MathUtils.smoothstep(h,.08,.39))))*(1.-cloud*.964)
     // The motion preview uses the same linear irradiance as Lambert shading
     // on the static scene, including the change to moonlight after dusk.
     u.lightDir.value.copy(h<-.005 ? moon : sun)

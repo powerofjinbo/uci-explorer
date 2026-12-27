@@ -15,7 +15,7 @@
 | `public/data/aerial.webp` | 4096 × 3072 航摄颜色网格，间隔 0.75 米，与高程数据同向 |
 | `public/data/meadow.webp` | 树下地表与草坪的明暗变化，上半张覆盖公园中心的 384 米见方区域，下半张覆盖 1,920 米见方区域 |
 | `public/data/basepaths.webp` · `subsoil.webp` | 远景路面、植被与地块的预计算底图 |
-| `public/data/skylight.bin` | 4096 × 4096 天空可见度、四组 2048 × 2048 间接光数据、分块索引和表面采样坐标 |
+| `public/data/skylight.bin` | 4096 × 4096 天空可见度、四组 2048 × 2048 间接光数据、八个太阳方向的反射系数、分块索引和表面采样坐标 |
 | `public/data/union.webp` · `bear.webp` | 室外两面旗帜使用的图案 |
 | `public/data/portraits.bin` · `portraits.webp` | 六种行人头部的压缩几何和纹理 |
 | `src/content/stops.json` | 61 个打卡点的中英文说明、入口位置、出处和检索别名 |
@@ -69,7 +69,7 @@
 
 时间以 `America/Los_Angeles` 计算，含加州夏令时。默认日期为 2026 年 5 月 6 日。太阳和月亮的位置、月相及日出日落由 [Astronomy Engine](https://github.com/cosinekitty/astronomy) 根据校区坐标计算。地平线时间不计附近楼群和树木遮挡。夜空取自 [HEASARC 亮星表](https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html)，月面使用 [NASA CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) 的 LROC 彩色图。星光亮度、云层、雨和地面积水均作了艺术处理。
 
-固定建筑和广场的漫射天光用 Embree 预计算。每个面按实际尺寸分配采样点，对法线一侧的半球做遮挡测试。地面使用独立的 1,024 × 1,024 米区域。运行时按网格校验数据，叠加动态阳光、树影和近处的屏幕空间遮蔽。玻璃反射会依据可见性选择一个主要平面，用裁切过的镜像相机重绘街景。其余玻璃仍使用近似的环境反射。分块拍照时各块沿用同一镜面和投影。
+固定建筑和广场的漫射天光用 Embree 预计算。每个面按实际尺寸分配采样点，对法线一侧的半球做遮挡测试。地面使用独立的 1,024 × 1,024 米区域。运行时按网格校验数据，叠加动态阳光、树影和近处的屏幕空间遮蔽。玻璃反射会依据可见性选择最多三个主要平面，用裁切过的镜像相机重绘街景。其余玻璃仍使用近似的环境反射。分块拍照时各块沿用同一镜面和投影。
 
 ### 历史波形
 
@@ -102,12 +102,12 @@ python scripts/horizon.py
 python scripts/night.py
 npx playwright install chromium
 node scripts/bake.mjs
-SKY_RAYS=128 BOUNCE_RAYS=160 node scripts/skylight.mjs
+SKY_RAYS=144 BOUNCE_RAYS=192 SOLAR_SAMPLES=72 node scripts/skylight.mjs
 node scripts/directory.mjs
 npm test
 ```
 
-运行 `node` 命令前先执行 `npm ci`。`bake.mjs` 和预览图脚本调用 ImageMagick 的 `convert`，需要 WebP 编码支持。修改街道、树木、地块或 `src/world/paint.ts` 后运行 `node scripts/bake.mjs`。修改固定建筑或广场网格后重新运行 `node scripts/skylight.mjs`。默认每个采样点使用 64 条天空可见度射线和 96 条间接光射线，发布版分别使用 128 和 160 条。通过 `SKY_JOBS` 限制进程数，用 `SKY_CACHE` 指定可恢复的计算缓存目录。原始数据以及预览图可放到 `UCI_DATA_CACHE`。建筑坐标、精度对照和复核方法见[建筑校核记录](architecture.md)。`node scripts/flags.mjs <加州旗.svg>` 生成旗帜纹理。修改近景外观后可运行 `node scripts/views.mjs` 重拍所有起点，或用 `node scripts/views.mjs langson infinity` 指定场景。树皮和树叶素材用 `python scripts/nursery.py` 下载和处理，随后执行 `node scripts/foliage.mjs` 生成树叶图集。可选的 `python scripts/portraits.py` 从 CC0 素材重建行人头像。这些资源都已随源码提供。
+运行 `node` 命令前先执行 `npm ci`。`bake.mjs` 和预览图脚本调用 ImageMagick 的 `convert`，需要 WebP 编码支持。修改街道、树木、地块或 `src/world/paint.ts` 后运行 `node scripts/bake.mjs`。修改固定建筑或广场网格后重新运行 `node scripts/skylight.mjs`。默认每个采样点使用 64 条天空可见度射线和 96 条间接光射线，每个太阳方向使用 48 个反射样本。发布版使用 144 条天空可见度射线、192 条间接光射线，并在每个太阳方向上抽取 72 个反射样本做二次遮挡测试。通过 `SKY_JOBS` 限制进程数，用 `SKY_CACHE` 指定可恢复的计算缓存目录。原始数据以及预览图可放到 `UCI_DATA_CACHE`。建筑坐标、精度对照和复核方法见[建筑校核记录](architecture.md)。`node scripts/flags.mjs <加州旗.svg>` 生成旗帜纹理。修改近景外观后可运行 `node scripts/views.mjs` 重拍所有起点，或用 `node scripts/views.mjs langson infinity` 指定场景。树皮和树叶素材用 `python scripts/nursery.py` 下载和处理，随后执行 `node scripts/foliage.mjs` 生成树叶图集。可选的 `python scripts/portraits.py` 从 CC0 素材重建行人头像。这些资源都已随源码提供。
 
 缓存包括原始数据和派生的点云网格。重建已更新的瓦片时，使用一个新的工作目录或同时更新对应网格缓存。`campus.py` 会调用 `terrain.py` 和 `shuttle.py`。OSM 会随时间变化，重新抓取时标识符、建筑和道路连接可能改变。若站点或楼号失配，请检查 `scripts/campus.py`、`scripts/shuttle.py` 与 `src/content/` 中的对应关系并重跑测试。
 

@@ -1,3 +1,4 @@
+import { scienceGrid } from '../world/surveySites'
 import { beds } from '../world/pineCourt'
 import {parkObstacles} from '../world/parkSite'
 import {bankLines} from '../world/flowerBanks'
@@ -158,6 +159,10 @@ export class Pathfinder {
     // Only the actual flights and ramps connect it to ground level.
     for (let i = col(43); i <= col(209); i++)
       for (let j = row(98); j <= row(239); j++) cells.add(j * nx + i)
+    // Follow the rising paths flanking the Science Library dais. Its
+    // semicircular seat wall cuts through the centre of a few grid cells.
+    for (let i = col(scienceGrid.x - 17); i <= col(scienceGrid.x + 17); i++)
+      for (let j = row(scienceGrid.z - 17); j <= row(scienceGrid.z + 17); j++) cells.add(j * nx + i)
     for (const k of cells) {
       const from = coords(k)
       for (const i of [1, 2, 4, 5]) {

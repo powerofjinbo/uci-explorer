@@ -75,6 +75,17 @@ vec3 emulsion(vec3 x){
   // holds detail above white, including glints off metal and glazing.
   return x*(7.24*x+.454)/(x*(7.08*x+2.184)+1.);
 }
+// An exposure offset on luminance keeps a neutral ramp neutral. A longer
+// low-exposure toe retains recessed black reveals, while a higher diffuse
+// white separates limestone, slate and shadow in the same exterior view.
+// Use the same response across the frame, including crop boundaries.
+float outdoorExposure(float l,float z){
+  float day=daylight*(1.-.68*night)*(1.-indoors)*(1.-.29*cloud);
+  float toe=smoothstep(.009,.111,l);
+  float shoulder=smoothstep(.133,.612,l);
+  float scene=.627+.8*toe+.251*shoulder;
+  return mix(1.,mix(scene,1.076,smoothstep(780.,3300.,z)),day);
+}
 vec3 film(vec3 c){
   c=max(vec3(.0),c);
   const vec3 y=vec3(.2126,.7152,.0722);
@@ -88,7 +99,8 @@ vec3 film(vec3 c){
   stock=mix(stock,ratio,.396*(1.-smoothstep(.422,1.83,l)));
   stock=mix(stock,c/(1.+.54*c),night*.34*(1.-smoothstep(.072,.33,l)));
   stock*=1.+sun*mix(vec3(.017,.007,-.019),vec3(-.057,.016,.064),shade);
-  stock+=vec3(.0011,.00167,.00248)*(1.-smoothstep(.0,.144,l));
+  stock=1.-pow(max(vec3(.0),1.-stock),vec3(1.+.101*sun));
+  stock+=vec3(.00062,.00091,.00129)*(1.-smoothstep(.0,.144,l));
   return clamp(stock,.0,1.);
 }
 // High resolution displays can exceed the memory budget of multisample
@@ -124,10 +136,10 @@ void main(){
   c+=halo*mix(.39,.96,night)*(1.-room*.62);
   float l=dot(c,vec3(.2126,.7152,.0722));
   float near=1.-smoothstep(160.,1700.,z);
-  vec3 reflected=vec3(.00164,.00345,.0061)*near*(1.-smoothstep(.04,.27,l));
+  vec3 reflected=vec3(.00094,.00206,.00358)*near*(1.-smoothstep(.04,.27,l));
   c+=reflected*(.46+.54*daylight);
   c*=mix(1.064+night*.68,1.066,room);
-  vec3 color=film(c);
+  vec3 color=film(c*outdoorExposure(l,z));
   color=mix(vec3(dot(color,vec3(.2126,.7152,.0722))),color,mix(.966,.995,room));
   vec2 edge=crop.xy+uv0*crop.zw-.5;
   color*=1.-.29*pow(dot(edge,edge),1.41);

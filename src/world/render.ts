@@ -201,7 +201,7 @@ export class Scene {
     this.contacts = new ContactField(this.world, details.lamps, this.seats, this.mobile)
     this.outdoor.add(details.group)
     connectSunlight(this.scene)
-    this.litBatches = applyDaylight(await patches, [architecture, details.group])
+    this.litBatches = applyDaylight(await patches, [architecture, details.group], this.mobile)
     await assets
     if (!this.mobile) this.paths.register(this.world, atlas.subsoil.image as HTMLImageElement)
     for (const group of this.outdoor.children)

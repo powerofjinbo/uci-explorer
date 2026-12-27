@@ -34,7 +34,7 @@ test('opening on foot, ground picking, lighting, the gallery, and a 4K PNG', asy
     )
     .toBe(true)
   await expect(page.locator('#toast')).toBeHidden()
-  await expect(page.locator('.vista')).toHaveCount(28)
+  await expect(page.locator('.vista')).toHaveCount(35)
   await act('view-group:life').click()
   await expect(page.locator('.vista:visible')).toHaveCount(4)
   await expect(act('vista:robots')).toBeVisible()
