@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { Sky } from './sky'
+import { cameraDepth, contactComposite, contactIntegral } from './screenOcclusion'
 import { aerialComposite, aerialIntegral } from './aerialLight'
 
 const vertexShader = `
@@ -32,44 +33,14 @@ void main(){
 // nearby occluder. This matters at the tips of trees against the bright sky.
 const composite = `
 varying vec2 uv0;
-uniform sampler2D source,zMap,bloom,wideBloom;
-uniform vec2 stepUV;
-uniform vec4 lens;
-// xy are camera space offsets of the tile, zw are fractions of the frame.
-uniform vec4 crop;
-uniform float doAO;
+uniform sampler2D source,bloom,wideBloom;
+${cameraDepth}
+${contactComposite}
 uniform float night;
 uniform float daylight;
 uniform float indoors;
 uniform float soft;
 ${aerialComposite}
-float depthAt(vec2 p){
-  float v=texture2D(zMap,p).x;
-  return lens.x/(1.-v*lens.y);
-}
-vec3 viewAt(vec2 p,float z){return vec3((crop.xy+p*crop.zw-.5)*lens.zw*z,-z);}
-float occlusion(float z){
-  vec3 a=viewAt(uv0,z);
-  vec3 normal=normalize(cross(dFdx(a),dFdy(a)));
-  if(z>600.||z<.08||doAO<.5)return 1.;
-  float r=min(8.,.91+z*.041);
-  vec2 projected=min(vec2(.045),r/(z*lens.zw))/crop.zw;
-  if(projected.y<1.5*stepUV.y)return 1.;
-  float angle=6.28318*fract(52.982*fract(dot(gl_FragCoord.xy+crop.xy/(stepUV*crop.zw),vec2(.06711,.00584))));
-  vec2 offset=vec2(cos(angle),sin(angle));
-  float dark=0.;
-  for(int i=0;i<12;i++){
-    float q=(float(i)+.57)/12.;
-    vec2 uv=uv0+offset*max(vec2(1.35)*stepUV,projected*(.045+.95*q*q));
-    float other=depthAt(uv);
-    vec3 delta=viewAt(uv,other)-a;
-    float len=dot(delta,delta)+.000001;
-    float facing=dot(delta,normal)*inversesqrt(len);
-    dark+=max(facing-.135,0.)*max(1.-len/(r*r),0.);
-    offset=mat2(-.737369,.67549,-.67549,-.737369)*offset;
-  }
-  return clamp(1.-dark*.171,.48,1.);
-}
 vec3 emulsion(vec3 x){
   // Unit exposure is approximately diffuse white. The rational knee
   // holds detail above white, including glints off metal and glazing.
@@ -129,7 +100,10 @@ void main(){
   vec3 c=sourceColor();
   float z=depthAt(uv0);
   float ao=occlusion(z);
-  c*=mix(vec3(ao),vec3(1.),.11);
+  // Contact primarily attenuates the diffuse sky contribution. Preserve
+  // the colour of direct sun and the glint on glass and handrails.
+  float key=dot(c,vec3(.2126,.7152,.0722));
+  c*=mix(ao,1.,.045+.512*smoothstep(.24,1.19,key));
   c=throughAir(c,z);
   vec3 halo=texture2D(bloom,uv0).rgb*.078+texture2D(wideBloom,uv0).rgb*.152;
   float room=indoors;
@@ -153,6 +127,8 @@ export class Optics {
   private image?: T.WebGLRenderTarget
   private small?: T.WebGLRenderTarget
   private wide?: T.WebGLRenderTarget
+  private contacts?: T.WebGLRenderTarget
+  private visibility: T.ShaderMaterial
   private atmosphere?: T.WebGLRenderTarget
   private aerialLight: T.ShaderMaterial
   private triangle: T.Mesh<T.BufferGeometry, T.ShaderMaterial>
@@ -192,11 +168,17 @@ export class Optics {
     })
     const shared = {
       zMap: { value: null },
+      stepUV: { value: new T.Vector2() },
       lens: { value: new T.Vector4() },
       crop: { value: new T.Vector4(0, 0, 1, 1) },
       eyeToWorld: { value: new T.Matrix4() },
       cloud: sky.uniforms.cloud,
     }
+    this.visibility = new T.ShaderMaterial({
+      ...base,
+      fragmentShader: contactIntegral,
+      uniforms: { ...shared },
+    })
     this.aerialLight = new T.ShaderMaterial({
       ...base,
       fragmentShader: aerialIntegral,
@@ -219,7 +201,7 @@ export class Optics {
         sunDir: sky.uniforms.sunDir,
         directLightColor: sky.uniforms.directLightColor,
         fogTint: sky.uniforms.fogTint,
-        stepUV: { value: new T.Vector2() },
+        contactMap: { value: null },
         doAO: { value: 1 },
         indoors: { value: 0 },
         night: sky.uniforms.night,
@@ -249,6 +231,12 @@ export class Optics {
       })
       this.small ??= new T.WebGLRenderTarget(1, 1, options)
       this.wide ??= new T.WebGLRenderTarget(1, 1, options)
+      this.contacts ??= new T.WebGLRenderTarget(1, 1, {
+        depthBuffer: false,
+        type: T.UnsignedByteType,
+        minFilter: T.NearestFilter,
+        magFilter: T.NearestFilter,
+      })
       this.atmosphere ??= new T.WebGLRenderTarget(1, 1, {
         ...options,
         minFilter: T.NearestFilter,
@@ -317,6 +305,15 @@ export class Optics {
     }
     u.soft.value = frame.samples === 0 ? 1 : 0
     u.stepUV.value.set(1 / w, 1 / h)
+    if (ao) {
+      const target = this.contacts!
+      target.setSize(Math.ceil(w / 2), Math.ceil(h / 2))
+      this.triangle.material = this.visibility
+      r.setRenderTarget(target)
+      r.render(this.triangle, this.camera)
+      r.setRenderTarget(null)
+      u.contactMap.value = target.texture
+    }
     u.bloom.value = small.texture
     u.wideBloom.value = wide.texture
     u.indoors.value = +indoors

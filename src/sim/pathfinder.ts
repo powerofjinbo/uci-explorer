@@ -159,6 +159,10 @@ export class Pathfinder {
     // Only the actual flights and ramps connect it to ground level.
     for (let i = col(43); i <= col(209); i++)
       for (let j = row(98); j <= row(239); j++) cells.add(j * nx + i)
+    // Account for the guard walls, transverse hall ramps and the
+    // three gaps in the east parapet of the Social Science promenade.
+    for (let i = col(186); i <= col(290); i++)
+      for (let j = row(-81); j <= row(36); j++) cells.add(j * nx + i)
     // Follow the rising paths flanking the Science Library dais. Its
     // semicircular seat wall cuts through the centre of a few grid cells.
     for (let i = col(scienceGrid.x - 17); i <= col(scienceGrid.x + 17); i++)

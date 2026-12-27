@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { random, TAU, clamp, lerp } from './campus'
+import { pygmyDate } from './pygmyDate'
 import { standardMyrtle } from './myrtle'
 import { Habit,species } from './species'
 import { Geometry, at, along } from './branch'
@@ -69,6 +70,10 @@ export function treeTemplate(form:Habit,lod:number) {
     }
     return {wood:wood.finish(),leaves:canopy.finish()}
   }
+  if(form===Habit.PygmyDate){
+    pygmyDate(wood,canopy,lod,trunk)
+    return {wood:wood.finish(),leaves:canopy.finish()}
+  }
   if(form===Habit.CrapeMyrtle){
     standardMyrtle(wood,canopy,lod,trunk)
     return {wood:wood.finish(),leaves:canopy.finish()}
@@ -91,7 +96,7 @@ export function treeTemplate(form:Habit,lod:number) {
     }
   }
   if(palm){
-    const shoot=center(top)
+    const shoot=center(top),blade=random(330188)
     const count=near?39:medium?26:13
     for(let i=0;i<count;i++){
       const a=i*phi+r(-.168,.168)
@@ -105,7 +110,14 @@ export function treeTemplate(form:Habit,lod:number) {
         const node=joint(foot,tip,.579,a,.004,.079)
         limb([foot,collar,node,tip],[.011,.0065,.003,.00063],5,1.375)
       }
-      canopy.spray(foot,tip,r(.213,.294)*(outer?1.35:1),r(-.486,.486),leaf,tone(.706+.625*up),near?5:medium?3:2,.082)
+      const width=r(.213,.294)*(outer?1.35:1),roll=r(-.486,.486),tint=tone(.706+.625*up)
+      if(near){
+        canopy.feather(t=>{
+          const p=foot.clone().lerp(tip,t)
+          p.y+=.314*t*(1-t)
+          return p
+        },a,width*.941,31,tint,blade)
+      }else canopy.spray(foot,tip,width,roll,leaf,tint,medium?3:2,.082)
     }
     if(!outer){
       // Remnants of senescent fronds at the base of the living crown.

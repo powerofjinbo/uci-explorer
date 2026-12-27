@@ -118,6 +118,46 @@ export class Geometry {
       }
     }
   }
+  // A close feather palm has enough parallax to see between pinnae.
+  // Sample the opaque leaf tissue inside the palm tile and model the
+  // taper, twist and drooping silhouette of each individual blade.
+  feather(point:(t:number)=>V,angle:number,span:number,count:number,tint:T.Color,rng:()=>number){
+    const dir=at(angle,1,0)
+    const uv=(u:number,v:number)=>[(1.393+.011*u)/6,1-(1.117+.071*v)/6] as const
+    for(let i=0;i<count;i++){
+      for(const side of [-1,1]){
+        const t=(i+.37+.119*side+.18*rng())/count
+        const position=.083+.904*t
+        const arc=Math.sin(t*Math.PI)
+        const start=point(position)
+        const axis=point(Math.min(1,position+.053)).sub(start).normalize()
+        const width=span*(.046+.031*arc)*(.83+.281*rng())
+        const length=span*(.19+.438*Math.pow(arc,.76))*(.738+.409*rng())
+        const fan=at(angle+side*(1.043+.33*arc+rng()*.11),1,0)
+        const up=fan.clone().multiplyScalar(.725).addScaledVector(axis,.275).normalize()
+        const bend=.233+.177*rng()
+        const middle=start.clone().addScaledVector(up,length*.454)
+        middle.y+=length*(.109-.171*t)
+        const tip=start.clone().addScaledVector(up,length*.962)
+        tip.y-=length*(bend+.319*t)
+        const end=tip.clone().sub(middle).normalize()
+        const cross=dir.clone().lerp(axis,.69).normalize().multiplyScalar(width*.45)
+        cross.y+=(rng()-.5)*.39*width
+        const n1=vec().crossVectors(up,cross).normalize().multiplyScalar(side)
+        if(n1.y<0)n1.negate()
+        const n2=vec().crossVectors(end,cross).normalize().multiplyScalar(side)
+        if(n2.y<0)n2.negate()
+        const idx=this.points.length/3
+        const k=.683+.423*rng()+.124*t
+        this.add(start.clone().addScaledVector(cross,-.61),n1,tint,...uv(-1,0),k*.71)
+        this.add(start.clone().addScaledVector(cross,.61),n1,tint,...uv(1,0),k*.81)
+        this.add(middle.clone().sub(cross),n1,tint,...uv(-1,.42),k)
+        this.add(middle.clone().add(cross),n2,tint,...uv(1,.42),k*1.14)
+        this.add(tip,n2,tint,...uv(0,1),k*.978)
+        this.indices.push(idx,idx+2,idx+1,idx+1,idx+2,idx+3,idx+2,idx+4,idx+3)
+      }
+    }
+  }
   finish(profile=true) {
     const geo = new T.BufferGeometry()
     geo.setAttribute('position', new T.Float32BufferAttribute(this.points, 3))

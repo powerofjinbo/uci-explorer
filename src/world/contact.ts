@@ -1,3 +1,4 @@
+import {socialMulch} from './socialGarden'
 import {Habit} from './species'
 import {bankPlants} from './flowerBanks'
 import { roseU, roseV, clipped, tablet } from './roseLayout'
@@ -223,6 +224,7 @@ export class ContactField {
       }
     }
     c.globalCompositeOperation='lighter'
+    if(x0>111&&x0<380&&z0> -156&&z0<128)socialMulch(c)
     for (const [x,z,h,kind,w,d,angle,form,dbh] of trees) {
       const r=w??h*.825,rx=d??r
       const thick=dbh?dbh*.01:h*.039

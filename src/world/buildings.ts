@@ -1,3 +1,8 @@
+import {socialTower} from './socialTower'
+import {socialSigns} from './socialGarden'
+import {socialText} from './socialDeck'
+import {socialLab} from './socialLab'
+import {socialHall} from './socialHall'
 import { pavilion } from './pavilion'
 import { scienceLibrary } from './scienceLibrary'
 import { iseb } from './iseb'
@@ -44,9 +49,6 @@ const facade: Record<string, [string, number, number?]> = {
   '103': ['#bd966e', WINDOWS],
   '105': [limestone, RIBS],
   '113': ['#cf9864', WINDOWS, 3.7],
-  '200': ['#d5c9b3', RIBS],
-  '201': [bone, RIBS, 2.05],
-  '202': [limestone, WINDOWS],
   '210': ['#cea083', WINDOWS],
   '211': ['#daa780', WINDOWS],
   '212': ['#dcb48b', WALL],
@@ -153,12 +155,6 @@ function special(g: Batch, b: Building) {
     h = b.h,
     roof = y + h
   if (b.id === 781126068 || b.id === 781125197) towers(g, b)
-  if (b.c === '201') {
-    const t = g.frame(b.x, b.base, b.z, -0.15)
-    for (const sign of [-1, 1]) t(sign * 33.8, h / 2, 0, 2.5, h + 1, 20.6, limestone)
-    t(0, h + 0.22, 0, 70.7, 0.62, 21, bone)
-    t(0, h + 1.96, 0, 47, 3.1, 9, '#937e6b', LOUVER)
-  }
   if (b.c === '113' && b.id === 157979894) {
     const t = g.frame(52, b.base, -278, 0.125)
     t(0, 11, 0, 13, 23, 12, '#4a7381', GLASS, 6, 7)
@@ -292,7 +288,6 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
     if (
       parking ||
       b.c === '314' ||
-      b.c === '201' ||
       b.c === '419' ||
       b.c === '503' ||
       b.c === '400' ||
@@ -338,6 +333,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 // branch used to replace a detailed roof with a generic extrusion.
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
+  '200':socialHall,'201':socialTower,'202':socialLab,
   '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
   '308':engineeringHall,'314':brenHall,'325':calit,'419':iseb,'520':scienceLibrary,'605':pavilion,
 }
@@ -347,6 +343,8 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
   const text = new Inscriptions()
   roseLettering(text)
   bridgeText(text)
+  socialText(text)
+  socialSigns(text)
   centreText(world, text)
   marqueeText(text)
   const cells = new Map<string, Building[]>()
@@ -354,7 +352,7 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
     const mid = b.x * b.x + b.z * b.z < 385 * 385
     const size = mid ? 84 : 190
     const separate =
-      shop(b.id) ||
+      !!models[b.c] || shop(b.id) ||
       b.id === towerID ||
       [
         '1',

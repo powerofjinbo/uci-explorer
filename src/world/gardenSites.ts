@@ -1,3 +1,4 @@
+import {plan,socialGrid} from './surveySites'
 import { engineeringTrees } from './engineeringBeds'
 import { streetTrees } from './centreSite'
 import { via, offsite, onAxis, physical } from './terraces'
@@ -25,6 +26,9 @@ export const shrubs: Tree[] = planters.map((u, i) => [
 // Trunk locations sit under three joined high returns east of the stair.
 export const figRow: Tree[] = [
   ...engineeringTrees,
+  // The southwest Ring Mall bed is marked as a stump in the older
+  // inventory. The newer returns delineate a small, separate crown.
+  [...plan(socialGrid,50.557,39.328),3.597,'oak',2.943,2.656,.736,1,11],
   [...offsite(9.64, 31.16), 12.14, 'oak', 13.103, 12.14, 0.421,10,85],
   [...offsite(19.23, 31.25), 12.61, 'oak', 13.21, 12.03, -2.07,10,85],
   [...offsite(28.84, 31.34), 13.24, 'oak', 12.57, 11.65, 1.31,10,85],

@@ -1,3 +1,5 @@
+import {nearSocial,bottom,elevated} from './socialSite'
+import {metric,socialGrid} from './surveySites'
 import { theatreBulbs } from './theatreCourt'
 import { footlights } from './watson'
 import { figRow, shrubs } from './gardenSites'
@@ -56,11 +58,17 @@ export function bakeSite(world: Campus, lamps: Luminaire[], small: boolean) {
     const z = (j + 0.5) / scale + world.top
     for (let i = 0; i < w; i++) {
       const idx = (j * w + i) * 4
-      const ground = level(
-        paved((i + 0.5) / scale + world.left, z) ?? world.ground((i + 0.5) / scale + world.left, z)
-      )
-      if (!pixels[idx]) pixels[idx] = ground
-      pixels[idx + 3] = ground
+      const x = (i + .5) / scale + world.left
+      const grade = paved(x,z) ?? world.ground(x,z)
+      let base=grade
+      if(nearSocial(x,z)){
+        const [u,v]=metric(socialGrid,x,z)
+        // A low planting bed can be directly beneath a pedestrian
+        // promenade. Root contact belongs on the lower surface only.
+        if(elevated(u,v)!=null)base=bottom(u,v)??world.ground(x,z)
+      }
+      if (!pixels[idx]) pixels[idx] = level(grade)
+      pixels[idx + 3] = level(base)
     }
   }
   function pool(x: number, z: number, r: number, flux: number) {

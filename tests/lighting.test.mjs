@@ -7,7 +7,7 @@ import { modules, createCampus } from './load.mjs'
 
 const [
   { Campus },
-  { Batch, GLASS },
+  { Batch, GLASS, SANDSTONE, FORMED, ALUMINUM, CONCRETE },
   { createBuildings },
   { plazas },
   { applyDaylight, ambientMap, hasSolarPaths },
@@ -37,6 +37,30 @@ test('the continuous solar transfer weights retain unit energy from sunrise to s
     if(i===0)assert.ok(a.x>.51)
     if(i===90)assert.ok(b.z>.7)
     if(i===180)assert.ok(b.x>.51)
+  }
+})
+
+test('rounded members preserve positions, glass divisions and metre-scaled paving UVs', () => {
+  function member(finish) {
+    const m = new Batch()
+    m.box(26.28, 15.393, -8.09, 7.62, .85, .25, '#ede5dc', -.135534, finish, 5, 2)
+    return m
+  }
+  const glass = member(GLASS)
+  for (const finish of [0, ALUMINUM, SANDSTONE, FORMED]) {
+    const m = member(finish)
+    assert.deepEqual(m.pos, glass.pos)
+    assert.deepEqual(m.normals, glass.normals)
+    for (let i = 0; i < 48; i += 8)
+      assert.deepEqual(Array.from(m.uv.slice(i, i+8)), [0,0,0,-1,-1,-1,-1,0])
+  }
+  close(glass.uv[4] - glass.uv[0], 5)
+  close(glass.uv[3] - glass.uv[1], 2)
+  const pavement = member(CONCRETE)
+  close(pavement.uv[36], 7.62)
+  close(pavement.uv[35], .25)
+  function close(a, b) {
+    assert.ok(Math.abs(a - b) < .00001)
   }
 })
 

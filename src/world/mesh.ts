@@ -186,7 +186,8 @@ export class Batch {
     block.surface[i] = m
     this.size++
   }
-  quad(a: XYZ, b: XYZ, c: XYZ, d: XYZ, tint: Tint, mat = 0, u = 1, v = 1, ao = 1) {
+  // inset preserves parallel tile courses on a trapezoidal hipped roof.
+  quad(a: XYZ, b: XYZ, c: XYZ, d: XYZ, tint: Tint, mat = 0, u = 1, v = 1, ao = 1, inset = 0) {
     const n = normal
       .set(b[0] - a[0], b[1] - a[1], b[2] - a[2])
       .cross(other.set(c[0] - a[0], c[1] - a[1], c[2] - a[2]))
@@ -203,8 +204,8 @@ export class Batch {
     const du = mat === GLASS || mat === READING_GLASS ? Math.floor((a[0] * n.z - a[2] * n.x) * 1.54) % 71 : 0
     const dv = mat === GLASS || mat === READING_GLASS ? Math.floor(a[1] * 1.73) % 79 : 0
     this.vertex(a, n, col, du, dv, mat, ao)
-    this.vertex(b, n, col, du, v + dv, mat)
-    this.vertex(c, n, col, u + du, v + dv, mat)
+    this.vertex(b, n, col, du + inset, v + dv, mat)
+    this.vertex(c, n, col, u + du - inset, v + dv, mat)
     this.vertex(d, n, col, u + du, dv, mat, ao)
     this.pushFace(base, base + 1, base + 2)
     this.pushFace(base, base + 2, base + 3)
@@ -256,10 +257,17 @@ export class Batch {
     const lo = y - h / 2,
       hi = y + h / 2,
       u = (p: number[], y: number): XYZ => [p[0], y, p[1]]
-    this.wall(...a, ...b, lo, hi, c, m, n, rows)
-    this.wall(...b, ...e, lo, hi, c, m, Math.max(1, Math.round((d / w) * n)), rows)
-    this.wall(...e, ...g, lo, hi, c, m, n, rows)
-    this.wall(...g, ...a, lo, hi, c, m, Math.max(1, Math.round((d / w) * n)), rows)
+    // Untiled rectangular members reserve the negative unit square. The
+    // finish shader recovers the physical axes of each face and rounds
+    // exposed arrises without splitting the skylight charts or glass UVs.
+    const rounded = m === WALL || m === SANDSTONE || m === FORMED || m === ALUMINUM
+    const xTile = rounded ? -1 : n
+    const zTile = rounded ? -1 : Math.max(1, Math.round((d / w) * n))
+    const yTile = rounded ? -1 : rows
+    this.wall(...a, ...b, lo, hi, c, m, xTile, yTile)
+    this.wall(...b, ...e, lo, hi, c, m, zTile, yTile)
+    this.wall(...e, ...g, lo, hi, c, m, xTile, yTile)
+    this.wall(...g, ...a, lo, hi, c, m, zTile, yTile)
     this.quad(
       u(a, hi),
       u(g, hi),
@@ -267,10 +275,10 @@ export class Batch {
       u(b, hi),
       c,
       m === SOLAR || m >= 10 || m === ROOF || m === LIGHT ? m : 0,
-      w / 1.06,
-      d / 1.8
+      rounded ? -1 : w / 1.06,
+      rounded ? -1 : d / 1.8
     )
-    if (base) this.quad(u(a, lo), u(b, lo), u(e, lo), u(g, lo), shade(c, 0.66))
+    if (base) this.quad(u(a, lo), u(b, lo), u(e, lo), u(g, lo), shade(c, 0.66), 0, rounded ? -1 : 1, rounded ? -1 : 1)
   }
   // A frame with local +z towards the observer and local +x to the right.
   frame(x: number, y: number, z: number, theta: number) {

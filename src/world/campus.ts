@@ -1,3 +1,4 @@
+import { nearSocial,socialObstacle,socialLevel,socialTrees } from './socialSite'
 import { pavilionTrees } from './pavilionSite'
 import { onRotundaSeat, scienceTrees } from './scienceSite'
 import { isebTrees } from './isebSite'
@@ -145,6 +146,7 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='419'))isebTrees(data.trees)
       if(data.buildings.some(b=>b.c==='520'))scienceTrees(data.trees)
       if(data.buildings.some(b=>b.c==='605'))pavilionTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='201'))socialTrees(data.trees)
       const w=this.width/this.spacing+1
       for(let z=-170;z< -71;z+=this.spacing){
         for(let x=43;x<139;x+=this.spacing){
@@ -412,9 +414,10 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
-    return onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
+    return (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
+    if(nearSocial(x,z))return socialLevel(x,z,previous,ceiling)??this.ground(x,z)
     const ground = paved(x, z) ?? this.ground(x, z)
     if (nearWatson(x, z)) return watsonLevel(x, z, previous, ceiling) ?? ground
     let y = ground,

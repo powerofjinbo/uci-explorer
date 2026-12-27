@@ -250,7 +250,8 @@ export class Scene {
     const [rw, rh] = level === 'ultra' ? uhdFrame(w, h) : [Math.round(w * factor), Math.round(h * factor)]
     this.renderer.setSize(Math.max(1, rw), Math.max(1, rh), false)
     this.renderer.shadowMap.enabled = size > 0 && hi
-    if (size > 0) this.sky.quality(this.mobile?Math.min(size,2048):size)
+    if (size > 0) this.sky.quality(this.mobile ? Math.min(size, 2048) : size,
+      !this.mobile && this.renderer.capabilities.maxTextureSize >= 4096)
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
     if (hi) this.sky.light.shadow.needsUpdate = true

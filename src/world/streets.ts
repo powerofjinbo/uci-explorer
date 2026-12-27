@@ -1,3 +1,5 @@
+import {socialLamps} from './socialGarden'
+import {plan,socialGrid} from './surveySites'
 import {laneMarkings} from './innerRing'
 import { nearWatson, onWatson, axes } from './watsonSite'
 import { gardenLights } from './pineCourt'
@@ -324,6 +326,7 @@ function lighting(world: Campus, g: Batch) {
     })
     return true
   }
+  for(const [u,v] of socialLamps)place(...plan(socialGrid,u,v),false,true,true)
   for (const [x,z] of parkLamps) place(x,z,true,false,true)
   for(const [u,v] of gardenLights)place(...via(u,v),false,false,true)
   for (const u of [-41.813, -38.312]) {

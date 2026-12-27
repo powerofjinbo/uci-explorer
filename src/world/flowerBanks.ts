@@ -1,3 +1,4 @@
+import {socialBeds} from './socialGarden'
 import { pavilionBeds } from './pavilionGarden'
 import { scienceBeds } from './scienceSite'
 import { isebBeds } from './isebBeds'
@@ -80,6 +81,7 @@ function layout(){
   isebBeds(plant,rng)
   scienceBeds(plant,rng)
   pavilionBeds(plant,rng)
+  socialBeds(plant,rng)
   return plant
 }
 export const bankPlants=layout()

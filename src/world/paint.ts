@@ -1,3 +1,4 @@
+import { drawSocial } from './socialGarden'
 import { drawPark } from './parkSite'
 import { drawCentre } from './centreSite'
 import { drawCourt } from './courtSites'
@@ -348,6 +349,7 @@ export function drawSurface(c: Paint, world: Campus, chart: boolean, soil = fals
   if(!soil)drawPark(c,chart)
   drawCourt(c, chart)
   drawCentre(c, chart)
+  drawSocial(c, chart)
   if (chart) {
     for (const [x, z, h] of data.trees) {
       c.beginPath()

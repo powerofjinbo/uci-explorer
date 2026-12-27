@@ -59,7 +59,20 @@ float solarShadow(sampler2D depths,vec2 resolution,float bias,vec4 coord,float e
   if(blocked<.5&&contact>.999)return 1.;
   float radius=clamp(lightRadius*sum/(pixel*max(.0001,distanceWeight)),.0,11.6);
   if(blocked>8.5&&contact<.001&&radius<reach*.87)return .0;
-  if(radius<.48)return contact;
+  // Reconstruct the narrow edge with a compact tent. A single bilinear
+  // comparison follows the shadow texel grid at grazing angles, most
+  // visibly where a long rail meets pale concrete. Use the same projected
+  // receiver plane for all four corners so sloped treads do not self-shadow.
+  if(radius<1.28){
+    vec2 offset=vec2(.52,.52);
+    float local=softTap(depths,origin.xy+offset,origin,slope)
+               +softTap(depths,origin.xy-offset,origin,slope);
+    offset.x=-offset.x;
+    local+=softTap(depths,origin.xy+offset,origin,slope)
+          +softTap(depths,origin.xy-offset,origin,slope);
+    contact=.12*contact+.22*local;
+    if(radius<.72)return contact;
+  }
   // A Vogel disc approximates the solar disc. Narrow penumbrae use
   // continuous taps, and wide ones stratify over the same disc.
   float light=contact;
@@ -69,7 +82,7 @@ float solarShadow(sampler2D depths,vec2 resolution,float bias,vec4 coord,float e
     light+=softTap(depths,origin.xy+v*r,origin,slope);
     v=stepDisc*v;
   }
-  return mix(contact,light/13.,smoothstep(.48,1.22,radius));
+  return mix(contact,light/13.,smoothstep(.72,1.28,radius));
 }
 #endif
 `

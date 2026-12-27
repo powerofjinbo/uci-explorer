@@ -100,9 +100,10 @@ export class Sky extends CampusTime {
     scene.fog = this.fog
     scene.add(this.sky, this.hemi, this.light, this.light.target,this.closeSun,this.closeSun.target, this.stars, this.rain)
   }
-  quality(size: number) {
+  quality(size: number, detailed = false) {
     const outer=shadowSize(this.light,size===4096?3584:size)
-    const inner=shadowSize(this.closeSun,size===1536?1024:size)
+    const close = size === 2048 && detailed ? 2816 : size === 1536 ? 1024 : size
+    const inner = shadowSize(this.closeSun, close)
     if(inner||outer)this.shadowSpan=0
   }
   update(dt: number, camera: T.Camera, focus: T.Vector3, flyHeight: number, still = false, animate = true) {

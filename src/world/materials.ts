@@ -3,6 +3,7 @@ import { mirrorFunctions, mirrorUniforms } from './reflection'
 import { contactFunctions, contactUniforms } from './contact'
 import { skyFunctions } from './atmosphere'
 import { ambientMap, hasSolarPaths } from './skylight'
+import { edgeFinish } from './edgeFinish'
 import { surfaceLight } from './surfaceLight'
 import { sunExchange } from './solarExchange'
 import { finishNormals, skyMaps, atlas } from './textures'
@@ -57,6 +58,11 @@ varying vec2 exchangeUV;
 `
 export function facades(sky: SkyUniforms, grain: T.Texture) {
   const m = new T.MeshLambertMaterial({ vertexColors: true })
+  // The upper walk and the soffit share a shadow map with the pier
+  // caps. A backface-only depth test can fall through at a beam joint
+  // and light the seam from above. Record the first solid skin in
+  // both directions, without changing the visible faces.
+  m.shadowSide = T.DoubleSide
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, mirrorUniforms, contactUniforms, sky, skyMaps, {
       noiseMap: { value: grain },
@@ -115,6 +121,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
       ${interiorLight}
       ${sunExchange}
       ${surfaceLight}
+      ${edgeFinish}
       float ruled(vec2 coord,vec2 width) {
         vec2 derivative=max(fwidth(coord),vec2(.00001));
         vec2 signDist=abs(fract(coord-.5)-.5);
@@ -537,6 +544,9 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         float stratum=1.-smoothstep(.24,.67,abs(ground-campusPos.y));
         base*=mix(1.,contactAt(campusPos.xz),stratum);
       }
+      bool rounded=(mode==0.||mode==31.||mode==27.||mode==26.)&&
+                   max(uvTile.x,uvTile.y)<.0&&min(uvTile.x,uvTile.y)>-1.001;
+      if(rounded)roundedEdge(-uvTile,campusPos,n,mode,grain,streak,reliefN,base);
       diffuseColor.rgb=base*(.963+.048*v+grain.x*.058+grain.y*.035);
       emitted+=vec3(1.,.67,.314)*lit*night*1.96;
       emitted+=(lampLight(campusPos,base)+base*entranceIrradiance(campusPos,n))*(1.-glass);
@@ -546,7 +556,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           '#include <normal_fragment_begin>',
           `
           #include <normal_fragment_begin>
-          if(mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
+          if(rounded||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
         `
         )
         .replace(

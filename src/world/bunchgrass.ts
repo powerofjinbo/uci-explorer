@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {type Campus,random,TAU} from './campus'
-import {type Axis,plan,pavilionGrid,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
+import {type Axis,plan,socialGrid,pavilionGrid,isebGrid,calGrid,calWing,ehGrid} from './surveySites'
+import {pygmySites} from './socialSite'
+import {pavement} from './socialPlan'
 import {bank} from './pavilionSite'
 import {walkAxis,porchEdge,southGrade} from './isebSite'
 import type {SkyUniforms} from './materials'
@@ -124,6 +126,11 @@ function scatter(world:Campus){
       }
     }
   }
+  for(const [,,u,v] of pygmySites)for(let i=0;i<14;i++){
+    const theta=i*2.3999,r=.752+rnd()*.179
+    place(socialGrid,u+Math.cos(theta)*r,v+Math.sin(theta)*1.629*r,.292+rnd()*.268,pavement+.051)
+  }
+  for(let i=0;i<8;i++)for(const z of [18.63,34.021])place(socialGrid,39.821+rnd()*1.51,z+i*.264,.473+rnd()*.372)
   return list
 }
 

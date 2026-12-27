@@ -56,6 +56,11 @@ export const vistas: Vista[] = [
   vista('pavilion', 'ALP west stairs', 'ALP 西侧玻璃楼梯', [-193.768, -160.561], 2.0489, -0.2862, 928),
   vista('lecture', 'ALP lecture halls', 'ALP 椭圆讲堂', [-201.732, -107.277], 0.905, -0.2158, 826),
   vista('alp-dusk', 'ALP terrace', 'ALP 连廊灯光', [-174.769, -94.385], 0.7409, -0.1708, 1195),
+  vista('social', 'Social Sciences from Ring Mall', '社科区双层广场', [281.262, -18.120], -0.5932, -0.2200, 616),
+  vista('tower', 'Social Science Tower', '社科塔与遮阳板', [231.397, -22.692], 0.0785, -0.2827, 911),
+  vista('ssh', 'Social Science Hall', '社科讲堂与棕榈庭院', [233.780, -39.688], 2.2649, -0.1443, 845),
+  vista('ssl', 'Social Science Laboratory', '社科实验楼东梯', [280.553, -35.936], -2.5744, -0.1588, 589),
+  vista('canopies', 'Social Sciences courtyard', '社科区西侧休憩庭院', [183.622, -24.354], 1.0411, -0.1756, 725),
   vista('samueli', 'ISEB west stairs', 'ISEB 西侧折墙', [-174.115, 327.051], 1.4601, -0.376, 892),
   vista('iseb', 'Samueli courtyard', 'ISEB 连桥庭院', [-130.150, 302.949], 2.0506, -0.2227, 1037),
   vista('engineering', 'Engineering Tower', '工程塔', [108.393, 168.551], 0.908, -0.393, 965),
@@ -73,7 +78,7 @@ export const collections = [
   { id: 'light', cn: '光影与天气', name: 'Light & weather', tiny: 'Light', compact: '光影' },
 ] as const
 export function collectionOf(id: string) {
-  if (['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'grove'].includes(id)) return 'gardens'
+  if (['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'grove', 'canopies'].includes(id)) return 'gardens'
   if (['robots', 'watson', 'spiral', 'utc'].includes(id)) return 'life'
   if (['barclay', 'rain', 'sunset', 'twilight', 'lamps', 'science-dusk', 'alp-dusk'].includes(id)) return 'light'
   return 'landmarks'
