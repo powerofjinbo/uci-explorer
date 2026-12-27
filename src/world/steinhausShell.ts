@@ -1,7 +1,7 @@
 import { type Section } from './construction'
 import { ALUMINUM, CONCRETE, EXPOSED, FORMED, GLASS, LOUVER, SANDED, type Tint } from './mesh'
 import type { XY } from './surveySites'
-import { bay, core, deck, grade, shafts, terrace } from './steinhausPlan'
+import { bay, core, deck, exhibit, grade, shafts, terrace } from './steinhausPlan'
 
 const rail='#fffaf1',concrete='#aba08d',frame='#4a5551'
 
@@ -62,7 +62,7 @@ function flaredPier(s:Section,y:number){
   s.block(-1.845,1.845,8.546,8.698,-1.845,1.845,concrete,EXPOSED)
 }
 
-export function doorway(s:Section,y:number,detail:boolean){
+function doorway(s:Section,y:number,detail:boolean){
   s.block(-1.17,1.17,y,y+2.529,0,.065,'#222725')
   s.face(-1.07,1.07,y+.132,y+2.399,.071,'#405354',GLASS,2)
   for(const x of [-1.092,0,1.092])s.box(x,y+1.241,.102,.094,2.482,.121,frame,ALUMINUM)
@@ -75,26 +75,28 @@ export function doorway(s:Section,y:number,detail:boolean){
   }
 }
 function display(s:Section,detail:boolean){
-  s.block(-1.75,1.75,6.615,7.953,0,.216,'#635645',ALUMINUM)
-  s.face(-1.684,1.684,6.692,7.874,.222,'#cdbb9c',SANDED)
+  s.block(-1.288,1.288,6.615,7.953,0,.162,'#635645',ALUMINUM)
+  s.face(-1.222,1.222,6.692,7.874,.168,'#cdbb9c',SANDED)
   if(!detail)return
-  for(const x of [-1.68,0,1.68])s.box(x,7.279,.246,.044,1.212,.055,'#d2c8b5',ALUMINUM)
-  for(const y of [6.671,7.891])s.box(0,y,.246,3.395,.046,.06,'#ddd3c1',ALUMINUM)
+  for(const x of [-1.217,0,1.217])s.box(x,7.279,.191,.044,1.212,.055,'#d2c8b5',ALUMINUM)
+  for(const y of [6.671,7.891])s.box(0,y,.191,2.482,.046,.06,'#ddd3c1',ALUMINUM)
 }
 
 export function undercroft(s:Section,detail:boolean){
   const {x,z}=terrace
   s.block(-x+.112,x-.112,9.195,deck,-z+.112,z-.112,'#c6b79d',CONCRETE)
   parapet(s,x,z,deck,detail,true)
-  for(const [u,v] of shafts)flaredPier(s.turn(u,v),v<0?1.43:4.3)
+  for(const [u,v] of shafts)flaredPier(s.turn(u,v),v<0?.59:4.3)
   for(let k=-3;k<=3;k++)s.box(2*bay*k,8.88,0,.8,.642,42.45,concrete,EXPOSED)
   for(let k=-2;k<=2;k++)s.box(0,8.88,2*bay*k,60.71,.647,.8,concrete,EXPOSED)
   // The undercroft changes by a full storey between the plaza and
   // the service road. Set the two sets of doors on their own datums.
-  s.block(-core.x,core.x,.6,9.194,-core.z,core.z,'#a99a85',FORMED)
-  const plaza=s.turn(0,core.z)
-  for(const u of [-16.4,-12.466,-8.52,-4.58,-.63])display(plaza.turn(u),detail)
-  doorway(plaza.turn(-20.45),grade,detail)
+  s.block(-core.x,core.x,.6,9.196,-core.z,core.z,'#a99a85',FORMED)
+  const e=exhibit
+  s.block(e.left,e.right,4.31,8.659,core.z,e.front,'#ad9b88',EXPOSED)
+  s.block(-21.332,e.left,4.31,9.199,core.z,e.back,'#968675',EXPOSED)
+  for(const u of [-16.213,-13.554,-10.895,-6.657])display(s.turn(u,e.front),detail)
+  doorway(s.turn(e.door,e.back),grade,detail)
   const dock=s.turn(0,-core.z,Math.PI)
   for(const u of [-18.27,-12.184,-6.096]){
     dock.block(u-2.18,u+2.18,2.219,5.374,0,.11,'#595c58')
