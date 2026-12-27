@@ -49,13 +49,16 @@ function membrane(g:Batch,detail:boolean){
     const a=24*i/n,b=24*(i+1)/n
     const q=[p(a,fs[j-1]),p(b,fs[j-1]),p(b,fs[j]),p(a,fs[j])] as const
     // Skewed bays are not planar; divide them on the shorter diagonal.
-    g.tri(q[0],q[2],q[1],colour,ROOF);g.tri(q[0],q[3],q[2],colour,ROOF)
+    g.tri(q[0],q[1],q[2],colour,ROOF);g.tri(q[0],q[2],q[3],colour,ROOF)
   }
 }
 
 // The red concrete pavers make a service path .77 m from the parapet.
 export const path={near:.77,far:1.97,y:15.435}
-function pavers(walls:Upper,detail:boolean){
+function pavers(g:Batch,walls:Upper,detail:boolean){
+  // One short branch reaches the south-east corner of the enclosure.
+  const link=Wall.flat(site(g),[6.15,14.75],[7.35,17.75],detail)
+  link.bar(0,link.length,path.y-.06,path.y+.004,-.58,.58,'#8f4c4a',TILES,true)
   for(const w of ringOf(walls)){
     w.shelf(0,w.length,-path.far,-path.near,path.y,'#8f4c4a',TILES)
     if(!detail)continue
@@ -102,15 +105,15 @@ function rooms(g:Batch,detail:boolean){
   const s=site(g),box=(u:number,v:number,turn:number)=>s.turn(u,v,turn)
   const a=box(-22.59,7.55,-19*Math.PI/180)
   a.box(0,(15.2+penthouse)/2,0,2.9,penthouse-15.2,4.8,'#a98a78',ALUMINUM)
-  a.box(0,penthouse+.02,0,3,.06,4.9,'#c9c8bf',MEMBRANE)
+  a.box(0,penthouse+.02,0,3,.06,4.9,'#7a665f',MEMBRANE)
   const ring:P[]=[[8,8.5],[12.4,11],[6,13.3]]
   for(let k=0;k<3;k++){
     const w=Wall.flat(s,ring[(3-k)%3],ring[2-k],detail)
     w.sheet(0,w.length,15.2,penthouse,0,'#a98a78',ALUMINUM)
-    w.bar(0,w.length,penthouse-.02,penthouse+.05,-.2,.04,'#c9c8bf',MEMBRANE)
+    w.bar(0,w.length,penthouse-.02,penthouse+.05,-.2,.04,'#7a665f',MEMBRANE)
   }
   const p=ring.map(([u,v])=>s.at(u,penthouse+.03,v))
-  g.tri(p[0],p[2],p[1],'#c9c8bf',MEMBRANE)
+  g.tri(p[0],p[2],p[1],'#7a665f',MEMBRANE)
   if(!detail)return
   a.box(1.47,16.25,.6,.05,2.1,.95,'#7d8586',ALUMINUM)
 }
@@ -118,7 +121,7 @@ function rooms(g:Batch,detail:boolean){
 export const airHandler={u:.27,v:9.78,w:9.6,d:4.2,turn:17.5*Math.PI/180,top:18.84}
 export const duct={inner:45.55,outer:46.95,top:18.12,from:-101,to:-60.2}
 function plant(g:Batch,detail:boolean){
-  const s=site(g),zinc='#a9afac',pale='#c6c9c3',rad=Math.PI/180
+  const s=site(g),zinc='#cfcfc6',pale='#dad9d0',rad=Math.PI/180
   // The largest air handler rises above the enclosure.
   const {u,v,w,d,turn,top}=airHandler,a=s.turn(u,v,turn)
   a.box(0,15.42,0,w+.1,.3,d+.1,'#8b8983',CONCRETE)
@@ -141,13 +144,14 @@ function plant(g:Batch,detail:boolean){
   // One long rectangular duct follows the park side of the enclosure.
   const run=Wall.bow(s,duct.outer,duct.to,duct.from,detail),h=1.25,deep=duct.outer-duct.inner
   run.bar(0,run.length,duct.top-h,duct.top,-deep,0,zinc,ALUMINUM,true)
-  const legs:[P,P,number,number][]=[
-    [polar((duct.inner+duct.outer)/2,duct.from+.8),[-23.6,3.8],17.05,1.2],
-    [polar((duct.inner+duct.outer)/2,duct.to-.8),[5.6,10.6],17.0,1.1],
-  ]
-  for(const [p,q,y,k] of legs){
-    const t=s.turn((p[0]+q[0])/2,(p[1]+q[1])/2,Math.atan2(q[1]-p[1],q[0]-p[0])),l=Math.hypot(q[0]-p[0],q[1]-p[1])
-    t.box(0,y-.5,0,l,1,k,zinc,ALUMINUM)
+  // Both ends turn towards the units. Heights are medians on a .5 m grid.
+  const elbows:[number,number,number,number,number,number][]=[
+    [-24.45,3.75,1.9,2.5,18.1,-19],[-22.95,4.35,1.1,1.6,17.02,-19],[4.85,7.75,1.7,2.5,18.2,-21]]
+  for(const [x,z,ew,ed,y,t] of elbows){
+    const p=s.turn(x,z,t*rad)
+    p.box(0,y-.65,0,ew,1.3,ed,zinc,ALUMINUM)
+    p.box(0,(15.2+y-1.3)/2,0,ew*.5,y-1.3-15.2,ed*.5,'#8d9491',ALUMINUM)
+    if(detail)for(const k of [-.8,0,.8])p.box(0,y-.65,k*ed/2,ew+.06,1.36,.05,'#8d9491',ALUMINUM)
   }
   if(detail){
     for(let i=1;i<run.length/1.5;i++){
@@ -159,7 +163,7 @@ function plant(g:Batch,detail:boolean){
   // Smaller cabinets, curbs and hatches at their surveyed heights.
   const cabinets:[number,number,number,number,number,number,string][]=[
     [-5.55,7.5,2.15,2.24,17.54,17.5,pale],[6.31,11.52,1.1,1.2,16.7,-21,pale],[6.64,8.8,1.1,1.1,17,-21,zinc],
-    [-2.6,5.4,1.2,1.1,17.07,17.5,pale],[-.79,13.66,1.2,1,17.1,17.5,pale],[-11.13,7.05,2.9,1,15.82,-83,'#b3afa4'],
+    [-2.7,5.2,1.5,1.1,17.07,17.5,pale],[-.9,13.1,1.3,1,16.95,17.5,pale],[-11.13,7.05,2.9,1,15.82,-83,'#b3afa4'],
     [-16.48,5.63,1,1,15.74,0,'#a7aaa5']]
   for(const [x,z,cw,cd,cy,deg,c] of cabinets){
     const p=s.turn(x,z,deg*rad)
@@ -168,12 +172,16 @@ function plant(g:Batch,detail:boolean){
     p.box(0,cy+.02,0,cw+.08,.05,cd+.08,shade(c,.9),ALUMINUM)
     for(const k of [-1,1])p.box(0,(15.7+cy)/2,k*(cd/2+.015),cw*.7,(cy-15.7)*.7,.04,'#7c8481',LOUVER,1,12)
   }
-  // Pipe rack beside the smaller unit.
-  const rack=s.turn(-5.65,10.27,17.5*rad)
-  rack.box(0,16.06,0,3,.12,4.45,'#8d9391',ALUMINUM)
+  // A low service deck beside the smaller unit, edged by a pipe loop.
+  s.box(-5.2,15.46,10.2,3.5,.12,2.5,'#8d9391',ALUMINUM)
   if(detail){
-    for(const x of [-1.4,0,1.4])for(const z of [-2,0,2])rack.box(x,15.65,z,.09,.78,.09,'#777d7a',ALUMINUM)
-    for(let i=0;i<6;i++)rack.pipe([-1.2+.45*i,16.2,-2.2],[-1.2+.45*i,16.2,2.2],i%2?.05:.075,i%2?'#a8512f':'#c7cbc7',9)
+    const loop:[number,number][]=[[-6.85,9],[-6.85,11.3],[-4.9,11.3]]
+    for(const [i,[x,z]] of loop.entries()){
+      s.box(x,15.8,z,.08,.66,.08,'#777d7a',ALUMINUM)
+      const n=loop[i+1]
+      if(n)for(const [y,c] of [[16.12,'#c7cbc7'],[15.98,'#a8512f']] as const)s.pipe([x,y,z],[n[0],y,n[1]],.06,c,9)
+    }
+    for(let i=0;i<5;i++)s.pipe([-6.6+.6*i,15.58,9.05],[-6.6+.6*i,15.58,11.35],.045,i%2?'#a8512f':'#c7cbc7',8)
   }
   // Exhaust fans on the open roofs of both wings and of the auditorium.
   for(const [x,z,r,lo,hi] of [[-38.4,-14.2,.55,15.2,15.95],[33.1,2,.5,15.2,15.85],[8.6,.9,.35,4.1,4.72],[12.5,2.8,.3,4.1,4.6]]){
@@ -186,7 +194,7 @@ function plant(g:Batch,detail:boolean){
 
 export function roof(g:Batch,walls:Upper,detail:boolean){
   membrane(g,detail)
-  pavers(walls,detail)
+  pavers(g,walls,detail)
   screen(g,detail)
   rooms(g,detail)
   plant(g,detail)

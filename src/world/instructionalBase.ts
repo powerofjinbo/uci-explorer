@@ -1,8 +1,9 @@
-import {ALUMINUM,BUFF_BLOCK,CONCRETE,GLASS,LIGHT,LOUVER,PLINTH_BLOCK,ROOF,SANDED,SMOKED_GLASS,type Batch} from './mesh'
+import type {Section} from './construction'
+import {ALUMINUM,BUFF_BLOCK,CONCRETE,GLASS,LOUVER,PLINTH_BLOCK,ROOF,SANDED,SMOKED_GLASS,type Batch} from './mesh'
 import {arc,arcade,axes,base,bay,bearing,corners,east,eastPier,eastTurn,gallery,hallCoping,hallEast,hallPlan,hallRoof,
   hall,meet,parkArc,parkPortal,plaza,plazaArc,pod,polar,porch,portico,proud,rows,stairCore,streetHead,
   streetOpenings,westPier,west,westTurn,wing,type P} from './instructionalPlan'
-import {Wall,block,buff,cast,clay,frame,groove,lights,metal,mitre,opening,pale,site,stripes,taupe,
+import {Wall,block,buff,cast,clay,downlight,frame,groove,lights,metal,mitre,opening,pale,site,stripes,taupe,
   tube,type Hole} from './instructionalWall'
 import {door,floor,soffit} from './instructionalUpper'
 
@@ -63,9 +64,10 @@ function street(g:Batch,detail:boolean){
   const free=front.on(e(39.05,v))
   front.masonry(.6,front.length,-1.7,ceiling,holes,clay,-depth,BUFF_BLOCK,true)
   front.sheet(free,front.length,ceiling,base,-depth,clay,BUFF_BLOCK,true)
-  front.shelf(free,front.length,-depth,-proud-.02,base,taupe,SANDED)
   arcs.masonry(0,arcs.length,-2.9,base,gaps,clay,-depth,BUFF_BLOCK,true)
-  arcs.shelf(0,arcs.length,-depth,-proud-.02,base,taupe,SANDED)
+  // Where the wall stands free of the tower it has a blue metal coping.
+  front.bar(free,front.length,4.1,base+.02,-depth-.05,.075,metal,ALUMINUM,true)
+  arcs.bar(0,arcs.length,4.1,base+.02,-depth-.05,.075,metal,ALUMINUM,true)
 
   const inner=polar(portico.inner,portico.from)
   const paved:P[]=[e(17,20.3),e(17,18.7),e(17,16.9),e(18.8,16.9),e(18.8,11.7),e(33.1,10.2),e(33.13,9.62),[32.95,-5.9],
@@ -130,16 +132,17 @@ export function lobbyGlass(g:Batch,film:Batch|undefined){
   front.s.box(2.6,ceiling-.42,.035,1.4,.52,.03,'#e2e3df',ALUMINUM)
   for(const [a,b] of [[19.9,17],[21.5,16.2],[24.4,14.6],[27.6,12.5]]){
     const [u,v]=e(a,b)
-    front.s.g.cylinder(...site(g).at(u,ceiling-.03,v),.1,.025,'#fff0d4',10,.1,LIGHT)
+    downlight(site(g),u,ceiling-.03,v,.1)
   }
   for(let k=0;k<9;k++){
     const [u,v]=e(1.555+bay*k*1.15,20.02)
-    site(g).post(u,ceiling-.03,v,.085,.025,'#fff0d4',10,.085,LIGHT)
+    downlight(site(g),u,ceiling-.03,v)
   }
 }
 
 // The low auditorium. Its striped walls have no windows and stay concentric
 // with the arc of the main block.
+export const hallSlots=[-62,-63.6,-65.4]
 function auditorium(g:Batch,detail:boolean){
   const s=site(g),chain=[...hallEast].reverse()
   const walls=chain.slice(1).map((p,i)=>Wall.flat(s,chain[i],p,detail))
@@ -157,10 +160,12 @@ function auditorium(g:Batch,detail:boolean){
     w.coping(4.07,hallCoping,hallRoof-.12,hallRoof)
   }
   floor(g,hallPlan,hallRoof,'#75605a',ROOF)
-  // Three narrow grilles at the north corner are visible only in photo 17.
-  for(const u of [1.3,2.1,2.9]){
-    const p=round.turn(u)
-    p.box(0,2.1,.01,.26,1.7,.05,'#4a4038',LOUVER,1,14)
+  // Three slots beside the west corner. Photo 17 fixes their bearings and
+  // heads; trees hide the sills, so their depth to 0.4 m is inferred.
+  for(const t of hallSlots){
+    const p=round.turn(round.bearing(t))
+    p.box(0,1.7,.005,.3,2.6,.03,'#4a4038',LOUVER,1,20)
+    if(detail)for(const k of [-1,1])p.box(k*.16,1.7,.015,.035,2.64,.05,'#5d5a50',ALUMINUM)
   }
 }
 
@@ -199,8 +204,7 @@ function westStreet(g:Batch,detail:boolean){
   stripes(front,.5,3.9,h)
   cap(front,h)
   for(const l of list)front.window(l,clay)
-  const at=Array.from({length:10},(_,k)=>front.on(w0(westPier-bay*k,v)))
-  pilasters(front,[...at,front.on(w0(-34.42,v))],-.75,.5)
+  pilasters(front,Array.from({length:10},(_,k)=>front.on(w0(westPier-bay*k,v))),-.75,.5)
   // Ground openings of the solid ends beside the plaza galleries.
   const mouth:Hole={a:right.bearing(-57.7),b:right.bearing(-54.7),y:-1,top:2.86}
   for(const [w,holes] of [[left,[]],[right,[mouth]]] as [Wall,Hole[]][]){
@@ -214,23 +218,16 @@ function westStreet(g:Batch,detail:boolean){
   right.cheek(0,-.75,base,-.9,0,clay,BUFF_BLOCK,false)
   right.masonry(0,right.length,-.75,ceiling+.2,[mouth],clay,-depth,BUFF_BLOCK,true)
 
-  // Return wall under the west loggia, in plain brick with two sconces.
+  // The gable under the west loggia is plain brick with one half-round sconce.
   end.sheet(0,end.length,parkFoot-.6,3.95,0,buff)
   end.course(3.9,base,.05,taupe,[],SANDED,0,end.length,-.05)
-  for(const k of [27.35,28.75]){
-    const p=end.turn(end.on(w0(west.end,k)))
-    p.post(0,2.36,.02,.2,.14,'#38342f',14,.05,ALUMINUM)
-    if(detail)p.post(0,2.34,.02,.16,.02,'#ffe7bd',12,.16,LIGHT)
-  }
+  sconce(end.turn(end.on(w0(west.end,29.19))),detail)
   door(end,end.on(w0(west.end,25.4)),plaza+.02,1.02,2.13,0,detail)
-  // The tapered pale lantern on the corner pier.
-  const lamp=front.turn(front.on(w0(-34.42,v))),q=lamp.at,n=(y:number,k:number,d:number)=>[
-    q(-k,y,.28),q(k,y,.28),q(k,y,.28+d),q(-k,y,.28+d)]
-  const lo=n(2.62,.2,.26),hi=n(3.42,.33,.42)
-  for(let i=0;i<4;i++){const j=(i+1)%4;g.quad(lo[j],hi[j],hi[i],lo[i],'#dfe0d8',LIGHT)}
-  g.quad(lo[0],lo[1],lo[2],lo[3],'#dfe0d8',LIGHT)
-  lamp.box(0,3.45,.49,.72,.05,.46,metal,ALUMINUM)
-  if(detail)for(const y of [2.82,3.02,3.22])lamp.box(0,y,.42+(y-2.62)*.1,.46+(y-2.62)*.32,.018,.33+(y-2.62)*.2,frame,ALUMINUM)
+}
+export function sconce(s:Section,detail:boolean){
+  s.post(0,2.4,.01,.26,.13,'#38342f',detail?18:8,.17,ALUMINUM)
+  s.post(0,2.53,.01,.17,.09,'#38342f',detail?18:8,.03,ALUMINUM)
+  if(detail)downlight(s,0,2.39,.01,.2,'#ffe7bd',14)
 }
 
 export function baseStorey(g:Batch,film:Batch|undefined,detail:boolean){

@@ -1,8 +1,8 @@
 import type {Section} from './construction'
-import {ALUMINUM,BUFF_BLOCK,CONCRETE,GLASS,LIGHT,PLINTH_BLOCK,RAIL_GLASS,SANDED,shade,type Batch,type Tint,type XYZ} from './mesh'
+import {ALUMINUM,BUFF_BLOCK,CONCRETE,GLASS,PLINTH_BLOCK,RAIL_GLASS,SANDED,shade,type Batch,type Tint,type XYZ} from './mesh'
 import {arc,canopy,canopyBearing,canopyTop,floors,gallery,lowCanopies,lowCanopy,park,parkPortal,plaza,polar,porch,
   type P} from './instructionalPlan'
-import {Wall,block,buff,cast,clay,concrete,groove,pale,railing,site,steel,taupe} from './instructionalWall'
+import {Wall,block,buff,cast,clay,concrete,downlight,groove,pale,railing,site,steel,taupe} from './instructionalWall'
 import {door,floor,soffit} from './instructionalUpper'
 
 const rad=Math.PI/180
@@ -26,11 +26,17 @@ export function flight(s:Section,y0:number,n:number,going:number,rise:number,hal
   for(let i=0;i<n;i++){
     const a=i*going,y=(i+1)*rise
     s.box(a+going/2+.012,y0+y-.025,0,going+.024,.05,2*half,c,SANDED)
-    if(solid)g.quad(p(a+.004,y-rise,-half),p(a+.004,y,-half),p(a+.004,y,half),p(a+.004,y-rise,half),shade(c,.93),SANDED)
+    if(solid)g.quad(p(a+.004,y-rise,half),p(a+.004,y,half),p(a+.004,y,-half),p(a+.004,y-rise,-half),shade(c,.93),SANDED)
     g.quad(p(a+.012,y+.002,-half),p(a+.012,y+.002,half),p(a+.045,y+.002,half),p(a+.045,y+.002,-half),shade(c,.62))
   }
   wedge(half,true,.28);wedge(-half,false,.28)
-  g.quad(p(run,h-.3,-half),p(run,h-.3,half),p(0,-.28,half),p(0,-.28,-half),shade(c,.72),SANDED)
+  if(solid)g.quad(p(run,h-.28,-half),p(run,h-.28,half),p(0,-.28,half),p(0,-.28,-half),shade(c,.72),SANDED)
+  else{
+    // Open risers show the inner face and underside of both stringers.
+    wedge(half-.05,false,.28);wedge(-half+.05,true,.28)
+    for(const k of [-half,half-.05])
+      g.quad(p(run,h-.3,k),p(run,h-.3,k+.05),p(0,-.28,k+.05),p(0,-.28,k),shade(c,.72),SANDED)
+  }
 }
 // Handrail pair following a flight.
 export function banister(s:Section,y0:number,n:number,going:number,rise:number,v:number,c:Tint=steel,tubes=4){
@@ -65,7 +71,7 @@ function galleries(g:Batch,detail:boolean){
       const cut=i?[]:[[edge.bearing(stair.head-2.4),edge.bearing(stair.head)]]
       let a=.08
       for(const [l,r] of [...cut,[edge.length-.08,edge.length]]){railing(edge,a,l,y,-.1,1.03,6,steel);a=r}
-      for(let k=0;k<6;k++)facing(s,(back+arc.plaza)/2,canopyBearing(k)).post(0,head-.03,0,.09,.025,'#ffefd2',10,.09,LIGHT)
+      for(let k=0;k<6;k++)downlight(facing(s,(back+arc.plaza)/2,canopyBearing(k)),0,head-.03,0)
     }
   }
   edge.shelf(0,edge.length,-d,0,gallery.head,shade(concrete,.82),SANDED,false)
@@ -137,7 +143,8 @@ function porchWalls(g:Batch,detail:boolean){
   }
   if(!detail)return
   for(const v of [-half+.12,0,half-.12])banister(climb,foot,count,going,rise,v,steel,v?2:3)
-  for(const k of [46.2,49.8])facing(s,k,mid).post(0,top-.05,0,.12,.03,'#ffefd2',12,.12,LIGHT)
+  for(const k of [46.2,49.8])downlight(facing(s,k,mid),0,top-.03,0,.12)
+  for(let k=0;k<canopy.bays;k++)downlight(facing(s,(arc.plaza+porch.back)/2,canopyBearing(k)),0,under-.03,0)
 }
 
 // The free stair in front of the galleries, set out on the curve.
@@ -162,10 +169,12 @@ function plazaStair(g:Batch,detail:boolean){
       const out=r===inner?-1:1,q=porchFloor+i*rise
       const A=[p(r,a,q-.12),p(r,a,q+.24),p(r,e(i+1),q+rise+.24),p(r,e(i+1),q+rise-.12)] as const
       const B=A.map((_,k)=>p(r+out*.06,k<2?a:e(i+1),[q-.12,q+.24,q+rise+.24,q+rise-.12][k])) as XYZ[]
-      const [c,d]=out<0?[A,B]:[B,A]
+      // c lies nearer the common centre and d further from it.
+      const [c,d]=out<0?[B,A]:[A,B]
       g.quad(c[0],c[1],c[2],c[3],steel,ALUMINUM)
       g.quad(d[3],d[2],d[1],d[0],steel,ALUMINUM)
-      g.quad(A[1],B[1],B[2],A[2],steel,ALUMINUM);g.quad(A[2],B[2],B[1],A[1],steel,ALUMINUM)
+      g.quad(c[1],d[1],d[2],c[2],steel,ALUMINUM)
+      g.quad(c[3],d[3],d[0],c[0],steel,ALUMINUM)
       for(let k=0;k<5;k++){
         const h=.42+.15*k
         g.rod(p(r,a,q+h),p(r,e(i+1),q+rise+h),k===4?.025:.01,steel,k===4?7:4)

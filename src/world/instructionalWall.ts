@@ -1,5 +1,5 @@
 import {Section} from './construction'
-import {ALUMINUM,BUFF_BLOCK,CURVED_BLOCK,GLASS,SANDED,shade,type Batch,type Tint,type XYZ} from './mesh'
+import {ALUMINUM,BUFF_BLOCK,CURVED_BLOCK,GLASS,LIGHT,SANDED,shade,type Batch,type Tint,type XYZ} from './mesh'
 import {instructionalGrid} from './surveySites'
 import {bearing,centre,polar,type P} from './instructionalPlan'
 
@@ -48,15 +48,14 @@ export class Wall {
   get straight(){return this.r===Infinity}
   // Tangent direction, used to set mitres between consecutive walls.
   heading(u:number){return this.s.grid.angle-(this.straight?0:u/this.r)}
-  private raw(u:number,y:number,v:number):XYZ{
-    if(this.straight)return this.s.at(u,y,v)
-    const a=u/this.r
-    return this.s.at((this.r+v)*Math.sin(a),y,(this.r+v)*Math.cos(a)-this.r)
+  // slip moves a point along the tangent, so mitres on an arc stay exact.
+  private raw(u:number,y:number,v:number,slip=0):XYZ{
+    if(this.straight)return this.s.at(u+slip,y,v)
+    const a=u/this.r,c=Math.cos(a),k=Math.sin(a)
+    return this.s.at((this.r+v)*k+slip*c,y,(this.r+v)*c-this.r-slip*k)
   }
   at(u:number,y:number,v:number):XYZ{
-    if(u<EPS)u-=this.left*v
-    else if(u>this.length-EPS)u+=this.right*v
-    return this.raw(u,y,v)
+    return this.raw(u,y,v,u<EPS?-this.left*v:u>this.length-EPS?this.right*v:0)
   }
   turn(u:number){
     if(this.straight)return this.s.turn(u,0)
@@ -103,10 +102,11 @@ export class Wall {
       else g.quad(q[3],q[2],q[1],q[0],c,m,r-l,front-v)
     }
   }
+  // A face across the wall, turned towards +u when right is set.
   cheek(u:number,y:number,top:number,v:number,front:number,c:Tint,m:number,right:boolean){
     const q=[this.at(u,y,v),this.at(u,top,v),this.at(u,top,front),this.at(u,y,front)] as const
-    if(right)this.s.g.quad(q[3],q[2],q[1],q[0],c,m)
-    else this.s.g.quad(q[0],q[1],q[2],q[3],c,m)
+    if(right)this.s.g.quad(q[0],q[1],q[2],q[3],c,m)
+    else this.s.g.quad(q[3],q[2],q[1],q[0],c,m)
   }
   // A long member following the wall. Mitred ends need no end faces.
   bar(a:number,b:number,y:number,top:number,v:number,front:number,c:Tint,m=0,back=false,under=true){
@@ -143,7 +143,7 @@ export class Wall {
   }
   window(l:Light,c:Tint,front=0,sill=true){
     const s=this.turn(l.u),w=l.w/2,back=front-reveal
-    this.reveals(opening(l),back,c,!this.detail,front)
+    this.reveals(opening(l),back,c,!this.detail||!sill,front)
     s.face(-w,w,l.glass,l.head,back+.03,pane,GLASS)
     if(l.glass-l.panel>.01)s.face(-w,w,l.panel,l.glass,back+.045,panel,ALUMINUM)
     if(!this.detail){
@@ -223,5 +223,11 @@ export function railing(w:Wall,a:number,b:number,y:number,v:number,h=1.07,n=6,c:
   }
 }
 
+// A recessed lamp seen from below: a trim ring and one downward lens.
+export function downlight(s:Section,u:number,y:number,v:number,r=.09,c:Tint='#fff0d2',n=12){
+  s.post(u,y,v,r+.018,.03,'#c9c8c0',n,r+.018,ALUMINUM)
+  const p=(k:number,q=r):XYZ=>s.at(u+q*Math.cos(k*2*Math.PI/n),y-.004,v+q*Math.sin(k*2*Math.PI/n))
+  for(let k=0;k<n;k++)s.g.tri(p(0,0),p(k),p(k+1),c,LIGHT)
+}
+
 export const site=(g:Batch)=>new Section(g,instructionalGrid)
-export const railGlass='#9fc3c4'

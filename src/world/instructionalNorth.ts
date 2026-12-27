@@ -3,6 +3,7 @@ import {arc,bay,bearing,north,northCoping,northPier,northPlan,northRoof,park,par
   westTurn,wing,type P} from './instructionalPlan'
 import {Wall,block,buff,cast,clay,frame,groove,lights,mitre,opening,pale,site,steel,stripes,type Light} from './instructionalWall'
 import {banister,flight} from './instructionalGallery'
+import {sconce} from './instructionalBase'
 import {floor} from './instructionalUpper'
 import {smallCaps} from './instructionalLetters'
 
@@ -92,15 +93,24 @@ export function links(g:Batch,detail:boolean){
       g.quad(p(y0,v0,-1),p(y0,v0,1),p(y1,v1,1),p(y1,v1,-1),cast,SANDED)
     }
     g.quad(p(park-.4,foot,-1),p(park+.12,foot,-1),p(park+.12,foot,1),p(park-.4,foot,1),clay,BUFF_BLOCK)
+    g.quad(p(park-.4,start,1),p(plaza+.12,start,1),p(plaza+.12,start,-1),p(park-.4,start,-1),clay,BUFF_BLOCK)
   }
+  // The tapered lantern on the street face of the portal's east leg, and a
+  // half-round sconce on the side which faces the passage.
+  const lamp=s.turn(to-leg/2,outer),q=lamp.at,ring=(y:number,k:number,d:number)=>[
+    q(-k,y,.03),q(k,y,.03),q(k,y,.03+d),q(-k,y,.03+d)]
+  const lo=ring(3.08,.38,.26),hi=ring(4.02,.52,.4)
+  for(let i=0;i<4;i++){const j=(i+1)%4;g.quad(lo[i],hi[i],hi[j],lo[j],'#dfe0d8',LIGHT)}
+  g.quad(lo[0],lo[1],lo[2],lo[3],'#dfe0d8',LIGHT)
+  lamp.box(0,4.045,.23,1.1,.05,.46,frame,ALUMINUM)
+  sconce(s.turn(to-leg,mid,Math.PI/2),detail)
   if(!detail)return
+  for(const y of [3.09,3.39,3.7]){
+    const k=(y-3.08)/.94
+    lamp.box(0,y,.17+.07*k,.78+.28*k,.022,.29+.14*k,frame,ALUMINUM)
+  }
   for(const v of [-half+.14,half-.14]){
     banister(face(landing[0]),level,8,upper,(plaza-level)/8,v,steel,3)
     banister(face(foot),park,14,lower,(level-park)/14,v,steel,3)
-  }
-  // Wall lights inside the portal, as in the evening photograph.
-  for(const u of [from+leg+.02,to-leg-.02]){
-    s.box(u,2.4,mid,.1,.34,.2,frame,ALUMINUM)
-    s.box(u,2.4,mid,.12,.22,.14,'#fff0d0',LIGHT)
   }
 }

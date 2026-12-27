@@ -1,7 +1,7 @@
-import {ALUMINUM,BUFF_BLOCK,CONCRETE,LIGHT,ROOF,SANDED,shade,type Batch} from './mesh'
+import {ALUMINUM,BUFF_BLOCK,CONCRETE,ROOF,SANDED,shade,type Batch} from './mesh'
 import {arc,bearing,corners,east,eastLoggia,eastLoggiaPlan,eastTurn,floors,landings,loggiaFloor,loggiaRoof,
   park,plaza,polar,west,westLoggia,westLoggiaPlan,westTurn,wing,type P} from './instructionalPlan'
-import {Wall,buff,concrete,groove,metal,mitre,railing,site,steel,taupe,type Hole} from './instructionalWall'
+import {Wall,buff,concrete,downlight,groove,metal,mitre,railing,site,steel,taupe,type Hole} from './instructionalWall'
 import {belts,floor,soffit} from './instructionalUpper'
 import {banister,flight} from './instructionalGallery'
 
@@ -43,10 +43,10 @@ export function towers(g:Batch,detail:boolean):Tower[]{
     shafts:[wing(eastTurn,east.end+.42,20.72),polar(arc.eastTip-.35,bearing(eo)-2.75/arc.eastTip*deg)],
   },{
     turn:westTurn,end:-1,gable:west.end,sides:[west.inner,westLoggia],walls:w,ring:westLoggiaPlan,under:3.62,
-    holes:[[],[{a:c-6.3,b:c-3.4,...tall}],[{a:d-2.1,b:d-.09,...tall}]],levels:[[],[],[floors[1]]],
+    holes:[[],[{a:c-5.5,b:c-2.35,...tall}],[{a:d-2.1,b:d-.09,...tall}]],levels:[[],[],[floors[1]]],
     columns:[[2,d-.27],[2,d-2.4],[2,.36],[1,c-.33-(c-.68)/3],[1,c-.33-(c-.68)*2/3],[1,.35]],
     rails:[[2,.1,d-.05]],
-    shafts:[polar(arc.westTip-.35,bearing(wo)+5.95/arc.westTip*deg)],
+    shafts:[polar(arc.westTip-.35,bearing(wo)+4.95/arc.westTip*deg)],
   }]
 }
 
@@ -131,7 +131,7 @@ function stairs(g:Batch,t:Tower,detail:boolean){
   for(const [d,v] of [[1.1,main+o*1.7],[1.1,half-o*2],[2.7,main+o*3.1],[2.7,half-o*3]]){
     const [x,z]=q(d,v)
     s.post(x,13.55,z,.125,.47,'#e4e1d3',16,.125,ALUMINUM)
-    s.post(x,13.53,z,.11,.02,'#fff0cf',14,.11,LIGHT)
+    downlight(s,x,13.545,z,.1)
     s.post(x,14.02,z,.018,slab.under-14,'#8b8c86',6)
   }
 }

@@ -143,7 +143,8 @@ for(let i=0;i<canopy.bays;i++){
   instructionalWalls.push(pier((t+90)*rad,s,v+.45,.9,.9))
 }
 // Two striped legs carry the street portal in front of the west passage.
-export const portal={from:-42.4,to:-35.9,inner:31.4,outer:32.8,leg:.92,soffit:5.1,top:6.4}
+// The east leg and its lantern were fixed by resecting photo 13.
+export const portal={from:-42.4,to:-35.95,inner:31.4,outer:32.8,leg:1.27,soffit:5.1,top:6.4}
 for(const s of [portal.from+portal.leg/2,portal.to-portal.leg/2])
   instructionalWalls.push(pier(westTurn,s,portal.outer,portal.leg,portal.outer-portal.inner))
 export const northWalls:P[][]=[northPlan]

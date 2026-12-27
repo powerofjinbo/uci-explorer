@@ -41,7 +41,7 @@ export const floor=(g:Batch,ring:P[],y:number,c:Tint,m=0,holes:P[][]=[])=>
 
 // Joints and belts above the base. Each is interrupted by the windows.
 export function belts(w:Wall,holes:Hole[],a=0,b=w.length,top=crown){
-  w.course(11.63,11.76,.06,taupe,holes,SANDED,a,b)
+  if(top>11.8)w.course(11.63,11.76,.06,taupe,holes,SANDED,a,b)
   w.course(11.2,11.42,.022,taupe,holes,SANDED,a,b)
   if(top>14.7)w.course(14.56,14.78,.022,taupe,holes,SANDED,a,b)
   if(!w.detail)return
