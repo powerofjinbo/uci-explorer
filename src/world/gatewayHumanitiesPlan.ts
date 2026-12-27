@@ -48,7 +48,7 @@ export function plazaArc(r:number,north:number,long:number,grain=.6):P[]{
   let b=100*deg
   for(let i=0;i<30;i++){
     const [u,v]=polar(r,b),q=v*cs-u*ss
-    b+=(q-long)/(r*(Math.sin(b)*ss+Math.cos(b)*cs))
+    b-=(q-long)/(r*(Math.sin(b)*ss+Math.cos(b)*cs))
   }
   const n=Math.ceil((a-b)*r/grain)
   return Array.from({length:n+1},(_,i)=>polar(r,a+(b-a)*i/n))
