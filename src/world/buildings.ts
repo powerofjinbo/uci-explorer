@@ -25,7 +25,8 @@ import { clearGlazing } from './clearGlass'
 import type { SkyUniforms } from './materials'
 import { shops, shop } from './shopping'
 import { centreText } from './forecourt'
-import { reines, rowland } from './sciences'
+import { rowland } from './sciences'
+import { reines } from './reines'
 import { library } from './libraries'
 import { towerID, universityTower } from './university'
 import { bridgeText } from './watson'
@@ -326,6 +327,7 @@ const models:Partial<Record<string,Builder>>={
   '200':socialHall,'201':socialTower,'202':socialLab,
   '1':barclay,'302':informatics,'303':engineeringTower,'305':lectureHall,
   '308':engineeringHall,'314':brenHall,'325':calit,'419':iseb,'520':scienceLibrary,'605':pavilion,
+  '401':reines,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()
@@ -381,7 +383,6 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
       if (b.c === '101' || b.c === '102') library(g, b.c === '102', text)
       else if (b.c === '111') administration(g, text)
       else if (b.c === '400') rowland(g, text)
-      else if (b.c === '401') reines(g, text)
       else if (b.id === towerID) universityTower(g, b, text)
       else if (shop(b.id)) shops(g, b, text)
       else {

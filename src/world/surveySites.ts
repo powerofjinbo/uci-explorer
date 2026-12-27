@@ -13,6 +13,7 @@ import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
+import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 
 export type Axis = { x:number; z:number; angle:number; c:number; s:number }
 export type XY = [u:number,v:number]
@@ -126,7 +127,14 @@ export const labGrid=pivot(socialGrid,labU,labV)
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
+// Origin at the centre of the Reines Hall rotunda, +u along the long wing.
+export const reinesGrid=axis(-60.707,201.053,-1.0622)
+
 export const surveys:Record<string,Survey>={
+  '401':{
+    axis:reinesGrid,base:9.95,roof:reinesRoof,top:reinesTop,levels:6,
+    outline:reinesOutline,groundWalls:reinesWalls,label:[8.4,-4.6],
+  },
   '157979894':{
     axis:studentMainGrid,base:westFloor,roof:7.623,top:14.13,levels:3,
     outline:studentMainOutline,groundWalls:studentMainWalls,label:[-28.2,-8.474],holes:[skylight],
