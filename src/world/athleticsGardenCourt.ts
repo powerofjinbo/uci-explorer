@@ -5,6 +5,7 @@ import {athleticsGrid,type XY} from './surveySites'
 import {paving} from './athleticsLinks'
 import {lowerLevel,plazaLevel} from './athleticsSite'
 import {teal} from './athleticsWall'
+import {athleticsLeaves} from './athleticsGardenLeaves'
 import {between,type Stake} from './athleticsGardenGrade'
 import {cabinet,fireEdge,hydrant} from './athleticsGardenStreet'
 import {gardenGrade} from './athleticsGardenSite'
@@ -115,6 +116,7 @@ export function athleticsGardenCourt(g:Batch){
   markings(s)
   for(const rail of gardenRails)tube(s,rail)
   services(s)
+  athleticsLeaves(s)
 }
 
 // Two different cabinet heights and the projecting bases are in the

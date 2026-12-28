@@ -82,8 +82,8 @@ const outsideArc:Stake[]=[[-2.42,-18.69,-4.455],[2.2,-20.43,-4.421],[6.79,-24.16
   [9.89,-24.78,-4.39],[14.14,-23.39,-4.321],[18.89,-20.5,-4.246],[21.69,-18.53,-4.201],[23.19,-15.2,-4.18]]
 const insideArc:Stake[]=[entry,[2.91,-18.68,-4.367],[7.86,-22.46,-4.31],[9.7,-22.68,-4.294],
   [13.16,-21.6,-4.266],[18.24,-18.68,-4.23],[20.369,-17.306,-4.2],join('apron',0)]
-const lip:Stake[]=[[26.4,-15.2,-4.18],[27.28,-13.66,-3.988],[28.91,-13.09,-2.481],
-  [30.45,-13.12,-1.945],[32.68,-13.89,-.624],[35.87,-14.02,.016]]
+const lip:Stake[]=[[26.4,-15.2,-4.18],[27.28,-13.66,-3.861],[28.91,-13.09,-2.713],
+  [30.45,-13.12,-2.037],[31.67,-13.43,-1.106],[33.38,-13.69,.601],[34.66,-13.82,.64],[35.87,-14.02,.402]]
 function north(g:Garden){
   g.stitch('walk',outsideArc,insideArc)
   g.lip('curb',.72,entry,...outsideArc)
@@ -92,18 +92,27 @@ function north(g:Garden){
   g.panel('earth',insideArc[1],insideArc[0],insideBend,bed[2])
   g.stitch('earth',insideArc.slice(1,7),[bed[2],...bed.slice(2)])
   const approach=outsideArc[6],r=outsideArc[7]
-  const shoulder:Stake[]=[approach,[25.34,-18.14,-4.119],[27.55,-17.96,-3.231],
-    [30.08,-17.83,-2.028],[32.66,-17.02,-.73],[35.01,-16.92,-.087]]
+  const shoulder:Stake[]=[approach,[25.34,-18.14,-4.119],[27.55,-17.96,-3.29],
+    [30.08,-17.83,-1.911],[31.44,-17.41,-1.477],[32.95,-17.1,-.753],[34.12,-16.92,-.26],[35.01,-16.92,-.19]]
   g.panel('walk',approach,r,lip[0],shoulder[1])
   g.panel('earth',shoulder[1],lip[0],lip[1])
-  g.stitch('earth',shoulder.slice(1),lip.slice(1))
+  const ridge:Stake[]=[[27.4,-15.54,-3.523],[28.87,-15.45,-2.799],[30.19,-15.52,-1.572],
+    [31.57,-15.58,-1.429],[33.28,-15.61,-.44],[34.31,-15.61,.329],[35.44,-15.65,.213]]
+  g.stitch('earth',shoulder.slice(1),ridge)
+  g.panel('earth',shoulder[1],ridge[0],lip[1])
+  g.stitch('earth',ridge,lip.slice(1))
   const apron=join('apron',2),ramp=join('north ramp',1)
   g.panel('earth',lip[0],lip[1],apron)
   g.panel('earth',lip[1],apron,ramp)
   const foot:Stake[]=[ramp,join('bank 00',0),join('bank 00',1),join('bank 01',1),
-    [32.46,-10.9,-.563],[36.11,-11.65,.243]]
-  g.stitch('earth',[lip[1],...lip.slice(1)],foot)
-  g.lip('earth',.66,...shoulder,lip[5],foot[5])
+    [32.46,-10.9,-.469],[36.11,-11.65,.243]]
+  const toe:Stake[]=[[28.33,-11.54,-3.854],[29.38,-11.68,-2.57],
+    [30.47,-11.96,-1.84],[31.99,-12.24,-.69],[33.65,-12.37,.414],[34.86,-12.48,.416],[36.01,-12.53,.241]]
+  g.stitch('earth',lip.slice(1),toe)
+  g.panel('earth',lip[1],toe[0],ramp)
+  g.stitch('earth',toe,[foot[1],foot[2],foot[3],foot[4],foot[4],foot[5],foot[5]])
+  g.panel('earth',ramp,toe[0],foot[1])
+  g.lip('earth',.66,...shoulder,ridge[6],lip[7],toe[6],foot[5])
 }
 
 export function rearGarden(g:Garden){

@@ -34,9 +34,9 @@ const windowRows=[
   [-3.472,-2.966,-2.411,-1.864,-1.226],[-3.496,-3.021,-2.734,-2.041,-1.293],
   [-3.498,-3.075,-2.727,-2.115,-1.26],[-3.502,-3.114,-2.797,-1.98,-1.143],
   [-3.49,-3.129,-2.683,-1.881,-1.248],[-3.535,-3.327,-2.82,-2.107,-1.306],
-  [-3.565,-3.57,-3.08,-2.207,-1.374],[-3.533,-3.595,-3.23,-2.159,-1.458],
-  [0,-3.567,-3.331,-2.104,-1.699],[0,-3.535,-3.176,-1.963,-1.754],
-  [0,-3.516,-3.226,-2.267,-1.779],[0,-3.521,-3.238,-2.401,-1.74],
+  [-3.565,-3.57,-3.08,-2.207,-1.374],[-3.533,-3.595,-3.23,-2.071,-1.38],
+  [0,-3.567,-3.331,-2.037,-1.614],[0,-3.535,-3.176,-1.963,-1.754],
+  [0,-3.516,-3.226,-1.991,-1.779],[0,-3.521,-3.238,-2.401,-1.74],
   [0,-3.555,-3.292,-2.317,-2.015],[0,-3.565,-3.319,-2.375,-2.274],
 ]
 function windows(g:Garden){
@@ -47,7 +47,12 @@ function windows(g:Garden){
     // windows, with a shallow swale centred one metre off the glass.
     const sill:Stake=i>2&&i<=9?[u,7.2,[-3.65,-3.65,-3.63,-3.59,-3.6,-3.6,-3.53][i-3]]:start
     const toe:Stake=i>2&&i<=9?[u,8.64,[-3.425,-3.452,-3.418,-3.409,-3.492,-3.645,-3.43][i-3]]:start
-    return [start,sill,toe,p,[u,12,j],[u,14,k],i===15?padEnd:[u,16.66,l],end]
+    const flat:Stake=i>1&&i<15?[u,11.45,[-2.63,-2.95,-3.03,-2.89,-2.87,-3.07,-3.43,
+      -3.57,-3.55,-3.46,-3.51,-3.52,-3.56][i-2]]:p
+    const rise:Stake=[u,14,k]
+    const crest:Stake=i>1&&i<15?[u,15.4,[-1.46,-1.71,-1.45,-1.52,-1.26,-1.36,-1.47,
+      -1.63,-1.58,-1.6,-1.74,-2.01,-2.01][i-2]]:rise
+    return [start,sill,toe,p,flat,[u,12,j],rise,crest,i===15?padEnd:[u,16.66,l],end]
   })
   const corner:Stake=[-25.65,wing.d,-3.49]
   g.panel('earth',corner,sections[2][0],sections[3][0])
@@ -59,7 +64,7 @@ function windows(g:Garden){
   const s=sections[15],t:Stake[]=[[24.112,bar.d,-3.558],[24.112,12,-3.436],[24.112,14,-2.345],[24.112,15.43,-2.291]]
   const face:Stake=[26.706,bar.d,-3.466]
   const r:Stake[]=[face,join('verge 1',3),join('verge 2',3),padCorner]
-  g.stitch('earth',s.slice(3,7),t)
+  g.stitch('earth',[s[3],s[5],s[6],s[8]],t)
   g.stitch('earth',t,r)
   g.panel('earth',face,join('verge 0',0),join('verge 0',3),r[1])
   g.panel('earth',r[2],r[3],join('verge 3',3))
@@ -69,36 +74,37 @@ function windows(g:Garden){
 // wing. Pick up the exact survey endpoints underneath both structures.
 function hillside(g:Garden){
   const line=[join('bank 01',1),...Array.from({length:7},(_,i)=>join('bank '+i+'1',2))]
-  const mid:Stake[]=[[32.46,-10.9,-.563],[33.55,-8.04,-.284],[34.67,-5.78,-.125],[35.03,-3.66,.168],
-    [35.28,-1.24,-.367],[35.86,1.05,-.437],[36.2,3.61,-.786],[36.68,4.99,-1.077]]
+  const mid:Stake[]=[[32.46,-10.9,-.469],[33.55,-8.04,-.556],[34.67,-5.78,-.731],[35.03,-3.66,-.631],
+    [35.28,-1.24,-.906],[35.86,1.05,-.709],[36.2,3.61,-.863],[36.68,4.99,-1.407]]
   const edge:Stake[]=[[36.11,-11.65,.243],[36.48,-8.66,.497],[37.16,-6.67,.647],[37.45,-3.89,.986],
     [37.82,-1.37,.994],[38.2,.99,.206],[38.53,3.39,-.347],[38.88,4.93,-.393]]
   g.stitch('earth',line,mid)
   g.stitch('earth',mid,edge)
   g.lip('earth',.49,...edge)
-  const low:Stake=[33.23,6.33,-2.66],high:Stake=[35.65,6.2,-2.342],top:Stake=[37.21,6.7,-1.414]
+  const low:Stake=[33.23,6.33,-2.66],high:Stake=[35.65,6.2,-2.342],top:Stake=[37.34,6.7,-1.228]
   const left=join('plaza',4),right=join('plaza',5),end=join('plaza',6)
   g.panel('earth',join('bank 60',3),join('bank 60',2),line[7],low)
   g.panel('earth',low,line[7],high)
   g.panel('earth',high,line[7],mid[7],top)
   g.panel('earth',low,high,right,left)
   g.lip('earth',.44,join('bank 60',3),low,left)
-  const bank:Stake[]=[edge[7],[40.3,6.29,-.727],[43.27,7.13,-.839],[46.9,7.73,-.84],
+  const bank:Stake[]=[edge[7],[40.3,6.29,-.727],[43.27,7.13,-.771],[46.9,7.73,-.84],
     [49.73,7.55,-.851],[50.29,6.61,-.816],[51.86,4.16,-.688]]
   g.panel('earth',mid[7],top,bank[0])
-  const apron:Stake=[37.57,9.46,-2.106]
+  const apron:Stake=[37.33,9.46,-2.152]
   g.panel('earth',high,top,apron,end)
   g.panel('earth',high,end,right)
-  const elbow:Stake=[39.41,9.61,-1.024]
-  g.panel('earth',bank[0],top,apron,elbow)
+  const elbow:Stake=[39.41,9.61,-.914]
+  const mound:Stake=[38.12,9.4,-1.041]
+  g.fan('earth',mound,apron,top,bank[0],elbow)
   g.panel('earth',bank[0],elbow,bank[1])
   const walk=northLine
   g.panel('earth',end,apron,walk[0],atPlaza(12.87))
-  const hedge:Stake[]=[[37.91,11.57,-2.032],[39.76,11.63,-1.853],[41.5,11.53,-1.704],
-    [43.8,11.53,-1.391],[46.55,11.37,-1.41],[47.93,11.18,-1.361],[48.92,10.88,-1.297]]
+  const hedge:Stake[]=[[37.97,11.57,-1.692],[39.76,11.63,-1.593],[41.5,11.53,-1.279],
+    [43.8,11.53,-1.21],[46.55,11.37,-1.41],[47.93,11.18,-1.361],[48.92,10.88,-1.297]]
   g.panel('earth',apron,hedge[0],walk[0])
   g.stitch('earth',walk.slice(0,7),hedge)
-  g.panel('earth',apron,elbow,hedge[1],hedge[0])
+  g.fan('earth',mound,elbow,hedge[1],hedge[0],apron)
   g.panel('earth',elbow,bank[1],hedge[2],hedge[1])
   g.panel('earth',bank[1],bank[2],hedge[3],hedge[2])
   g.panel('earth',bank[2],bank[3],hedge[4],hedge[3])
@@ -136,5 +142,5 @@ export function thresholds(g:Garden){
   const west:Stake=[-28.94,6.05,-3.105],high:Stake=[-28.94,8.1,-2.481]
   g.panel('earth',west,high,[-27.68,8.1,-2.835],[wing.a,6.05,-3.469])
   g.panel('earth',[-27.68,8.1,-2.835],[-25.65,8.1,-3.472],[-25.65,wing.d,-3.49],[wing.a,wing.d,-3.49])
-  g.panel('earth',[wing.a,wing.d,-3.49],[-25.65,wing.d,-3.49],[wing.a,wing.d,-3.49])
+  g.panel('earth',[wing.a,wing.d,-3.49],[-27.68,8.1,-2.835],[wing.a,6.05,-3.469])
 }
