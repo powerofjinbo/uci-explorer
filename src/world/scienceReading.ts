@@ -2,15 +2,15 @@ import { type Section } from './construction'
 import {
   GLASS, COATED_GLASS, SANDSTONE, ALUMINUM, WOOD, LIGHT, GRANITE, LOUVER, shade,
 } from './mesh'
-import {
-  slate, tile, cap, ink, roof, join, curtain, heights, zinc, lime, ivory, plum,
-} from './sciencePlan'
+import { slate, cap, ink, curtain, heights, zinc, lime, ivory } from './sciencePlan'
+import { fold, ledge, parapet } from './scienceLibraryPlan'
 
-// The stacks stop well short of the three-storey folded windows. There is
-// open space in front of the floor edges. The slope of each light changes
-// the reflected sky and the depth of the shadow below the lintel.
+// The stacks stop well short of the folded windows. There is open space in
+// front of the floor edges. The slope of each light changes the reflected
+// sky and the depth of the shadow below the lintel.
 const metal='#637178', pewter='#a6abad', varnish='#ab8261'
 const bindings=['#613a33','#b79c71','#52686e','#666b58','#a45339','#827054','#c2b99b']
+const head=27.526,sill=ledge.top-.02,deep=-1.92
 function stacks(s:Section,x:number,y:number,v:number,n:number){
   const w=2.269,h=2.134
   s.box(x,y+h*.5,v,w,h,.369,'#776c59',WOOD)
@@ -40,18 +40,24 @@ function table(s:Section,x:number,y:number,v:number,shift:number){
   s.box(x+.431,y+.885,v-.081,.062,.221,.215,slate)
 }
 
-function readingFloors(s:Section,w:number){
-  s.face(-w,w,join,roof,-6.931,'#a29684')
-  for(let i=3;i<6;i++){
-    const y=heights[i],h=heights[i+1]
-    const ceiling=h-.293
-    s.box(0,y-.143,-4.492,2*w,.327,4.983,'#a89a85')
-    s.box(0,y-.062,-1.981,2*w,.215,.119,zinc,ALUMINUM)
+// The eastern towers have one gallery floor below a double-height room.
+// The plan does not show this for the west bays, which keep three floors.
+function readingFloors(s:Section,w:number,tall:boolean){
+  s.face(-w,w,sill,head,-6.931,'#a29684')
+  s.box(0,sill-.12,-4.4,2*w,.22,4.98,'#a89a85')
+  const floors=tall?[3,4]:[3,4,5]
+  for(const i of floors){
+    const y=i===3?sill-.01:heights[i],last=i===floors[floors.length-1]
+    const ceiling=last?head-.06:heights[i+1]-.293
+    if(i>3){
+      s.box(0,y-.143,-4.492,2*w,.327,4.983,'#a89a85')
+      s.box(0,y-.062,-1.981,2*w,.215,.119,zinc,ALUMINUM)
+    }
     s.box(0,ceiling-.042,-4.508,2*w,.096,5.057,'#d6cebd')
     const count=Math.floor(w/1.323)
     for(let j=0;j<count;j++){
       const x=(j-(count-1)/2)*(1.86*w/count)
-      if(i!==5||j!==1)stacks(s,x,y,-6.114,j+3*i)
+      if(!last||j!==1)stacks(s,x,y,-6.114,j+3*i)
       else s.box(x,y+1.563,-6.677,1.811,2.982,.361,'#7e857d',LOUVER)
       const light=ceiling-.347
       s.box(x,light,-4.335,.19,.103,2.374,slate,ALUMINUM)
@@ -59,59 +65,61 @@ function readingFloors(s:Section,w:number){
       for(const v of [-5.32,-3.348])s.post(x,light,v,.011,.323,slate,5)
       if(i===3||j!==(i-3)%3)table(s,x,y,-3.413,.048*((i*17+j*27)%7))
     }
-    if(i<5){
+    if(!last||tall&&i===4){
       for(let j=0;j<=6;j++)s.post(-w+2*w*j/6,y,-2.121,.034,1.083,metal,6)
       for(const h of [.237,.708,1.049])s.box(0,y+h,-2.121,2*w,.056,.051,pewter,ALUMINUM)
     }
   }
   for(const sign of [-1,1]){
-    s.box(sign*(w-.169),22.127,-3.614,.354,11.795,6.31,'#a99a83',SANDSTONE)
-    s.box(sign*(w-.179),22.056,-2.089,.498,11.711,.433,'#b4a995')
+    s.box(sign*(w-.169),(sill+head)/2,-3.93,.354,head-sill,5.7,'#a99a83',SANDSTONE)
+    s.box(sign*(w-.179),(sill+head)/2,-2.2,.498,head-sill,.433,'#b4a995')
   }
 }
 
-// The crease of each folded pane is carried through the bottom and top
-// closures. The fascia runs straight, leaving a scalloped ceiling behind it.
-export function folds(s:Section,film:Section|undefined,half:number,teeth=3){
+// Each pair of lights meets at a front ridge. The outer lights begin at the
+// jambs, leaving three recessed valleys under the straight lintel and over
+// the stone sill.
+export function folds(s:Section,film:Section|undefined,half:number,tall=false,teeth=3){
   const w=half-.693, n=teeth*2, dx=2*w/n
-  const head=27.526
   for(const sign of [-1,1]){
-    s.box(sign*(half-.347),(roof+join)*.5,-.737,.695,roof-join,1.474,lime,SANDSTONE)
+    const [a,b]=sign<0?[-half,-w]:[w,half]
+    s.block(a,b,ledge.lip-.3,parapet,deep,0,lime,SANDSTONE)
   }
-  s.box(0,(roof+head)*.5,-.84,2*w+.013,roof-head,1.68,ivory,SANDSTONE)
-  s.box(0,head-.046,-.868,2*w,.095,1.729,'#978e81')
-  s.box(0,join-.173,-.613,2*half+.338,.519,1.665,'#71443d',GRANITE)
-  s.box(0,join+.073,-.59,2*half+.373,.067,1.72,'#926154',GRANITE)
+  s.block(-w,w,head,parapet,deep,0,ivory,SANDSTONE)
+  s.lid(-w,w,deep,.01,sill,'#926154',GRANITE)
   if(film){
-    readingFloors(s,w)
-    s.box(0,join+.022,-1.154,2*w,.143,2.353,plum,GRANITE)
-    s.box(0,roof-.331,-1.257,2*w,.317,2.524,tile,SANDSTONE)
-    for(let i=0;i<13;i++)s.box((i-6)*half/6,join-.183,.228,.012,.417,.012,'#513b37')
+    readingFloors(s,w,tall)
+    for(const y of [heights[4],heights[5]])for(const sign of [-1,1]){
+      const [a,b]=sign<0?[-half,-w]:[w,half]
+      s.face(a,b,y-.01,y+.01,.005,'#a29a8e')
+    }
   }
+  const at=(i:number)=>i%2?fold.valley:fold.front
   for(let i=0;i<n;i++){
-    const x=-w+i*dx,v=i%2?-.126:-.838
-    const dz=i%2?-.712:.712
+    const x=-w+i*dx,v=at(i),dz=at(i+1)-v
     const angle=Math.atan2(dz,dx),l=Math.hypot(dx,dz)
     const a=s.turn(x,v,angle)
-    if(film)film.turn(x,v,angle).face(0,l,join+.066,head-.016,-.021,'#4a687a',COATED_GLASS)
-    else a.face(0,l,join,head,0,curtain,GLASS,1,3)
-    if(film){
-      for(let j=0;j<7;j++){
-        const y=join+.124+j*(head-join-.209)/6
-        a.box(l/2,y,-.043,l+.055,.061,.148,metal,ALUMINUM)
-        a.box(l/2,y-.008,.031,l,.029,.024,pewter,ALUMINUM)
-      }
-      if(!(i%2)){
-        s.box(x+.052,(head+join)*.5,v-.086,.083,head-join,.351,ink)
-        for(let k=1;k<3;k++)s.box(x+.058,heights[k+3],-1.493,.141,.168,1.274,metal)
-      }
+    if(film)film.turn(x,v,angle).face(0,l,sill,head,-.021,'#4a687a',COATED_GLASS)
+    else a.face(0,l,sill,head,0,curtain,GLASS,1,3)
+    // A dark spandrel hides the gallery floor along the line of the glass.
+    if(tall)a.box(l/2,heights[4]-.235,-.11,l-.04,.46,.09,ink)
+    if(!film)continue
+    for(let j=0;j<=6;j++){
+      const y=sill+.03+j*(head-sill-.06)/6
+      a.box(l/2,y,-.043,l+.02,.061,.13,metal,ALUMINUM)
+      a.box(l/2,y-.008,.028,l,.029,.022,pewter,ALUMINUM)
     }
-    const size=i%2?.137:.083
-    s.box(x,(head+join)*.5,v-.049,size,head-join,.247,metal,ALUMINUM)
-    if(film)s.box(x,(head+join)*.5,v+.081,size*.68,head-join,.031,shade(pewter,.87),ALUMINUM)
   }
-  s.box(w,(head+join)*.5,-.887,.093,head-join,.247,metal,ALUMINUM)
-  if(film){
-    for(const x of [-w,0,w])s.box(x,27.894,-.537,.096,.052,1.137,cap,ALUMINUM)
+  for(let i=0;i<=n;i++){
+    const x=-w+i*dx,v=at(i),edge=i===0||i===n
+    const size=edge?.083:i%2?.12:.157
+    s.box(edge?x-Math.sign(x)*.041:x,(head+sill)*.5,v-.05,size,head-sill,.23,metal,ALUMINUM)
+    if(!film)continue
+    if(!edge)s.box(x,(head+sill)*.5,v+.076,size*.68,head-sill,.031,shade(pewter,.87),ALUMINUM)
+    // Short brackets restrain the valley posts at the edges of the floors.
+    if(i%2)for(const y of tall?[heights[4]]:[heights[4],heights[5]]){
+      s.box(x,y-.06,(fold.valley-1.99)/2,.13,.168,1.99+fold.valley,metal)
+    }
   }
+  if(film)for(const x of [-w,0,w])s.box(x,parapet+.02,-.537,.096,.052,1.137,cap,ALUMINUM)
 }
