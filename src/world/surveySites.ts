@@ -14,6 +14,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import {croulOutline} from './croulPlan'
+import {athleticsAngle,athleticsOutline,lower as athleticsFloor,tower as athleticsTower} from './athleticsPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -129,6 +130,7 @@ export const labGrid=pivot(socialGrid,labU,labV)
 
 export const cultureGrid=axis(57,-216,cultureAngle)
 export const servicesGrid=pivot(cultureGrid,0,0,servicesTurn)
+export const athleticsGrid=axis(-256.15,-251.62,athleticsAngle)
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
@@ -184,6 +186,10 @@ export const surveys:Record<string,Survey>={
   '213':{
     axis:plazaGrid,base:6.489,roof:32.264,top:32.538,levels:5,
     outline:plazaBOutline,groundWalls:wallsB,label:[45.72,15.24],
+  },
+  '625':{
+    axis:athleticsGrid,base:athleticsFloor,roof:3.43,top:athleticsTower.top,levels:2,label:[-4,1],
+    outline:athleticsOutline,groundWalls:[athleticsOutline],
   },
   '605':{
     axis:pavilionGrid,base:1.913,roof:16.911,top:20.615,levels:3,label:[-1.175,-6.147],
