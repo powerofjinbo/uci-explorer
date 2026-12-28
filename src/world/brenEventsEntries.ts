@@ -37,7 +37,7 @@ function leaf(e:GatewayShell,f:GatewayShell,a:number,b:number,meets:1|-1){
 function storefront(s:Section,film:Section|undefined,q:BrenEventsFront,detail:boolean){
   const e=shell(s,q.glass,detail),l=e.line.length,{transom,head}=brenEventsDoor,floor=level.door,top=level.soffit
   if(!film){
-    e.face(0,l,floor,top,-.03,glass,GLASS,1.04)
+    e.face(0,l,floor,top,0,glass,GLASS,1.04)
     for(const t of q.stops)e.chord(Math.max(0,t-.05),Math.min(l,t+.05),floor,top,.01,metal,ALUMINUM)
     e.chord(0,l,head,transom+.05,.012,metal,ALUMINUM)
     return

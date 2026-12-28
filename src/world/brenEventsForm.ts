@@ -56,7 +56,7 @@ export function between(path:XY[],lo:number,hi:number):XY[]{
 }
 // Painted walls keep every point of the rounded corners and share their
 // normals, so the wide curves carry one continuous shade.
-export const brenEventsGrain=(detail:boolean)=>detail?.3:.9
+export const brenEventsGrain=(detail:boolean)=>detail?.1:.45
 class RoundedShell extends GatewayShell {
   override face(a:number,b:number,lo:number,hi:number,off:number,c:Tint,m=SANDED,tile=0,rows=1){
     if(tile)return super.face(a,b,lo,hi,off,c,m,tile,rows)
@@ -106,24 +106,27 @@ export function stucco(e:GatewayShell,a:number,b:number,lo:number,hi:number,band
 export function joints(e:GatewayShell,at:number[],lo:number,hi:number,c:Tint='#8d8164'){
   if(e.detail)for(const t of at)e.chord(t-.009,t+.009,lo,hi,.004,c)
 }
+// The same strip as a wall face, seen from inside the building.
+export function rear(e:GatewayShell,a:number,b:number,lo:number,hi:number,off:number,c:Tint,m=SANDED){
+  const x=e.line.cuts(a,b,brenEventsGrain(e.detail))
+  for(let i=1;i<x.length;i++)e.s.g.quad(e.at(x[i-1],lo,off),e.at(x[i-1],hi,off),e.at(x[i],hi,off),e.at(x[i],lo,off),c,m)
+}
 // Parapet: inner face, cap and the thin metal lip along its outer edge.
 export function parapet(e:GatewayShell,a:number,b:number,roof:number,top:number,w=.3){
-  e.deck(a,b,-w,.035,top,coping)
-  e.face(a,b,top-.1,top,.035,coping)
-  // Seen from the roof, the inner face looks the other way.
-  const x=e.line.cuts(a,b,brenEventsGrain(e.detail))
-  for(let i=1;i<x.length;i++)
-    e.s.g.quad(e.at(x[i-1],roof,-w),e.at(x[i-1],top,-w),e.at(x[i],top,-w),e.at(x[i],roof,-w),shade(coping,.93),SANDED)
+  const lip=e.detail?.035:0
+  e.deck(a,b,-w,lip,top,coping)
+  e.face(a,b,top-.1,top,lip,coping)
+  rear(e,a,b,roof,top,-w,shade(coping,.93))
   if(e.detail)e.deck(a,b,0,.035,top-.1,shade(coping,.7),SANDED,false)
 }
 
 // Window or storefront in a reveal: mullions at the given stations, then
 // transoms, clear panes in front of a shallow room or one opaque sheet.
-export function glazed(e:GatewayShell,f:GatewayShell|undefined,stops:number[],rails:number[],deep:number,options:{reveal?:Tint,sill?:Tint,room?:number,floor?:number}={}){
-  const a=stops[0],b=stops[stops.length-1],lo=rails[0],hi=rails[rails.length-1],{reveal=ivory,sill=ochre,room=0,floor=lo}=options
+export function glazed(e:GatewayShell,f:GatewayShell|undefined,stops:number[],rails:number[],deep:number,options:{reveal?:Tint,sill?:Tint,room?:number,floor?:number,ends?:[boolean,boolean]}={}){
+  const a=stops[0],b=stops[stops.length-1],lo=rails[0],hi=rails[rails.length-1],{reveal=ivory,sill=ochre,room=0,floor=lo,ends=[true,true]}=options
   if(deep>0){
-    e.cheek(a,-deep,0,lo,hi,1,reveal)
-    e.cheek(b,-deep,0,lo,hi,-1,reveal)
+    if(ends[0])e.cheek(a,-deep,0,lo,hi,1,reveal)
+    if(ends[1])e.cheek(b,-deep,0,lo,hi,-1,reveal)
     e.deck(a,b,-deep,0,hi,shade(reveal,.8),SANDED,false)
     e.deck(a,b,-deep,0,lo,sill)
   }
@@ -139,6 +142,7 @@ export function glazed(e:GatewayShell,f:GatewayShell|undefined,stops:number[],ra
   for(const [j,y] of rails.entries()){
     const at=y+(j===0?.03:j===rails.length-1?-.03:0)
     e.bar(a,b,at-.03,at+.03,-deep-.06,-deep+.035,metal,ALUMINUM,false)
+    rear(e,a,b,at-.03,at+.03,-deep-.06,metal,ALUMINUM)
   }
   if(room)interior(e,a,b,floor,hi+.12,deep,deep+room)
 }

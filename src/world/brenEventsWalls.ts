@@ -56,16 +56,22 @@ function ticketWing(s:Section,film:Film,detail:boolean){
   stucco(e,at[22],side(brenEventsEast.glass),ground,level.wing-.1,level.band,ivory,[{a:side(l.a),b:side(brenEventsEast.glass),lo:l.lo,hi:l.hi}])
   stucco(e,side(brenEventsEast.glass),length,3.4,level.wing-.1,level.band,ivory,[{a:side(brenEventsEast.glass),b:side(l.b),lo:l.lo,hi:l.hi}])
   e.chord(front(under.wing),cliff,yard,level.undercroft,0,ochre)
-  joints(e,[at[1],(at[1]+at[11])/2,at[11]],level.undercroft,level.wing-.1)
+  for(const [lo,hi] of [[level.undercroft,w.lo],[w.hi,level.wing-.1]])joints(e,[at[1],(at[1]+at[11])/2,at[11]],lo,hi)
   joints(e,[front(8.84),front(15.05),(at[12]+at[22])/2,at[22]],ground,level.wing-.1)
 
   const [c0,c1]=[corner[0].a,corner[0].b]
-  glazed(e,f,[0,1,2,3,4].map(i=>c0+(c1-c0)*i/4),[w.lo,w.rail,w.hi],.2)
-  glazed(e,f,[c1,front(w.post),front(w.to)],[w.rail,w.hi],.2)
+  glazed(e,f,[0,1,2,3,4].map(i=>c0+(c1-c0)*i/4),[w.lo,w.rail,w.hi],.2,{ends:[true,false]})
+  glazed(e,f,[c1,front(w.post),front(w.to)],[w.rail,w.hi],.2,{ends:[false,true]})
+  e.cheek(c1,-.2,0,w.lo,w.rail,-1,ochre)
   if(detail){
     // One small room behind both parts of the corner glazing.
-    const x=e.line.cuts(c0,front(w.to),.3).map(t=>e.line.point(t,-.2)),[u,v]=[x[0][0],45.2],end=x[x.length-1][0]
-    const plan:XY[]=[...x,[end,v],[u,v]],lo=-2.04,hi=w.hi+.12
+    const x=e.line.cuts(c0,front(w.to),.1).map(t=>e.line.point(t,-.2)),[u,v]=[x[0][0],45.2],end=x[x.length-1][0]
+    const plan:XY[]=[...x,[end,v],[u,v]],lo=-2.04,hi=w.hi
+    // Its lining below the sills shows through the other side.
+    for(let i=1;i<x.length;i++){
+      const [p,q]=[x[i-1],x[i]],top=p[0]>w.turn-.02?w.rail:w.lo
+      sheet(s,[[p[0],lo,p[1]],[p[0],top,p[1]],[q[0],top,q[1]],[q[0],lo,q[1]]],[q[1]-p[1],0,p[0]-q[0]],plaster)
+    }
     plate(s,plan,lo,'#55534f',SANDED)
     plate(s,plan,hi,'#d9d6cc',SANDED,false)
     sheet(s,[[u,lo,v],[u,hi,v],[end,hi,v],[end,lo,v]],[0,0,1],plaster)
@@ -103,15 +109,15 @@ function ticketWing(s:Section,film:Film,detail:boolean){
   for(const [u,k] of [[p,-1],[q0,1]] as [number,-1|1][])gable(s,u,[[z0,y0-.12],[z1,y1-.12],[z1,y1],[z0,y0]],k,ivory)
   // Horizontal blades of the plant room above the entrance roof.
   const [a,b]=[side(l.a),side(l.b)]
-  if(!detail)e.face(a,b,l.lo,l.hi,-.04,'#a79d8d',LOUVER)
+  if(!detail)e.face(a,b,l.lo,l.hi,0,'#a79d8d',LOUVER)
   else{
     e.face(a,b,l.lo,l.hi,-.24,'#4e4a44')
     for(const [t,k] of [[a,1],[b,-1]])e.cheek(t,-.24,0,l.lo,l.hi,k,ivory)
     e.deck(a,b,-.24,0,l.hi,shade(ivory,.8),SANDED,false)
     for(let y=l.lo+.05;y<l.hi-.05;y+=.115){
-      const q=[e.at(b,y,-.02),e.at(b,y+.085,-.13),e.at(a,y+.085,-.13),e.at(a,y,-.02)]
-      e.s.g.quad(q[0],q[1],q[2],q[3],'#b8ae9f',ALUMINUM)
-      e.s.g.quad(q[3],q[2],q[1],q[0],shade('#b8ae9f',.7),ALUMINUM)
+      e.s.g.quad(e.at(b,y,-.02),e.at(b,y+.085,-.13),e.at(a,y+.085,-.13),e.at(a,y,-.02),'#b8ae9f',ALUMINUM)
+      e.s.g.quad(e.at(a,y-.008,-.02),e.at(a,y+.077,-.13),e.at(b,y+.077,-.13),e.at(b,y-.008,-.02),shade('#b8ae9f',.7),ALUMINUM)
+      e.chord(a,b,y-.008,y,-.02,'#b8ae9f',ALUMINUM)
     }
     for(const v of l.posts)e.stud(side(v),.05,l.lo,l.hi,-.16,.012,'#c3bbad',ALUMINUM)
     const k=e.station(side(34.21))
@@ -123,7 +129,7 @@ function ticketWing(s:Section,film:Film,detail:boolean){
 }
 // Front of the ticket hood, rounded back into the wall at both ends.
 export function hood(s:Section,detail:boolean){
-  const {a,b,r,front}=ticketHood,y=front-r,n=detail?8:3,arc=(u:number,from:number,to:number):XY[]=>Array.from({length:n+1},(_,i)=>{
+  const {a,b,r,front}=ticketHood,y=front-r,n=detail?8:2,arc=(u:number,from:number,to:number):XY[]=>Array.from({length:n+1},(_,i)=>{
     const t=(from+(to-from)*i/n)*Math.PI/2
     return [u+r*Math.cos(t),y+r*Math.sin(t)]
   })

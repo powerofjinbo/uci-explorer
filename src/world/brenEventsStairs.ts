@@ -80,11 +80,14 @@ function outside(s:Section,detail:boolean){
 function sunken(s:Section,detail:boolean){
   const {a,b,wall:face,foot,head,top,floor,risers}=p,rim=-2.05
   flight(s,a,b,foot,head,floor,top,risers,detail,0)
+  // Top landing, down to below the ground outside.
+  s.block(a-thick,b+thick,top-.9,top,head-.45,head,concrete,EXPOSED)
   sheet(s,[[a,floor,face],[a,floor,foot],[b,floor,foot],[b,floor,face]],[0,1,0],concrete,EXPOSED)
   for(const [u,n] of [[a,1],[b,-1]] as [number,number][]){
     sheet(s,[[u,floor-.3,face],[u,rim,face],[u,rim,head],[u,floor-.3,head]],[n,0,0],wall,EXPOSED)
     sheet(s,[[u,rim,face],[u,rim,head],[u-n*thick,rim,head],[u-n*thick,rim,face]],[0,1,0],shade(wall,1.05),EXPOSED)
-    sheet(s,[[u-n*thick,-2.7,face],[u-n*thick,rim,face],[u-n*thick,rim,head],[u-n*thick,-2.7,head]],[-n,0,0],wall,EXPOSED)
+    sheet(s,[[u-n*thick,floor-.3,face],[u-n*thick,rim,face],[u-n*thick,rim,head],[u-n*thick,floor-.3,head]],[-n,0,0],wall,EXPOSED)
+    sheet(s,[[u,floor-.3,head],[u,rim,head],[u-n*thick,rim,head],[u-n*thick,floor-.3,head]],[0,0,-1],wall,EXPOSED)
     if(!detail)continue
     // Guard rail at grade and a sloping handrail beside the steps.
     const x=u-n*thick/2

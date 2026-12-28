@@ -2,8 +2,13 @@ import type {XY} from './surveySites'
 
 // Bren Events Center (901). Planes are modes of the individual laser
 // returns in a grid fitted to the four longest walls. +u points towards the
-// court on the north-east side, +v towards the ticket office. Heights use
-// the terrain datum, 24 m above NAVD88.
+// court (bearing 31 degrees), +v towards the ticket office (121 degrees).
+// Heights use the terrain datum, 24 m above NAVD88.
+//
+// Parts are named as on a drawing with +u to the right and +v down: north is
+// -v, east is +u, south is +v, west is -u. The three entrances keep their
+// signed or true directions instead: the East Entrance faces +v, the
+// Northeast Entrance and the unsigned north-west recess face +u.
 export const brenEventsOrigin:XY=[-396.76,-386.37]
 export const brenEventsAngle=-1.02786
 

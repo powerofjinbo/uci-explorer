@@ -26,6 +26,20 @@ function arenaDeck(s:Section){
     s.g.tri(at(i-1,j-1),at(i-1,j),at(i,j-1),deckRed,MEMBRANE)
     s.g.tri(at(i,j-1),at(i-1,j),at(i,j),deckRed,MEMBRANE)
   }
+  // The deck and the crests of the vaults were fitted on their own. A strip
+  // of flashing closes the few centimetres between them.
+  const edge=(a:XY,h:number,b:XY,k:number,crest:number,n:XYZ)=>{
+    if(Math.max(Math.abs(h-crest),Math.abs(k-crest))<.002)return
+    const q:[XYZ,XYZ,XYZ,XYZ]=[[a[0],crest,a[1]],[a[0],h,a[1]],[b[0],k,b[1]],[b[0],crest,b[1]]]
+    sheet(s,q,n,'#b9a89a',MEMBRANE)
+    sheet(s,q,[-n[0],0,-n[2]],'#b9a89a',MEMBRANE)
+  }
+  const top=(a:BrenEventsArc)=>a.y+a.r,last=v.length-1,end=u.length-1
+  for(let i=1;i<u.length;i++){
+    edge([u[i-1],v[0]],y[0][i-1],[u[i],v[0]],y[0][i],top(vaults.north),[0,0,-1])
+    edge([u[i-1],v[last]],y[last][i-1],[u[i],v[last]],y[last][i],top(vaults.south),[0,0,1])
+  }
+  for(let j=1;j<v.length;j++)edge([u[end],v[j-1]],y[j-1][end],[u[end],v[j]],y[j][end],top(vaults.east),[1,0,0])
 }
 
 // One arc from the gutter ledge to the tangent with the deck. The long
@@ -99,7 +113,8 @@ function vaultsAndLedges(s:Section,detail:boolean){
 // so the back is a plain dark louvre.
 function westEnd(s:Section,detail:boolean){
   const n=detail?16:8,[lo,hi]=arena.slot
-  const path:XY[]=[[arena.north,hi],[arena.north,level.ledge+.12],...vaultProfile(vaults.north,-1,n),...vaultProfile(vaults.south,1,n).reverse(),
+  const path:XY[]=[[arena.north,hi],[arena.north,level.ledge+.12],...vaultProfile(vaults.north,-1,n),
+    ...deck.v.map((v,j):XY=>[v+(j?j===deck.v.length-1?-.01:0:.01),deck.y[j][0]]),...vaultProfile(vaults.south,1,n).reverse(),
     [arena.south,level.ledge+.12],[arena.south,hi]]
   gable(s,arena.west,path,-1,rose)
   const back=-38.85
@@ -119,6 +134,7 @@ function westEnd(s:Section,detail:boolean){
     const [a,b]=[rim[i-1],rim[i]],up=(p:XY,h:number,u:number):XYZ=>[u,p[1]+h,p[0]]
     sheet(s,[up(a,.07,arena.west-.03),up(b,.07,arena.west-.03),up(b,.07,arena.west+.28),up(a,.07,arena.west+.28)],[0,1,0],coping)
     sheet(s,[up(a,-.05,arena.west-.03),up(b,-.05,arena.west-.03),up(b,.07,arena.west-.03),up(a,.07,arena.west-.03)],[-1,0,0],coping)
+    sheet(s,[up(a,-.05,arena.west+.28),up(b,-.05,arena.west+.28),up(b,.07,arena.west+.28),up(a,.07,arena.west+.28)],[1,0,0],coping)
   }
   for(const v of [-20.4,-10.2,0,10.2,20.4])sheet(s,[[arena.west-.004,hi,v-.01],[arena.west-.004,12.25,v-.01],[arena.west-.004,12.25,v+.01],[arena.west-.004,hi,v+.01]],[-1,0,0],'#8d8164')
 }
