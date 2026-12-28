@@ -54,6 +54,7 @@ import {naturalOutline,naturalWalls} from './naturalPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
 import type { Building } from './campus'
+import {brandywineOutline,brandywineWalls} from './brandywinePlan'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
 export type Axis = { x:number; z:number; angle:number; c:number; s:number }
@@ -152,6 +153,7 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 }
 
 export const scienceGrid=axis(-352.53,7.589,-.01446)
+export const brandywineGrid=axis(335.18,44.62,0)
 export const isebGrid=axis(-105.98,330.49,.47801)
 // The axis passes through the centre of the Reines rotunda, parallel to the main wing.
 export const reinesGrid=axis(-60.707,201.053,-1.0622)
@@ -430,6 +432,10 @@ export const surveys:Record<string,Survey>={
   '417':{
     axis:croulGrid,base:14.62,roof:26.97,top:33.4,levels:3,label:[1.7,2.65],
     outline:croulOutline,groundWalls:[croulOutline],
+  },
+  '781126068':{
+    axis:brandywineGrid,base:10.108,roof:36.33,top:40.25,levels:7,
+    outline:brandywineOutline,groundWalls:brandywineWalls,
   },
   '419':{
     axis:isebGrid,base:14.372,roof:40.314,top:46.46,levels:6,label:[-1.369,3.184],
