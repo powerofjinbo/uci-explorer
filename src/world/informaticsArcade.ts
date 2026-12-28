@@ -57,10 +57,10 @@ function core(s:Section,k:number,detail:boolean,east:boolean){
   s.block(start,end,base,head,outer-.637,outer+.04,light,SANDED)
   s.block(k<0?-13.55:4.55,k<0?-4.55:13.55,head,shell.soffit,
     outer-.681,outer+.29,wall,SANDED)
-  for(const x of [4.564,13.489])stem(s,k*x,outer,corner.u,detail)
+  for(const x of [classrooms.bay*.5,classrooms.front])stem(s,k*x,outer,corner.u,detail)
   if(!detail)return
   s.box((start+end)/2,base+.077,outer+.05,end-start,.154,.036,'#917a65',SANDED)
-  if(recess)letters(s,-10.49,9.159,outer+.044,2.528,.147)
+  if(recess)letters(s,-10.648,9.122,outer+.044,2.748,.158)
   if(k>0){
     s.box(6.663,9.416,outer+.041,1.925,.431,.092,bronze,ALUMINUM)
     s.face(5.76,7.568,9.232,9.598,outer+.089,'#635f54',LOUVER,10)
@@ -82,7 +82,7 @@ export function informaticsArcade(s:Section,east:boolean,text?:Inscriptions){
   const detail=!!text
   for(const k of [-1,1])core(s,k,detail,east)
   if(!detail)return
-  coffers(s,classrooms.front+.282,outer+.282,corner.u,24,2)
+  coffers(s,classrooms.front+.282,outer+.282,corner.u,24,4)
   coffers(s,passage,inner-.063,outer+.282,5,7)
   for(const k of [-1,1]){
     s.block(k*1.246-.073,k*1.246+.073,shell.soffit-.221,shell.soffit+.009,

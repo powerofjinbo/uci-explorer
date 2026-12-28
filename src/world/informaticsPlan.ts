@@ -31,13 +31,14 @@ export const wells:Rectangle[]=[
 // The shaded recess above the two rows is the upturned top of the
 // second hood. It is opaque in the classroom photographs.
 export const windowTiers=[
-  {sill:13.147,head:14.433,back:15.949},
-  {sill:17.194,head:18.469,back:20.046},
+  {sill:13.081,head:14.419,back:15.772},
+  {sill:17.052,head:18.402,back:19.746},
 ]
 
-// Clockwise in each outward-facing elevation. The diagram on UCI's
+// The exterior columns fall six blade pitches apart: four bays along
+// Ring Mall and three at either end. The diagram on UCI's
 // classroom site puts the Aldrich doors on the opposite long face.
 export const classrooms={
-  bay:20.985/2,front:16.012,inside:9.469,header:9.887,
+  bay:6*bay,front:9*bay,inside:9.469,header:9.887,
   park:['259','253','249','243'],ring:['225','219','213','209'],
 }

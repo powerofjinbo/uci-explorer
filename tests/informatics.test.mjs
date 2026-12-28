@@ -123,20 +123,20 @@ test('individual bronze windows sit behind vertical blades on all four fronts',(
 test('single doors and their overlights follow the two sides of the UC Irvine diagram',()=>{
   const records=signs.map(({pose:[x,y,z],label})=>[...metric(icsGrid,x,z),y,label])
   for(const k of [1,-1]){
-    const side=records.filter(([,v])=>v*k>15.6&&v*k<16.4).sort((a,b)=>a[0]-b[0])
+    const side=records.filter(([,v])=>v*k>13.32&&v*k<14.12).sort((a,b)=>a[0]-b[0])
     assert.deepEqual(side.map(t=>t[3]),k===1?['225','219','213','209']:['243','249','253','259'])
     for(const [u,v,y] of side){
       close(Math.abs(v),classrooms.front,.02)
       assert.ok(y>plinth+2.15&&y<plinth+2.46)
-      const h=hit([u,y,k*17.92],[u,y,k*15],panes)
+      const h=hit([u,y,k*17.92],[u,y,k*12.5],panes)
       assert.equal(finish(h),mesh.SMOKED_GLASS)
-      const top=hit([u,y,k*17.92],[u,y,k*15])
+      const top=hit([u,y,k*17.92],[u,y,k*12.5])
       assert.ok(top.distance>h.distance+.3)
-      const threshold=hit([u,plinth+.155,k*17.92],[u,plinth+.155,k*15])
+      const threshold=hit([u,plinth+.155,k*17.92],[u,plinth+.155,k*12.5])
       assert.equal(finish(threshold),mesh.ALUMINUM)
     }
   }
-  assert.equal(film.idx.length/3,8*8*2)
+  assert.equal(film.idx.length/3,8*7*2)
 })
 
 test('the folded corner notches close in both detail levels',()=>{
@@ -160,12 +160,12 @@ test('distant rooftop silhouettes remain in the measured wells',()=>{
 })
 
 test('the east end inscription sits on a solid panel, the adjacent recess stays shaded',()=>{
-  const panel=hit([25,9.033,10.54],[18,9.033,10.54])
-  const cabinet=hit([25,8.761,6.582],[18,8.761,6.582])
+  const panel=hit([25,9.033,10.54],[17,9.033,10.54])
+  const cabinet=hit([25,8.761,6.582],[17,8.761,6.582])
   assert.ok(panel&&cabinet)
   close(panel.distance,25-2*classrooms.bay-.04)
   assert.ok(cabinet.distance>panel.distance+.055)
   assert.equal(finish(panel),mesh.SANDED)
-  const upper=hit([25,9.66,10],[18,9.66,10])
+  const upper=hit([25,9.66,10],[17,9.66,10])
   close(upper.distance,panel.distance)
 })

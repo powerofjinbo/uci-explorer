@@ -61,6 +61,7 @@ function blades(s:Section,n:number,pitch:number,front:number,w:number,inner:bool
     g.quad(p(-w,t,l),p(w,t,l),p(w,tier.back,back),p(-w,tier.back,back),limestone,SANDED)
     h=tier.back
   }
+  s.face(-w,w,h,cap,back,cream,SANDED)
   s.lid(-w,w,back,front,foot,limestone,SANDED)
   g.quad(p(-w,cap,back),p(w,cap,back),p(w,cap,front),p(-w,cap,front),cream,SANDED)
   for(let j=-n;j<=n;j++){
@@ -78,7 +79,7 @@ function blades(s:Section,n:number,pitch:number,front:number,w:number,inner:bool
     s.face(l,x-.005,foot,cap,front,limestone,SANDED)
     s.face(x+.005,r,foot,cap,front,'#ece6d8',SANDED)
     s.face(x-.005,x+.005,foot,cap,front,'#baa993')
-    if(!inner||!end)s.face(l,r,15.947,15.958,front+.001,'#c8bba7')
+    if(!inner||!end)s.face(l,r,windowTiers[0].back,windowTiers[0].back+.011,front+.001,'#c8bba7')
   }
 }
 
