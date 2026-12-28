@@ -1,7 +1,7 @@
 import {MEMBRANE,SANDED,type Tint} from './mesh'
 import type {Section} from './construction'
-import {canopy,capTop,cope,east,folds,front,jog,low,lowCope,lowDeck,lowFall,lowHeight,lowStrips,
-  rear,recess,roofHeight,strips,west,type Pair,type Point} from './lectureHallPlan'
+import {canopy,capTop,cope,drains,east,folds,front,jog,low,lowBorder,lowCap,lowCope,lowDeck,lowDrain,lowFall,
+  lowHeight,lowPipe,lowStrips,pipes,rear,recess,roofHeight,strips,west,type Pair,type Point} from './lectureHallPlan'
 
 const rose='#a96760',strip='#774848',cap='#ddd3bf'
 export const curb=.24
@@ -22,18 +22,22 @@ const bands=(centres:number[],half:number)=>centres.flatMap(x=>[x-half,x+half])
 // Tapered insulation rises to the back of each coping. Rings run anticlockwise
 // in plan and an edge is divided wherever the deck below it folds.
 type Ring={points:Point[],y:(u:number,v:number,k:number)=>number}
-function cant(s:Section,rings:Ring[],closed:boolean,cuts:{u:number[],v:number[]}){
+function cant(s:Section,rings:Ring[],closed:boolean,cuts:{u:number[],v:number[]},
+  colour:(u:number,v:number)=>Tint=()=>strip){
   const n=rings[0].points.length,last=rings[rings.length-1].points
   for(let k=0;k<(closed?n:n-1);k++){
-    const j=(k+1)%n,[a,b]=last[k],[c,d]=last[j]
-    const along=Math.abs(c-a)>Math.abs(d-b)?cuts.u.map(x=>(x-a)/(c-a)):cuts.v.map(x=>(x-b)/(d-b))
+    const j=(k+1)%n,[a,b]=last[k],[c0,d0]=last[j]
+    const along=Math.abs(c0-a)>Math.abs(d0-b)?cuts.u.map(x=>(x-a)/(c0-a)):cuts.v.map(x=>(x-b)/(d0-b))
     const t=breaks(0,1,along)
     const p=(r:Ring,q:number)=>{
       const [u,v]=r.points[k],[x,z]=r.points[j],e=u+(x-u)*q,f=v+(z-v)*q
       return s.at(e,r.y(e,f,q<.5?k:j),f)
     }
-    for(let r=1;r<rings.length;r++)for(let i=1;i<t.length;i++)
-      s.g.quad(p(rings[r-1],t[i-1]),p(rings[r],t[i-1]),p(rings[r],t[i]),p(rings[r-1],t[i]),strip,MEMBRANE)
+    for(let i=1;i<t.length;i++){
+      const m=(t[i-1]+t[i])/2,c=colour(a+(c0-a)*m,b+(d0-b)*m)
+      for(let r=1;r<rings.length;r++)
+        s.g.quad(p(rings[r-1],t[i-1]),p(rings[r],t[i-1]),p(rings[r],t[i]),p(rings[r-1],t[i]),c,MEMBRANE)
+    }
   }
 }
 
@@ -51,10 +55,14 @@ export const roofOutline=(d:number,e=d):Point[]=>[
   [jog.u+d,jog.rear+d],[jog.east-e,jog.rear+d],[jog.east-e,jog.v-d],[east-e,jog.v-d]]
 export function mainRoof(s:Section,detail:boolean){
   const h=strips.half,near=(x:number,list:number[])=>list.some(c=>Math.abs(x-c)<h)
-  const colour=(u:number,v:number)=>detail&&(near(u,strips.u)||near(v,strips.v))?strip:rose
+  // The dark border is wider than the cant below it. New pink sheet
+  // replaces it between the two drains on the low side.
+  const e=strips.border,patch=(v:number)=>v>folds[0]&&v<folds[1]
+  const edged=(u:number,v:number)=>u<west+e||v>front-e||v<(u<jog.u?rear:jog.rear)+e||u>(v<jog.v?jog.east:east)-e&&!patch(v)
+  const colour=(u:number,v:number)=>detail&&(near(u,strips.u)||near(v,strips.v)||edged(u,v))?strip:rose
   // The end bays twist slightly. Halving them keeps the sheet within 1 cm.
-  const us=detail?[...bands(strips.u,h),8.3,16.4,25.2]:[]
-  const vs=[...folds,...detail?[...bands(strips.v,h),36.2,52.6]:[]],t=curb+.06
+  const us=detail?[...bands(strips.u,h),8.3,16.4,25.2,west+e,jog.u,east-e,jog.east-e]:[]
+  const vs=[...folds,...detail?[...bands(strips.v,h),36.2,52.6,front-e,rear+e,jog.rear+e]:[]],t=curb+.06
   sheet(s,breaks(west+t,east-t,us),breaks(rear+t,front-t,vs),roofHeight,colour)
   sheet(s,breaks(jog.u+t,jog.east-t,us),[jog.rear+t,rear+t],roofHeight,colour)
   sheet(s,[east-t,jog.east-t],breaks(rear+t,jog.v-t,vs),roofHeight,colour)
@@ -64,19 +72,25 @@ export function mainRoof(s:Section,detail:boolean){
   const deck:Ring={points:roofOutline(.95,.77),y:(u,v)=>roofHeight(u,v)-.006}
   // The deck is lowest along +u, where the cant breaks at half its width.
   const middle:Ring={points:roofOutline(.5),y:(_u,_v,k)=>k>0&&k<5?17.32:17.25}
-  cant(s,detail?[high,middle,deck]:[high,deck],true,{u:[],v:folds})
+  cant(s,detail?[high,middle,deck]:[high,deck],true,{u:[],v:folds},
+    (u,v)=>u>27&&patch(v)?rose:strip)
   const o=roofOutline(0),c=curb
   const ends:Pair[]=[[.03,.03],[-c,-c],[.03,c],[c,-c],[.03,.03],[-c,-c],[.03,c],[c,-c]]
   // Reverse each edge so that local +v faces away from the building.
   o.forEach((p,i)=>coping(s,o[(i+1)%o.length],p,cope,detail,[ends[i][1],ends[i][0]]))
   if(!detail)return
-  // Four small pipe vents are inherited from the aerial plan. They are
-  // narrower than the spacing of the surveyed roof returns.
-  for(const [u,v]of [[6.818,34.28],[7.73,34.31],[28.314,41.786],[28.352,47.754]]){
-    const y=roofHeight(u,v)
-    s.post(u,y-.015,v,.107,.173,'#79736d',7)
-    s.post(u,y+.123,v,.157,.066,'#a9a298',7)
+  // The small pipes fall between lidar returns, so their height is nominal.
+  for(const [u,v]of pipes)pipe(s,u,v,roofHeight(u,v),.075,.2)
+  for(const [u,v]of drains){
+    // A strainer sits in a level sump, cut into the foot of the cant.
+    const y=Math.max(roofHeight(u,v),u>28.8?17.02:0)+.04
+    s.box(u,y-.09,v,.46,.2,.46,'#c9bdb2')
+    s.post(u,y+.005,v,.11,.075,'#3e3b39',8,.07)
   }
+}
+function pipe(s:Section,u:number,v:number,y:number,r:number,h:number,colour='#5e5753'){
+  s.post(u,y-.02,v,r,h,colour,8)
+  s.post(u,y+h-.03,v,r*1.35,.05,'#8b847c',8)
 }
 
 // One low coping passes around the smaller room, the eave and the canopy.
@@ -89,8 +103,23 @@ export const innerOutline=(d=0):Point[]=>[[canopy.innerU-d,recess.v],[canopy.inn
 export function lowRoof(s:Section,detail:boolean){
   const h=strips.half,t=curb+.06
   const deck=(u:number,v:number)=>v<low.front-.001&&u<west+.001?lowHeight(u,v):lowDeck
-  sheet(s,breaks(low.west+t,west,[...detail?bands(lowStrips,h):[],...lowFall.u]),breaks(low.rear+t,low.front,lowFall.v),lowHeight,
-    u=>detail&&lowStrips.some(c=>Math.abs(u-c)<h)?strip:rose)
+  const b=lowBorder,edged=(u:number,v:number)=>u<low.west+b||v<low.rear+b&&u<west-.9||v>low.front-b&&u<canopy.west+.2
+  sheet(s,breaks(low.west+t,west,[...detail?[...bands(lowStrips,h),low.west+b,canopy.west+.2,west-.9]:[],...lowFall.u]),
+    breaks(low.rear+t,low.front,[...detail?[low.rear+b,low.front-b]:[],...lowFall.v]),lowHeight,
+    (u,v)=>detail&&(lowStrips.some(c=>Math.abs(u-c)<h)||edged(u,v))?strip:rose)
+  if(detail){
+    // White flashing runs down the cant into the drain, beside a dark pad.
+    const {u,v,w,d,pad}=lowDrain,toe=low.rear+.8,head=low.rear+curb+.02
+    const flat=(x:number,z:number)=>lowHeight(x,Math.max(z,toe))+.012+
+      Math.max(0,(toe-z)/(toe-head))*(lowCope-.02-lowHeight(x,toe))
+    const cloth=(x:number,z:number,w:number,d:number,c:Tint)=>
+      sheet(s,breaks(x-w/2,x+w/2,lowFall.u),breaks(Math.max(z-d/2,head),z+d/2,[toe]),flat,()=>c)
+    cloth(u,v,w,d,'#e9e6df');cloth(pad[0],pad[1],.8,.8,'#4d3a3b')
+    s.post(u,flat(u,v)-.01,v,.12,.09,'#6b6864',9,.075)
+    const [x,z]=lowCap,y=lowHeight(x,z)
+    s.post(x,y-.02,z,.1,.2,'#cfcbc3',9);s.post(x,y+.17,z,.17,.07,'#eeebe4',9,.11)
+    pipe(s,...lowPipe,lowHeight(...lowPipe),.05,.18)
+  }
   s.lid(canopy.west+t,west,low.front,canopy.front-t,lowDeck,rose,MEMBRANE)
   s.lid(west,canopy.east-t,front,canopy.front-t,lowDeck,rose,MEMBRANE)
   s.lid(west,canopy.innerU-t,recess.v,front,lowDeck,rose,MEMBRANE)

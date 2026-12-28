@@ -55,6 +55,27 @@ test('both roofs follow the surveyed falls with no solid block or false parapet'
     close(down(near,u,v),y,.03,'cant '+[u,v])
 })
 
+test('roof fixtures stand where the aerial photographs show them',()=>{
+  const {lowDrain:d}=plan
+  // White flashing lies flat on the membrane around a low strainer.
+  for(const [u,v]of [[d.u-.5,40.1],[d.u+.5,40.2]]){
+    const p=hit(near,u,20,v),c=near.geometry.getAttribute('color')
+    close(p.point.y,plan.lowHeight(u,v)+.012,.004)
+    assert.ok(c.getY(p.face.a)>.6,'white flashing')
+  }
+  close(down(near,d.u+.02,d.v+.02),plan.lowHeight(d.u,d.v)+.09,.01)
+  close(down(near,plan.lowCap[0]+.02,plan.lowCap[1]+.02),plan.lowHeight(...plan.lowCap)+.24,.01)
+  for(const [u,v]of plan.pipes)close(down(near,u+.02,v+.02),plan.roofHeight(u,v)+.22,.01)
+  // Both high drains lie on the low side, near the two folds.
+  for(const [i,[u,v]]of plan.drains.entries()){
+    assert.ok(u>28.3&&Math.abs(v-plan.folds[1-i])<1)
+    assert.ok(down(near,u+.02,v+.02)<17.2)
+  }
+  // The four vents of the earlier model have no counterpart in either source.
+  for(const [u,v]of [[6.818,34.28],[7.73,34.31],[27.7,41.786],[27.7,47.754]])
+    close(down(near,u,v),plan.roofHeight(u,v),.01)
+})
+
 test('the street corner is open to the high ceiling behind one square pier',()=>{
   for(const model of [near,far]){
     close(fromMall(model,5.4,15),plan.front);close(fromWest(model,56.3,15),plan.west)

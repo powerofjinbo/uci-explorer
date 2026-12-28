@@ -66,8 +66,16 @@ export function roofHeight(u:number,v:number){
   return 16.729+.0183*(29.3-u)+Math.max(0,39.5-v,v-49)*Math.max(0,.0025*u-.0095)
 }
 export const folds=[39.5,49]
-export const strips={u:[11.58,21.31],v:[39.991,49.571],half:.42}
-export const lowStrips=[-4.2,2.98]
+// Dark cap sheets: centres from lidar intensity, widths from two aerials.
+export const strips={u:[11.75,21.7],v:[40,49.9],half:.42,border:1.35}
+export const lowStrips=[-4.18,3.12],lowBorder=1.2
+// Both aerials show the drains and the small cap. The three high pipes are
+// visible in 2026 only; that corner was in shadow in 2024. White flashing
+// around the lower drain is flat in the survey, at its lowest point.
+export const drains:Point[]=[[28.47,49.9],[29.05,39.86]]
+export const pipes:Point[]=[[9.01,33.9],[13.27,36.1],[13.75,36.1]]
+export const lowDrain={u:-.8,v:39.85,w:1.25,d:1.2,pad:[-.5,40.75] as Point}
+export const lowCap:Point=[2.05,46.3],lowPipe:Point=[2.39,44.97]
 // Medians of the lower membrane. It drains to the middle of its rear edge
 // and to a shallow valley above the walk; nothing rises from the low point.
 export const lowFall={u:[-11.45,-6,-1.5,5.162],v:[38.93,48,51.3,52.82],
