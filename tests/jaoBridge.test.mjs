@@ -169,3 +169,29 @@ test('tap-to-walk can enter, stop inside and leave through the other mouth in ei
     }
   }
 })
+
+test('the campus route keeps arrows on the selected walk and can replan from inside the arch',async()=>{
+  const [{Pathfinder}]=await modules('sim/pathfinder')
+  const finder=new Pathfinder(w)
+  for(const [from,to,below] of [
+    [low(-30),low(30),true],[low(30),low(-30),true],[low(-4),low(23),true],
+    [low(-23),low(4),true],[high(-16),high(23),false],[high(23),high(-16),false],
+  ]){
+    const route=finder.find(from,to)
+    assert.ok(route?.length)
+    let y=from.y
+    for(let j=1;j<route.length;j++){
+      const a=route[j-1],b=route[j],n=Math.ceil(distance(a,b)/.128)
+      for(let i=0;i<=n;i++){
+        const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n
+        const height=w.deck(x,z,y)
+        near(height,y,.168)
+        assert.equal(height< -7,below)
+        assert.ok(!w.blockedAt(x,z,height,.301))
+        y=height
+      }
+      near(w.deck(b.x,b.z,b.y),y,.045)
+    }
+    near(y,to.y,.05)
+  }
+})

@@ -126,6 +126,11 @@ export function jaoBridgeObstacle(x:number,z:number,y:number,r=.24){
     if(u>mallWest-r&&u<wallEast(side)+r&&Math.abs(v-jaoEdge(u,side))<r+.311&&
         y>mallY(u,side<0?0:1)-.565&&y<wallTop(u)+.107)return true
   }
+  // The neighbouring HIB seat wall turns into the northern parapet.
+  if(u<mallWest+r&&u> -21.52-r&&y> -1.61&&y<.01){
+    const t=Math.max(0,Math.min(1,(u+21.516)/(mallWest+21.516)))
+    if(Math.abs(v-linear(-5.687,jaoEdge(mallWest,-1),t))<.235+r)return true
+  }
   if(y> -2.37)return false
   for(const [a,b] of bridgeLamps)if((u-a)**2+(v-b)**2<(r+.119)**2&&y< -4.49)return true
   if(Math.abs(u)>span+r||v< -18-r||v>18+r)return false
