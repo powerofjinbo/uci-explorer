@@ -54,3 +54,44 @@ test('the continuous seat follows the same curved obstacle across both grades',(
   assert.equal(y(12.5,-6),undefined)
   assert.equal(y(-6,5.3),undefined)
 })
+
+test('the two joined tree wells and 13 green octagons leave the seat-side walk open',()=>{
+  assert.equal(site.cafeTables.length,13)
+  for(const [i,[u,v]] of site.cafeTables.entries()){
+    assert.ok(hit(u,v,.001))
+    near(ray(u,v,11.25),y(u,v)+2.628,.012)
+    for(const [a,b] of site.cafeTables.slice(i+1))assert.ok(Math.hypot(a-u,b-v)>2.238)
+    for(const [a,b,r] of site.cafeWells)assert.ok(Math.hypot(a-u,b-v)>r+.89)
+  }
+  for(const [u,v,r] of site.cafeWells){
+    assert.ok(hit(u,v,.001))
+    near(ray(u-r+.071,v,9),7.928)
+  }
+  const [a,b]=site.cafeBin
+  assert.ok(hit(a,b,.002))
+  near(ray(a,b),y(a,b)+.845)
+  const walk=[[-10.02,-6.48],[-4,-7.04],[-1,-7.21],[2,-6.79],[4.7,-6.097],[8.1,-5.864],[9,-3],[7.64,-2.34]]
+  for(let i=1;i<walk.length;i++){
+    const [x,z]=walk[i-1],[a,b]=walk[i]
+    let h=y(x,z)
+    for(let k=0;k<=64;k++){
+      const u=x+(a-x)*k/64,v=z+(b-z)*k/64
+      assert.ok(!hit(u,v,.391),`walk blocked at ${u},${v}`)
+      assert.ok(Math.abs(y(u,v)-h)<.011)
+      h=y(u,v)
+    }
+  }
+})
+
+test('paving and terrain agree at the two crossfalls and the exterior stair',()=>{
+  const xyz=mesh.geometry.getAttribute('position')
+  assert.ok(xyz.array.every(Number.isFinite))
+  for(const [u,v,h] of [[-12,-14,7.17],[-9,-8,7.22],[-7,-6,7.27],[1,-12,7.46],
+    [4,-12,7.56],[7,-8,7.68],[8.4,-2,7.85],[10.1,-4,7.87],[11.1,-7,7.87]]){
+    const [x,z]=world(u,v)
+    near(y(u,v),h,.055)
+    near(site.underBioCafe(x,z,10),y(u,v)-.029)
+    assert.equal(site.underBioCafe(x,z,6.2),6.2)
+  }
+  assert.equal(site.underBioCafe(...world(18,-21),8.21),8.21)
+})
