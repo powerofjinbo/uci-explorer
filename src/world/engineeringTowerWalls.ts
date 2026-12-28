@@ -98,7 +98,7 @@ function flanks(s:Section,e:number,long:boolean,detail:boolean){
       const y=j?floorAt(j):band,h=j===storeys-1?capLip-.06:floorAt(j+1)
       t.face(a+w*i/n+(i?0:p0),a+w*(i+1)/n+(i===n-1?p1:0),y,h,0,shade(aggregate,.965+.03*((i*5+j*3+(long?1:0))%4)/1.5),PRECAST)
     }
-    for(let i=0;i<=n;i++)t.face(a+w*i/n-.02,a+w*i/n+.02,band,capLip-.07,.012,seam)
+    for(let i=1;i<n;i++)t.face(a+w*i/n-.02,a+w*i/n+.02,band,capLip-.07,.012,seam)
     for(let j=1;j<storeys;j++)t.face(a,a+w,floorAt(j)-.017,floorAt(j)+.017,.013,j%2?seam:shade(seam,.78))
   }
 }
