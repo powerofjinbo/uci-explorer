@@ -4,7 +4,7 @@ import { lobby } from './craft'
 import { officeDeck as level } from './terraces'
 import { plan, type XY } from './surveySites'
 import { adminOutline, adminPodium as podium, adminPortal as portal, adminPortico as portico, adminUndercroft as under } from './administrationPlan'
-import { adminEdges, adminInset, adminRing, adminTint as tint, trayWall, type Tray } from './administrationPrecast'
+import { adminEdges, adminInset, adminTint as tint, trayWall, type Tray } from './administrationPrecast'
 
 const rough = '#c9bfa6',
   cheek = '#bcb199',
@@ -39,27 +39,16 @@ export function adminPodiumBody(s: Section, detail: boolean) {
     } else if (i === 3) trayWall(side, width, 18, tray(width, 18), detail)
     else if (i === 6) trayWall(side, width, 36, tray(width, 36), detail)
     // The returns are blank; the ninth side is the open portico.
-    else if (i !== 9) side.face(-width / 2, width / 2, level, podium.face, 0, tint.cast, SANDED)
+    else if (i !== 9) {
+      side.face(-width / 2, width / 2, level, podium.face, 0, tint.cast, SANDED)
+      // Beside a front, the top of the return shows the cut of its chamfer.
+      const a = -width / 2 + (i % 3 === 1 ? podium.chamfer : 0),
+        b = width / 2 - (i % 3 === 2 ? podium.chamfer : 0),
+        p = side.at
+      s.g.quad(p(width / 2, podium.face, 0), p(b, podium.crest, 0), p(a, podium.crest, 0), p(-width / 2, podium.face, 0), tint.cast, SANDED)
+    }
   })
-  adminRing(
-    s,
-    adminOutline,
-    detail
-      ? [
-          [0.34, podium.face],
-          [0, podium.face],
-          [0.34, 7.87],
-          [0.42, podium.crest],
-          [0.5, podium.crest],
-          [1.22, podium.roof],
-        ]
-      : [
-          [0, podium.face],
-          [0.42, podium.crest],
-          [1.22, podium.roof],
-        ],
-    tint.cast
-  )
+  parapet(s)
   const flat = adminInset(adminOutline, 1.2).flatMap(([u, v]) => plan(s.grid, u, v))
   s.g.cap(flat, [], podium.roof, tint.roof, MEMBRANE)
   westPortico(s, detail)
@@ -74,6 +63,42 @@ export function adminPodiumBody(s: Section, detail: boolean) {
       s.block(a, b, podium.roof, 7.91, v - 0.22, v + 0.22, tint.cast, SANDED)
       s.block(a - 0.03, b + 0.03, 7.91, 7.95, v - 0.25, v + 0.25, '#d9d8d2', ALUMINUM)
     }
+}
+
+// Every third side is a front. Their chamfer passes in front of the square
+// returns, and both share the same crest and fall to the roof membrane.
+function parapet(s: Section) {
+  const n = adminOutline.length,
+    front = (i: number) => (i + n) % 3 === 0
+  const ring = (outer: number, side: number, y: number) =>
+    adminOutline.map(([u, v], i) => {
+      const inward = (k: number): XY => {
+        const [a, b] = adminOutline[(k + n) % n],
+          [c, d] = adminOutline[(k + 1) % n],
+          l = Math.hypot(c - a, d - b),
+          r = front(k) ? outer : side
+        return [((d - b) / l) * r, ((a - c) / l) * r]
+      }
+      const p = inward(i - 1),
+        q = inward(i)
+      return s.at(u + p[0] + q[0], y, v + p[1] + q[1])
+    })
+  const face = ring(0, 0, podium.face),
+    shelf = ring(0.34, 0, podium.face - 0.002),
+    rows = [
+      ring(podium.chamfer, 0, podium.crest),
+      ring(0.5, 0.35, podium.crest + 0.01),
+      ring(0.78, 0.7, podium.crest - 0.02),
+      ring(1.3, 1.2, podium.roof),
+    ]
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n
+    if (front(i)) {
+      s.g.quad(face[j], rows[0][j], rows[0][i], face[i], tint.slope, SANDED)
+      s.g.quad(shelf[j], face[j], face[i], shelf[i], tint.under, SANDED)
+    }
+    for (let k = 1; k < rows.length; k++) s.g.quad(rows[k - 1][j], rows[k][j], rows[k][i], rows[k - 1][i], tint.cast, SANDED)
+  }
 }
 
 type Mouth = { outer: [number, number]; open: [number, number]; inner: [number, number]; lintel: number; soffit: number; slope: number; back: number }

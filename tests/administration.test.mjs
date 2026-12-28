@@ -160,6 +160,27 @@ test('only the three outer podium faces are glazed; eight returns stay blank', (
     }
   }
 })
+test('podium fronts are chamfered and run through to square returns', () => {
+  for (const mesh of [meshes.near, meshes.far]) {
+    const top = (u, v) => hit(mesh, [u, 9, v], [0, -1, 0]).y
+    for (const p of [
+      [-10, podium.south - 0.15],
+      [10, podium.north + 0.15],
+      [podium.east - 0.15, 3],
+      [podium.west + 0.15, 3],
+    ])
+      close(top(...p), (podium.face + podium.crest) / 2, 0.02, 'chamfer')
+    for (const p of [
+      [-28, podium.arm[1] - 0.05],
+      [30, podium.arm[0] + 0.05],
+      [podium.wing[1] - 0.05, 18],
+      [podium.wing[0] + 0.05, -15],
+    ])
+      close(top(...p), podium.crest, 0.02, 'square return')
+    // The cut of the chamfer is closed on the side of the portico.
+    close(hit(mesh, [podium.west + 0.27, 7.8, 14], [0, 0, -1]).v, podium.arm[1], 0.01, 'closed end')
+  }
+})
 test('the Ring Mall portico has six open spans, five columns and deep glazing', () => {
   for (const mesh of [meshes.near, meshes.far]) {
     for (const v of portico.columns) close(hit(mesh, [-38, 5.4, v], [1, 0, 0]).u, podium.west, 0.01, 'column face')
