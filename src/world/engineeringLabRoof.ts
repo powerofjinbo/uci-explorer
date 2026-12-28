@@ -84,7 +84,7 @@ function membrane(s:Section,detail:boolean){
   const shell:XY[]=[[l,z],[r,z],[r,v],[l,v]]
   s.edges(shell,(t,i,len)=>{
     const [x1,v1]=shell[(i+1)%4],[x2,v2]=shell[i]
-    s.g.quad(t.at(0,22.643,0),cap(x1,v1),cap(x2,v2),t.at(len,22.643,0),frame,ALUMINUM)
+    s.g.quad(t.at(len,22.643,0),cap(x2,v2),cap(x1,v1),t.at(0,22.643,0),frame,ALUMINUM)
     if(detail)for(let u=.948;u<len;u+=.948)t.box(u,21.889,.021,.031,1.594,.041,'#807b70')
   })
 }
@@ -174,6 +174,17 @@ function plant(s:Section,detail:boolean){
     s.post(u,y-.13,v,r*.78,h-y+.044,'#898782',9)
     s.post(u,h-.137,v,r,.137,frame,10,.784*r,ALUMINUM)
     if(detail)s.post(u,y-.083,v,r+.109,.162,'#766d66',10)
+  }
+  // The fifth riser has a taller fan and a larger return plenum, visible
+  // behind the west parapet cut-out in both overhead surveys.
+  s.block(-27.066,-25.779,21.493,22.902,9.023,10.89,'#aba89e')
+  s.block(-27.017,-25.821,22.901,23.174,9.253,10.663,'#bcb7a9',ALUMINUM)
+  s.pipe([-26.423,22.674,10.15],[-26.423,22.674,11.648],.443,'#a6a59f',11)
+  s.pipe([-26.423,22.684,11.65],[-26.006,22.311,12.991],.434,metal,11,.315)
+  s.pipe([-26.462,22.518,9.574],[-27.971,22.518,9.806],.284,metal,9)
+  if(detail){
+    for(const v of [9.262,9.809,10.342])s.box(-26.406,23.183,v,1.218,.028,.042,frame)
+    s.face(-26.952,-25.842,22.034,22.794,10.909,'#858079',LOUVER,1,9)
   }
   const t=s.turn(-6.669,-16.436,.61)
   const at=(u:number,v:number)=>t.at(u,22.372-v*.418,v)

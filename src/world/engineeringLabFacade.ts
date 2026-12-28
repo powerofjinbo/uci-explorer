@@ -85,20 +85,34 @@ function vestibule(t:Section,detail:boolean,film?:Batch){
 
 function visor(s:Section,detail:boolean){
   // A narrow triangular portico. Its outside edge is also the sign face.
-  const x=-18.34,v=-25.76,end=-22.34,y=14.668,h=15.51
+  const x=-18.213,v=-25.831,end=-22.34,y=14.668,h=15.51
   const length=Math.hypot(v+depth,x-end),angle=Math.atan2(-depth-v,end-x)
   const t=s.turn(x,v,angle),p=s.at
   s.g.tri(p(x,h,v),p(end,h,-depth),p(x,h,-depth),cream)
   s.g.tri(p(x,y,-depth),p(end,y,-depth),p(x,y,v),'#ccbea1')
-  s.turn(x,v,quarter).block(0,-depth-v,y,h,-.026,.004,lip)
+  s.turn(x,v,quarter).block(0,-depth-v,y,h,-.343,.004,lip)
   t.block(0,length,y,h,-.125,.015,stone)
   t.block(0,length,y-.038,y+.052,-.161,.038,lip)
   t.block(0,length,h-.059,h+.018,-.18,.043,cream)
   // Thin joints on the flared end support align through both returns.
-  s.block(-18.545,-18.206,11.47,y,-25.69,-23.458,joint)
+  function blade(bottom:number,top:number,inset:number,color:string){
+    const corners=(h:number)=>{
+      const d=(h-11.92)*.061
+      const l=-18.572+inset,r=-18.189+d-inset
+      const z=-25.727-.82*d+inset,v=-23.43-inset
+      return [p(l,h,z),p(r,h,z),p(r,h,v),p(l,h,v)]
+    }
+    const a=corners(bottom),b=corners(top)
+    for(let i=0;i<4;i++){
+      const k=(i+1)%4
+      s.g.quad(a[i],b[i],b[k],a[k],color)
+    }
+    s.g.quad(b[0],b[3],b[2],b[1],color)
+    s.g.quad(a[0],a[1],a[2],a[3],color)
+  }
+  if(detail)blade(11.45,y,.027,joint)
   const levels=detail?[11.43,12.34,13.123,13.88,y]:[11.43,y]
-  for(let i=1;i<levels.length;i++)
-    s.block(-18.572,-18.189,levels[i-1]+.014,levels[i]-.01,-25.727,-23.43,stone)
+  for(let i=1;i<levels.length;i++)blade(levels[i-1]+.014,levels[i]-.01,0,stone)
   if(detail){
     channelLetters(t.turn(5.872),'NFCRC',2.502,14.844,.461,.016,
       '#efe3c7','#cabb99','#a29782',.071,.005,false,9)
@@ -108,9 +122,12 @@ function visor(s:Section,detail:boolean){
 function north(s:Section,detail:boolean,film?:Batch){
   const t=s.turn(0,-depth,Math.PI)
   const {inner,outer}=entry
-  panel(t,-half,-outer,detail,bottom,cap,-3.095,-half+1.45,-outer)
-  panel(t,outer,half,detail,bottom,cap,-3.095,outer,half-1.45)
-  for(const k of [-1,1])vestibule(t.turn(k*(outer+inner)/2),detail,film)
+  panel(t,-half,-outer,detail,bottom,cap,-.072,-half+1.45,-outer)
+  panel(t,outer,half,detail,bottom,cap,-.072,outer,half-1.45)
+  for(const k of [-1,1]){
+    t.box(k*(half+outer-.083)/2,(cap+bottom)/2,-1.613,half-outer-.083,cap-bottom,3.105,stone)
+    vestibule(t.turn(k*(outer+inner)/2),detail,film)
+  }
   panel(t,-inner,inner,detail,19.135,cap,-3.041)
   panel(t,-inner,-14.847,detail,bottom,19.135,-3.041)
   highGlass(t,-14.847,inner,21,detail)
@@ -146,11 +163,15 @@ function north(s:Section,detail:boolean,film?:Batch){
 
 function west(s:Section,detail:boolean){
   const t=s.turn(-half,0,quarter),{a,b,x}=pocket
-  panel(t,-depth+.069,a,detail,bottom,cap,-.47,-depth+1.441,a)
-  panel(t,b,depth-.069,detail,bottom,cap,-.47,b,depth-1.3)
+  panel(t,-depth+.072,a-.073,detail,bottom,cap,-.47,-depth+1.441,a-.073)
+  panel(t,b+.073,13.278,detail,bottom,cap,-.47)
+  panel(t,17.435,depth-.072,detail,bottom,cap,-.47)
+  panel(t,13.278,17.435,detail,bottom,16.96,-.47)
+  highGlass(t,13.278,17.435,3,detail)
+  panel(t,13.278,17.435,detail,19.135,cap,-.47)
   panel(s.turn(x,0,quarter),a,b,detail)
-  panel(s.turn(0,a),-half,x,detail)
-  panel(s.turn(0,b,Math.PI),-x,half,detail)
+  panel(s.turn(0,a),-half,x,detail,bottom,cap,-.073)
+  panel(s.turn(0,b,Math.PI),-x,half,detail,bottom,cap,-.073)
   if(detail){
     for(const u of [-2*pitch,-pitch,0,pitch,2*pitch])t.face(u-.014,u+.014,sill,cap,.004,joint)
     t.face(-depth+1.361,-depth+1.412,sill,head-.21,.005,'#d0c2a9')
@@ -180,12 +201,12 @@ export function loadingDoors(t:Section,l:number,r:number,base:number,top:number,
 function testHall(s:Section,detail:boolean){
   const east=s.turn(half,0,-quarter),rear=s.turn(0,depth)
   const bays=(t:Section,l:number,r:number,n:number,roof:number)=>{
-    panel(t,l,r,detail,roof,cap)
+    panel(t,l,r,detail,roof,cap,r===half?-.072:-.61)
     const step=(r-l)/n
     for(let j=0;j<n;j++){
       const a=l+step*j,b=a+step,w=(step-4.693)/2
       panel(t,a,a+w,detail,bottom,roof)
-      panel(t,b-w,b,detail,bottom,roof)
+      panel(t,b-w,b,detail,bottom,roof,b>half-.01?-.072:-.61)
       t.block(a+w,b-w,bottom,11.822,-.431,0,joint)
       loadingDoors(t,a+w,b-w,11.822,roof,detail)
     }
@@ -196,7 +217,7 @@ function testHall(s:Section,detail:boolean){
   east.block(-12.231,6.137,18.026,18.19,-.126,1.203,cream)
   if(detail)for(let j=0;j<=6;j++)
     east.box(-12.135+3.02*j,17.95,.52,.135,.181,1.073,metal)
-  panel(rear,-half,-23.411,detail)
+  panel(rear,-half,-23.411,detail,bottom,cap,-.072)
   panel(rear,-23.411,-3.61,detail)
   bays(rear,-3.61,3.19,1,14.9)
   panel(rear,3.19,14.575,detail)

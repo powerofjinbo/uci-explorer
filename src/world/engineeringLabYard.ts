@@ -13,7 +13,7 @@ function leanTo(s:Section,x:number,z:number,u:number,v:number,
   const corners=[[x,z],[x,v],[u,v],[u,z]]
   for(let j=0;j<4;j++){
     const [a,b]=corners[j],[c,d]=corners[(j+1)%4]
-    s.g.quad(p(a,b,lo),p(a,b),p(c,d),p(c,d,lo),lip)
+    s.g.quad(p(c,d,lo),p(c,d),p(a,b),p(a,b,lo),lip)
   }
 }
 
@@ -106,7 +106,7 @@ function solar(s:Section,detail:boolean){
 }
 
 function crane(s:Section,detail:boolean){
-  const x=14.645,u=30.612,v=24.628,h=20.461,z=depth
+  const x=14.645,u=30.612,v=24.458,h=20.461,z=depth
   for(const a of [x+.177,u-.177]){
     for(const b of [z+.209,v-.211]){
       s.box(a,15.848,b,.328,8.795,.337,cream)
@@ -117,9 +117,16 @@ function crane(s:Section,detail:boolean){
       }
     }
     s.box(a,h-.192,(z+v)/2,.333,.384,v-z,cream)
-    s.run(a,z+.159,(x+u)/2,v-.177,h-.143,.213,.273,frame)
+    const inboard=a<x+1?1:-1
+    s.box(a+inboard*.779,h-.243,(z+v)/2,.297,.458,v-z,cream)
+    s.box(a+inboard*.381,h-.267,(z+v)/2,1.042,.129,v-z,'#9b9384')
+    s.run(a,z+.059,(x+u)/2-.166,v-.27,h-.071,.322,.347,frame)
+    if(detail){
+      for(let j=1;j<6;j++)s.box(a+inboard*.385,20.12,z+j*.96,.873,.142,.087,metal)
+    }
   }
-  for(const b of [z+.196,v-.208])s.box((x+u)/2,h-.229,b,u-x-.695,.459,.337,cream)
+  for(const b of [z+.196,v-.208])s.box((x+u)/2,h-.229,b,u-x-.695,.459,.444,cream)
+  s.box((x+u)/2,20.108,v-.332,u-x-.682,.167,.801,'#bfb6a1')
   if(detail){
     for(const a of [x+.177,u-.177]){
       for(const b of [z+.209,v-.211]){
@@ -128,6 +135,40 @@ function crane(s:Section,detail:boolean){
     }
     for(const b of [z+.194,v-.213])s.box((x+u)/2,19.945,b,u-x-.508,.132,.498,lip)
     s.box(22.633,19.952,v-.212,.625,.277,.477,metal,ALUMINUM)
+  }
+}
+
+// Yellow travelling gantry over the open test pad. The rails follow
+// the long axis of the door wall. The trolley spans its two girders.
+function testGantry(s:Section,detail:boolean){
+  const x=30.818,u=38.844,z=7.959,v=9.272
+  const steel='#ccb168',rim='#dbc382'
+  for(const a of [x,u]){
+    for(const b of [-5.414,3.288,12.258]){
+      s.box(a,15.182,b,.223,7.143,.278,'#acaa9e')
+      s.box(a,12.045,b,.439,.574,.462,joint)
+      if(detail)for(const k of [-1,1])s.pipe([a,17.692,b],[a,18.536,b+1.02*k],.064,metal,4)
+    }
+    s.box(a,18.447,3.421,.215,.398,18.751,metal)
+    s.box(a,18.678,3.421,.293,.074,18.817,frame)
+    s.box(a,18.811,8.566,.356,.215,2.531,steel)
+  }
+  for(const b of [z,v]){
+    s.box((x+u)/2,18.884,b,u-x+.275,.382,.269,steel)
+    s.box((x+u)/2,19.068,b,u-x+.352,.071,.38,rim)
+  }
+  for(let i=0;i<=5;i++){
+    const a=x+(u-x)*i/5
+    s.box(a,18.922,(z+v)/2,.142,.137,v-z,rim)
+    if(i&&detail)s.run(a-(u-x)/5,i%2?v:z,a,i%2?z:v,18.941,.097,.103,rim)
+  }
+  s.box(32.477,18.824,8.601,1.042,.448,1.217,steel)
+  if(detail){
+    s.box(32.492,18.452,8.593,.622,.317,.413,charcoal)
+    for(const a of [32.34,32.63])s.post(a,17.383,8.59,.015,1.109,charcoal,5)
+    s.box(32.48,17.358,8.59,.332,.317,.13,steel)
+    s.pipe([32.48,17.21,8.59],[32.48,16.98,8.59],.036,metal)
+    s.pipe([32.48,16.98,8.59],[32.62,17.005,8.59],.032,metal)
   }
 }
 
@@ -156,5 +197,6 @@ export function engineeringLabYard(s:Section,detail:boolean){
   westPassage(s,detail)
   solar(s,detail)
   crane(s,detail)
+  testGantry(s,detail)
   shop(s,detail)
 }

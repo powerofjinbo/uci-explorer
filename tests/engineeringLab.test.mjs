@@ -65,6 +65,8 @@ for(const detail of [false,true]){
     near(hit(mesh,10,29).y,15.90152+.00155*10-.0114*29)
     near(hit(mesh,-32,4).y,16.31088-.04199*32+.00056*4)
     near(hit(mesh,20,24.419).y,20.461)
+    near(hit(mesh,34.518,7.959).y,19.1035)
+    near(hit(mesh,34.518,9.272).y,19.1035)
     assert.equal(g.pos.every(Number.isFinite),true)
     assert.ok(g.idx.length/3<(detail?53000:11500))
   })
