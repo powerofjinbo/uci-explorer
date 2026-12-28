@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,FORMED,LOUVER,PLINTH_BLOCK,ROOF} from './mesh'
 import {outlineAt,type XY} from './surveySites'
-import {annexU,annexV,arc,bearing,coping,court,drumWest,east,footing,ground,joint,labBays,labCap,labEast,labRoof,
+import {annexU,annexV,arc,bearing,coping,court,drumWest,east,footing,ground,hub,joint,labBays,labCap,labEast,labRoof,
   levels,linkCorner,linkFace,lobbyWalls,labWalls,north,northEast,notchU,notchV,officeCap,officeRoof,officeWest,
   onDrum,polar,serviceBay,serviceDepth,south,southEast,southFace,storefront,terrace,west} from './naturalPlan'
 import {bronze,concrete,elevation,ledge,parapet,run,sash,slate,upper,type Bay,type Elevation,type Punch} from './naturalFacade'
@@ -11,7 +11,7 @@ export const membrane='#a8908f',pads='#9b5651'
 export const upperWest=3.92,stubWest=-2.62,stubNorth=1.08,upperNorth=-15.1,shoulder=20.5
 export const arcTop=onDrum(storefront,.14295,-7.47)
 export const storeStart=bearing(arcTop,northEast(arcTop))
-export const storeEnd=bearing(shoulder,-4.847-Math.sqrt(storefront**2-(shoulder-19.378)**2))
+export const storeEnd=bearing(shoulder,hub[1]-Math.sqrt(storefront**2-(shoulder-hub[0])**2))
 export const upperWalls:XY[]=[
   [upperWest,upperNorth],[shoulder,upperNorth],...arc(storefront,storeEnd,storeStart,16),
   [notchU,northEast(notchU)],[notchU,notchV],[east,notchV],southEast,
@@ -60,7 +60,7 @@ function laboratory(s:Section,detail:boolean) {
     for(let i=0;i<4;i++){
       const y=i?levels[i]-.12:ground+.35,top=i===3?lintel:levels[i+1]-.42
       t.face(0,d,y,top,-.05,'#85847d',LOUVER,6,5)
-      t.face(0,d,top,i===3?lintel:levels[i+1]-.12,0,concrete,FORMED,-1,-1)
+      if(i<3)t.face(0,d,top,levels[i+1]-.12,0,concrete,FORMED,-1,-1)
     }
   })
   run(s,[west,n],[west,f],(t,d)=>{

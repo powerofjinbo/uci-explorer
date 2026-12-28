@@ -1,10 +1,11 @@
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
-import {ALUMINUM,CONCRETE,FORMED,GLASS,GRANITE,LIGHT,PLINTH_BLOCK,type Tint} from './mesh'
+import {ALUMINUM,CONCRETE,FORMED,GLASS,GRANITE,LIGHT,PLINTH_BLOCK,type Batch,type Tint} from './mesh'
 import type {XY} from './surveySites'
-import {arcEnd,arcStart,awning,blade,bladeTop,coping,drum,eave,ground,halfLandings,hub,levels,northEast,
+import {arcStart,awning,blade,bladeTop,coping,curtainAngles,drum,eave,entryPanes,halfLandings,hub,levels,moduleAngle,northEast,
   officeCap,polar,rim,stair,storefront,terrace} from './naturalPlan'
-import {bronze,concrete,oxblood,panel,pane,run,sash,slate,steel} from './naturalFacade'
+import {bronze,concrete,pane,run,sash,slate,steel} from './naturalFacade'
+import {glassAwning,rotunda} from './naturalTwoCurtain'
 import {storeEnd,storeStart,upperNorth} from './naturalWings'
 
 // A solid ring segment, with a separate finish on its walking surface.
@@ -24,81 +25,8 @@ export function sector(s:Section,r0:number,r1:number,from:number,to:number,y:num
 }
 const radial=(s:Section,t:number)=>s.turn(...hub,t*Math.PI/180)
 
-// Mullions repeat every 5.7 degrees. The doors occupy two of these lights.
-export const module=5.7
-export const mullions=[arcStart,...Array.from({length:16},(_,i)=>module*(1-i)),arcEnd]
-export const doorFrom=-3*module,doorTo=-5*module
-
-function drumWall(s:Section,detail:boolean,text?:Inscriptions) {
-  for(let i=0;i<mullions.length-1;i++){
-    const from=mullions[i],to=mullions[i+1]
-    run(s,polar(drum,from),polar(drum,to),(t,d)=>{
-      const door=from<doorFrom+.1&&from>doorTo+.1
-      // Lobby: a low rail, tall lights and a transom at the door head.
-      t.face(0,d,ground-.7,ground+.05,0,'#77726a')
-      if(door)entrance(t,d,i%2===1,detail)
-      else{
-        t.face(0,d,ground+.05,15.12,0,pane,GLASS,1)
-        if(detail)for(const y of [12.72,14.62])t.box(d/2,y,.018,d,.06,.075,'#a5a7a2',ALUMINUM)
-      }
-      for(let k=1;k<5;k++){
-        const y=levels[k],low=y-.88,high=k===4?coping:y+.09
-        t.face(0,d,k===1?15.12:low,high,.02,panel,ALUMINUM,-1,-1)
-        if(k<4){
-          t.face(0,d,y+.09,levels[k+1]-.88,0,pane,GLASS,1)
-          if(detail)for(const h of [y+.94,y+2.84])t.box(d/2,h,.018,d,.045,.075,'#6b6e6c',ALUMINUM)
-        }
-        if(detail){
-          t.box(d/2,high,.03,d+.012,.05,.09,'#787f7e',ALUMINUM)
-          t.box(d/2,k===1?15.12:low,.03,d+.012,.05,.09,'#787f7e',ALUMINUM)
-        }
-      }
-      if(detail)t.box(0,(ground+terrace)/2,.018,.05,terrace-ground,.082,'#4e5150',ALUMINUM)
-      t.g.quad(t.at(0,coping+.03,-.34),t.at(0,coping+.03,.07),t.at(d,coping+.03,.07),t.at(d,coping+.03,-.34),'#c6c7c0')
-      t.face(0,d,terrace,coping+.03,.07,panel,ALUMINUM,-1,-1)
-    })
-    // Inner face of the terrace upstand.
-    run(s,polar(drum-.34,to),polar(drum-.34,from),(t,d)=>t.face(0,d,terrace,coping+.03,0,panel,ALUMINUM))
-  }
-  if(detail)rail(s,mullions.filter((_,i)=>i%2===0).map(t=>polar(drum-.12,t)),()=>coping+.03,.36,1)
-  if(text){
-    const [u,v]=polar(drum+.12,-6.4)
-    text.put(s.at(u,13.73,v),s.grid.angle+(-6.4-90)*Math.PI/180,'NATURAL SCIENCES II',1.92,.135,'#eef0ea')
-  }
-}
-function entrance(t:Section,d:number,left:boolean,detail:boolean) {
-  const top=14.55
-  t.face(0,d,ground+.04,top,-.05,'#5b6d74',GLASS,1)
-  t.face(0,d,top,15.12,-.02,pane,GLASS,1)
-  if(!detail)return
-  const c='#b1b5b2'
-  for(const u of [.07,d-.07])t.box(u,(ground+top)/2,.01,.13,top-ground,.12,c,ALUMINUM)
-  for(const [y,h] of [[ground+.14,.24],[ground+1.02,.1],[top-.09,.18]])t.box(d/2,y,.01,d-.2,h,.1,c,ALUMINUM)
-  t.box(d/2,top+.07,.05,d,.13,.2,c,ALUMINUM)
-  const u=left?d-.19:.19
-  t.pipe([u,ground+.78,.13],[u,ground+1.42,.13],.018,steel)
-}
-// The steel and glass awning runs only as far as the first stair landing.
-function entryAwning(s:Section,detail:boolean) {
-  const start=7.6,end=-32.6,n=7,p=s.at
-  for(let i=0;i<n;i++){
-    const a=start+(end-start)*i/n+.12,b=start+(end-start)*(i+1)/n-.12
-    const q=(r:number,t:number,y:number)=>{const [u,v]=polar(r,t);return p(u,y,v)}
-    const y0=16.24,y1=16.44
-    s.g.quad(q(drum+.12,b,y0),q(drum+.12,a,y0),q(awning,a,y1),q(awning,b,y1),'#83a59c')
-    s.g.quad(q(awning,b,y1-.03),q(awning,a,y1-.03),q(drum+.12,a,y0-.03),q(drum+.12,b,y0-.03),'#5c7b73')
-    s.g.quad(q(awning,a,y1-.13),q(awning,b,y1-.13),q(awning,b,y1),q(awning,a,y1),'#a9b1ac')
-    s.g.quad(q(awning,a,y1-.13),q(awning,a,y1),q(awning,b,y1),q(awning,b,y1-.13),'#a9b1ac')
-  }
-  if(!detail)return
-  for(let i=0;i<=n;i++){
-    const t=radial(s,start+(end-start)*i/n)
-    t.pipe([drum,15.72,0],[awning-.18,16.27,0],.045,'#6d736f')
-    t.pipe([drum,16.14,0],[awning-.05,16.34,0],.036,'#6d736f')
-  }
-  sector(s,awning-1.05,awning-.98,end,start,16.17,16.28,'#6d736f',ALUMINUM,n)
-  sector(s,drum,drum+.36,end,arcStart-1,15.12,15.5,concrete,FORMED,n)
-}
+export const module=moduleAngle,mullions=curtainAngles
+export const doorFrom=curtainAngles[entryPanes[0]],doorTo=curtainAngles[entryPanes[1]]
 
 // Stainless posts, a rounded top rail and horizontal cables.
 export function rail(s:Section,points:XY[],y:(i:number)=>number,h=1.07,cables=6) {
@@ -180,7 +108,7 @@ function graniteBlade(s:Section,detail:boolean) {
 
 // A flat copper canopy follows the terrace, widens over the stair and
 // tapers towards the laboratories.
-export const canopyTop=33.95,canopyStep=-37.3,canopyWest=20.6,stripWest=2.35
+export const canopyTop=33.95,canopyStep=-36.53,canopyWest=20.6,stripWest=2.35
 export const stripFront=(u:number)=>-19.55+.149*(u-stripWest)
 const rimEnd=Math.acos((canopyWest-hub[0])/rim)*-180/Math.PI
 const copper='#4b3a33',rimTint='#87807a',glassTop='#a5c8d2'
@@ -254,23 +182,14 @@ function terraceFront(s:Section,detail:boolean) {
   run(s,[31,northEast(31)],[29.4,northEast(29.4)],(t,d)=>
     t.box(d-.32,31.98,.05,.1,1.5,.09,'#fff0d2',LIGHT))
 }
-export function tower(s:Section,detail:boolean,text?:Inscriptions) {
-  drumWall(s,detail,text)
-  entryAwning(s,detail)
+export function tower(s:Section,detail:boolean,text?:Inscriptions,film?:Batch) {
+  rotunda(s,detail,text,film)
+  if(detail)rail(s,mullions.filter((_,i)=>i%2===0).map(t=>polar(drum-.12,t)),()=>coping+.028,.36,1)
+  glassAwning(s,detail,film)
+  sector(s,awning-1.04,awning-.946,doorTo-module,arcStart-.361,16.16,16.297,'#676e68',ALUMINUM,8)
+  sector(s,drum+.04,drum+.364,doorTo-module,arcStart-.361,15.138,15.513,concrete,FORMED,8)
   outdoorStair(s,detail)
   graniteBlade(s,detail)
   terraceFront(s,detail)
   canopy(s,detail)
-  if(detail)landingDoors(s)
-}
-// Pairs of timber-framed doors open directly from the lobby bridges.
-function landingDoors(s:Section) {
-  for(const y of levels.slice(1,4))
-    run(s,polar(drum,mullions[9]),polar(drum,mullions[11]),(t,d)=>{
-      t.box(d/2,y+1.21,.02,d-.1,2.42,.12,oxblood,ALUMINUM)
-      for(const u of [.1,d/2+.03]){
-        t.box(u+(d-.26)/4,y+1.17,.09,(d-.26)/2,2.3,.05,'#aa8661',ALUMINUM)
-        t.face(u+.13,u+(d-.26)/2-.13,y+.28,y+2.16,.117,pane,GLASS,1)
-      }
-    })
 }

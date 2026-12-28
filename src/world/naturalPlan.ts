@@ -25,9 +25,9 @@ export const southFace=(u:number)=>40.358-.29205*u
 
 // Curtain wall, awning, terrace storefront, canopy and granite blade are
 // all concentric. Angles are degrees, clockwise from +u.
-export const hub:XY=[19.378,-4.847]
-export const drum=9.3,storefront=8.18,awning=12.95,eave=11.15,rim=16.87
-export const blade=[16.02,16.8] as const,bladeTop=31.7
+export const hub:XY=[18.93,-4.812]
+export const drum=9.78,storefront=8.627,awning=13.065,eave=11.79,rim=17.19
+export const blade=[16.085,16.813] as const,bladeTop=31.7
 export function polar(r:number,degrees:number):XY {
   const t=degrees*Math.PI/180
   return [hub[0]+r*Math.cos(t),hub[1]+r*Math.sin(t)]
@@ -51,8 +51,8 @@ export function arc(r:number,from:number,to:number,n:number):XY[] {
 
 // Folded outdoor stair. Landings alternate between both ends of the drum.
 export const stair={
-  start:-37.6,step:-47.6,edge:-56,spring:-58.2,far:-75.6,end:-88.6,
-  split:14.72,outer:16.68,inner:13.25,
+  start:-36.795,step:-46.89,edge:-55.32,spring:-57.85,far:-75.36,end:-87.47,
+  split:14.894,outer:16.775,inner:13.372,
 }
 export const halfLandings=levels.slice(0,4).map(y=>y+2.286)
 
@@ -71,18 +71,52 @@ export const screen={a:-40.35,b:-26.92,v:-13.32,front:3.46,top:36.33,gap:[-7.55,
 // Full-height service bay in the western wall, below the penthouse.
 export const serviceBay=[-12.5,-2.3] as const,serviceDepth=1.65
 
+// The reflected ceiling plans independently resolve 9.78 m to the glass.
+// The extruded wall stops at the backs of the visible lobbies. A thin
+// curved curtain and its openings are checked per floor by naturalTwoSite.
+export const moduleAngle=5.265
+export const curtainAngles=[arcStart,...Array.from({length:17},(_,i)=>.205+moduleAngle*(1-i)),arcEnd]
+export const lobbyGlass=curtainAngles.map(t=>polar(drum,t))
+export const entryPanes=[5,7] as const,landingPanes=[10,12] as const
+export const paneMid=([a,b]:readonly [number,number])=>(curtainAngles[a]+curtainAngles[b])/2
+export const doorAngle=paneMid(entryPanes),landingAngle=paneMid(landingPanes)
+export const landingR=6.277
+export const stepBackAngle=curtainAngles[9]
+export const interiorPoint=(u:number,v:number):XY=>[hub[0]+u,hub[1]+v]
+export const lobbyColumns:XY[]=[interiorPoint(4.696,-3.691),interiorPoint(7.473,-5.874)]
+// Short returns down the adjacent corridors keep the circulation visible
+// through the west and south openings. Their blind ends are inferred.
+export const lobbyReturn:XY[]=[
+  interiorPoint(1.19,-7.36),interiorPoint(.9,-7.36),interiorPoint(.9,-8.58),
+  interiorPoint(-.63,-8.58),interiorPoint(-.63,-4.88),interiorPoint(-4.42,-4.88),
+  interiorPoint(-4.42,-2.82),interiorPoint(-2.16,-2.82),...arc(3.42,-137,-201,8),
+  interiorPoint(-2.92,2.21),interiorPoint(-1.41,3.03),interiorPoint(-1.41,4.72),
+  interiorPoint(.96,4.72),interiorPoint(.96,3.21),interiorPoint(2.85,3.21),
+  interiorPoint(2.85,1.34),interiorPoint(4.86,1.34),interiorPoint(4.86,.709),
+]
+export const overlook=arc(landingR,arcStart,stepBackAngle,12)
+export const lobbyFloors:XY[][]=levels.slice(0,4).map((_,i)=>[
+  ...lobbyReturn,...(i===1?[...overlook,...lobbyGlass.slice(9)]:lobbyGlass),
+])
 export const labWalls:XY[]=[[west,north],[labEast,north],[labEast,south],[west,south]]
-export const lobbyWalls:XY[]=[
-  [labEast,linkFace(labEast)],linkCorner,...arc(drum,arcEnd,arcStart,16),
+const labEdge:XY=[labEast,linkFace(labEast)]
+const reverseArc=lobbyGlass.slice().reverse()
+const officeEdge:XY[]=[
   [east,northEast(east)],southEast,[annexU,southFace(annexU)],[annexU,annexV],
   [officeWest,annexV],[officeWest,court],[labEast,court],
 ]
+export const lobbyWalls:XY[]=[labEdge,linkCorner,...reverseArc,...officeEdge]
 export const naturalOutline:XY[]=[
-  [west,north],[labEast,north],...lobbyWalls.slice(0,-6),
-  southEast,[annexU,southFace(annexU)],[officeWest,southFace(officeWest)],
+  [west,north],[labEast,north],labEdge,linkCorner,...reverseArc,
+  ...officeEdge.slice(0,3),[officeWest,southFace(officeWest)],
   [officeWest,court],[labEast,court],[labEast,south],[west,south],
 ]
-export const naturalWalls:XY[][]=[labWalls,lobbyWalls]
+export const naturalWalls:XY[][]=[
+  [[west,north],[labEast,north],[labEast,south],[west,south],
+    [west,serviceBay[1]],[west+serviceDepth,serviceBay[1]],[west+serviceDepth,serviceBay[0]],[west,serviceBay[0]]],
+  [labEdge,linkCorner,drumWest,...lobbyReturn,joint,...officeEdge.slice(0,6),
+    [18.31,court],[18.31,court-.62],[5.31,court-.62],[5.31,court],[labEast,court]],
+]
 
 // Regular eleven-foot laboratory bays, centred on the bar.
 export const labBay=3.353
