@@ -4,7 +4,7 @@ import {ALUMINUM,GLASS,LIGHT,LOUVER,SANDED,type Batch} from './mesh'
 import {cultureGrid} from './surveySites'
 import {
   bentWest,branchZ,crossWall,eastWall,entryAngle,entryOrigin,entryReturn,
-  highZ,hingeX,notch,portalEnd,portalFar,portalNear,rearZ,studioZ,westWall,yardX,yardZ,
+  highNose,highZ,hingeX,notch,rearZ,studioNose,studioZ,westWall,yardX,yardZ,
 } from './culturalPlan'
 import {cap,clay,fascia,glazing,nickel,paint,rail,sand,tar,teak} from './culturalMaterials'
 import {culturalCourt} from './culturalCourt'
@@ -45,19 +45,25 @@ function elevation(t:Section,w:number,base:number,h:number,openings:Opening[],de
     t.box(j*3.717,h-.19,.002,.009,.338,.01,teak)
 }
 
-function office(s:Section,p:Section,detail:boolean){
+function office(s:Section,detail:boolean){
   const y=5.935,angle=Math.PI
-  elevation(p.turn(portalEnd,portalFar,-rect),portalFar-portalNear,.463,6.229,
-    [[.822,2.847,3.013,5.148,2],[4.001,6.855,3.012,5.148,3]],detail,sand)
   // Roofs meet along the skew entrance return. A lowered strip at the
   // join hides the membrane edge above the offices.
   const t=s.turn(0,studioZ)
   t.block(entryReturn[0],hingeX,5.359,6.272,-.256,.026,clay,SANDED)
   t.block(hingeX-.174,hingeX,1.058,6.262,notch[1]-studioZ,.011,clay,SANDED)
-  t.block(bentWest-.882,entryReturn[0]+.091,1.545,6.155,-.238,.098,sand,SANDED)
-  t.block(15.827,entryReturn[0],6.155,6.237,-.25,.116,cap,ALUMINUM)
-  t.post(15.827,1.571,-.061,.172,4.577,sand,16,.172,SANDED)
-  t.post(15.827,6.144,-.061,.182,.093,cap,16,.182,ALUMINUM)
+  // The wall beside the short porch projects past the angled offices.
+  // Its round nose is visible above the grille in both entrance views.
+  t.block(studioNose,entryReturn[0]+.091,1.545,4.934,-.166,.166,sand,SANDED)
+  t.block(studioNose,entryReturn[0]+.091,4.934,6.247,-.166,.166,clay,SANDED)
+  t.post(studioNose,1.545,0,.166,3.389,sand,18,.166,SANDED)
+  t.post(studioNose,4.934,0,.166,1.875,clay,18,.166,SANDED)
+  t.post(studioNose,6.809,0,.184,.081,cap,18,.184,ALUMINUM)
+  if(detail){
+    for(const h of [3.109,4.934,5.693,6.219])
+      t.face(studioNose,entryReturn[0],h,h+.011,.168,'#93634e')
+    t.face(studioNose+.034,studioNose+.047,2.304,6.819,.168,paint)
+  }
   const l=(highZ-studioZ)/Math.sin(westTurn)
   const west=s.turn(bentWest,studioZ,westTurn)
   elevation(west,l,-.25,y,[
@@ -66,6 +72,23 @@ function office(s:Section,p:Section,detail:boolean){
     [12.243,13.42,2.61,4.513,1],
   ],detail,sand)
   west.box(l/2,y,.012,l+.029,.087,.166,cap,ALUMINUM)
+  if(detail){
+    // Window trims, wall joints and the dark drain beneath the end cap.
+    west.box(l/2,y-.064,.048,l+.053,.044,.116,'#d0ac98',ALUMINUM)
+    west.face(.1,l-.281,4.976,4.987,.004,'#aa7858')
+    for(const x of [.759,3.42,5.563,10.29,12.011,13.831]){
+      west.face(x-.006,x+.006,1.844,y-.101,.004,'#bd875e')
+    }
+    const green='#294649'
+    for(const [a,b] of [[1.227,1.963],[2.312,3.051],[5.914,7.724],[8.042,9.855],[12.243,13.42]]){
+      const low=a>12?2.604:3.136,high=a>12?4.516:a<4?4.807:4.903
+      for(const x of [a,b])west.box(x,(high+low)/2,-.029,.067,high-low,.131,green,ALUMINUM)
+      west.box((a+b)/2,high,-.015,b-a+.069,.062,.116,green,ALUMINUM)
+      west.box((a+b)/2,low,-.029,b-a+.069,.077,.161,green,ALUMINUM)
+    }
+    west.box(.332,5.251,.118,.33,.236,.241,green,ALUMINUM)
+    west.box(.331,3.67,.136,.121,3.021,.129,green,ALUMINUM)
+  }
   const east=s.turn(eastWall,highZ,-rect)
   elevation(east,highZ-branchZ,.163,y,[
     [1.476,3.417,3.215,4.898,2],[3.72,5.661,3.215,4.898,2],
@@ -83,7 +106,7 @@ function office(s:Section,p:Section,detail:boolean){
 }
 
 function tallWing(s:Section,detail:boolean){
-  s.block(17.689,eastWall,5.442,9.557,highZ-.144,highZ+.144,sand,SANDED)
+  s.block(19.087,eastWall,5.442,9.557,highZ-.144,highZ+.144,sand,SANDED)
   const x=westWall(highZ),a=westWall(crossWall),b=westWall(rearZ)
   const d=Math.sin(westTurn)
   const entry=s.turn(x,highZ,westTurn)
@@ -102,9 +125,21 @@ function tallWing(s:Section,detail:boolean){
   ],detail)
   // Bearing walls extend past the slanted facade. These blades frame
   // the lower pergola, 1.9 m below the entrance on the other wing.
-  for(const [start,z,end,h,w] of [[17.685,highZ,x,5.442,.28],[18.49,crossWall,a,8.829,.288],
+  for(const [start,z,end,h,w] of [[17.685,highZ,x,6.772,.28],[highNose,crossWall,a,8.829,.288],
       [20.443,rearZ-.248,b,8.808,.472]]){
     s.block(start,end+.113,-.141,h,z-w/2,z+w/2,sand,SANDED)
+  }
+  s.post(17.685,-.141,highZ,.14,6.913,sand,16,.14,SANDED)
+  s.post(highNose,-.141,crossWall,.144,10.401,sand,16,.144,SANDED)
+  s.post(highNose,10.26,crossWall,.161,.087,cap,16,.161,ALUMINUM)
+  if(detail){
+    for(const h of [2.823,4.327,6.06,7.548,9.064]){
+      s.face(highNose,a,h,h+.009,crossWall+.146,'#ae7e62')
+      const t=s.turn(0,crossWall-.146,Math.PI)
+      t.face(-a,-highNose,h,h+.009,0,'#ae7e62')
+    }
+    s.box(highNose+.186,5.199,crossWall-.151,.014,10.14,.011,paint)
+    s.box(a-.26,5.929,crossWall-.219,.072,7.377,.115,cap,ALUMINUM)
   }
   for(const [z,u,v] of [[crossWall,eastWall,36.242],[rearZ-.248,eastWall,36.036]])
     s.block(u-.046,v,-.515,8.821,z-.142,z+.142,sand,SANDED)
@@ -143,7 +178,7 @@ export function culturalCenter(g:Batch,text?:Inscriptions,film?:Batch){
   const t=new Section(g,cultureGrid),p=t.turn(...entryOrigin,entryAngle)
   culturalFins(p,text)
   culturalEntry(p,text,film)
-  office(t,p,!!text)
+  office(t,!!text)
   tallWing(t,!!text)
   culturalRoof(t,p,!!text)
   culturalCourt(t,p,text)
