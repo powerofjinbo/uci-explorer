@@ -1,9 +1,10 @@
 import {Section} from './construction'
-import {COATED_GLASS,GLASS,ALUMINUM,SANDSTONE,FORMED,LIGHT,TERRAZZO,WOOD,CONCRETE,LOUVER} from './mesh'
+import {GLASS,ALUMINUM,FORMED,LIGHT,TERRAZZO,WOOD,CONCRETE,LOUVER} from './mesh'
 import type {Inscriptions} from './craft'
-import {levels,slab,links,north,annexFace,steel,stone,bone,terrace,cement,dark,zinc,light,glass,border} from './isebPlan'
+import {levels,slab,links,north,annexFace,steel,stone,bone,terrace,cement,dark,zinc,light,glass} from './isebPlan'
 import {curtain,groundGlass} from './isebGlass'
-import {switchback} from './metalwork'
+import {staircase} from './isebFlights'
+import {emergencyPhone,samueli} from './isebLetters'
 import {lounge} from './terraceFurniture'
 
 const half=Math.PI/2
@@ -132,47 +133,17 @@ function innerCourt(s:Section,detailed:boolean){
 // Stacked escape stairs project to both sides of the office wing. The
 // topmost exposed landing is below the crown of the bridge itself.
 function escape(s:Section,film:Section|undefined,x:number,z:number,sign:number){
-  const a=s.turn(x,z,sign<0?0:Math.PI),f=film?.turn(x,z,sign<0?0:Math.PI)
+  const t=sign<0?0:Math.PI
   const w=6.994,d=3.472
-  a.block(-w/2,w/2,38.994,39.237,-d/2-.212,d/2+.169,cement,FORMED)
-  a.block(-w/2,w/2,slab-.569,18.553,-d/2-.043,d/2,stone,SANDSTONE)
-  a.box(0,29.064,-d/2+.024,w,20.181,.187,cement,FORMED)
-  if(!f){
-    a.face(-w/2,w/2,18.639,38.994,d/2,glass,GLASS,6,5)
-    const side=a.turn(-w/2,-d/2,half)
-    side.face(0,d,18.591,38.995,0,glass,GLASS,2,5)
-    return
-  }
-  switchback(a,w-.224,d-.1,levels.slice(1,6),false,true)
-  for(const u of [-1,1]){
-    for(const v of [-1,1])a.box(u*(w/2-.077),28.796,v*(d/2-.09),.161,20.649,.179,border,ALUMINUM)
-  }
-  const side=a.turn(-w/2,-d/2,half),clear=f.turn(-w/2,-d/2,half)
-  for(let j=1;j<6;j++){
-    const y=levels[j]
-    a.box(-2.508,y-.139,0,1.915,.294,d,cement,FORMED)
-    a.box(-2.614,y-.316,0,.084,.084,2.369,light,LIGHT)
-    for(const x of [-1.52,0,1.52]){
-      const b=y+Math.min(2.088,(x+1.52)*.675)
-      a.box(x,b+.661,d/2,.039,1.237,.051,steel)
-    }
-    if(j===1){
-      rail(side,clear,d,y)
-      rail(a.turn(-w/2,d/2),f.turn(-w/2,d/2),w,y)
-      continue
-    }
-    clear.face(0,d,y,y+2.861,.038,glass,COATED_GLASS,2)
-    side.box(d/2,y+1.431,.061,.062,2.866,.064,steel,ALUMINUM)
-    side.box(d/2,y+2.871,.053,d,.078,.094,steel,ALUMINUM)
-    for(let k=0;k<6;k++){
-      const u=-w/2+w*k/6
-      const h=y+Math.min(4,k)*.434,top=Math.min(39,h+2.686)
-      if(h>top)continue
-      f.face(u,u+w/6,h,top,d/2,glass,COATED_GLASS)
-      a.box(u,(h+top)/2,d/2+.037,.057,top-h,.094,steel)
-      a.box(u+w/12,top,d/2+.023,w/6,.079,.109,steel)
-    }
-  }
+  const a=s.turn(x,z,t).turn(-w/2,d/2),f=film?.turn(x,z,t).turn(-w/2,d/2)
+  // Both office stairs are backed by the same south wall of the
+  // office wing. The east stair ascends in the opposite direction.
+  const rear=sign<0?-d:0
+  const wall=(x:number,y:number,h:number)=>a.block(x,w,y,h,rear-.085,rear+.067,cement,FORMED)
+  wall(1.81,18.573,37.012)
+  wall(2.938,37.01,37.64)
+  wall(w-1.818,37.614,39.126)
+  staircase(a,f,w,d,true,sign>0)
 }
 
 export function linksAndCourt(s:Section,film?:Section,text?:Inscriptions){
@@ -182,10 +153,7 @@ export function linksAndCourt(s:Section,film?:Section,text?:Inscriptions){
   escape(s,film,3.423,-19.905,-1)
   escape(s,film,30.023,-16.744,1)
   if(!text)return
-  const front=s.turn(5.153,annexFace,half)
-  text.put(front.at(span/2,22.685,.113),front.grid.angle,'SUSAN & HENRY SAMUELI',7.678,.469,'#f7eedb')
-  const plate=s.turn(-.073,-20.95,half)
-  plate.box(0,16.38,.06,.612,4.01,.134,'#21457a')
-  text.put(plate.at(0,17.631,.136),plate.grid.angle,'UCI',.506,.237,'#faf4dc')
-  text.put(plate.at(0,16.042,.139),plate.grid.angle,'ISEB',1.568,.273,'#faf8ee',0,-half)
+  const front=s.turn(5.096,annexFace,half)
+  samueli(front,text,span/2,22.879,7.856)
+  emergencyPhone(s.turn(-.073,-20.95,half),text)
 }
