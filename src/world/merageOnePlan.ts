@@ -153,9 +153,21 @@ export const barRoof=(v:number)=>v<barValley?28.52+.021*(barValley-v):28.52+.019
 export const plant={
   west:{u:[-28.94,-23.43] as P,v:[3.99,12.85] as P,top:31.85},
   east:{u:[1.88,14.09] as P,v:[-6.93,-2.43] as P,top:32.24},
-  annex:{u:[14.09,15.75] as P,v:[-4.62,-2.58] as P,top:31.2},
+  annex:{u:[14.09,15.75] as P,v:[-5.25,-2.6] as P,top:31.2},
   westScreen:{u:[-23.2,-20.7] as P,v:[8.23,12.78] as P,top:31.78},
   eastScreen:{u:[-.4,8.17] as P,v:[-9.72,-6.93] as P,top:31.8},
   box:{u:[-.15,5.2] as P,v:[-.42,2.05] as P,top:28.88},
 }
-export const pergola={top:28.94,beam:[28.15,28.78] as P,slats:17,pitch:1.115}
+// Grey ribs over the north terrace carry seven pale blades in each gap.
+export const pergola={top:28.905,beam:[28.15,28.75] as P,beamV:[-12.05,-11.15] as P,first:-29.36,ribs:17,pitch:1.115,blades:7}
+// Two-foot pavers follow the diagonal edge of the terrace. This joint was
+// read from a photograph rectified onto the deck, as along and across.
+export const paver={size:.6096,joint:[-22.4,12.12] as P}
+// Fixed lights and planter boxes on the terrace above the hall. The boxes
+// are empty here: umbrellas, seats and plants belong to the site.
+export const lampHead=20.03
+export const terraceLamps:P[]=[[-10.88,16.15],[-2.66,11.98],[5.7,7.5]]
+export const terracePlanters:{at:P,size:number,h:number}[]=[
+  ...[19.1,16.03,12.96,9.9,6.83].map(v=>({at:[-15.2,v] as P,size:.88,h:.76})),
+  ...([[-10.76,6.46],[-1.25,6.03],[6.96,6.4]] as P[]).map(at=>({at,size:1.2,h:.88})),
+]

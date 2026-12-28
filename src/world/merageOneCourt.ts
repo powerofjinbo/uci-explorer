@@ -1,7 +1,8 @@
 import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,GLASS,LIGHT,RAIL_GLASS,SANDED,TERRAZZO,shade,type Batch,type XYZ} from './mesh'
-import {bridge,coping,court,deckEdge,deckLevel,deckTip,floors,glassEnd,grade,hallColumns,hallDoors,hallEnd,hallLine,
-  hallModule,levelTwo,mullion,mullions,skew,southWall,terrace,vestibule,wingCourt,type MeragePoint as P} from './merageOnePlan'
+import {bridge,coping,court,deckEdge,deckLevel,deckTip,floors,fromSkew,glassEnd,grade,hallColumns,hallDoors,hallEnd,
+  hallLine,hallModule,lampHead,levelTwo,mullion,mullions,paver,skew,southWall,terrace,terraceLamps,terracePlanters,
+  toSkew,vestibule,wingCourt,type MeragePoint as P} from './merageOnePlan'
 import {barGuard,dogleg,facadeRun,lens,mergePalette as c,metalDoor,plate,reveal,rim} from './merageOneKit'
 
 // Vision glass between shallow metal spandrels. Laser returns fix all shade
@@ -77,7 +78,7 @@ export const corridorDoors:P[][]=[[],[[18.4,19.4],[22.9,23.9],[27.1,28.1],[30.3,
   [[-14.95,-13.95],[-9.2,-7.95],[14.85,16.05],[18.8,19.75],[22.2,23.15],[24.95,26],[28.5,29.6]],
   [[-14.45,-13.5],[-9.15,-8.2],[17.8,18.95],[23.2,24.4],[27,28]],
   [[-13.6,-12.6],[12.1,13.05],[13.75,14.6],[18,19.05],[28.1,29.2]]]
-export const officeStair:P=[-8,-3.4]
+export const officeStair:P=[-7.55,-3.6]
 function officeRooms(s:Section){
   const wall='#d8cfb4',floor='#817a6d',ceiling='#e4e0d2',back=1.55,front=court-.17,stair=officeStair
   for(const [k,y] of floors.entries()){
@@ -113,54 +114,89 @@ function officeRooms(s:Section){
   s.turn(glassEnd-.06,court,Math.PI/2).face(back-court,-.03,levelTwo,28.25,0,wall,SANDED)
   s.turn(wingCourt-2.45,southWall(wingCourt)-.29,Math.PI).face(-2.3,0,16.35,28.25,0,wall,SANDED)
   // Open office stair visible through the glass beside the terrace door.
-  const [l,r]=stair,h=28.25
-  s.face(l,r,16.35,h,-1.15,'#cdc4aa',SANDED)
-  s.turn(l,back,-Math.PI/2).face(0,2.7,16.35,h,0,'#d3cab0',SANDED)
-  s.turn(r,-1.15,Math.PI/2).face(0,2.7,16.35,h,0,'#d3cab0',SANDED)
-  s.lid(l,r,-1.15,back,16.35,floor,TERRAZZO)
-  plate(s,[[l,-1.15],[r,-1.15],[r,back],[l,back]],h-.02,ceiling,SANDED,true)
-  const t=s.turn(r,.2,Math.PI)
-  dogleg(t,{floors:floors.slice(2),mids:[18.42,22.52],near:0,start:.45,end:3.3,far:4.4,
-    lower:[-1.3,-.06],upper:[.06,1.3],width:[-1.33,1.33]},true)
+  // The lower flight climbs away from the terrace on the right-hand side.
+  const [l,r]=stair,h=28.25,rear=-4,deep=back-rear,axis=-5.38
+  s.face(axis-.1,r,16.35,h,rear,'#cdc4aa',SANDED)
+  s.face(l,axis-.1,16.35,h,rear,'#4b5a64',GLASS,2)
+  s.turn(l,back,-Math.PI/2).face(0,deep,16.35,h,0,'#d3cab0',SANDED)
+  s.turn(r,rear,Math.PI/2).face(0,deep,16.35,h,0,'#d3cab0',SANDED)
+  s.lid(l,r,rear,back,16.35,floor,TERRAZZO)
+  plate(s,[[l,rear],[r,rear],[r,back],[l,back]],h-.02,ceiling,SANDED,true)
+  const t=s.turn(axis,back,-Math.PI/2)
+  for(const y of floors.slice(3))for(const [a,b] of [[-(axis-l),-1.45],[1.45,r-axis]])t.block(0,.7,y-.24,y,a,b,floor,TERRAZZO)
+  dogleg(t,{floors:floors.slice(2),mids:[18.42,22.52],near:0,start:.7,end:4.06,far:5.4,
+    lower:[.07,1.42],upper:[-1.42,-.07],width:[-1.45,1.45]},true)
 }
 
 function terraceDoor(s:Section,film:Section|undefined){
-  const [a,b]=vestibule,y=16.35,top=18.98,out=1.12,t=s.turn(a,court),w=b-a
-  t.block(0,w,top,top+.16,-.05,out+.06,c.metal,ALUMINUM)
+  const [a,b]=vestibule,y=16.35,top=18.5,out=1.12,t=s.turn(a,court),w=b-a,frame='#a4abae'
+  t.block(-.03,w+.03,top,top+.33,-.05,out+.05,frame,ALUMINUM)
+  t.block(-.05,w+.05,top+.33,top+.37,-.05,out+.08,c.metal,ALUMINUM)
   if(!film){
     t.face(0,w,y,top,out,c.court,GLASS,4)
     for(const [q,r] of [facadeRun(t,[0,0],[0,out]),facadeRun(t,[w,out],[w,0])])q.face(0,r,y,top,0,c.court,GLASS)
     return
   }
-  const f=film.turn(a,court),xs=[.05,.62,w/2,w-.62,w-.05]
-  for(const x of xs)t.box(x,(y+top)/2,out-.03,x===w/2?.1:.09,top-y,.12,'#a4abae',ALUMINUM)
-  for(const x of [.05,w-.05])t.box(x,(y+top)/2,.05,.09,top-y,.1,'#a4abae',ALUMINUM)
-  for(const h of [y+.09,18.55])t.box(w/2,h,out-.03,w,h<17?.18:.09,.1,'#a4abae',ALUMINUM)
-  for(let i=1;i<xs.length;i++)clearPane(f,xs[i-1]+.04,xs[i]-.04,y+.18,18.5,out-.03,true)
+  // A pair of leaves with push bars between two unequal sidelights.
+  const f=film.turn(a,court),xs=[.07,.52,1.42,2.32,w-.07],mid=xs[2]
+  for(const x of [xs[0],xs[1],xs[3],xs[4]])t.box(x,(y+top)/2,out-.03,x>.1&&x<w-.1?.08:.14,top-y,.14,frame,ALUMINUM)
+  for(const x of [.05,w-.05])t.box(x,(y+top)/2,.05,.09,top-y,.1,frame,ALUMINUM)
+  for(const [l,r] of [[xs[0],xs[1]],[xs[3],xs[4]]]){
+    t.box((l+r)/2,y+.06,out-.03,r-l,.12,.1,frame,ALUMINUM)
+    clearPane(f,l+.04,r-.04,y+.12,top,out-.03,true)
+  }
+  for(const [l,r] of [[xs[1]+.05,mid-.01],[mid+.01,xs[3]-.05]]){
+    for(const x of [l+.05,r-.05])t.box(x,(y+top)/2,out,.1,top-y-.05,.05,'#b3b9bb',ALUMINUM)
+    for(const [h,d] of [[y+.13,.23],[top-.08,.12]])t.box((l+r)/2,h,out,r-l,d,.05,'#b3b9bb',ALUMINUM)
+    clearPane(f,l+.1,r-.1,y+.245,top-.14,out,true)
+    t.box((l+r)/2,y+1.03,out+.06,r-l-.04,.05,.06,'#d0d3d1',ALUMINUM)
+  }
   for(const [l,r] of [[[0,0],[0,out]],[[w,out],[w,0]]] as [P,P][]){
     const [q,d]=facadeRun(f,l,r)
-    clearPane(q,.05,d-.05,y+.08,18.94,-.03,true)
+    clearPane(q,.05,d-.05,y+.08,top,-.03,true)
   }
-  for(const x of [w/2-.13,w/2+.13])t.pipe([x,y+.85,out+.08],[x,y+1.3,out+.08],.015,'#d0d3d1',6)
-  t.box(w/2,18.8,out+.02,.36,.12,.05,'#d5432d',LIGHT)
+  t.box(mid,top+.16,out+.07,.32,.17,.05,'#d5432d',LIGHT)
 }
 
-// Unit pavers follow the bar grid and stop at the diagonal edge.
+// Square pavers run with the diagonal edge and are cut along both facades.
 function deckPaving(s:Section,detail:boolean){
-  const bed=terrace.map(([u,v]):P=>[u,v>court?v-.12:v])
-  if(!detail){plate(s,bed,deckLevel,'#aaa396',EXPOSED);return}
-  const size=.6096,tones=['#b0a99c','#a8a298','#b3a794','#a0a09b']
-  for(let i=0;wingCourt+i*size<deckTip;i++){
-    const a=wingCourt+i*size,b=Math.min(deckTip,a+size)-.006
-    for(let j=0;court+j*size<deckEdge(a)-.3;j++){
-      const v=court+j*size,d=v+size-.006,l=Math.min(d,deckEdge(a)-.3),r=Math.min(d,deckEdge(b)-.3)
-      const tint=tones[(i*7+j*13+(i*j)%5)%4],p=s.at,y=deckLevel
-      if(r>v+.01){s.g.quad(p(a,y,v),p(a,y,l),p(b,y,r),p(b,y,v),tint,EXPOSED);continue}
-      const f=(deckEdge(a)-.3-v)/.5011
-      if(l>v+.01)s.g.tri(p(a,y,v),p(a,y,l),p(Math.min(b,a+f),y,v),tint,EXPOSED)
-    }
+  const lip=toSkew(terrace[3])[1]-.115,far=deckTip-.31
+  const cuts=[([u]:P)=>u-wingCourt,([u]:P)=>far-u,([,v]:P)=>v-court,(p:P)=>lip-toSkew(p)[1]]
+  const cut=(path:P[])=>cuts.reduce((ring,side)=>ring.flatMap((p,i)=>{
+    const q=ring[(i+1)%ring.length],a=side(p),b=side(q),f=a/(a-b)
+    return [...(a>=0?[p]:[]),...(a>=0!==b>=0?[[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f] as P]:[])]
+  }),path)
+  const bed=cut(terrace)
+  if(!detail){plate(s,bed,deckLevel,'#b5a893',EXPOSED);return}
+  const {size,joint}=paver,tones=['#bfb09a','#b0a498','#aca79d','#c7b89f','#b8a890'],k=size-.006
+  for(let i=-7;i<63;i++)for(let j=-27;j<2;j++){
+    const a=joint[0]+i*size,d=joint[1]+j*size
+    const whole=[[a,d],[a+k,d],[a+k,d+k],[a,d+k]].map(([m,n])=>fromSkew(m,n)),ring=cut(whole)
+    if(ring.length<3)continue
+    plate(s,ring,deckLevel,tones[((i+9)*7+(j+30)*13+(i+9)*(j+30)%7)%5],EXPOSED)
   }
   plate(s,bed,deckLevel-.025,'#6f6b64',SANDED)
+}
+
+// Pole lights with a flat reflector, and the metal planter boxes.
+function terraceFittings(s:Section){
+  const y=deckLevel,metal='#8b9296'
+  for(const [u,v] of terraceLamps){
+    s.post(u,y,v,.25,.09,'#cfcbc0',18,.25,EXPOSED)
+    s.post(u,y+.09,v,.13,.14,metal,14,.11,ALUMINUM)
+    s.post(u,y+.2,v,.075,3,metal,12,.062,ALUMINUM)
+    for(const x of [-1,1])s.pipe([u+x*.03,y+3,v],[u+x*.09,lampHead-.05,v],.028,'#fff3dc',6)
+    s.post(u,lampHead-.05,v,.27,.035,'#a4abae',20,.29,ALUMINUM)
+    lens(s,u,lampHead-.052,v,.26,'#e9e2d0',20)
+  }
+  for(const {at:[u,v],size,h} of terracePlanters){
+    const r=size/2,tone='#697075',path:P[]=[[u-r,v-r],[u+r,v-r],[u+r,v+r],[u-r,v+r]]
+    s.edges(path,(e,_i,w)=>{
+      e.face(.02,w-.02,y,y+h-.13,-.02,tone,ALUMINUM)
+      e.block(0,w,y+h-.13,y+h,-.07,0,tone,ALUMINUM)
+    })
+    s.lid(u-r+.06,u+r-.06,v-r+.06,v+r-.06,y+h-.07,'#53432f',SANDED)
+  }
 }
 
 function terraceDeck(s:Section,film:Batch|undefined,detail:boolean){
@@ -168,12 +204,15 @@ function terraceDeck(s:Section,film:Batch|undefined,detail:boolean){
   const [low,high]=slabEdge,west:P=[wingCourt,deckEdge(wingCourt)],east:P=[deckTip,deckEdge(deckTip)]
   const [t,w]=facadeRun(s,west,east)
   t.block(0,w,low,high,-.34,0,c.concrete,EXPOSED)
-  t.block(0,w,high,deckLevel+.01,-.34,-.03,'#777a78',ALUMINUM)
+  t.block(0,w,high,deckLevel+.05,-.11,-.008,'#3f4548',ALUMINUM)
   const [tip,k]=facadeRun(s,east,[deckTip,court])
   tip.block(0,k,low,deckLevel,-.3,0,c.concrete,EXPOSED)
-  plate(s,terrace,low,shade(c.concrete,.95).getStyle(),EXPOSED,true)
-  glassGuard(t,film,[.05,deckLevel,-.13],[w-.05,deckLevel,-.13])
-  glassGuard(tip,film,[.13,deckLevel,-.13],[k-.03,deckLevel,-.13])
+  plate(s,terrace,low+.004,shade(c.concrete,.95).getStyle(),EXPOSED,true)
+  // Glass joints fall on every second paver joint.
+  const leaf=2*paver.size,first=(paver.joint[0]-toSkew(west)[0])%leaf,last=first+leaf*Math.floor((w-.1-first)/leaf)
+  for(const [a,b] of [[.02,first],[first,last],[last,w-.06]])glassGuard(t,film,[a,deckLevel,-.05],[b,deckLevel,-.05],1,leaf)
+  glassGuard(tip,film,[.05,deckLevel,-.06],[k-.03,deckLevel,-.06],1)
+  if(detail)terraceFittings(s)
   if(detail)for(let x=2.2;x<w-1;x+=3.43){
     // Form joints align on both the edge beam and the exposed soffit.
     t.face(x-.004,x+.004,low+.02,high,.003,'#7a776f')
@@ -285,7 +324,7 @@ function wingBase(s:Section,film:Batch|undefined,detail:boolean){
   t.face(door.a,door.b,door.top,courtBands[1][1],0,c.concrete,EXPOSED)
   reveal(t,door.a,door.b,door.y,door.top,0,-.16,c.concrete,EXPOSED)
   metalDoor(t,door.a+.05,door.b-.05,door.y,door.top-.05,-.16,'#6f7678')
-  plate(s,bridge,levelTwo,'#8f8b82',EXPOSED)
+  plate(s,bridge,levelTwo-.004,'#8f8b82',EXPOSED)
   plate(s,bridge,levelTwo-.31,shade(c.concrete,.94).getStyle(),EXPOSED,true)
   rim(s,bridge,levelTwo-.31,levelTwo,c.concrete)
   if(!detail)return
@@ -305,7 +344,7 @@ export function merageOneCourt(s:Section,film:Section|undefined,detail:boolean){
   t.box(w+.03,(10.55+coping)/2,-.02,.13,coping-10.55,.28,c.metal,ALUMINUM)
   // A square post closes the inside corner of the two glazed wings.
   t.block(-.12,.07,16.3,coping,-.12,.07,c.metal,ALUMINUM)
-  t.box(w/2,coping+.02,-.13,w,.05,.36,'#a9b0b3',ALUMINUM)
+  t.box((w-.65)/2,coping+.01,-.14,w+.65,.05,.74,'#a9b0b3',ALUMINUM)
   for(const [i,y] of shades.entries()){
     const start=i?x(-16.8):x(17.75),stop=x(31.42)
     if(i===1){
@@ -319,7 +358,7 @@ export function merageOneCourt(s:Section,film:Section|undefined,detail:boolean){
   const end=southWall(wingCourt),wing=s.turn(wingCourt,end,-Math.PI/2),span=end-court
   const line=Array.from({length:14},(_,i)=>span-mullion*i).filter(q=>q>.3)
   curtain(wing,film?.turn(wingCourt,end,-Math.PI/2),{start:0,end:span,levels:[1,2,3],posts:line})
-  wing.box(span/2,coping+.02,-.13,span,.05,.36,'#a9b0b3',ALUMINUM)
+  wing.box(span/2,coping+.01,-.31,span,.05,.68,'#a9b0b3',ALUMINUM)
   wingBase(s,film?.g,detail)
   terraceDeck(s,film?.g,detail)
 }

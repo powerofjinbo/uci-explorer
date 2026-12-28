@@ -37,7 +37,7 @@ function drum(s:Section){
   }
   // Second-floor lounge over the drum, with its rear and side walls.
   const y=levelTwo,x=wingCourt+.06,z=hallLine(x)
-  plate(s,[...auditorium,[-9.5,loungeBack],[wingCourt,loungeBack]],y,'#6f6b64',TERRAZZO)
+  plate(s,[...auditorium,[-9.5,loungeBack],[wingCourt,loungeBack]],y-.004,'#6f6b64',TERRAZZO)
   s.turn(x,z,-Math.PI/2).face(0,z-loungeBack,y,ceiling+.1,0,c.white,SANDED)
   s.face(wingCourt,mainStair.u[0]-.6,y,ceiling+.1,loungeBack,c.white,SANDED)
   s.block(-16.6,-10.6,y,y+2.1,loungeBack+.01,loungeBack+.06,'#39434a',ALUMINUM)

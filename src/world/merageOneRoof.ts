@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,GLASS,LOUVER,MEMBRANE,SANDED,STANDING_SEAM,shade,type Batch,type XYZ} from './mesh'
 import {arcCentre,arcR,barEast,barRoof,barValley,barWest,columnLines,coping,court,eastBlock,eastDeck,glassEnd,
-  mullion,north,notchBack,notchWest,pergola,plant,roof,southWall,wingCourt,wingValley,wingWest,
+  lipNorth,mullion,north,notchBack,notchWest,pergola,plant,roof,southWall,wingCourt,wingValley,wingWest,
   type MeragePoint as P} from './merageOnePlan'
 import {facadeRun,mergePalette as c,metalDoor,plate} from './merageOneKit'
 import {eaveInner} from './merageOneWall'
@@ -21,22 +21,34 @@ function membranes(s:Section,detail:boolean){
   const m=c.membrane,x0=wingCourt,k=barValley
   const edgeN=barRoof(north+.4),edgeB=barRoof(notchBack+.05),edgeS=barRoof(court-.3),mid=barRoof(k)
   quadUp(s,[barWest,north+.4],[barEast-.3,north+.4],[barWest,k],[barEast-.3,k],edgeN,mid,m)
-  quadUp(s,[wingWest-.6,notchBack+.05],[barWest,notchBack+.05],[wingWest+2,k],[barWest,k],edgeB,mid,m)
+  quadUp(s,[wingWest,notchBack+.05],[barWest,notchBack+.05],[wingWest+2,k],[barWest,k],edgeB,mid,m)
   quadUp(s,[x0,court-.25],[barEast-.3,court-.25],[x0,k],[barEast-.3,k],edgeS,mid,m)
   // Wing, in narrow rows between the inside of the eave and the court.
-  const rows=detail?26:8,v0=k,v1=29.35
+  const rows=detail?26:8,v0=k,v1=29.05
   const left=(v:number)=>eaveInner([arcCentre[0]-Math.sqrt(arcR**2-(v-arcCentre[1])**2),v])[0]
   const right=(v:number)=>Math.min(wingCourt-(v>court-.3?.25:-.01),(16.55-v)/.5011)
   for(let i=0;i<rows;i++){
     const a=v0+(v1-v0)*i/rows,b=v0+(v1-v0)*(i+1)/rows
     const la=left(a),lb=left(b),ra=Math.max(la+.01,right(a)),rb=Math.max(lb+.01,right(b))
     const va=Math.min(ra,Math.max(la,wingValley)),vb=Math.min(rb,Math.max(lb,wingValley))
-    quadUp(s,[la-.05,a],[lb-.05,b],[va,a],[vb,b],roof+.015,valley,m)
-    // North of the inside corner the slopes of both wings share one edge.
-    const y=(v:number)=>v<court?Math.min(roof+.05,barRoof(v)):roof+.05
-    if(ra-va>.05)quadUp(s,[ra,a],[rb,b],[va,a],[Math.min(rb,vb),b],y(a),valley,m,y(b))
+    // The first metres blend with the lower membrane of the long bar, and
+    // north of the inside corner both wings share one sloping edge.
+    const h=(u:number,v:number)=>{
+      const west=u<wingValley,edge=west?mid+(roof+.015-mid)*Math.min(1,(v-k)/3):v<court?Math.min(roof+.05,barRoof(v)):roof+.05
+      const f=west?(wingValley-u)/(wingValley-left(v)):(u-wingValley)/(wingCourt-wingValley)
+      return valley+(edge-valley)*Math.min(1,f)
+    }
+    const q=(u0:number,u1:number,u2:number,u3:number)=>{
+      const [A,B,C,D]=[[u0,a],[u1,b],[u2,b],[u3,a]].map(([u,v])=>s.at(u,h(u,v),v)) as XYZ[]
+      if(u2-u1<.02)s.g.tri(A,B,D,m,MEMBRANE)
+      else s.g.quad(A,B,C,D,m,MEMBRANE,b-a,u3-u0)
+    }
+    q(la-.05,lb-.05,vb,va)
+    if(ra-va>.05)q(va,Math.min(rb,vb),rb,ra)
   }
-  quadUp(s,[wingWest+2,k],[wingWest-.4,notchBack+.05],[wingWest+1.6,k],[left(k),k],mid,edgeB,m)
+  // The corner piece stops at the inner end of the curved eave.
+  const [tu,tv]=eaveInner(lipNorth),p=s.at
+  s.g.quad(p(tu,edgeB,tv),p(left(k),mid,k),p(wingWest+2,mid,k),p(wingWest,edgeB,notchBack+.05),m,MEMBRANE,2,3)
   if(!detail)return
   // Weathered walkway mats trace both valleys and the plant enclosures.
   const mat='#a5a49d',strip=(a:number,b:number,v:number,d:number,y:number)=>s.lid(a,b,v,d,y,mat,MEMBRANE)
@@ -50,9 +62,9 @@ function membranes(s:Section,detail:boolean){
 function walls(s:Section,detail:boolean){
   // Inner faces of the parapets. Outer faces belong to each elevation.
   const [wing,w]=facadeRun(s,[wingCourt-.02,court],[wingCourt-.02,southWall(wingCourt)-.05])
-  wing.block(0,w,28.4,coping,-.0,.26,c.white,SANDED)
-  const t=s.turn(barWest,court-.28)
-  t.block(-(barWest-wingCourt),barEast-barWest-.3,28.4,coping,0,.26,c.white,SANDED)
+  wing.block(0,w,28.4,coping-.012,0,.56,c.white,SANDED)
+  const t=s.turn(barWest,court-.475)
+  t.block(-(barWest-wingCourt)-.58,barEast-barWest-.3,28.4,coping-.012,0,.45,c.white,SANDED)
   // A pale metal upstand closes the glazed link. A precast beam continues
   // it above the terrace doors.
   const back=s.turn(barWest,notchBack,Math.PI),n=barWest-wingWest-.05,k=barWest-notchWest
@@ -68,25 +80,34 @@ function northTerrace(s:Section,film:Batch|undefined,detail:boolean){
   const [low,top]=pergola.beam,a=wingWest,b=notchWest
   // Terrace floor and glass wall set back from the pergola.
   plate(s,[[a,north+.1],[b,north+.1],[b,notchBack],[a,notchBack]],24.54,'#b0a898',EXPOSED)
-  s.block(a,b,low,top,north-.03,north+.5,c.frame,SANDED)
-  for(const u of [a,b-.42])s.block(u,u+.42,low,top,north+.5,notchBack+.1,c.frame,SANDED)
-  const y=pergola.top
-  for(let i=0;i<pergola.slats;i++){
-    const u=-29.36+pergola.pitch*i
-    if(!detail){s.block(u-.28,u+.28,y-.04,y+.03,north-.32,notchBack,c.louver,ALUMINUM);continue}
-    // Shallow wing-shaped blade: three pitched plates rather than a slab.
-    const p=s.at,g=s.g,f=north-.36,r=notchBack+.02
-    const line=[[-.29,-.045],[-.08,.035],[.12,.04],[.29,-.02]]
-    for(let j=1;j<4;j++){
-      const [x0,h0]=line[j-1],[x1,h1]=line[j]
-      g.quad(p(u+x0,y+h0,f),p(u+x0,y+h0,r),p(u+x1,y+h1,r),p(u+x1,y+h1,f),c.louver,ALUMINUM)
-      g.quad(p(u+x1,y+h1-.035,f),p(u+x1,y+h1-.035,r),p(u+x0,y+h0-.035,r),p(u+x0,y+h0-.035,f),shade(c.louver,.93),ALUMINUM)
+  const [front,back]=pergola.beamV,y=pergola.top,wall=notchBack+.02
+  s.block(a,b,low,top,front,back,c.frame,SANDED)
+  for(const u of [a,b-.42])s.block(u,u+.42,low,top,back,notchBack+.1,c.frame,SANDED)
+  if(!detail)s.block(a+.42,b-.42,y-.05,y,back,wall,c.louver,ALUMINUM)
+  // Steel ribs span from the beam to the bar and hold finely bladed panels.
+  const rib='#7f8688',at=(i:number)=>pergola.first+pergola.pitch*i
+  if(detail)for(let i=0;i<pergola.ribs;i++){
+    const u=at(i)
+    s.block(u-.1,u+.1,y-.42,y-.03,back,wall,rib,ALUMINUM)
+    s.block(u-.11,u+.11,top,y-.02,front+.1,back,'#dfe1dc',ALUMINUM)
+    if(i===pergola.ribs-1)continue
+    s.block(u+.1,at(i+1)-.1,y-.12,y+.004,back,back+.03,rib,ALUMINUM)
+    const l=u+.12,r=at(i+1)-.12,n=pergola.blades,p=s.at,g=s.g,h=.04,w=.043
+    for(let j=0;j<n;j++){
+      const x=l+(r-l)*(j+.5)/n
+      s.lid(x-w,x+w,back,wall,y,c.louver,ALUMINUM)
+      g.quad(p(x+w,y-h,back),p(x+w,y-h,wall),p(x-w,y-h,wall),p(x-w,y-h,back),c.louver,ALUMINUM)
+      for(const k of [-w,w]){
+        const q=[p(x+k,y-h,wall),p(x+k,y,wall),p(x+k,y,back),p(x+k,y-h,back)] as [XYZ,XYZ,XYZ,XYZ]
+        if(k>0)q.reverse()
+        g.quad(...q,c.louver,ALUMINUM)
+      }
     }
-    for(const x of [-.285,.285])s.box(u+x,y-.05,(f+r)/2,.014,.072,r-f,c.louver,ALUMINUM)
-    s.box(u,y-.02,f,.6,.12,.045,c.louver,ALUMINUM)
-    for(const v of [north+.24,-9.6])s.box(u,top+.05,v,.07,.12,.16,'#8f9698',ALUMINUM)
   }
-  if(detail)for(const v of [-10.6,-9.1])s.box((a+b)/2,low+.36,v,b-a-.8,.16,.1,'#8f9698',ALUMINUM)
+  if(detail){
+    s.box((a+b)/2,y-.07,-10,b-a-.9,.1,.1,'#565d60',ALUMINUM)
+    s.box((a+b)/2,low+.2,-9.2,b-a-.8,.16,.1,rib,ALUMINUM)
+  }
   // Set-back glass wall with folding doors, also closing the high notch.
   const t=s.turn(barWest,notchBack,Math.PI),x=(u:number)=>barWest-u
   const lines:[number,number,number,number][]=[[x(b),x(a)-.45,24.52,28],[0,x(b),16.36,20.03],[0,x(b),20.52,23.89],[0,x(b),24.4,28.18]]
@@ -110,6 +131,10 @@ function northTerrace(s:Section,film:Batch|undefined,detail:boolean){
   for(let i=1;i<n.length;i++)glassGuard(g,film,[n[i-1]+.42,24.6,0],[n[i]-.42,24.6,0],1.13,1.6)
   const [side,w]=facadeRun(s,[a+.36,north+.8],[a+.36,notchBack-.7])
   glassGuard(side,film,[.05,24.6,0],[w,24.6,0],1.13,1.6)
+  // The drop into the recess is guarded in line with the wall below it.
+  const [drop,l]=facadeRun(s,[b-.16,notchBack-.12],[b-.16,north+.86])
+  s.block(b-.3,b-.002,24.5,24.61,north+.5,notchBack,c.frame,SANDED)
+  glassGuard(drop,film,[.02,24.6,0],[l,24.6,0],1.13,1.6)
 }
 
 function lowRoofs(s:Section,detail:boolean){

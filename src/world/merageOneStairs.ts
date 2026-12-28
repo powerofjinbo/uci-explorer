@@ -55,7 +55,7 @@ function signScreen(base:Section,film:Batch|undefined){
     film.quad(p(w,y,0),p(w,top,0),p(0,top,0),p(0,y,0),'#c5c8c5',ALLOY_SCREEN,w,top-y)
     film.quad(p(0,y,-.01),p(0,top,-.01),p(w,top,-.01),p(w,y,-.01),'#c5c8c5',ALLOY_SCREEN,w,top-y)
   }else{
-    t.face(0,w,y,top,0,'#aeb1ae',ALUMINUM)
+    t.face(0,w,y,top,.006,'#aeb1ae',ALUMINUM)
     t.turn(w,-.01,Math.PI).face(0,w,y,top,0,'#aeb1ae',ALUMINUM)
   }
   for(const x of [.03,w-.03])t.box(x,(y+top)/2,-.05,.06,top-y,.1,'#a9adab',ALUMINUM)

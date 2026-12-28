@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,GLASS,LOUVER,PLINTH_BLOCK,SANDED,shade} from './mesh'
 import {arcCentre,arcEnd,arcPiers,arcR,bands,barEast,barWest,cafe,columnLines,coping,cornerSW,court,drumLine,
-  eastBlock,eastDeck,floors,grade,groundNorth,lipCorner,lipLine,lipNorth,lipTop,north,northDoor,notchBack,
+  eastBlock,eastDeck,floors,grade,groundNorth,lipLine,lipTop,north,northDoor,notchBack,
   notchWest,onArc,roof,shopEnd,southWall,wingCourt,wingWest,stairSW,toSkew,glassEnd,
   type MeragePoint as P} from './merageOnePlan'
 import {arcBand,arcRun,facadeRun,lens,mergePalette as c,metalDoor,perforated,plate,reveal,type MerageHole} from './merageOneKit'
@@ -30,7 +30,7 @@ function pane(t:Section,w:MergePane,detail:boolean){
   const h=(y+top)/2,m=(a+b)/2,f=v+.045
   for(const x of [a+.03,b-.03,...(split?[split]:[])])t.box(x,h,f,.06,top-y,.1,c.trim,ALUMINUM)
   for(const q of [y+.03,top-.03,...(rail?[rail]:[])])t.box(m,q,f,b-a,.06,.1,c.trim,ALUMINUM)
-  t.box(m,y-.022,D.panel+.02,b-a+.04,.045,.13,'#b9bab3',ALUMINUM)
+  t.box(m,y-.015,D.panel+.02,b-a+.04,.045,.13,'#b9bab3',ALUMINUM)
 }
 
 function grille(t:Section,w:MergePane,detail:boolean){
@@ -60,8 +60,8 @@ export function precastGrid(t:Section,o:MergeGrid,detail:boolean){
       const lo=bands[k][1],hi=k+1<bands.length&&bands[k+1][0]<top?bands[k+1][0]:top
       const panes=northPanes[k],m=o.parts?.(i,k)??3,step=(r-l)/m
       if(o.ribbon?.(i,k)){
-        const a=l+half,b=r-half
-        perforated(t,a,b,lo,hi,D.panel,[{a,b,y:panes.y,top:panes.top}],c.panel,PLINTH_BLOCK)
+        const a=l+half+.012,b=r-half-.012
+        perforated(t,l+half,r-half,lo,hi,D.panel,[{a,b,y:panes.y,top:panes.top}],c.panel,PLINTH_BLOCK)
         reveal(t,a,b,panes.y,panes.top,D.panel,D.glass,c.frame,SANDED)
         t.face(a,b,panes.y,panes.top,D.glass,c.pane,GLASS,m*2)
         if(detail){
@@ -75,7 +75,7 @@ export function precastGrid(t:Section,o:MergeGrid,detail:boolean){
       }
       for(let j=0;j<m;j++){
         const a=l+j*step+(j?.31:half),b=l+(j+1)*step-(j===m-1?half:.31)
-        const inset=Math.max(0,(b-a-2.46)/2)
+        const inset=Math.max(.012,(b-a-2.46)/2)
         const w:MergePane={...panes,a:a+inset,b:b-inset}
         w.split=w.a+(w.b-w.a)*.67
         perforated(t,a,b,lo,hi,D.panel,[w],c.panel,PLINTH_BLOCK)
@@ -97,9 +97,10 @@ export function precastGrid(t:Section,o:MergeGrid,detail:boolean){
   }
 }
 
-function parapet(t:Section,a:number,b:number,y:number,top:number,detail:boolean){
-  t.block(a,b,y,top,-.5,0,c.frame,SANDED)
-  if(detail)t.box((a+b)/2,top+.008,-.25,b-a+.03,.03,.56,'#d9d2c0',ALUMINUM)
+// Cap flashings overhang each face by the width of their own returns.
+function parapet(t:Section,a:number,b:number,y:number,top:number,detail:boolean,cap:P=[-.48,.09]){
+  t.block(a,b,y+.004,top,-.46,0,c.frame,SANDED)
+  if(detail)t.box((a+b)/2,top+.008,(cap[0]+cap[1])/2,b-a+.03,.03,cap[1]-cap[0],'#d9d2c0',ALUMINUM)
 }
 
 function northSide(s:Section,detail:boolean){
@@ -116,10 +117,10 @@ function northSide(s:Section,detail:boolean){
   parapet(t,0,x(barWest),28,coping,detail)
   t.block(x(-1.9)+.1,x(-11.09)-.1,bands[1][1],16.72,-.32,-.05,c.frame,SANDED)
   // Exposed end wall, set back at the glazed link.
-  const [end,w]=facadeRun(s,[barWest,north],[barWest,notchBack])
+  const [end,w]=facadeRun(s,[barWest-.006,north],[barWest-.006,notchBack])
   end.face(.1,w,bands[1][1]-.3,coping,0,c.stucco,SANDED,w,12.8)
   if(detail)for(const y of [20.02,24.07])end.face(.1,w,y-.008,y+.008,.003,'#7d6239')
-  const [side,d]=facadeRun(s,[notchWest,notchBack],[notchWest,north+.12])
+  const [side,d]=facadeRun(s,[notchWest+.006,notchBack],[notchWest+.006,north+.12])
   side.face(0,d,bands[1][1]-.3,24.61,0,c.stucco,SANDED,d,8.5)
   // One glazed bay on the short west return, then a wide pier.
   const [r,length]=facadeRun(s,[wingWest,north],[wingWest,notchBack])
@@ -133,6 +134,7 @@ function northSide(s:Section,detail:boolean){
   r.block(3.62,length+.35,24.61,28.22,-.82,-.03,c.frame,SANDED)
   // The curved bands end on this pier with a short square return.
   s.block(-30.62,-29.3,10.62,28.2,notchBack+.27,notchBack+.75,c.frame,SANDED)
+  s.block(-30.2,-29.3,28.2,28.56,notchBack+.12,notchBack+.75,c.frame,SANDED)
 }
 
 function groundWall(s:Section,detail:boolean){
@@ -196,7 +198,7 @@ function westWing(s:Section,detail:boolean){
       pane(t,pn,detail)
       // One vertical blade shades each window from the south-west sun.
       const x=f===3?1.66:1.655,h=(pn.y+pn.top)/2
-      t.box(x,h,D.glass+.36,.055,pn.top-pn.y+.07,.68,c.fin,ALUMINUM)
+      t.box(x,h,D.glass+.4,.055,pn.top-pn.y+.07,.6,c.fin,ALUMINUM)
       if(f===3)continue
       t.box((pn.a+x)/2,pn.top+.035,D.panel+.3,x-pn.a+.06,.045,.62,c.fin,ALUMINUM)
       if(detail)t.box((pn.a+x)/2,pn.top-.01,D.panel+.6,x-pn.a+.06,.05,.03,c.metal,ALUMINUM)
@@ -226,16 +228,15 @@ function roofLip(s:Section,detail:boolean){
     g.quad(p(m[0],wallHead,m[1]),p(a[0],edge,a[1]),p(b[0],edge,b[1]),p(n[0],wallHead,n[1]),shade(c.lip,.92),SANDED,w,1.8)
   }
   // Short returns at both ends of the eave.
-  const n0=lipNorth,n1=inner(lipNorth),e=lipCorner,e1=inner(lipCorner)
-  const [t,w]=facadeRun(s,n1,n0)
-  t.face(0,w,wallHead,roof+.02,0,c.lip,SANDED)
+  const n0=line[line.length-1],n1=inner(n0),e=line[0],e1=inner(e)
+  g.quad(p(n0[0],edge,n0[1]),p(n0[0],lipTop,n0[1]),p(n1[0],roof+.02,n1[1]),p(n1[0],wallHead,n1[1]),c.lip,SANDED,2.3,.4)
   // The south edge starts as thin as the lip and rises to the roof coping.
   const [u,l]=facadeRun(s,e,[wingCourt,southWall(wingCourt)+.18]),q=u.at,rise=2.1,high=coping-.08
   g.quad(q(rise,edge,0),q(rise,high,0),q(0,lipTop,0),q(0,edge,0),c.lip,SANDED,rise,.5)
   g.quad(q(0,lipTop,0),q(rise,high,0),q(rise,high,-.3),q(.25,lipTop,-.3),c.lip,SANDED,rise,.3)
   g.quad(q(.25,edge,-.3),q(.25,lipTop,-.3),q(rise,high,-.3),q(rise,edge,-.3),c.lip,SANDED,rise,.5)
   u.block(rise,l,edge,high,-.3,0,c.lip,SANDED)
-  plate(s,[e,[wingCourt,southWall(wingCourt)+.18],[wingCourt,southWall(wingCourt)-.35],e1],edge-.01,shade(c.lip,.9).getStyle(),SANDED,true)
+  plate(s,[e,[wingCourt,southWall(wingCourt)+.18],[wingCourt,southWall(wingCourt)-.35],e1],edge+.003,shade(c.lip,.9).getStyle(),SANDED,true)
 }
 
 // Precast end wall behind the open south-west stair. Its doors are fixed
@@ -252,7 +253,7 @@ function southEnd(s:Section,detail:boolean){
   }
   for(const b of bands){
     const cut=doors.filter(d=>d.y<b[1]&&d.top>b[0]),stops=[0,...cut.flatMap(d=>[d.a,d.b]),w]
-    for(let i=0;i<stops.length;i+=2)t.block(stops[i],stops[i+1],...b,-.4,0,c.frame,SANDED)
+    for(let i=0;i<stops.length;i+=2)t.block(stops[i],stops[i+1],b[0]+.004,b[1],-.4,0,c.frame,SANDED)
   }
   t.block(0,.42,grade-.6,28.2,-.6,.01,c.frame,SANDED)
   t.block(w-.3,w+.02,floors[1],28.27,-.32,.02,c.frame,SANDED)
@@ -270,7 +271,7 @@ function eastEnd(s:Section,detail:boolean){
   const [a,b,d,e]=eastBlock
   const [face,w]=facadeRun(s,[barEast,court],[barEast,north])
   precastGrid(face,{lines:[.4,5.37,10.74,w-.4],levels:[2,3],top:28,foot:eastDeck-.3,parts:()=>2,ribbon:(_i,k)=>k===3},detail)
-  parapet(face,0,w,28,coping,detail)
+  parapet(face,0,w,28,coping,detail,[-.48,.25])
   for(const [p,q,m] of [[b,a,6],[d,b,4]] as [P,P,number][]){
     const [t,l]=facadeRun(s,p,q),n=m/2,lines=Array.from({length:n+1},(_,i)=>.4+(l-.8)*i/n)
     precastGrid(t,{lines,levels:[0,1],top:20,parts:()=>2},detail)
@@ -303,8 +304,8 @@ function southReturn(s:Section,detail:boolean){
     reveal(t,d.a,d.b,d.y,d.top,-.01,-.16,c.stucco)
     metalDoor(t,d.a+.05,d.b-.05,d.y,d.top-.05,-.16,'#a5814d')
   }
-  parapet(t,0,w,28,coping,detail)
-  t.block(w-.45,w-.01,eastDeck-.2,28,-.5,-.012,c.frame,SANDED)
+  parapet(t,0,w,28,coping,detail,[-.5,.2])
+  t.block(w-.45,w-.004,eastDeck-.2,28,-.5,.004,c.frame,SANDED)
   for(const b of [bands[2],bands[3]])t.block(x(35.75),w,...b,-.3,.04,c.frame,SANDED)
 }
 
