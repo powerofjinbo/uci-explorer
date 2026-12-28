@@ -390,7 +390,7 @@ export const surveys:Record<string,Survey>={
     groundWalls:icsWalls,
   },
   '900':{
-    axis:chillerTankGrid,base:tankKerb.level,roof:tankEave.y,top:tankCrown+.4,levels:1,
+    axis:chillerTankGrid,base:tankKerb.grade,roof:tankEave.y,top:tankCrown+.4,levels:1,
     outline:chillerTankOutline,groundWalls:chillerTankWalls,
   },
   '303':{

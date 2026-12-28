@@ -58,7 +58,7 @@ function disc(s:Section,o:Station,r:number,ahead:number,sides:number,tint:Tint) 
     return s.at(o.p[0]+o.t[0]*ahead+r*Math.cos(a)*d[0],o.p[1]+r*Math.sin(a),o.p[2]+o.t[2]*ahead+r*Math.cos(a)*d[1])
   }
   const middle=s.at(o.p[0]+o.t[0]*ahead,o.p[1],o.p[2]+o.t[2]*ahead)
-  for(let k=0;k<sides;k++)s.g.tri(middle,at(k),at(k+1),tint)
+  for(let k=0;k<sides;k++)s.g.tri(middle,at(k+1),at(k),tint)
 }
 
 // Grade below the mains, from ground returns in two metre cells.
@@ -100,6 +100,15 @@ function canopy(s:Section,detail:boolean) {
     strip(o+p*.86,o+p,0,-.045)
   }else strip(-d/2,d/2,-.01,-.01)
   f.g.quad(f.at(-a,y(-a,-d/2)-.05,-d/2),f.at(a,y(a,-d/2)-.05,-d/2),f.at(a,y(a,d/2)-.05,d/2),f.at(-a,y(-a,d/2)-.05,d/2),shade(tint,.7),WALL)
+  // Edge trims close the ends of the corrugation.
+  const b=d/2,rim:[number,number][]=[[-a,b],[a,b],[a,-b],[-a,-b]]
+  const lip=([x0,z0]:[number,number],[x1,z1]:[number,number])=>f.g.quad(f.at(x0,y(x0,z0)-.06,z0),f.at(x1,y(x1,z1)-.06,z1),
+    f.at(x1,y(x1,z1)+.006,z1),f.at(x0,y(x0,z0)+.006,z0),shade(tint,.94),ALUMINUM)
+  rim.forEach((p,i)=>{
+    const q=rim[(i+1)%4]
+    lip(p,q)
+    if(detail)lip(q,p)
+  })
   for(const x of [-a+.08,a-.08])for(const z of [-d/2+.08,d/2-.08]){
     const top=y(x,z)-.17
     f.box(x,(floor-.6+top)/2,z,.075,top-floor+.6,.075,steel,ALUMINUM)

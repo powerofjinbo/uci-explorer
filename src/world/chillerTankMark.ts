@@ -19,7 +19,7 @@ const mirror=(points:Point[]):Point[]=>points.map(([x,y]):Point=>[-x,y]).reverse
 
 function letters(n:number):Point[][] {
   const half:Point[]=[[1.06,24.04],[1.06,23.07],[.58,23.07],[.58,17.99],[1.06,17.99],[1.06,17.03]]
-  const i=[...mirror(half),...half.slice().reverse()]
+  const i=[...half.slice().reverse(),...half.map(([x,y]):Point=>[-x,y])]
   const serif:Point[]=[[-1.055,25.29],[-3.105,25.29],[-3.105,24.3],[-2.645,24.3]]
   const u=[...serif,...arc(0,17.9,2.655,2.2,2.2,Math.PI,2*Math.PI,2*n),...mirror(serif),[1.565,24.3] as Point,
     ...arc(0,17.9,1.57,1.105,2.4,0,-Math.PI,2*n),[-1.565,24.3] as Point,[-1.055,24.3] as Point]
@@ -99,7 +99,7 @@ export function markCells(layers:Layer[],left:number,right:number,bottom:number,
   const close=(o:Open,x:number)=>{
     const low:[number,number]=[height(o.low,o.from),height(o.low,x)]
     const high:[number,number]=[height(o.high,o.from),height(o.high,x)]
-    if(x-o.from>1e-5&&Math.max(high[0]-low[0],high[1]-low[1])>1e-5)
+    if(x-o.from>1e-5&&Math.max(high[0]-low[0],high[1]-low[1])>1e-4)
       cells.push({paint:o.paint,x0:o.from,x1:x,low,high})
   }
   let last=left

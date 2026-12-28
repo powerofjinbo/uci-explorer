@@ -69,6 +69,8 @@ function covering(s:Section,detail:boolean) {
       s.g.quad(point(q-t,a),point(q-t,b),point(q-t,b,h),point(q-t,a,h),shade(tint,.9))
       s.g.quad(point(q+t,a,h),point(q+t,b,h),point(q+t,b),point(q+t,a),shade(tint,.9))
     }
+    s.g.quad(point(q-t,w),point(q+t,w),point(q+t,w,h),point(q-t,w,h),shade(metal,.9))
+    s.g.quad(point(q+t,-w),point(q-t,-w),point(q-t,-w,h),point(q+t,-w,h),shade(metal,.9))
   }
 }
 
@@ -104,7 +106,7 @@ function rails(s:Section,detail:boolean) {
   const split=detail?3:2,n=bays*split
   const path=Array.from({length:n+1},(_,i)=>polar(r,from+(to-from)*i/n))
   if(!detail){
-    handrail(s,path,base,[height],()=>false,3)
+    handrail(s,path,base,[height],i=>i%split===0,3)
     return
   }
   handrail(s,path,base,[height,mid],i=>i%split===0)

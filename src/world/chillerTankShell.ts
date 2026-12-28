@@ -57,7 +57,8 @@ export function cladding(s:Section,detail:boolean) {
       y=seam+seamHalf
     }
     heights.push([y,tankShell.top])
-    const right=toX(start),left=toX(end)
+    // Measured from the middle: one sheet at the back spans the half turn.
+    const x=toX(columnAt(k+.5)),right=x+(end-start)/2*r,left=x-(end-start)/2*r
     const painted=Math.abs((left+right)/2)<markFace.w/2+.7
     for(const [low,high] of heights){
       if(!painted||high<markFace.y-markFace.h/2||low>markFace.y+markFace.h/2){
@@ -105,7 +106,7 @@ export function foot(s:Section,detail:boolean) {
     })
   }
   sweep(s,[[kerb.r,kerb.buried],[kerb.r,kerb.low],[kerb.inner,kerb.high]],0,ring,fill,CONCRETE,step)
-  sweep(s,[[kerb.apron,kerb.buried],[kerb.apron,kerb.level],[kerb.r-.02,kerb.level]],0,ring,shade(fill,1.06),CONCRETE,step)
+  sweep(s,[[kerb.apron,kerb.buried],[kerb.apron,kerb.level],[kerb.r-.02,kerb.shoulder]],0,ring,shade(fill,1.06),CONCRETE,step)
   for(const [a,b] of portRange){
     lift(a,b,portTop+.02)
     const depth=tankShell.r-.004

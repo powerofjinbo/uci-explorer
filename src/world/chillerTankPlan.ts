@@ -15,8 +15,10 @@ export const joint={half:.01,depth:.018}
 export const seams=[[21.4,9.21],[15.3,3.11]] as const
 export const seamHalf=.007
 
-// Tank wall behind the open foot of the cladding, a weathered kerb, footing.
-export const kerb={inner:13.36,high:-2.33,r:13.83,low:-2.86,apron:14.46,level:-3.69,buried:-4.85}
+// Tank wall behind the open foot of the cladding, a weathered kerb and a narrow
+// margin that falls 16 cm before the soil. South of the tank the grade lies
+// 10 cm higher and covers it. `grade` is the mean level round the foot.
+export const kerb={inner:13.36,high:-2.33,r:13.83,low:-2.86,shoulder:-3.59,apron:14.3,level:-3.75,buried:-4.85,grade:-3.69}
 export const eave={r:13.79,fascia:13.745,soffit:27.36,drip:27.482,y:27.52}
 
 // Two slopes fit the median height of every half-metre annulus within 1 cm.
@@ -65,9 +67,9 @@ export const mainRadius=.46
 export type Main=[u:number,v:number,crown:number][]
 export const mains:Main[]=[
   [[11.05,7.35,-1.46],[12.3,7.93,-1.46],[13.2,8.5,-1.46],[13.88,8.98,-1.45],[14.28,9.55,-1.42],[14.4,10.3,-1.36],
-    [14.42,11.5,-1.24],[14.5,13,-1.1],[14.56,15,-.92],[14.65,17,-.71],[14.78,19.5,-.46],[14.86,21.3,-.28],[14.86,22.8,-.13]],
+    [14.42,11.5,-1.24],[14.5,13,-1.1],[14.56,15,-.92],[14.65,17,-.71],[14.78,19.5,-.46],[14.92,21.3,-.26],[15.05,22.8,-.09]],
   [[12.05,5.62,-1.48],[13.2,6.2,-1.48],[14.1,6.58,-1.48],[14.88,6.92,-1.48],[15.43,7.42,-1.47],[15.7,8.1,-1.46],[15.82,9,-1.43],
-    [15.86,10.3,-1.36],[15.93,12,-1.2],[16.02,14,-1.02],[16.14,16.5,-.77],[16.3,18.5,-.56],[16.47,20.5,-.36],[16.47,22.8,-.13]],
+    [15.86,10.3,-1.36],[15.93,12,-1.2],[16.02,14,-1.02],[16.14,16.5,-.77],[16.3,18.5,-.56],[16.44,20.5,-.36],[16.51,22.8,-.13]],
 ]
 // Bays of cladding left out where a main passes through the wall, in columns
 // counted from the joint beside the lettering.
