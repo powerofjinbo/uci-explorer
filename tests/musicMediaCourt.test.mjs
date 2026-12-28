@@ -89,3 +89,19 @@ test('the fixtures and low beds sit on finished paving and emit a finite mesh',(
     close(deck(x,z),y(x,z),.065)
   }
 })
+
+test('the two doors, bicycle lane and disc lamp pedestals remain clear of the underplanting',async()=>{
+  const [{musicMediaPlants}]=await modules('world/musicMediaGarden')
+  const list=[]
+  musicMediaPlants(list)
+  const lights=musicMediaLights()
+  assert.ok(list.length>100&&list.length<430)
+  for(const bed of list){
+    const [u,v]=sites.metric(grid,bed.x,bed.z)
+    close(bed.base,deck(u,v))
+    assert.ok(bed.top>0&&bed.top<1.75&&bed.low)
+    for(const light of lights)assert.ok(Math.hypot(light.x-bed.x,light.z-bed.z)>.231+bed.w*.44)
+    if(v<23.65)for(const door of [-23.962,-3.734])assert.ok(Math.abs(u-door)>1.197+bed.w*.395)
+    assert.ok(u> -48.2)
+  }
+})
