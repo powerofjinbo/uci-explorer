@@ -18,6 +18,7 @@ import { scienceLibrary } from './scienceLibrary'
 import { iseb } from './iseb'
 import { calit } from './calit'
 import { engineeringHall } from './engineeringHall'
+import { engineeringAnnex, engineeringTrailer } from './engineeringAnnex'
 import { brenHall } from './brenHall'
 import { lectureHall } from './lectureHall'
 import { informatics } from './informatics'
@@ -322,6 +323,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 // branch used to replace a detailed roof with a generic extrusion.
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
+  '313':engineeringAnnex,'317':engineeringTrailer,
   '103':culturalCenter,
   '105':studentServices,
   '157979894':studentCenter,'157979900':studentSouth,

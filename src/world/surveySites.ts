@@ -14,6 +14,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import {croulOutline} from './croulPlan'
+import {annexPlan,annexShell,detachedShell,annexFloor,trailerPlan,trailerShell,trailerFloor} from './engineeringAnnexPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -132,7 +133,12 @@ export const servicesGrid=pivot(cultureGrid,0,0,servicesTurn)
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
+export const engineeringAnnexGrid=axis(216.46,197.79,-.66176)
 export const surveys:Record<string,Survey>={
+  '313':{axis:engineeringAnnexGrid,base:annexFloor,roof:15.37,top:15.55,levels:1,
+    outline:annexPlan,groundWalls:[annexShell,detachedShell]},
+  '317':{axis:engineeringAnnexGrid,base:trailerFloor,roof:15.664,top:15.99,levels:1,
+    outline:trailerPlan,groundWalls:[trailerShell],label:[10.42,24.06]},
   '105':{
     axis:servicesGrid,base:westGrade,roof:10.705,top:redTop,levels:2,
     outline:servicesOutline,groundWalls:servicesWalls,label:[-20.539,6.993],
