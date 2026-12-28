@@ -64,16 +64,29 @@ function vault(s:Section){
       s.g.quad(at(a,-.008),at(b,-.008),at(b,.008),at(a,.008),'#433d35')
     }
     for(const side of [-1,1]){
-      const line=(u:number)=>{
-        const v=mouth(u,side),h=rim(u,side)
-        return [edge(u,v),s.at(u,h-.072,v),s.at(u,h-.059,v+.022*side),
+      const line=(u:number,h=rim(u,side))=>{
+        const v=mouth(u,side),bottom=soffit(u,v)+h-rim(u,side)
+        return [s.at(u,bottom,v),s.at(u,h-.072,v),s.at(u,h-.059,v+.022*side),
           s.at(u,h-.024,v+.022*side),s.at(u,h,v-.009*side),
           s.at(u,h+.008,v-overhang*side),s.at(u,h-.209,v-overhang*side)]
       }
-      const p=line(side>0?a:b),q=line(side>0?b:a)
-      for(let i=1;i<p.length;i++){
-        const color=i===1?'#e0d3b9':i===2?'#988672':i===5?'#ded2b9':'#d8c8b1'
-        s.g.quad(p[i-1],q[i-1],q[i],p[i],color,i===1?FORMED:SANDED)
+      const cast=(p:XYZ[],q:XYZ[])=>{
+        for(let i=1;i<p.length;i++){
+          const color=i===1?'#e0d3b9':i===2?'#988672':i===5?'#ded2b9':'#d8c8b1'
+          s.g.quad(p[i-1],q[i-1],q[i],p[i],color,i===1?FORMED:SANDED)
+        }
+      }
+      cast(line(side>0?a:b),line(side>0?b:a))
+      if(side<0&&j===stations.length-1){
+        // Beyond the open vault the northeast rim dives into the bank.
+        // Bright returns at u=6.47 and 6.55 are on its rear lip.
+        let q=line(b),foot=s.at(b,-8.71,mouth(b,side))
+        for(const [u,h] of [[6.468,-7.545],[6.5,-7.697],[6.55,-8.022],[6.69,-8.399]]){
+          const p=line(u,h),base=s.at(u,-8.99,mouth(u,side))
+          cast(p,q)
+          s.g.quad(base,foot,q[0],p[0],'#877561',FORMED)
+          q=p;foot=base
+        }
       }
       if(j%6===0&&j<stations.length){
         const v=mouth(b,side)

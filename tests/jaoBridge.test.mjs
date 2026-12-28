@@ -248,3 +248,12 @@ test('the two cast arches follow separate surveyed curves and clear the central 
     assert.ok(p.soffit(p.pathAxis(v)+i*.1,v)-q.y>3.25)
   }
 })
+
+test('the northeast concrete lip reaches the last two bright returns before it dives into turf',()=>{
+  for(const [u,y] of [[6.468,-7.545],[6.523,-7.85]]){
+    const [x,z]=at(u,p.mouth(u,-1)+.271)
+    const q={x,y,z}
+    const hit=ray(lift(q,.37),lift(q,-.74))[0]
+    near(hit.point.y,y,.024)
+  }
+})
