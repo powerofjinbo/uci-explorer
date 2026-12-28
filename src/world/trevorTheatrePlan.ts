@@ -82,7 +82,8 @@ export const annex={w:-7.85,e:-2.2,n:-12.9,s:house.n,roof:3.07}
 export const dock={w:-15.9,e:-7.8,n:-16.65,s:northBlock.n,y:-.94,foot:-3.8}
 
 // Lettering on the shaded end wall, resected from a single photograph.
-export const lettering={text:'CLAIRE TREVOR THEATRE',from:1.37,to:11.21,y:15.56,h:.32}
+// Distances run from the wall's left corner; word gaps are wider than usual.
+export const lettering={y:15.56,h:.32,words:[['CLAIRE',1.37,4.03],['TREVOR',4.56,7.57],['THEATRE',8.01,11.22]] as [string,number,number][]}
 
 export const trevorTheatreOutline:P[]=[
   [stage.w,stage.n],[northBlock.w,stage.n],[northBlock.w,northBlock.n],[terrace.w,northBlock.n],
@@ -93,6 +94,7 @@ export const trevorTheatreOutline:P[]=[
   [southBlock.w,stage.s],[stage.w,stage.s],
 ]
 const square=([u,v]:P,r:number):P[]=>[[u-r,v-r],[u+r,v-r],[u+r,v+r],[u-r,v+r]]
+const strip=(a:number,b:number,c:number,d:number,r=.1):P[]=>[[a-r,b-r],[c+r,b-r],[c+r,d+r],[a-r,d+r]]
 // The portico stays open to pedestrians between the columns and the legs.
 export const trevorTheatreWalls:P[][]=[
   [[stage.w,stage.n],[northBlock.w,stage.n],[northBlock.w,northBlock.n],[terrace.w,northBlock.n],
@@ -104,4 +106,14 @@ export const trevorTheatreWalls:P[][]=[
     [lower.e,lower.s],[stairWell.b,lower.s],[stairWell.b,stairWell.v],[stairWell.a,stairWell.v],
     [stairWell.a,lower.s],[upper.w,lower.s]],
   ...columns.map(c=>square(c,shaft/2)),
+  // Cross bars close the gap between the two legs of each pair.
+  ...southBays.flatMap((n,i)=>n===2?[strip(southLines[i],screen.s-.28,southLines[i+1],screen.s-.28)]:[]),
+  ...eastBays.flatMap((n,i)=>n===2?[strip(screen.e-.28,eastLines[i+1],screen.e-.28,eastLines[i])]:[]),
+  ...westBays.flatMap((n,i)=>n===2?[strip(screen.w+.28,westLines[i],screen.w+.28,westLines[i+1])]:[]),
 ]
+// Finished floors of the building for first-person movement. Terrain below
+// the slab is interpolated and differs from these measured levels.
+export function trevorTheatreFloor(u:number,v:number){
+  if(u>=house.e&&u<=11.2&&v>=eaves.n&&v<=24.4)return floorY
+  if(u>=eaves.w&&u<house.e&&v>=eaves.n&&v<=house.n)return floorY
+}

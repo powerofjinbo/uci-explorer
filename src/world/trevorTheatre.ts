@@ -22,6 +22,6 @@ export function trevorTheatre(g:Batch,text?:Inscriptions,film?:Batch){
   if(!detail)return
   // Wide black letters stand just below the point where the wall flares.
   const wall=s.turn(stage.e,stage.n,Math.PI)
-  channelLetters(wall.turn((name.from+name.to)/2),name.text,name.to-name.from,name.y,name.h,.018,
-    '#1b1c1f','#101113','#101113',.07,.012,true,14)
+  for(const [word,from,to] of name.words)
+    channelLetters(wall.turn((from+to)/2),word,to-from,name.y,name.h,.018,'#1b1c1f','#101113','#101113',.07,.012,true,14)
 }

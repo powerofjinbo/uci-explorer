@@ -14,7 +14,7 @@ function roof(s:Section,detail:boolean){
   // One plaster fascia runs from the open portico around the L-shaped wing.
   const edge:P[]=[[slab.e,f],[e,f],[e,end],[leg,end],[leg,n],[eaves.w,n],[eaves.w,house.n]]
   sweep(s,edge,false,[[-t,slab.soffit+.02],[-t,eaveY],[0,eaveY],[0,6.96]],fascia,SANDED,false)
-  sweep(s,edge,false,[[.018,6.94],[.018,7.01],[-t-.018,7.01],[-t-.018,6.94]],'#8d7466',ALUMINUM,false)
+  sweep(s,edge,false,[[.018,6.94],[.018,7.01],[-t-.018,7.01],[-t-.018,6.94]],'#d6d1c4',ALUMINUM,false)
   sweep(s,edge,false,[[-t,6.95],[-t,6.7]],white,SANDED,false)
   for(const [a,b,v,q] of [[slab.e,e,upper.s,f],[upper.e,e,end,upper.s],[leg,upper.leg,end,n+.1],
     [upper.leg,upper.e,end,upper.end],[upper.w,leg,n,upper.n],[leg,upper.leg,n+.1,upper.n]])
@@ -23,6 +23,9 @@ function roof(s:Section,detail:boolean){
   for(const [u,v] of [[21.6,-10.4],[30.9,-11.3],[31.5,-20.6]]){
     s.post(u,wingRoof-.01,v,.19,.05,'#75787a',12);s.post(u,wingRoof+.04,v,.12,.07,'#4b4f51',10,.07)
   }
+  // A continuous conduit is visible just inside the east parapet.
+  s.pipe([37.72,wingRoof+.07,end+.8],[37.72,wingRoof+.07,f-.7],.03,'#8f9391',6)
+  for(let v=end+1.4;v<f-.8;v+=2.6)s.box(37.72,wingRoof+.03,v,.18,.06,.1,'#5f6361',ALUMINUM)
   // Fittings below the east eaves were resolved as three groups of returns.
   for(const v of [-25,-15.7,-5.5])s.block(38,38.5,4.98,5.12,v-.2,v+.2,'#8d8f8a',ALUMINUM)
   for(const v of [-25,-15.7,-5.5])s.block(upper.e,38,5.02,5.08,v-.03,v+.03,'#8d8f8a',ALUMINUM)
