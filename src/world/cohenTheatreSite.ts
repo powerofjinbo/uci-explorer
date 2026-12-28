@@ -62,7 +62,7 @@ export const curb={top:-3.5,w:.2,path:[[-22.62,.2],[-21.76,8.2],[-17.25,8.2]] as
 export const railing={from:[-22.6,.45] as P,to:[-21.93,6.46] as P,top:-2.63,pitch:1.95}
 // Long concrete planter in front of the annex, the one in the foreground
 // of the entrance photograph. It is separate, so it can be left out.
-export const planter={path:[[-40.3,13],[-26.2,12.85],[-26.2,16.15],[-31,15.2],[-40.3,13.35]] as P[],
+export const planter={path:[[-40.3,13],[-26.2,12.85],[-26.2,16.15],[-31,15.2],[-40.3,13.5]] as P[],
   top:-3.45,soil:-3.56,foot:-4.65,w:.2}
 // Beds and floodable corners for planting, in grid coordinates.
 export const plantingBeds=slabs.filter(p=>p.kind==='bed')

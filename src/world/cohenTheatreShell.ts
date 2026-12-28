@@ -182,7 +182,9 @@ function plantEdges(s:Section){
   // The north end butts against the flytower of the Claire Trevor
   // Theatre. Closing it keeps the wing solid whatever stands there.
   const t=s.turn(e1,n,Math.PI),x=(u:number)=>e1-u,y=plantDeck(0,n),q=t.at
-  g.quad(q(x(w1),deckLip,0),q(x(w0),y,0),q(x(e0),y,0),q(0,deckLip,0),cream,SANDED)
+  t.face(x(e0),x(w0),deckLip,y,0,cream,SANDED)
+  g.tri(q(x(e0),deckLip,0),q(x(e0),top,0),q(0,deckLip,0),cream,SANDED)
+  g.tri(q(x(w1),deckLip,0),q(x(w0),top,0),q(x(w0),deckLip,0),cream,SANDED)
   for(const [a,b] of [[e0,e0-.28],[w0+.28,w0]])t.face(x(a),x(b),y,top,0,cream,SANDED)
   t.face(x(inner.deckE),x(inner.deckW),floor-gallery.slab,deckLip,0,cream,SANDED)
   t.face(x(gallery.deckE),x(inner.deckE),floor-gallery.slab,floor,0,concrete,EXPOSED)
