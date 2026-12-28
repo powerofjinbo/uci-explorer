@@ -8,18 +8,27 @@ import {instructionalWalk} from './humanitiesMallWalk'
 import {northernRamps} from './humanitiesMallRamp'
 import {gardenGrade} from './humanitiesMallGarden'
 import {ringGrade} from './humanitiesMallRing'
+import {gatewayBeds,seatHeight} from './humanitiesMallGateway'
+import {gatewayLawn} from './humanitiesMallLawn'
+import {gatewayApproach} from './humanitiesMallApproach'
+import {gatewaySouth} from './humanitiesMallSouth'
+import {delivery} from './humanitiesMallBay'
 
 export const mallGrade=new MallGrade()
 instructionalWalk(mallGrade)
 northernRamps(mallGrade)
 gardenGrade(mallGrade)
 ringGrade(mallGrade)
+delivery(mallGrade)
+gatewayLawn(mallGrade)
+gatewayApproach(mallGrade)
+gatewaySouth(mallGrade)
 const surface=courtSurface(mallGrade,mallGrid,166)
 export const underHumanitiesMall=surface.under
 
-const surrounds=[...mallWells,...mallBowls]
+const surrounds=[...mallWells,...mallBowls,...gatewayBeds]
 function planter(u:number,v:number){
-  if(v<1||v>87||u< -25||u>33)return
+  if(v<1||v>87||u< -51||u>33)return
   if(v>71){
     const a=Math.abs(u-star.u),b=Math.abs(v-star.v)
     // The masonry is the outline of the union of two rotated squares.
@@ -54,6 +63,6 @@ export function humanitiesMallLevel(x:number,z:number,previous?:number,ceiling=I
     const h=raised(u,v,previous)
     if(h!==undefined&&h<=ceiling&&Math.abs(h-previous)<.64)return h
   }
-  const y=planter(u,v)??mallGrade.level(u,v)
+  const y=planter(u,v)??seatHeight(u,v)??mallGrade.level(u,v)
   if(y!==undefined&&y<=ceiling)return y
 }

@@ -5,16 +5,17 @@ import type {MallGrade} from './humanitiesMallGrade'
 import {fromKrieger} from './humanitiesMallPlan'
 
 const paving:Record<Finish,[string,number]>={
-  walk:['#c9bcaa',CONCRETE],stone:['#c5b7a5',EXPOSED],red:['#b38a76',ARTS_PAVING],
+  walk:['#c9bcaa',CONCRETE],stone:['#c5b7a5',EXPOSED],red:['#a67d70',ARTS_PAVING],
   curb:['#c2b59f',SANDED],road:['#859553',MOWN],stall:['#57565a',ASPHALT],
   earth:['#70543e',MULCH],gutter:['#a48e7b',EXPOSED],step:['#a59c91',CONCRETE],
 }
 
 type Band=[axis:0|2,position:number,width:number,color:string]
-const limestone='#c6b49d',clay='#ac856f'
+const limestone='#c9b8a1',clay='#a97c6d'
 const origin=fromKrieger([-46.9392,2.062])
-const plaza:Band[]=[],avenue:Band[]=[]
+const plaza:Band[]=[],avenue:Band[]=[],panels:Band[]=[]
 for(const axis of [0,2] as const){
+  for(let i=-42;i<=31;i++)panels.push([axis,1.814*i,.018,'#7f6c5f'])
   for(let i=-30;i<=7;i++){
     const x=origin[axis/2]+3.6576*i
     for(const dx of [-.19,.19])plaza.push([axis,x+dx,.09,limestone])
@@ -42,10 +43,10 @@ function clip(poly:XYZ[],axis:0|2,k:number,upper:boolean){
   }
   return out
 }
-function joints(s:Section,a:XYZ,b:XYZ,c:XYZ){
+function joints(s:Section,a:XYZ,b:XYZ,c:XYZ,panel:boolean){
   const low=[Math.min(a[0],b[0],c[0]),0,Math.min(a[2],b[2],c[2])]
   const high=[Math.max(a[0],b[0],c[0]),0,Math.max(a[2],b[2],c[2])]
-  for(const [axis,p,w,tint] of high[2]<46.1?avenue:plaza){
+  for(const [axis,p,w,tint] of panel?panels:high[2]<46.1?avenue:plaza){
     if(p+w/2<=low[axis]||p-w/2>=high[axis])continue
     const poly=clip(clip([a,b,c],axis,p-w/2,true),axis,p+w/2,false)
     const at=([x,y,z]:XYZ)=>s.at(x,y+(axis===0?.004:.0052),z)
@@ -66,8 +67,10 @@ export function surface(s:Section,f:MallGrade){
   for(const {a,b,c,finish:k} of f.faces){
     if(k!=='step'){
       const [color,m]=paving[k]
-      s.g.tri(s.at(...a),s.at(...b),s.at(...c),k==='red'&&a[2]>46?clay:color,m)
-      if(k==='red')joints(s,a,b,c)
+      const high=Math.max(a[2],b[2],c[2])
+      const tint=k==='red'&&high>=46.1?clay:k==='stone'&&high>72?'#b29983':color
+      s.g.tri(s.at(...a),s.at(...b),s.at(...c),tint,m)
+      if(k==='red'||k==='gutter')joints(s,a,b,c,k==='gutter')
     }
     edge(a,b,k)
     edge(b,c,k)

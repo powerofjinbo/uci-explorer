@@ -7,6 +7,9 @@ import {east,mallBowls,mallGrid,mallWells,offset,star,starPlan,type Station} fro
 import {mallGrade} from './humanitiesMallSite'
 import {rampBanks} from './humanitiesMallRamp'
 import {ringRail} from './humanitiesMallRing'
+import {gatewayBeds,lowerRing,westSeam} from './humanitiesMallGateway'
+import {bankPath,frontBed} from './humanitiesMallApproach'
+import {laneRight,planterLine,planterLip,southRing,walkwayLeft} from './humanitiesMallSouth'
 
 // Trees are registered separately so each trunk only has one owner.
 export function humanitiesMallPlants(plant:BankPlant[],rand=random(6100611)){
@@ -15,7 +18,7 @@ export function humanitiesMallPlants(plant:BankPlant[],rand=random(6100611)){
     fillBed(plant,rand,mallGrid,p,ground,{h,spacing,ivy,light:.71})
   const hedge=(p:XY[],w:number,h:number,base=ground)=>
     clippedHedge(plant,rand,mallGrid,base,{line:p,width:w,h})
-  for(const {u,v,inner,soil,outer} of [...mallWells,...mallBowls]){
+  for(const {u,v,inner,soil,outer} of [...mallWells,...mallBowls,...gatewayBeds]){
     const points=Array.from({length:28},(_,k)=>offset([u,v],k*Math.PI/14,inner-.071))
     const large=outer>2
     fillBed(plant,rand,mallGrid,points,()=>soil,
@@ -44,4 +47,18 @@ export function humanitiesMallPlants(plant:BankPlant[],rand=random(6100611)){
   }
   bed([[26.51,12.55],[29.373,11.729],[31.375,15.28],[30.467,28.255],[28.59,29.117],[27.136,26.335]],
     .24,.916,true)
+
+  // The five long-wall crowns are separate trees. At the curved end
+  // the low return and both photographs show shrubs beneath the windows.
+  bed([...planterLine,...planterLip.slice().reverse()].map(xy),.491,.956)
+  bed([[-36.23,70.603],[-32.203,70.772],[-32.241,73.219],[-36.21,73.998]],.922,.876)
+  bed([...lowerRing,...frontBed.slice().reverse().map(xy)],.384,.803)
+  bed([[-10.928,16.221],[-9.795,16.221],[-9.795,42.818],[-10.933,42.818]],.33,.671)
+  hedge([[-9.206,-14.039],[-9.206,-7.712],[-9.206,-1.39],[-9.206,5.83],[-9.206,10.357]],2.227,2.982,()=>-1.128)
+  bed([...southRing.slice(4),...bankPath.slice(1),...westSeam.slice(3,10)].map(xy),.216,1.386,true)
+  bed([...laneRight,...walkwayLeft.slice(2,-1).reverse()].map(xy),.412,.905,true)
+  bed([[-71.624,59.038],[-70.972,66.659],[-72.809,64.27],[-74.994,60.32]],.455,.81)
+  bed([[-74.387,49.241],[-67.701,48.115],[-70.047,51.374],[-73.898,55.216],[-77.159,54.842]],.462,1.082)
+  bed([[-27.876,-11.57],[-25.546,-10.45],[-23.535,-4.46],[-27.841,-4.216]],.272,.818,true)
+  bed([[-11.134,-12.891],[-10.829,-4.496],[-15.973,-4.45],[-17.713,-10.122]],.233,.923,true)
 }
