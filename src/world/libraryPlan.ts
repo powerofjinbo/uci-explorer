@@ -16,19 +16,19 @@ export const langson = {
   glassOffset: 1.318,
 }
 export const studyHall = {
-  u: 189.245,
-  v: -30.302,
-  angle: 0,
-  w: 45.997,
-  d: 27.834,
-  bw: 48.942,
-  bd: 30.5,
-  along: 30,
-  across: 18,
+  u: 189.30656,
+  v: -30.29683,
+  angle: .006184073,
+  w: 44.012,
+  d: 25.736,
+  bw: 49.31,
+  bd: 31.036,
+  along: 28,
+  across: 16,
   pitch: 1.524,
-  soffit: 13.188,
-  top: 13.208,
-  glassOffset: 1.499,
+  soffit: 12.952,
+  top: 13.244,
+  glassOffset: .845,
 }
 type Point = [number,number]
 type Library = typeof langson
@@ -45,7 +45,7 @@ export function libraryLocal(q:Library,u:number,v:number):Point {
 
 export function libraryFootprint(big:boolean):Point[] {
   const q=big?langson:studyHall
-  const a=q.w/2-(big?.64:.22),b=q.d/2-(big?.64:1.212)
+  const a=q.w/2-(big ? .64 : .18),b=q.d/2-(big ? .64 : .18)
   return [[-a,-b],[a,-b],[a,b],[-a,b]].map(([x,z])=>libraryPlace(q,x,z))
 }
 
@@ -53,10 +53,10 @@ export function libraryFootprint(big:boolean):Point[] {
 // are perpendicular to the plaza. The upper landings absorb the skew.
 export const langsonEntries=[-1,1].map(sign=>{
   const [u,v]=libraryPlace(langson,sign*4*langson.pitch,-langson.bd/2)
-  return {u,sign:1,width:6.46,start:v-4.315,end:v-.394}
+  return {u,sign:1,width:6.46,start:v-4.315,end:v-.394,landing:v+.176}
 })
 export const studyEntries=[
-  {u:193,sign:-1,width:6.48,start:11.84,end:-studyHall.v-studyHall.bd*.5+.015},
+  {u:192.263,sign:-1,width:6.102,start:10.16,end:14.015,landing:14.972},
 ]
 export const libraryEntries=[...langsonEntries,...studyEntries]
 
@@ -79,7 +79,16 @@ for(let i=1;i<langsonSlope.length;i++){
   if(a!==x||b!==z)slopeFaces.push([[a,b,h],[x,z,y],[u,v,y]])
   if(c!==u||d!==v)slopeFaces.push([[a,b,h],[u,v,y],[c,d,h]])
 }
+// The east gap in the gallery aligns with an independent straight ramp
+// to the upper plaza, beside the service lane at the foot of the building.
+export const studySlope={start:213.785,end:228.58,v0:-25.66,v1:-23.338,low:4.69}
+export function studySlopeY(u:number){
+  const {start,end,low}=studySlope
+  return galleryY+(low-galleryY)*Math.max(0,Math.min(1,(u-start)/(end-start)))
+}
 export function libraryUpper(u:number,v:number) {
+  if(u>=studySlope.start&&u<=studySlope.end&&v>=studySlope.v0&&v<=studySlope.v1)
+    return studySlopeY(u)
   if(v>66.4&&v<=80.8){
     if(u>=188.19&&u<=208.39&&v<=68.08)return galleryY
     if(u>=206.66&&u<222.81){

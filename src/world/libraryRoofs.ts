@@ -4,8 +4,7 @@ import type { Placement } from './craft'
 type Frame = ReturnType<Batch['frame']>
 const flashing = '#e5e2da',
   pale = '#ded8cb'
-const clay = '#a77260',
-  oldClay = '#947164'
+const oldClay = '#947164'
 
 // Both of the library ridges run perpendicular to Gateway. The middle
 // bay is open to the terrace, with a pale lattice spanning the slot.
@@ -82,65 +81,4 @@ export function langsonRoof(g: Batch, p: Placement, b: Frame) {
     b(u, 17.985, -15.77, 1.427, 0.341, 1.395, '#a59385', LOUVER)
     b(u, 18.184, -15.77, 1.632, 0.092, 1.626, flashing)
   }
-}
-
-// The white membrane of the study centre sits in a turned-up band of
-// clay tile. The back half steps up again around the roof plant.
-export function studyRoof(g: Batch, p: Placement, b: Frame, w: number, d: number) {
-  const a = w / 2 - 0.114,
-    h = d / 2 - 0.056,
-    trim = 3.32
-  const y = 13.318,
-    rise = 0.946
-  b(0, y - 0.143, 0, 2 * a, 0.198, 2 * h, '#b3957d')
-  b(0, 13.569, 0, (a - trim) * 2 + 0.19, 1.028, (h - trim) * 2 + 0.17, '#c2c0b7')
-  const corners = [
-    [a, h],
-    [a, -h],
-    [-a, -h],
-    [-a, h],
-  ]
-  for (let i = 0; i < 4; i++) {
-    const edge = (j: number, r = 0) => {
-      const [u, v] = corners[j % 4]
-      return p(u - Math.sign(u) * r, y + (rise * r) / trim, v - Math.sign(v) * r)
-    }
-    const len = 2 * (i % 2 === 0 ? h : a),
-      across = Math.hypot(rise, trim)
-    const A = edge(i),
-      B = edge(i + 1),
-      C = edge(i + 1, trim),
-      D = edge(i, trim)
-    g.quad(A, B, C, D, clay, PANTILES)
-    g.mapUV(0, 0, len, 0, len - trim, across, trim, across)
-    g.rod(A, D, 0.114, '#a17360', 9)
-    g.rod(A, B, 0.079, '#985e4e', 8)
-    g.rod(C, D, 0.107, '#96604e', 8)
-  }
-  const innerW = a - trim,
-    innerD = h - trim
-  b(0, 14.076, 0, 2 * innerW, 0.104, 2 * innerD, '#dddcd4')
-  for (const v of [-innerD, innerD]) b(0, 14.175, v, innerW * 2, 0.18, 0.165, flashing)
-  for (const u of [-innerW, innerW]) b(u, 14.175, 0, 0.159, 0.189, innerD * 2, flashing)
-  b(0, 14.206, -5.21, 30.642, 0.219, 10.537, '#a79c8d')
-  b(0, 14.352, -5.25, 30.221, 0.133, 10.23, '#dad7d0')
-  for (const s of [-1, 1]) {
-    b(s * 15.18, 14.404, -5.187, 0.159, 0.225, 10.617, pale)
-    b(0, 14.41, -5.25 + s * 5.141, 30.36, 0.232, 0.187, flashing)
-  }
-  for (let i = -4; i <= 4; i++) {
-    b(3.33 * i, 14.421, -5.229, 0.051, 0.045, 10.187, '#c8c5b8')
-    b(3.33 * i, 14.128, 5.31, 0.053, 0.061, 10.179, '#c7c4ba')
-  }
-  b(-1.24, 14.604, -7.093, 2.96, 0.466, 4.114, '#666159', LOUVER)
-  for (const z of [-5.856, -7.21, -8.564]) {
-    b(-1.24, 14.868, z, 2.839, 0.148, 1.138, '#636364')
-    for (const u of [-1.972, -0.53]) {
-      const [x, , w] = p(u, 0, z)
-      g.cylinder(x, 14.945, w, 0.518, 0.069, '#434544', 12)
-      g.cylinder(x, 14.993, w, 0.395, 0.051, '#686961', 12)
-    }
-  }
-  b(-6.022, 14.61, -9.521, 8.29, 0.57, 1.328, '#c6c1b4', LOUVER)
-  b(-6.022, 14.938, -9.521, 8.42, 0.128, 1.4, flashing)
 }

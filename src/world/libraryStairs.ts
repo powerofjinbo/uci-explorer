@@ -10,7 +10,7 @@ export function plazaFrame(g:Batch){
 }
 
 // A swept rectangular section, with the long sides parallel to local v.
-function tilt(s:Section,x:number,w:number,z:number,v:number,h:number,k:number,t:number,c:Tint){
+export function tilt(s:Section,x:number,w:number,z:number,v:number,h:number,k:number,t:number,c:Tint){
   const a=x-w*.5,b=x+w*.5
   const ring=(d:number,y:number)=>[s.at(a,y-t,d),s.at(a,y,d),s.at(b,y,d),s.at(b,y-t,d)]
   const l=ring(z,h),r=ring(v,k)
@@ -27,7 +27,7 @@ function tilt(s:Section,x:number,w:number,z:number,v:number,h:number,k:number,t:
 export function libraryStairs(p:Section,e:(typeof libraryEntries)[number],near:boolean) {
   const s=p.turn(e.u,0,e.sign>0?0:Math.PI)
   const [a,b,y,h,n,half]=approachGrade(e),run=(b-a)/n,rise=(h-y)/n
-  const end=b+(e.sign<0?1.035:.57),step=half+.012
+  const end=e.landing,step=half+.012
   for(let i=0;i<n;i++){
     const z=a+run*i,k=y+(i+1)*rise
     s.block(-step,step,y-1.36,k-.037,z,z+run,stone)
@@ -53,7 +53,7 @@ export function libraryStairs(p:Section,e:(typeof libraryEntries)[number],near:b
     s.block(x-.148,x+.148,h+.934,h+1.077,b-.255,end,stone)
     if(near){
       // Two third-point rails, leaving the centre and aisle edges clear.
-      const rail=side*half*(e.sign<0?.486:.413)
+      const rail=side*half*(e.sign < 0 ? .486 : .413)
       tilt(s,rail,.084,a-.133,b-.21,y+.965,h+.965,.122,bronze)
       s.box(rail,h+.904,b-.066,.084,.122,.288,bronze)
       tilt(s,side*(half-.107),.052,a-.126,b-.21,y+.897,h+.897,.083,bronze)
