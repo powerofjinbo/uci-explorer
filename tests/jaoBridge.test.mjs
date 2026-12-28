@@ -85,6 +85,8 @@ test('guards stop transverse traffic only on the upper walk and the haunches lim
       const v=p.jaoEdge(u,side)
       const [x,z]=at(u,v)
       assert.ok(w.blockedAt(x,z,w.deck(x,z)))
+      assert.ok(s.jaoBridgeCameraHit(x,z,p.wallTop(u)-.13))
+      assert.ok(!s.jaoBridgeCameraHit(x,z,p.wallTop(u)+.36))
       const q=point(u,v-.91*side,0)
       assert.ok(!w.blockedAt(q.x,q.z,q.y))
       if(Math.abs(u)<3)assert.ok(!w.blockedAt(x,z,w.deck(x,z,-8)))
@@ -171,7 +173,7 @@ test('tap-to-walk can enter, stop inside and leave through the other mouth in ei
 })
 
 test('the campus route keeps arrows on the selected walk and can replan from inside the arch',async()=>{
-  const [{Pathfinder}]=await modules('sim/pathfinder')
+  const [{Pathfinder},{Navigation}]=await modules('sim/pathfinder','sim/navigation')
   const finder=new Pathfinder(w)
   for(const [from,to,below] of [
     [low(-30),low(30),true],[low(30),low(-30),true],[low(-4),low(23),true],
@@ -194,6 +196,26 @@ test('the campus route keeps arrows on the selected walk and can replan from ins
     }
     near(y,to.y,.05)
   }
+  const m=new Motion(w),nav=new Navigation(w,new Scene(),m.carts)
+  nav.finder=finder
+  for(const [from,to] of [[low(2),high(5)],[high(5),low(2)],[low(0),high(0)],[high(0),low(0)]]){
+    m.lookAt(from,to)
+    m.y=from.y
+    nav.set(m,{entry:to})
+    nav.follow(m)
+    assert.ok(nav.following)
+    near(nav.marker.position.y,to.y)
+    assert.equal(nav.update(m,.02),undefined)
+    let arrived=false
+    for(let i=0;i<800&&!arrived;i++){
+      const keys=still()
+      assert.notEqual(nav.control(m,keys,1/16),'stalled')
+      for(let j=0;j<4;j++)m.step(keys,1/64)
+      arrived=Boolean(nav.update(m,1/16))
+    }
+    assert.ok(arrived)
+    near(m.y,to.y,.4)
+  }
 })
 
 test('the signed lamp lies outside the clear lane and both verges follow the one-metre grid',()=>{
@@ -208,5 +230,21 @@ test('the signed lamp lies outside the clear lane and both verges follow the one
     const y=w.ground(x,z),q={x,z,y}
     const floor=ray(lift(q,.61),lift(q,-.17))
     assert.ok(floor.some(hit=>Math.abs(hit.point.y-y-.017)<.009))
+  }
+})
+
+
+test('the two cast arches follow separate surveyed curves and clear the central 2.4 m',()=>{
+  for(const [side,west,centre,east] of [[-1,-5.65,-4.22,-5.23],[1,-5.47,-4.18,-5.38]]){
+    for(const [u,y] of [[-4,west],[0,centre],[4,east]]){
+      near(p.rim(u,side),y,.079)
+      const [x,z]=at(u,p.mouth(u,side)-side*.08)
+      const q={x,z,y}
+      near(ray(lift(q,.526),lift(q,-.723))[0].point.y,y,.093)
+    }
+  }
+  for(let v=-10.9;v<12;v+=.1)for(let i=-12;i<=12;i++){
+    const q=low(v,i*.1)
+    assert.ok(p.soffit(p.pathAxis(v)+i*.1,v)-q.y>3.25)
   }
 })

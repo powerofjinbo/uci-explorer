@@ -6,7 +6,7 @@ import {trailingPlants} from './jaoBridgeGarden'
 import {Section} from './construction'
 import {ALUMINUM,ASPHALT,EXPOSED,FORMED,LIGHT,MOWN,SANDED,type Batch,type XYZ} from './mesh'
 import {divisions} from './studentGradeField'
-import {bridgeLamps,jaoEdge,jaoGrid,mallWest,mouth,rim,signLamp,soffit,span,stations,wallEast,wallTop} from './jaoBridgePlan'
+import {bridgeLamps,jaoEdge,jaoGrid,mallWest,mouth,rim,signLamp,soffit,span,spring,stations,wallEast,wallTop} from './jaoBridgePlan'
 import {upper,lower,overhang} from './jaoBridgeSite'
 
 // Keep the surveyed ground triangles. In particular, a patch spanning the
@@ -17,7 +17,7 @@ function ground(s:Section){
       const low=field===lower
       const u=(a[0]+b[0]+c[0])/3,v=(a[2]+b[2]+c[2])/3
       const road=finish==='stall'
-      const turf=low?Math.abs(v)<12?'#594e3d':v>12&&u>-.1?'#5d7838':'#76904a':
+      const turf=low?Math.abs(v)<12?'#594e3d':v>12&&u>-.1?'#678134':'#76904a':
         v<0?'#5a7438':Math.abs(u)<6.45?'#637e41':u<0?'#607c38':'#577334'
       const color=road?low?(v< -14?'#716e69':'#5c5a5a'):'#59585b':
         finish==='red'?'#aa775e':finish==='stone'?'#c0b297':turf
@@ -44,6 +44,12 @@ function vault(s:Section){
     return [(c*du-t*dv)/l,-1/l,(t*du+c*dv)/l]
   }
   const sections=(u:number)=>[mouth(u,-1),-10.383,-7.63,-4.884,-2.137,.61,3.357,6.104,8.851,11.598,mouth(u,1)]
+  // Continuous ambient falloff from both mouths. Measuring from the
+  // skewed edge prevents a dark transverse band across the haunches.
+  const light=(u:number,v:number)=>{
+    const d=Math.min(v-mouth(u,-1),mouth(u,1)-v)
+    return .327+.689*Math.exp(-d*.343)
+  }
   const edge=(u:number,v:number)=>s.at(u,soffit(u,v),v)
   for(let j=1;j<stations.length;j++){
     const a=stations[j-1],b=stations[j]
@@ -51,9 +57,8 @@ function vault(s:Section){
     for(let i=1;i<l.length;i++){
       const p=[edge(a,l[i-1]),edge(b,r[i-1]),edge(b,r[i]),edge(a,l[i])]
       const n=[normal(a,l[i-1]),normal(b,r[i-1]),normal(b,r[i]),normal(a,l[i])]
-      const depth=Math.min(i,l.length-i)
-      const color=depth===1?'#847967':depth===2?'#625f57':depth===3?'#55544c':'#514e49'
-      s.g.smoothPanel(p,n,color,FORMED,l[i-1],a,l[i]-l[i-1],b-a)
+      const levels=[light(a,l[i-1]),light(b,r[i-1]),light(b,r[i]),light(a,l[i])]
+      s.g.smoothPanel(p,n,'#877f70',FORMED,l[i-1],a,l[i]-l[i-1],b-a,levels)
       if(i===l.length-1)continue
       const at=(u:number,d:number)=>s.at(u,soffit(u,l[i])-.007,l[i]+d)
       s.g.quad(at(a,-.008),at(b,-.008),at(b,.008),at(a,.008),'#433d35')
@@ -80,6 +85,13 @@ function vault(s:Section){
   // below turf, including the small residual gap on the northwest bank.
   for(const u of [-span,span]){
     const l=sections(u)
+    for(const side of [-1,1]){
+      const v=mouth(u,side),b=v-side*overhang,h=rim(u,side)
+      const p=[s.at(u,h,v),s.at(u,h+.008,b),s.at(u,h-.346,b),
+        s.at(u,Math.min(h-.58,spring(u,side)-.04),v)]
+      if(u*side>0)p.reverse()
+      s.g.quad(p[0],p[1],p[2],p[3],'#d8c8b1',SANDED)
+    }
     for(let i=1;i<l.length;i++){
       const a=l[u>0?i:i-1],b=l[u>0?i-1:i]
       s.g.quad(edge(u,a),edge(u,b),s.at(u,-9.03,b),s.at(u,-9.03,a),'#877561',FORMED)

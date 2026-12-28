@@ -51,9 +51,11 @@ export function mouth(u:number,side:number){
 }
 export const spring=(u:number,side:number)=>side<0?(u<0?-8.036:-8.392):(u<0?-7.552:-7.181)
 export function rim(u:number,side:number){
-  const c=side<0?-4.216:-4.113
-  const q=(u/span)**2
-  return c+(spring(u,side)-c)*q*(.755+.245*q)
+  // Separate robust fits to the concrete returns. In particular the
+  // north crest is .35 m east of centre. Mirroring it displaced the
+  // steep last metre of the east spring by almost a metre vertically.
+  return side<0?-4.21946+u*(.047998+u*(-.068648+u*(.00026769-.000481114*u))):
+    -4.17747+u*(.003233+u*(-.072958+u*(.00048151-.000320146*u)))
 }
 export function soffit(u:number,v:number){
   const n=mouth(u,-1),s=mouth(u,1),f=(v-n)/(s-n)

@@ -53,7 +53,10 @@ export function verge(s:Section,world:Campus){
       const y=upper.level(u,v)
       if(y!==undefined)return s.at(u,y,v)
     }
-    return s.at(u,h,v)
+    // Return to the painted path gradually to avoid a raised lip
+    // shadowing the full width of the bicycle lane at the cut line.
+    const fade=Math.min(1,Math.max(0,Math.min(v+37,47-v)*.74))
+    return s.at(u,h-.0158*(1-fade),v)
   }
   const render=(poly:XYZ[],color:string,finish=MOWN)=>{
     if(!within(poly))return
@@ -69,8 +72,8 @@ export function verge(s:Section,world:Campus){
     const x:Distance=(u,v)=>u-alignment(v)+width(v)
     const y:Distance=(u,v)=>alignment(v)+width(v)-u
     render(clip(p,(u,v)=>-x(u,v)),south?'#76904a':'#6b8646')
-    render(clip(p,(u,v)=>-y(u,v)),south?'#5d7838':'#729147')
-    render(clip(clip(p,x),y),south?'#555558':'#666565',ASPHALT)
+    render(clip(p,(u,v)=>-y(u,v)),south?'#678134':'#76904a')
+    render(clip(clip(p,x),y),south?'#5c5a5a':'#716e69',ASPHALT)
   }
   const triangle=(a:XYZ,b:XYZ,c:XYZ)=>{
     const u=(a[0]+b[0]+c[0])/3,v=(a[2]+b[2]+c[2])/3

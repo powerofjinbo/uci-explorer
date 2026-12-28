@@ -65,12 +65,15 @@ export const overhang=.586
 function bank(u:number,side:number):XYZ[]{
   const d=mouth(u,side)-side*overhang
   const y=mallY(u,side<0?0:1)
-  const low=rim(u,side)-.091
+  const low=rim(u,side)-.057
   const row:XYZ[]=[[u,y-.132,jaoEdge(u,side)-side*.073]]
-  const h=y-(side<0?.342:.371)-.149*(u/span)**2
+  const h=y-(side<0?.322:.347)-.096*(u/span)**2
   for(let i=0;i<=7;i++){
     const t=i/7
-    row.push([u,linear(h,low,t)+(side<0?.036:.143)*Math.sin(Math.PI*t),linear(side*5.58,d,t)])
+    // Measured grass grades flatten immediately below the coping.
+    const rise=side<0?.127:.25+.044*Math.max(0,u)
+    const curve=rise*Math.sin(Math.PI*t)+(side<0?.046:.024)*Math.sin(Math.PI*2*t)
+    row.push([u,linear(h,low,t)+curve,linear(side*5.58,d,t)])
   }
   return row
 }
@@ -145,6 +148,10 @@ export function jaoBridgeObstacle(x:number,z:number,y:number,r=.24){
 export function jaoBridgeCameraHit(x:number,z:number,y:number){
   if(!nearJaoBridge(x,z))return false
   const [u,v]=metric(jaoGrid,x,z)
+  if(y> -2.08&&y<wallTop(u)+.14){
+    const side=v>0?1:-1
+    if(u>=mallWest-.09&&u<=wallEast(side)+.09&&Math.abs(v-jaoEdge(u,side))<.436)return true
+  }
   const ground=upper.level(u,v)
   if(ground!==undefined&&y>=ground+.092)return false
   if(vault(u,v))return y>soffit(u,v)-.174
