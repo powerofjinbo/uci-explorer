@@ -81,9 +81,16 @@ export function fence(s:Section,a:XY,b:XY,y:Ground,film?:Section){
     s.pipe(point(left,1.066),point(i,1.066),.035,stainless,9)
     s.pipe(point(left,.109),point(i,.109),.021,nickel,6)
     if(film){
-      const glass=(j:number,y:number)=>film.at(...point(j,y))
-      film.g.quad(glass(i-.018,.104),glass(i-.018,1.058),glass(left+.018,1.058),
-        glass(left+.018,.104),'#c6d6d5',RAIL_GLASS)
+      // The transparent material culls back faces. Give the laminated
+      // panel a 12 mm section with normals facing both the ramp and verge.
+      const pane=(j:number,h:number,d:number)=>{
+        const [a,b,c]=point(j,h)
+        return film.at(a-v*d/len,b,c+u*d/len)
+      }
+      const l=left+.018,r=i-.018
+      for(const [a,b,d] of [[r,l,.006],[l,r,-.006]])
+        film.g.quad(pane(a,.104,d),pane(a,1.058,d),pane(b,1.058,d),pane(b,.104,d),
+          '#c6d6d5',RAIL_GLASS)
     }else for(const level of [.424,.741])s.pipe(point(left,level),point(i,level),.019,nickel)
   }
 }

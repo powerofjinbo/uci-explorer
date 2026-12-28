@@ -61,8 +61,9 @@ function serviceScreen(s:Section,film:Section|undefined,a:number,v:number,angle:
     const l=length*(i-1)/n,h=at(l)
     for(const z of [.098,2.312])t.pipe([l,h+z,0],[x,y+z,0],.025,trim)
     const p=(x:number,h:number)=>rear.at(x,h,-.016)
-    rear.g.quad(p(x,y+.062),p(x,y+2.37),p(l,h+2.37),p(l,h+.062),
-      '#c5c7bf',ALLOY_SCREEN,x-l,2.308)
+    const a=p(x,y+.062),b=p(x,y+2.37),c=p(l,h+2.37),d=p(l,h+.062)
+    rear.g.quad(a,b,c,d,'#c5c7bf',ALLOY_SCREEN,x-l,2.308)
+    rear.g.quad(d,c,b,a,'#c5c7bf',ALLOY_SCREEN,x-l,2.308)
   }
 }
 

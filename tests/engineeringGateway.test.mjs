@@ -11,7 +11,7 @@ const solid=new mesh.Batch(),film=new mesh.Batch(),distant=new mesh.Batch()
 engineeringGateway(solid,new Inscriptions(),film)
 engineeringGateway(distant)
 const mat=new MeshBasicMaterial({side:DoubleSide})
-const near=solid.mesh(mat),far=distant.mesh(mat),glazing=film.mesh(mat)
+const near=solid.mesh(mat),far=distant.mesh(mat),glazing=film.mesh(new MeshBasicMaterial())
 const close=(a,b,e=.005)=>assert.ok(Math.abs(a-b)<e,a+' differs from '+b)
 function ray(u,y,v,[a,h,b],model=near){
   const [x,z]=plan(grid,u,v)
@@ -75,6 +75,11 @@ test('the opposing court wings have deep metal reveals and the Horiba canopy has
   close(hit.distance,p.courtEast+75+.241)
   close(down(-61.52,72.021,glazing),20.79)
   close(down(-56.72,77.307,glazing),20.79)
+  for(const [u,v] of [[-61.52,72.021],[-56.72,77.307]]){
+    const up=ray(u,18.71,v,[0,1,0],glazing)
+    close(up.point.y,20.774)
+    assert.equal(finish(up),mesh.RAIL_GLASS)
+  }
   assert.equal(down(-61.52,77.307,glazing),undefined)
   const letter=solid.surface.filter(x=>x===mesh.BRONZE)
   assert.ok(letter.length>300)

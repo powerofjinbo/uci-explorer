@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
+import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {modules} from './load.mjs'
 
 const [sites,mesh,plan,levels,site,north,apron,{engineeringGatewayCourt}]=await modules(
@@ -13,7 +13,7 @@ const world=(u,v)=>sites.plan(grid,u,v)
 const ground=(u,v)=>level(...world(u,v))
 const solid=new mesh.Batch(),glass=new mesh.Batch()
 engineeringGatewayCourt(solid,glass)
-const body=solid.mesh(new MeshBasicMaterial()),film=glass.mesh(new MeshBasicMaterial({side:DoubleSide}))
+const body=solid.mesh(new MeshBasicMaterial()),film=glass.mesh(new MeshBasicMaterial())
 const close=(x,y,e=1e-5)=>assert.ok(Math.abs(x-y)<e,x+' differs from '+y)
 function ray(u,y,v,[dx,dy,dz],target=body){
   const [x,z]=world(u,v)
@@ -97,8 +97,12 @@ test('the upper HIMaC² stair has an independent sloping bypass and real glass e
   close(ground(...porch(b+.017,w)),prev,.003)
   const [x,z]=porch(a+.356,w),[u,v]=porch(a+.356,r)
   const hit=ray(x,ground(x,z)+.542,z,[u-x,0,v-z],film)
-  close(hit.distance,r-w,.001)
-  assert.equal(film.geometry.getAttribute('finish').getX(hit.face.a),mesh.RAIL_GLASS)
+  close(hit.distance,r-w-.006,.001)
+  const reverse=ray(u+(u-x),ground(x,z)+.542,v+(v-z),[x-u,0,z-v],film)
+  close(reverse.distance,r-w-.006,.001)
+  close(hit.face.normal.dot(reverse.face.normal),-1)
+  for(const pane of [hit,reverse])
+    assert.equal(film.geometry.getAttribute('finish').getX(pane.face.a),mesh.RAIL_GLASS)
   assert.ok(ground(...apron.porchWall[3])>17)
 })
 

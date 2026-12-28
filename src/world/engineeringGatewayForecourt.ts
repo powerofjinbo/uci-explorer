@@ -76,13 +76,21 @@ function gardens(field:CourtGrade){
     field.pad([x-1.666,x],[from,...v,b],height,b===front?'walk':'earth',2.982)
     field.run(divisions(a,b,2.31,[entryEnd,18.09]),()=>x,()=>arch,court,'walk',true,.384)
   }
-  const terrace:Ground=(u,v)=>13.213+.0217*(courtWest-u)+
-    Math.max(0,Math.min(1,(v+33.856)/6.936))*(2.705-.0149*(courtWest-u))
-  field.pad(divisions(nw.x,courtWest,2.412),[-33.856,-31.93,-30.555,nw.z],terrace,'earth')
+  const landingY=profile([[nw.x,15.99],[-111.08,16.156],[-107.221,16.112],[courtWest,15.749]])
+  const terrace:Ground=(u,v)=>{
+    const foot=broadWalk(u,-33.856)
+    const mid=14.93+.124*Math.max(0,1-Math.abs(u+108.26)/3.42)-.07*Math.abs(u+109.813)
+    return profile([[-33.856,foot],[-31.93,foot+.594],[-30.555,mid],[-28.568,mid+.779],[nw.z,landingY(u)]])(v)
+  }
+  field.pad(divisions(nw.x,courtWest,2.412),[-33.856,-31.93,-30.555,-28.568,nw.z],terrace,'earth')
   field.pad([nw.x+stairSize,courtWest],[nw.z,nw.z+stairSize],
     (_,v)=>15.959-.007*(v+23.5),'walk')
-  field.pad(divisions(westLimit,nw.x,2.416),[-33.856,-32.738,northWest],(u,v)=>
-    broadWalk(u,-33.856)+.384*(v+33.856),'earth')
+  const crown=profile([[westLimit,14.123],[-126.241,14.521],[-122.33,14.568],[-118.889,14.543],
+    [-116.201,14.491],[nw.x,13.977]])
+  field.pad(divisions(westLimit,nw.x,2.416),[-33.856,-32.738,-32.065,northWest],(u,v)=>{
+    const foot=broadWalk(u,-33.856),y=crown(u)
+    return profile([[-33.856,foot],[-32.738,foot+.773*(y-foot)],[-32.065,y],[northWest,14.864]])(v)
+  },'earth')
   const mound=profile([[northWest,14.954],[-25.558,15.642],[-20.866,15.927],[12.65,15.977],[27.164,16.12]])
   field.pad([westLimit,west],[northWest,-25.558,-20.866,12.65,27.164],(_,v)=>mound(v),'earth')
   // Raised lawn and palms east of the entrance court.
