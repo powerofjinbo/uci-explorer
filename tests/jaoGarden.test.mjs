@@ -3,8 +3,8 @@ import {test} from 'node:test'
 import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus,inside,nearestOnLine},mesh,{jaoSites,jaoBases,jaoTablets,jaoObstacles},{jaoGarden},{jaoGrasses}]=await modules(
-  'world/campus','world/mesh','world/jaoPlan','world/jaoGarden','world/jaoPlanting')
+const [{Campus,inside,nearestOnLine},mesh,{jaoSites,jaoBases,jaoTablets,jaoObstacles},{jaoGarden},{jaoGrasses},{jaoChannel,supersededJaoArea}]=await modules(
+  'world/campus','world/mesh','world/jaoPlan','world/jaoGarden','world/jaoPlanting','world/jaoMap')
 const w=createCampus(Campus),g=new mesh.Batch(),labels=[]
 jaoGarden(g,{put:(...args)=>labels.push(args)},w)
 const garden=g.mesh(new MeshBasicMaterial())
@@ -110,4 +110,33 @@ test('the garden stays in one finite, nondegenerate indexed batch',()=>{
     close(Math.hypot(normal.getX(j),normal.getY(j),normal.getZ(j)),1,.0002)
   }
   assert.ok(geo.index.count/3<31000,`triangle count ${geo.index.count/3}`)
+})
+
+
+test('the channel terminates at the planted circles, without drawing a lip across any bed',()=>{
+  const rows=jaoChannel()
+  assert.ok(rows.length>90)
+  for(const [z,l,r] of rows){
+    assert.ok(r-l>.42)
+    for(const s of jaoSites){
+      const x=Math.min(r,Math.max(s.x,l))
+      assert.ok(Math.hypot(x-s.x,z-s.z)>=jaoBases[s.id].bed-.039)
+    }
+  }
+})
+
+test('only the old park plaza and four offset garden shapes are superseded',()=>{
+  const areas=w.data.areas.filter(supersededJaoArea)
+  for(const a of areas){
+    assert.ok(a.k==='garden'||a.k==='plaza')
+    if(a.k==='plaza')assert.deepEqual(a.p,[-34,-238,-42,-182,9,-198,-6,-250])
+    if(a.k==='garden')assert.ok(jaoSites.some(s=>inside(s.x,s.z,a.p)))
+  }
+  assert.ok(supersededJaoArea({k:'plaza',p:[-34,-238,-42,-182,9,-198,-6,-250]}))
+  assert.ok(!supersededJaoArea({k:'plaza',p:[-128,-234,-111,-195,-44,-208,-45,-238]}))
+  assert.ok(!supersededJaoArea({k:'lawn',p:[-39,-216,-26,-177,-20,-166,-17,-213]}))
+  for(const s of jaoSites){
+    const old=w.data.areas.find(a=>a.k==='garden'&&inside(s.x,s.z,a.p))
+    if(old)assert.ok(areas.includes(old))
+  }
 })
