@@ -64,7 +64,7 @@ export const southBeds:Bed[]=[
   {name:'Hillside lawn',grass:true,ring:[[pathR,far],bridgeCorner,[outer(40.63),40.63],[pathR,40.63]]},
   {name:'Stage ivy',ring:[[-19.64,stage.s],[southBlock.w,stage.s],[southBlock.w,southBlock.s],
     [southBlock.e,southBlock.s],[southBlock.e,pathEnd],[pathL,pathEnd],[pathL,westRun.near],[-19.64,westRun.near]]},
-  {name:'Parking stair lawn',grass:true,ring:[[-18.24,westRun.far],[pathL,westRun.far],[pathL,40.63],[-18.24,40.63]]},
+  {name:'Parking stair lawn',grass:true,ring:[[-19.47,westRun.far],[pathL,westRun.far],[pathL,40.63],[-19.47,40.63]]},
 ]
 
 function eastSide(f:CourtGrade){
@@ -137,10 +137,18 @@ function downhill(f:CourtGrade){
   add(f,[-19.64,westRun.start],[westRun.near,westRun.far],flat(westRun.bottom))
   add(f,[-22.674,-21.12,-19.64],[33.72,35.63,37.12,40.63],(x,z)=>
     mix(-7.744,-7.617,prop(z,33.72,40.63))-.045*prop(x,-22.674,-19.64),'stall')
-  add(f,[-19.64,-18.24],[westRun.far,40.63],(_,z)=>mix(-7.63,-7.46,prop(z,westRun.far,40.63)),'stall')
+  // The verge starts at the wheel curb. The grass rolls almost half a
+  // metre down to the lowered edge of the drive.
+  const boundary=[westRun.far,37.61,38.36,39.5,40.63]
+  add(f,[-19.64,-19.47],boundary,(_,z)=>mix(-7.618,-7.511,prop(z,westRun.far,40.63)),'curb')
+  add(f,[-19.47,-19.16,-18.78,-18.24],boundary,
+    sections([-19.47,-19.16,-18.78,-18.24],boundary,[
+      [-759,-758,-754,-752],[-752,-750,-747,-743],
+      [-739,-741,-735,-722],[-736,-730,-720,-705],[-733,-729,-717,-709],
+    ]),'road')
   add(f,[-18.24,-17,-15,-13,-11,pathL],[westRun.far,38.36,39.5,40.63],
     sections([-18.24,-17,-15,-13,-11,pathL],[westRun.far,38.36,39.5,40.63],[
-      [-742,-721,-666,-612,-562,-543],[-722,-690,-651,-588,-535,-545],
+      [-752,-731,-666,-612,-562,-543],[-722,-690,-651,-588,-535,-545],
       [-705,-681,-648,-590,-536,-551],[-709,-683,-649,-596,-549,-561],
     ]),'road')
 }

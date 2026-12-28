@@ -248,8 +248,15 @@ test('the studio court ends exactly at the gallery, Cohen planters and surveyed 
     }
     return {a:pos(a),b:pos(b),c:pos(c),det}
   })
+  // Cohen owns this sliver. Recompute its area when the survey of the
+  // planter's narrow west corner changes independently of this court.
+  const ring=cohen.planter.path
+  const planterArea=Math.abs(ring.reduce((total,[x,z],i)=>{
+    const [u,v]=ring[(i+1)%ring.length]
+    return total+x*v-z*u
+  },0))/2
   areaAndSeparation({faces:[...field.faces,...moved(site.gardenGrade,p.arts),
-    ...moved(site.studioGrade,ps.production)]},5347.86944997)
+    ...moved(site.studioGrade,ps.production)]},5373.62444997-planterArea)
   for(const u of [-34,-31,-29,-27.961]){
     const z=lane.gardenJoin
     close(height(u,z-.001),height(u,z+.001),.006)
@@ -296,4 +303,61 @@ test('studio service lanes never enter the occupied footprints or expose terrain
       cut(i+1,j+1,12)*(dx+dz-1)+right*(1-dz)+below*(1-dx)
     assert.ok(t<y-.027&&t>-5.47,'terrain interpolation at '+[u,v,t,y])
   }
+})
+
+const [plants,lamps,plaza]=await modules(
+  'world/trevorCourtPlants','world/trevorCourtLights','world/plazaSite')
+
+test('theatre, CAC, studio and Cohen shrubs are rooted in the measured beds',()=>{
+  const first=[],second=[]
+  plants.trevorCourtPlants(first)
+  plants.trevorCourtPlants(second)
+  assert.deepEqual(first,second)
+  assert.ok(first.length>900)
+  const planted=new Set()
+  let climbers=0
+  for(const shrub of first){
+    const {x,z,base,w,d,top,relative,yaw}=shrub
+    assert.ok(w>0&&d>0&&top>0&&relative&&Number.isFinite(yaw))
+    const [u,v]=sites.metric(p.grid,x,z)
+    const [i,j]=sites.metric(sites.cohenTheatreGrid,x,z)
+    const bed=site.trevorCourtBeds.find(b=>!b.grass&&plaza.includes(b.ring,u,v))?.name??
+      cohen.plantingBeds.find(b=>plaza.includes(b.path,i,j))?.id
+    assert.ok(bed,'outside soil at '+[u,v])
+    planted.add(bed)
+    close(base,level(x,z)??cohen.cohenTheatreLevel(x,z),.00001)
+    if(shrub.climber){
+      assert.equal(bed,'Production Studio street border')
+      assert.ok(shrub.trained&&shrub.ivy&&top+base>.86&&top+base<2)
+      climbers++
+    }
+  }
+  assert.equal(climbers,14)
+  for(const key of ['hedge bed','annex planter','upper bed','lower bed',
+    'Upper garden planter','Portico hedge','East passage 1','East passage 2'])
+    assert.ok(planted.has(key),key)
+  for(const v of [-16.89,-21.85]){
+    const [x,z]=point(-6.56,v)
+    const tall=first.find(q=>Math.hypot(q.x-x,q.z-z)<.01)
+    assert.ok(tall?.hedge)
+    close(tall.top,1.492)
+  }
+  const tufts=plants.cohenTufts()
+  assert.ok(tufts.filter(t=>t.bronze).length>70)
+  for(const {u,v} of tufts)
+    assert.ok(!cohen.bars.some(b=>u>b.a-.15&&u<b.b+.15&&v>b.v-.14&&v<b.d+.14))
+})
+
+test('all eight lights have distinct measured heads and finite photometry',()=>{
+  const heads=lamps.trevorCourtLights()
+  assert.equal(heads.length,8)
+  assert.equal(new Set(heads.map(h=>[h.x,h.z].join())).size,8)
+  for(const h of heads){
+    assert.ok(Object.values(h).every(Number.isFinite))
+    assert.ok(h.intensity>0&&h.reach>0)
+  }
+  const portico=heads.find(h=>Math.abs(h.y-2.383)<.002)
+  const [u,v]=sites.metric(p.grid,portico.x,portico.z)
+  close(u,16.42)
+  close(v,30.85)
 })

@@ -56,7 +56,6 @@ function retaining(s:Section){
   // Concrete parapet on the upper side of the planted island and the
   // lower retaining wall at the walk past the scene shop.
   ledge([-7.792,-2.84,-23.471],[-7.792,-2.628,-15.678],.212,.625)
-  ledge([-7.792,-2.84,-23.471],[2.693,-2.866,-23.471],.21,1.19)
   ledge([-7.794,-2.627,-15.675],[-2.84,-2.64,-15.675],.213,.58)
   ledge([-2.84,-2.64,-15.675],[1.729,-1.113,-15.675],.213,.57)
   ledge([1.829,-1.109,-15.6],[1.829,-1.143,-21.595],.162,.74)
