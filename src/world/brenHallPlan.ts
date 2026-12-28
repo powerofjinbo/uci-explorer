@@ -37,7 +37,7 @@ export const sides:Side[]=[
   {bays:[3.19,9.21,15.23]},
   {bays:[2.977,8.93,14.883,20.837,26.79,32.743,38.697,44.65]},
   {bays:[3.063,9.19]},
-  {bays:[6.05,12.15],half:[.45,2],slot:{from:16.45,to:18.33,floors:[2,3,4]}},
+  {bays:[4.7,10.75],half:[.45,2],slot:{from:16.45,to:18.33,floors:[2,3,4]}},
   {bays:[8.076,14.056,20.126],slot:{from:.816,to:2.946,floors:[1,2,3,4]}},
 ]
 // The low opening beside the glazed stair leads to a pair of service doors.
