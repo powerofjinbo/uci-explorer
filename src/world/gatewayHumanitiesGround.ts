@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {ALUMINUM,BOND,EXPOSED,LIGHT,MULCH,SANDED,TIED_PANEL,WOOD,shade,type Tint} from './mesh'
 import {GatewayLine,GatewayShell,gatewayPlate} from './gatewayHumanitiesShell'
 import {curtain,slab,under} from './gatewayHumanitiesGlass'
-import {belt,brick,brickStorey,cast,frame,gatewayBelt,gatewayPane,rooms,upstand,white} from './gatewayHumanitiesStone'
+import {belt,brick,brickStorey,cast,frame,gatewayBelt,gatewayPane,inside,rooms,upstand,white} from './gatewayHumanitiesStone'
 import {arcade,arcadePiers,coreFace,courtFace,hallCourt,hallFace,hallNorth,hallPiers,lobbyFace,lobbySide,loungeFace,north,notch,
   plazaStation,roofs,secondSouth,soffits,terraceFace,west,type GatewayPoint} from './gatewayHumanitiesPlan'
 import {bayPanes,bayPanesInferred,courtPanes,directory,lobbyDoors,lobbyPanes,loggiaPanes,loungePanes,passageDoors,terraceDoors,
@@ -21,6 +21,7 @@ function face(s:Section,film:Section|undefined,path:P[],detail:boolean):Pair{
 function castWall(e:GatewayShell,a:number,b:number,seams:number[]=[]){
   for(const [y,h] of [[foot,.75],[.75,transom],[transom,top]])e.face(a,b,y,h,0,concrete,TIED_PANEL,1.25)
   if(!e.detail)return
+  inside(e,a,b,0,top,-.12)
   for(const y of [.75,transom])e.face(a,b,y-.012,y+.012,.004,joint)
   for(const t of seams)e.chord(t-.01,t+.01,0,top,.005,joint)
 }
@@ -131,7 +132,7 @@ function lounge(s:Section,film:Section|undefined,detail:boolean){
   const pair=face(s,film,loungeFace,detail),[e]=pair,w=e.line.length
   tall(pair,loungePanes,0,w,21)
   if(!detail)return
-  rooms(e,0,w-.1,0,3.1,[5.9],14,-.12,2)
+  rooms(e,0,w-.1,0,3.45,[5.9],14,-.12,2)
   // Blue oval transfers on two of the panes; their words are illegible.
   for(const t of [.45,4.95]){
     const k=e.station(t,.004),at=(i:number,r:number,v:number)=>k.at(.25*r*Math.cos(i*Math.PI/12),1.62+.14*r*Math.sin(i*Math.PI/12),v)
@@ -242,7 +243,10 @@ function lecture(s:Section,film:Section|undefined,detail:boolean){
 function westArcade(s:Section,detail:boolean){
   const [e]=face(s,undefined,[[notch,north],[notch,-3]],detail)
   e.face(0,e.line.length,foot,top,0,brick,BOND)
-  if(detail)e.bar(0,e.line.length,foot,.2,0,.05,cast,EXPOSED)
+  if(detail){
+    e.bar(0,e.line.length,foot,.2,0,.05,cast,EXPOSED)
+    inside(e,0,e.line.length,0,top,-.12)
+  }
   const [b]=face(s,undefined,[[notch,north],[arcade,north],[arcade,hallNorth]],detail),w=b.line.length
   gatewayBelt(b,0,w)
   upstand(b,.02,w,roofs.dock,belt.hi,-.02)

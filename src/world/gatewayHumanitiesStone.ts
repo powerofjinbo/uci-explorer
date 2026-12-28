@@ -48,6 +48,13 @@ function sash(e:GatewayShell,film:GatewayShell|undefined,c:number,w:number,lo:nu
   for(const [y,h] of [[lo+.03,.06],[hi-.03,.06],[rail,.055]])t.box(0,y,-deep+.02,w-.11,h,.085,frame,ALUMINUM)
 }
 
+// Plastered inner face of an outer wall, seen through windows at an angle.
+export function inside(e:GatewayShell,a:number,b:number,lo:number,hi:number,off=-.24){
+  if(b-a<.02||hi-lo<.02)return
+  const x=e.line.cuts(a,b,1.2)
+  for(let i=1;i<x.length;i++)e.s.g.quad(e.at(x[i-1],lo,off),e.at(x[i-1],hi,off),e.at(x[i],hi,off),e.at(x[i],lo,off),cream)
+}
+
 type Storey={level:number,centres:number[],w:number,sill:number,head:number,rail:number,ribs?:[number,number]}
 const second=(centres:number[]):Storey=>({level:1,centres,w:1.2,sill:4.95,head:6.73,rail:6.28,ribs:[6.8,8.22]})
 const third=(centres:number[]):Storey=>({level:2,centres,w:1.2,sill:8.58,head:10.36,rail:9.91,ribs:[10.43,11.85]})
@@ -69,13 +76,18 @@ function storey(e:GatewayShell,film:GatewayShell|undefined,a:number,b:number,q:S
     return
   }
   let x=a
+  const floor=floors[q.level],ceiling=soffits[q.level]
   for(const [i,c] of list.entries()){
+    inside(e,x,c-q.w/2,floor,ceiling)
+    inside(e,c-q.w/2,c+q.w/2,floor,q.sill)
+    inside(e,c-q.w/2,c+q.w/2,q.head,ceiling)
     panel(x,c-q.w/2,lo,mid)
     e.face(c-q.w/2,c+q.w/2,lo,q.sill,0,warm)
     e.face(c-q.w/2,c+q.w/2,q.head,mid,0,warm)
     sash(e,film,c,q.w,q.sill,q.head,q.rail,.2,seed+i)
     x=c+q.w/2
   }
+  inside(e,x,b,floor,ceiling)
   panel(x,b,lo,mid)
   if(q.ribs){
     x=a
@@ -130,9 +142,6 @@ export function rooms(e:GatewayShell,a:number,b:number,level:number,depth:number
     e.cheek(a+.05,back,front,lo,hi,1,cream)
     e.cheek(a+.01,back,front,lo,hi,-1,cream)
   }
-  // Inner face of the outer wall between the corner and its first window.
-  if(level<3)for(const [l,r] of [corner.a?[a+.27,a+1.1]:[],corner.b?[b-.8,b-.27]:[]])if(l&&r)
-    e.s.g.quad(e.at(l,lo,front),e.at(l,hi,front),e.at(r,hi,front),e.at(r,lo,front),cream)
   if(corner.b)lining(e,b-.27,back,front,lo,hi,-1,corner.b,level)
   else if(ends&2){
     e.cheek(b-.05,back,front,lo,hi,-1,cream)
@@ -157,7 +166,6 @@ export function gatewayBelt(e:GatewayShell,a:number,b:number,ends=true){
   e.bar(a,b,q.lo,q.step,-.02,q.lip,cast,EXPOSED,ends)
   e.bar(a,b,q.step,q.hi,-.02,q.face,cast,EXPOSED,ends)
   if(!e.detail)return
-  e.face(a,b,q.step+.12,q.step+.15,q.face+.004,'#6f6c66')
   e.deck(a,b,q.lip-.05,q.lip,q.lo-.003,'#5d5a55',SANDED,false)
 }
 
@@ -182,6 +190,8 @@ export function brickStorey(e:GatewayShell,film:GatewayShell|undefined,a:number,
     const l=at-w/2,r=at+w/2,foot=door?-.05:.88,head=door?2.2:3.1
     e.chord(x,l,lo,hi,0,brick,BOND)
     if(e.detail){
+      inside(e,x,l,0,soffits[0],-.29)
+      if(!door)inside(e,l,r,head,soffits[0],-.29)
       e.cheek(l,-.3,0,foot,hi,1,brick,BOND)
       e.cheek(r,-.3,0,foot,hi,-1,brick,BOND)
       e.folds(l,r,head,hi,-.07,.03,.09,ribMetal,ALUMINUM)
@@ -203,6 +213,7 @@ export function brickStorey(e:GatewayShell,film:GatewayShell|undefined,a:number,
     x=r
   }
   e.chord(x,b,lo,hi,0,brick,BOND)
+  if(e.detail)inside(e,x,b,0,soffits[0],-.29)
 }
 
 function line(s:Section,film:Section|undefined,path:P[],detail:boolean):[GatewayShell,GatewayShell|undefined]{
