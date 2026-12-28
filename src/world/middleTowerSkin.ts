@@ -24,7 +24,9 @@ export class TowerFace{
   at(q:number,y:number,d:number):XYZ{return this.s.at(this.sign*q,y,d)}
   face(a:number,b:number,y:number,top:number,c:Tint,m=0,d=0,n=1,rows=1){
     if(b-a<.004||top-y<.004)return
-    this.s.face(...this.span(a,b),y,top,d,c,m,n,rows)
+    // Even shading, so neighbouring cut pieces of one wall match.
+    const [l,r]=this.span(a,b),p=this.s.at
+    this.s.g.quad(p(r,y,d),p(r,top,d),p(l,top,d),p(l,y,d),c,m,n,rows)
   }
   back(a:number,b:number,y:number,top:number,c:Tint,m=0,d=0){
     if(b-a<.004||top-y<.004)return
@@ -70,11 +72,20 @@ export function towerReveal(e:TowerFace,h:Gap,depth:number,c:Tint=precast,m=SAND
 }
 
 // A lapped fold in the precast. The sheet leans out by `d` along a level
-// lip and runs back into the wall at both ends and at the top.
-export function crease(e:TowerFace,a:number,b:number,y:number,h=.7,d=.07,peak=(a+b)/2){
-  const l:XYZ=[a,y,0],r:XYZ=[b,y,0],p:XYZ=[peak,y,d],u:XYZ=[peak,y+h,0]
-  if(peak-a>.02)e.tri(l,p,u,precast,SANDED)
-  if(b-peak>.02)e.tri(p,r,u,precast,SANDED)
+// lip and runs back into the wall at both ends and at the top. Its normals
+// turn slowly, so only the lip draws a line on the wall.
+export function crease(e:TowerFace,a:number,b:number,y:number,h=1,d=.055,peak=(a+b)/2){
+  const l:XYZ=[a,y,0],r:XYZ=[b,y,0],p:XYZ=[peak,y,d]
+  const o=e.at(peak,y,0),out=e.at(peak,y,1),flat:XYZ=[out[0]-o[0],0,out[2]-o[2]]
+  const k=d/h,len=Math.hypot(1,k),lean:XYZ=[flat[0]/len,k/len,flat[2]/len]
+  const half=(from:number,to:number)=>{
+    // Corners run right, right, left, left as seen from outside.
+    const [u,v]=(from<to)===(e.sign>0)?[to,from]:[from,to],deep=(q:number)=>q===peak?d:0
+    e.s.g.smoothPanel([e.at(u,y,deep(u)),e.at(u,y+h,0),e.at(v,y+h,0),e.at(v,y,deep(v))],
+      [deep(u)?lean:flat,flat,flat,deep(v)?lean:flat],precast,SANDED,0,0,1,1)
+  }
+  if(peak-a>.02)half(a,peak)
+  if(b-peak>.02)half(peak,b)
   e.tri(l,r,p,shade(precast,.6),SANDED)
 }
 
@@ -82,7 +93,7 @@ export function crease(e:TowerFace,a:number,b:number,y:number,h=.7,d=.07,peak=(a
 // a glazed return in front of it stays clear.
 export type RoomSides={low?:number|false,high?:number|false}
 export function towerRoom(e:TowerFace,a:number,b:number,y:number,top:number,front:number,depth:number,
-  {low=front,high=front}:RoomSides={},wall:Tint=roomWall){
+  {low=front,high=front}:RoomSides={},wall:Tint=roomWall,lamp=true){
   const far=front-depth,g=e.s.g
   e.face(a,b,y,top,wall,0,far)
   const side=(q:number,turn:number,near:number)=>{
@@ -94,6 +105,7 @@ export function towerRoom(e:TowerFace,a:number,b:number,y:number,top:number,fron
   if(high!==false)side(b,-1,high)
   e.lid(a,b,far,front,y,'#8f8472',SANDED)
   e.under(a,b,far,front,top,'#ece8df')
+  if(!lamp)return
   const q=(a+b)/2,z=front-Math.min(1.5,depth/2)
   e.block(q-.22,q+.22,top-.05,top-.012,z-.22,z+.22,'#fff0d2',LIGHT)
 }
@@ -107,7 +119,7 @@ export function chance(key:string,i:number,j:number){
 }
 
 export const pane=-.1
-const deep=-.15
+const deep=-.15,tuck=.25
 export type Curtain={
   name:string,a:number,b:number,columns:Column[]
   // Window kinds for one floor, when they do not follow the pair rule.
@@ -179,7 +191,9 @@ export function curtain(e:TowerFace,o:Curtain){
         let j=i
         while(j+1<columns.length&&kinds[j+1]!=='p')j++
         if(kinds[i]!=='p'){
-          e.face(columns[i].a,columns[j].b,y,top,farGlass,GLASS,pane,j-i+1)
+          // A sheet runs on behind the panels beside it, which stand forward.
+          const l=columns[i].a-(i?tuck:0),r=columns[j].b+(j<columns.length-1?tuck:0)
+          e.face(l,r,y,top,farGlass,GLASS,pane,j-i+1)
           i=j
         }
       }
@@ -191,7 +205,7 @@ export function curtain(e:TowerFace,o:Curtain){
         if(near){
           e.back(l,r,y,head,'#c9c4b9',0,-.13)
           e.film!.face(l,r,head,top,filmTint,COATED_GLASS,pane)
-        }else e.face(l,r,head,top,farGlass,GLASS,pane)
+        }else e.face(l+(i?tuck:0),r-(i<columns.length-1?tuck:0),head,top,farGlass,GLASS,pane)
         continue
       }
       const opening=kind==='o'||kind==='v',open=opening&&(o.open?.some(([f,q])=>f===floor&&q===i)??chance(name,floor,i)<ajar)

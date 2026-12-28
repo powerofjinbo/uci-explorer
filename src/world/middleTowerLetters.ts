@@ -31,7 +31,7 @@ export function towerWord(e:TowerFace,word:string,q:number,y:number,top:number,h
       e.s.g.quad(o[1],o[2],o[3],o[0],c)
       for(let j=0;j<4;j++){
         const m=(j+1)%4
-        e.s.g.quad(u[j],o[j],o[m],u[m],'#b9b9b3')
+        e.s.g.quad(u[m],o[m],o[j],u[j],'#b9b9b3')
       }
     }
   }

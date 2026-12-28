@@ -1,8 +1,9 @@
 import {ALUMINUM,LOUVER,MEMBRANE,SANDED,SOLAR,shade,type XYZ} from './mesh'
-import {deck,duct,gridB,northShell,parapet,parapetDepth,rims,solar,southShell,towerOrigin,units,
+import {booms,deck,duct,northShell,parapet,parapetDepth,rims,solar,southShell,towerOrigin,towerPlan,towerWing,units,
   type Array15,type Rim,type Unit} from './middleTowerPlan'
 import {paleRoof,precast,TowerFace} from './middleTowerSkin'
-import {plan} from './surveySites'
+import {plan,type XY} from './surveySites'
+import type {Section} from './construction'
 import {fan} from './roofFan'
 import type {Films,Wings} from './middleTowerShell'
 
@@ -22,6 +23,12 @@ function edges(s:Wings){
     const e=new TowerFace(s[r.grid],undefined,r.side,r.plane),[a,b]=trimmed(r)
     e.lid(a,b,-parapetDepth,0,parapet,shade(precast,1.04),SANDED)
     e.back(a,b,deck-.04,parapet,precast,SANDED,-parapetDepth)
+    // A return that runs into an inner corner shows its end to the roof.
+    if(r.side==='e'||r.side==='w')for(const [q,from,side] of [[a,r.span[0],'n'],[b,r.span[1],'s']] as const)
+      if(Math.abs(q-from)>.01&&(side==='n')===(q<from)){
+        const lo=r.side==='e'?r.plane-parapetDepth:r.plane
+        new TowerFace(s[r.grid],undefined,side,q).face(lo,lo+parapetDepth,deck-.04,parapet,precast,SANDED,0)
+      }
     // Free ends beside the link are closed.
     for(const [q,side] of [[a,'w'],[b,'e']] as const){
       if(r.side==='e'||r.side==='w')continue
@@ -30,8 +37,13 @@ function edges(s:Wings){
       t.face(lo,hi,deck-.04,parapet,precast,SANDED,-.002)
     }
   }
+  // The two north rims meet at the bend with a small wedge between them.
+  const at=s.b.at,jog=(a:number,b:number)=>towerWing('b',...towerPlan('a',a,b))
+  const [p,q,r]=[jog(16.49,-27.686),jog(16.49,-27.686+parapetDepth),[24.95+parapetDepth,-20.37] as XY]
+  s.b.g.quad(at(q[0],deck-.04,q[1]),at(r[0],deck-.04,r[1]),at(r[0],parapet,r[1]),at(q[0],parapet,q[1]),precast,SANDED)
+  s.b.g.tri(at(p[0],parapet,p[1]),at(q[0],parapet,q[1]),at(r[0],parapet,r[1]),shade(precast,1.04),SANDED)
   // Where the link roof meets a tower the outer side of the parapet shows.
-  for(const [grid,side,plane,a,b] of [['a','s',-11.889,5.69,14.2],['b','s',-5.916,19.9,22.9],['b','n',4.091,9.08,14.1],['a','n',-1.05,16.1,19]] as const)
+  for(const [grid,side,plane,a,b] of [['a','s',-11.889,5.69,14.2],['b','s',-5.916,19.9,21.2],['b','n',4.091,9.08,14.1],['a','n',-1.05,16.1,19]] as const)
     new TowerFace(s[grid],undefined,side,plane).face(a,b,deck-.1,parapet,precast,SANDED,0)
 }
 function decks(s:Wings,detail:boolean){
@@ -91,20 +103,13 @@ function plant(s:Wings,p:Unit,detail:boolean){
     for(const u of [a+.8,b-.8])g.post(u,top,(c+d)/2,.09,.26,'#a9adae',12,.09,ALUMINUM)
     return
   }
-  if(p.kind==='hatch'){
-    g.block(a,b,low,deck+.42,c,d,'#c2c4c1',ALUMINUM)
-    // The guard around the hatch opens towards the middle of the roof.
-    const h=p.top,at:[number,number][]=[[a-.25,c-.25],[b+.2,c-.25],[b+.2,d+.25],[a-.25,d+.25]]
-    for(const [u,v] of at)g.box(u,(deck+h)/2,v,.045,h-deck,.045,'#b9a23b',ALUMINUM)
-    for(const y of detail?[h-.02,deck+.62]:[h-.02])for(let i=0;i<3;i++)g.pipe([at[i][0],y,at[i][1]],[at[i+1][0],y,at[i+1][1]],.022,'#b9a23b',detail?7:4)
-    return
-  }
   // Packaged units stand on two rails above the membrane.
   for(const v of [c+.2,d-.3])g.block(a+.05,b-.05,low,deck+.16,v,v+.1,'#7d8183',ALUMINUM)
   if(p.kind==='fan'){
     g.block(a,b,deck+.16,top-.13,c,d,'#bfc2c0',ALUMINUM)
-    const r=Math.min((b-a)/2,(d-c)/4)-.07
-    for(const v of [c+(d-c)*.27,c+(d-c)*.73])fan(g,(a+b)/2,v,top-.1,r,detail)
+    // Paired fans follow the longer side.
+    const wide=b-a>d-c,r=Math.min(wide?(b-a)/4:(b-a)/2,wide?(d-c)/2:(d-c)/4)-.07
+    for(const t of [.27,.73])fan(g,wide?a+(b-a)*t:(a+b)/2,wide?(c+d)/2:c+(d-c)*t,top-.1,r,detail)
   }else{
     g.block(a,b,deck+.16,top,c,d,'#c6c8c5',ALUMINUM)
     if(b-a>2)for(const u of [a+(b-a)*.28,a+(b-a)*.72])fan(g,u,(c+d)/2,top+.03,Math.min(.52,(d-c)/2-.18),detail)
@@ -113,17 +118,46 @@ function plant(s:Wings,p:Unit,detail:boolean){
   const e=new TowerFace(g,undefined,'s',d),w=(b-a)/Math.max(1,Math.round((b-a)/1.1))
   for(let u=a;u<b-.1;u+=w)e.face(u+.07,u+w-.07,deck+.32,top-.34,'#7f8587',LOUVER,.004)
 }
-// A silver exhaust duct rises from the deck, turns and falls away again.
+// A bent round duct in a plane of constant u, mitred at every joint.
+function tube(g:Section,path:XYZ[],r:number,c:string,sides:number){
+  const rings=path.map((p,i)=>{
+    const unit=(a:XYZ,b:XYZ)=>{const y=b[1]-a[1],v=b[2]-a[2],l=Math.hypot(y,v);return [y/l,v/l]}
+    const m=i?unit(path[i-1],p):unit(p,path[1]),n=i<path.length-1?unit(p,path[i+1]):m
+    const y=m[0]+n[0],v=m[1]+n[1],l=Math.hypot(y,v),k=r/(l/2)
+    return Array.from({length:sides},(_,j):XYZ=>{
+      const t=2*Math.PI*j/sides,w=k*Math.sin(t)
+      return g.at(p[0]+r*Math.cos(t),p[1]-v/l*w,p[2]+y/l*w)
+    })
+  })
+  for(let i=1;i<rings.length;i++)for(let j=0;j<sides;j++){
+    const k=(j+1)%sides
+    g.g.quad(rings[i-1][j],rings[i][j],rings[i][k],rings[i-1][k],c,ALUMINUM)
+  }
+}
+// A silver exhaust duct rises from the deck, runs level and falls into its fan.
 function exhaust(s:Wings,detail:boolean){
-  const {grid,a,b,r,high,low}=duct,g=s[grid],sides=detail?18:9
-  const path:XYZ[]=[[a,deck,b[0]+r],[a,high-r-.35,b[0]+r],[a,high-r-.1,b[0]+r+.16],[a,high-r,b[0]+r+.42],[a,low-r,b[1]]]
-  for(let i=1;i<path.length;i++)g.pipe(path[i-1],path[i],r,'#c9cdcd',sides)
-  g.block(a-r-.1,a+r+.1,deck,low+.02,b[1]-.05,b[1]+.62,'#bfc3c3',ALUMINUM)
-  fan(g,a,b[1]+.29,low+.05,.42,detail)
-  for(const v of [b[0]+2.6,b[0]+4.8]){
-    const y=(high-r)+(low-high)*(v-b[0]-r-.42)/(b[1]-b[0]-r-.42)-r
-    for(const u of [a-.38,a+.38])g.block(u-.025,u+.025,deck,y+.02,v-.025,v+.025,'#8f9496',ALUMINUM)
-    g.block(a-.42,a+.42,y-.03,y+.02,v-.03,v+.03,'#8f9496',ALUMINUM)
+  const {grid,a,b,r,high,low}=duct,g=s[grid],sides=detail?18:9,y=high-r
+  const turn=b[1]-b[0]+.1,path:XYZ[]=[[a,deck,b[0]+r]]
+  for(let i=0;i<=4;i++){
+    const t=i*Math.PI/8
+    path.push([a,y-turn+turn*Math.sin(t),b[0]+r+turn-turn*Math.cos(t)])
+  }
+  path.push([a,y,b[2]],[a,low-r,b[3]])
+  tube(g,path,r,'#c9cdcd',sides)
+  for(const v of [b[1]+.7,b[2]+.4]){
+    const h=(v<b[2]?y:y+(low-high)*(v-b[2])/(b[3]-b[2]))-r
+    for(const u of [a-.38,a+.38])g.block(u-.025,u+.025,deck,h+.02,v-.025,v+.025,'#8f9496',ALUMINUM)
+    g.block(a-.42,a+.42,h-.03,h+.02,v-.03,v+.03,'#8f9496',ALUMINUM)
+  }
+}
+function aerials(s:Wings,detail:boolean){
+  for(const {grid,from:[a,b],to:[c,d],y} of booms){
+    const g=s[grid],n=detail?8:4,at=(t:number,h:number):XYZ=>[a+(c-a)*t,h,b+(d-b)*t]
+    g.pipe(at(0,y),at(1,y),.035,'#b9bcbb',n)
+    g.pipe(at(.5,deck),at(.5,y+.1),.05,'#b9bcbb',n)
+    for(const t of [.02,.98]){const [u,h,v]=at(t,y-.17);g.box(u,h,v,.13,.58,.13,'#d5d7d5',ALUMINUM)}
+    g.post(...at(.5,y+.09),.055,.05,'#d5d7d5',n)
+    if(detail)g.pipe(at(.15,y),at(.5,y-1.1),.018,'#b9bcbb',5)
   }
 }
 
@@ -134,11 +168,7 @@ export function middleTowerRoof(s:Wings,f:Films){
   for(const r of solar)panels(s,r,detail)
   for(const u of units)plant(s,u,detail)
   exhaust(s,detail)
-  // Slim aerials by the two east ends.
-  for(const [u,v] of [[37.5,-11.5],[34.5,11]]){
-    const c=gridB.c,k=gridB.s,a=u*c+v*k,b=v*c-u*k
-    s.b.post(a,deck-.01,b,.03,3.9,'#a9acaa',detail?8:4,.016)
-  }
+  aerials(s,detail)
   if(!detail)return
   // Soil vents in pairs along the solar rows.
   for(const [grid,u,v] of [['a',-15.5,-14.1],['a',-9.4,-14.1],['a',2.4,-21],['b',29.5,-13],['b',-14,18.1],['b',-3.2,6.1],['a',28,11.8]] as const)

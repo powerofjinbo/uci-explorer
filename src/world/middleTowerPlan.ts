@@ -44,19 +44,22 @@ export const fascia=35.9
 export type Side='n'|'s'|'e'|'w'
 export type Wall={
   name:string,grid:GridName,side:Side,plane:number,span:Span
+  // Most walls run from the terrace to the parapet.
   y?:number,top?:number
-  // Runs shared with a bay, the link or the neighbouring wing stay open.
-  open?:Span[]
 }
+// Laser returns stop at this height below the south-east wing's end, which
+// cantilevers over the street lobby. The north-east end runs to the ground.
+export const cantilever=18.6
 // Visible faces of the precast shells. `plane` is the finished face.
 export const walls:Wall[]=[
-  {name:'nw-north',grid:'a',side:'n',plane:-27.686,span:[-25.2,15.1]},
+  {name:'nw-north',grid:'a',side:'n',plane:-27.686,span:[-25.2,16.49]},
   {name:'nw-south',grid:'a',side:'s',plane:-11.889,span:[-32.938,5.69]},
   {name:'nw-end',grid:'a',side:'w',plane:-32.938,span:[-19.24,-11.889]},
   {name:'nw-return',grid:'a',side:'n',plane:-19.24,span:[-32.938,-25.2]},
   {name:'nw-recess',grid:'a',side:'w',plane:-25.2,span:[-27.686,-19.24]},
-  {name:'ne-north',grid:'b',side:'n',plane:-21.656,span:[24,42.688]},
-  {name:'ne-south',grid:'b',side:'s',plane:-5.916,span:[22.9,39.928]},
+  {name:'ne-north',grid:'b',side:'n',plane:-21.656,span:[24.95,42.688]},
+  {name:'ne-jog',grid:'b',side:'w',plane:24.95,span:[-21.656,-20.37]},
+  {name:'ne-south',grid:'b',side:'s',plane:-5.916,span:[21.4,39.928]},
   {name:'ne-end',grid:'b',side:'e',plane:42.688,span:[-21.656,-15.3]},
   {name:'ne-step',grid:'b',side:'e',plane:39.928,span:[-15.3,-5.916]},
   {name:'ne-notch',grid:'b',side:'s',plane:-15.3,span:[39.928,42.688]},
@@ -65,10 +68,16 @@ export const walls:Wall[]=[
   {name:'sw-end',grid:'b',side:'w',plane:-29.942,span:[4.091,19.945]},
   {name:'se-north',grid:'a',side:'n',plane:2.44,span:[19.45,38.005]},
   {name:'se-south',grid:'a',side:'s',plane:18.198,span:[16.95,34.489]},
-  {name:'se-end',grid:'a',side:'e',plane:38.005,span:[2.44,8.755]},
-  {name:'se-step',grid:'a',side:'e',plane:34.489,span:[8.755,18.198]},
-  {name:'se-notch',grid:'a',side:'s',plane:8.755,span:[34.489,38.005]},
+  {name:'se-end',grid:'a',side:'e',plane:38.005,span:[2.44,8.755],y:cantilever},
+  {name:'se-step',grid:'a',side:'e',plane:34.489,span:[2.44,18.198]},
+  {name:'se-notch',grid:'a',side:'s',plane:8.755,span:[34.489,38.005],y:cantilever},
   {name:'se-bend',grid:'a',side:'w',plane:16.95,span:[15.03,18.198]},
+  // Terrace walls on both sides of the passage below the link.
+  {name:'nw-passage',grid:'a',side:'s',plane:-11.889,span:[5.69,13.3],top:towerUnder},
+  {name:'nw-pier',grid:'a',side:'e',plane:13.3,span:[-14.4,-11.889],top:towerUnder},
+  {name:'sw-passage',grid:'b',side:'n',plane:4.091,span:[9.08,11.7],top:towerUnder},
+  {name:'sw-pier',grid:'b',side:'e',plane:11.7,span:[4.091,6.855],top:towerUnder},
+  {name:'se-passage',grid:'a',side:'n',plane:2.44,span:[13.34,19.45],top:towerUnder},
 ]
 export const wall=(name:string)=>walls.find(w=>w.name===name)!
 
@@ -104,7 +113,7 @@ export const bays:Bay[]=[
   {name:'r2',wall:'ne-south',span:[35.59,39.78],long:false,out:1,low:'window',high:'panel'},
   {name:'e3',wall:'se-north',span:[26.6,30.7],long:false,out:-1,low:'none',high:'window'},
   {name:'e4',wall:'se-north',span:[33.53,37.75],long:false,out:1,low:'window',high:'panel'},
-  {name:'e1',wall:'se-south',span:[18.04,26.42],long:true,out:1,low:'panel',high:'window',shade:true},
+  {name:'e1',wall:'se-south',span:[18.04,26.42],long:true,out:1,low:'window',high:'window',shade:true},
   {name:'e2',wall:'se-south',span:[30.08,34.34],long:false,out:1,low:'window',high:'panel',shade:true},
 ]
 export const bay=(name:string)=>bays.find(b=>b.name===name)!
@@ -151,7 +160,7 @@ export const southBox:Box={
   name:'south-box',grid:'b',front:-33.38,north:3.3,south:13.717,back:-28.9,shell:-29.942,canopy:-34.53,
   west:run([3.6,4.6,5.5,6.8,7.72,8.68,10,10.98,12.55,13.52],'ijpijporv'),
   fins:[5.5,8.68,10.98,13.52],
-  side:run([-33.2,-32.2,-31.2,-30.15,-29.05],'ijpo'),
+  side:run([-33.2,-32.2,-31.2,-30.1,-29.05],'fopo'),
   flank:run([-33.2,-32.15,-31.15,-30.12],'ijr'),
 }
 export const northBox:Box={
@@ -179,7 +188,7 @@ export const corners:Corner[]=[
 ]
 // Study rooms in the inner bend of the south tower.
 export const bendStack={grid:'a' as GridName,west:13.6,east:16.95,front:18.1,
-  columns:run([13.72,16.02,16.88],'ro')}
+  columns:run([13.72,16.02,16.88],'rv')}
 
 // Five glazed floors between the towers, with the passage left open below.
 export type LinkFace={grid:GridName,side:Side,plane:number,ends:Span,cuts:number[],open:number[][],rails:number[][]}
@@ -189,7 +198,7 @@ export const linkFaces:LinkFace[]=[
   {grid:'b',side:'w',plane:9.08,ends:[-8.3,3.1],cuts:[-8.25,-7.2,-6.2,-5.2,-4.2,-3.2,-2,-1,0,1,1.95,2.95],
     open:[[1,4,6,9],[1,3,7,9]],rails:[[2,3,7,8],[4,5,6]]},
   // The east front is not photographed; it repeats the west front's rhythm.
-  {grid:'a',side:'e',plane:19.45,ends:[-10.11,-1.05],cuts:[-9.98,-8.99,-8,-7.01,-6.02,-5.03,-4.04,-3.05,-2.06,-1.17],
+  {grid:'a',side:'e',plane:19.45,ends:[-10.2,-.93],cuts:[-9.98,-8.99,-8,-7.01,-6.02,-5.03,-4.04,-3.05,-2.06,-1.17],
     open:[[1,3,6,8],[1,4,6]],rails:[[2,4,7],[2,5,7,8]]},
 ]
 export const linkKinds=(f:LinkFace,floor:number):Cell[]=>f.cuts.slice(1).map((_,i)=>
@@ -216,36 +225,50 @@ export const stairRoof=(s:Stair,b:number)=>s.h+s.k*b
 
 export type Array15={name:string,grid:GridName,h:number,k:number,a:Span[],b:Span,rows:number}
 export const solar:Array15[]=[
-  {name:'north-solar',grid:'a',h:32.66,k:-.268,a:[[-22.38,-7.3],[-6.2,-.84]],b:[-23.93,-16.01],rows:5},
+  {name:'north-solar',grid:'a',h:32.66,k:-.268,a:[[-22.32,-7.3],[-6.25,-1.05]],b:[-23.93,-16.01],rows:5},
   {name:'south-solar',grid:'b',h:41.149,k:-.2664,a:[[-26.43,-4.8]],b:[7.81,15.81],rows:5},
 ]
-export type Unit={name:string,grid:GridName,a:Span,b:Span,top:number,kind:'lift'|'unit'|'fan'|'hatch'}
+export type Unit={name:string,grid:GridName,a:Span,b:Span,top:number,kind:'lift'|'unit'|'fan'}
 export const units:Unit[]=[
   {name:'north-lift',grid:'b',a:[22.3,25.9],b:[-12.8,-9.6],top:38.16,kind:'lift'},
   {name:'south-lift',grid:'a',a:[20.6,24.2],b:[5.9,9.5],top:38.13,kind:'lift'},
-  {name:'north-plant',grid:'b',a:[12.1,14.9],b:[-14.3,-12],top:38.4,kind:'unit'},
+  {name:'north-plant',grid:'a',a:[6.75,9.5],b:[-17.9,-16.72],top:37.95,kind:'unit'},
+  {name:'north-stack',grid:'a',a:[5.15,6.65],b:[-17.85,-17],top:38.36,kind:'unit'},
+  {name:'north-coil',grid:'a',a:[6.2,7.7],b:[-16.6,-15.4],top:38.3,kind:'unit'},
+  {name:'north-small',grid:'b',a:[14.78,15.72],b:[-14.92,-14.38],top:37.45,kind:'unit'},
   {name:'north-fans',grid:'b',a:[15.6,17],b:[-19,-17.1],top:38.2,kind:'fan'},
-  {name:'north-hatch',grid:'b',a:[36.55,37.8],b:[-9.8,-7.7],top:37.9,kind:'hatch'},
-  {name:'south-plant',grid:'a',a:[10.3,13.7],b:[9.2,11],top:38.2,kind:'unit'},
-  {name:'south-small',grid:'a',a:[18.7,20],b:[7.5,8.6],top:37.5,kind:'unit'},
+  {name:'north-east',grid:'b',a:[36.55,37.8],b:[-9.8,-7.95],top:37.83,kind:'unit'},
+  // The south units stand square to the south-west wing.
+  {name:'south-plant',grid:'b',a:[5.95,9.35],b:[12.8,14.35],top:38.2,kind:'fan'},
+  {name:'south-fan',grid:'b',a:[7.9,9.45],b:[10.3,12.15],top:38.27,kind:'fan'},
+  {name:'south-pump',grid:'b',a:[10.1,10.9],b:[10.9,11.7],top:37.45,kind:'unit'},
+  {name:'south-small',grid:'a',a:[18.7,20.1],b:[7.7,8.6],top:38.36,kind:'fan'},
 ]
-export const duct={grid:'a' as GridName,a:11.2,b:[1.5,8.2] as Span,r:.46,high:39.15,low:38.2}
+// The silver duct climbs to a level run and falls into the south fan.
+export const duct={grid:'b' as GridName,a:8.75,b:[5.35,6.15,7.95,10.3],r:.46,high:39.12,low:38.2}
+// Two light booms carry aerials above the east parapets.
+export const booms:{grid:GridName,from:XY,to:XY,y:number}[]=[
+  {grid:'b',from:[36.8,-6],to:[39.1,-6.6],y:40.14},
+  {grid:'a',from:[35.3,4.4],to:[37.42,3],y:40.13},
+]
 
 // Raised roof edges, listed as runs on the shell planes. The link has none.
 export type Rim={grid:GridName,side:Side,plane:number,span:Span}
 export const rims:Rim[]=[
-  {grid:'a',side:'n',plane:-27.686,span:[-25.2,15.1]},
+  {grid:'a',side:'n',plane:-27.686,span:[-25.2,16.49]},
   {grid:'a',side:'s',plane:-11.889,span:[-32.938,14.2]},
   {grid:'a',side:'w',plane:-32.938,span:[-19.24,-11.889]},
   {grid:'a',side:'n',plane:-19.24,span:[-32.938,-25.2]},
   {grid:'a',side:'w',plane:-25.2,span:[-27.686,-19.24]},
-  {grid:'b',side:'n',plane:-21.656,span:[24,42.688]},
-  {grid:'b',side:'s',plane:-5.916,span:[19.9,39.928]},
+  {grid:'b',side:'n',plane:-21.656,span:[24.95,42.688]},
+  {grid:'b',side:'w',plane:24.95,span:[-21.656,-20.37]},
+  {grid:'b',side:'s',plane:-5.916,span:[19.9,21.2]},
+  {grid:'b',side:'s',plane:-5.916,span:[28.2,39.928]},
   {grid:'b',side:'e',plane:42.688,span:[-21.656,-15.3]},
   {grid:'b',side:'s',plane:-15.3,span:[39.928,42.688]},
   {grid:'b',side:'e',plane:39.928,span:[-15.3,-5.916]},
   {grid:'b',side:'n',plane:4.091,span:[-29.942,14.1]},
-  {grid:'b',side:'s',plane:19.945,span:[-29.942,10.9]},
+  {grid:'b',side:'s',plane:19.945,span:[-29.942,11.4]},
   {grid:'b',side:'w',plane:-29.942,span:[4.091,19.945]},
   {grid:'a',side:'n',plane:-1.05,span:[16.1,19]},
   {grid:'a',side:'n',plane:2.44,span:[26.6,38.005]},
@@ -253,7 +276,7 @@ export const rims:Rim[]=[
   {grid:'a',side:'e',plane:38.005,span:[2.44,8.755]},
   {grid:'a',side:'s',plane:8.755,span:[34.489,38.005]},
   {grid:'a',side:'e',plane:34.489,span:[8.755,18.198]},
-  {grid:'a',side:'w',plane:16.95,span:[15.03,18.198]},
+  {grid:'a',side:'w',plane:16.95,span:[14.5,18.198]},
 ]
 
 // Terrace storey. Shopfronts are openings in the shell between the sill
@@ -265,14 +288,15 @@ export const shops:Shop[]=[
   {wall:'sw-south',span:[-22.4,-3.1],y:terrace+.3,top:18.55,n:13},
   {wall:'nw-south',span:[-22,5.4],y:terrace+.1,top:shopHead,n:19,doors:[2,15]},
   {wall:'sw-north',span:[-22.9,8.9],y:terrace+.1,top:shopHead,n:21,doors:[4,18]},
-  {wall:'ne-south',span:[28.4,39.2],y:terrace+.1,top:shopHead,n:7},
-  {wall:'se-north',span:[26.7,37.3],y:terrace+.1,top:shopHead,n:7},
-  // Street lobbies under the east ends. Their glass runs on down to grade
+  {wall:'ne-south',span:[28.4,35.4],y:terrace+.1,top:shopHead,n:5},
+  {wall:'se-north',span:[26.7,29.9],y:terrace+.1,top:shopHead,n:2},
+  {wall:'nw-passage',span:[6.1,11.5],y:terrace+.1,top:shopHead-.25,n:4},
+  {wall:'se-passage',span:[14.2,18.9],y:terrace+.1,top:shopHead-.25,n:3},
+  // The street lobby below the cantilever. Its glass runs on down to grade
   // near 13 m, below this model.
-  {wall:'se-end',span:[2.9,8.55],y:terrace,top:18.6,n:4,back:1},
-  {wall:'se-step',span:[9.1,12.05],y:terrace,top:18.5,n:2,back:.3},
-  {wall:'ne-end',span:[-21.2,-15.5],y:terrace,top:18.6,n:4,back:1},
-  {wall:'ne-step',span:[-15,-12],y:terrace,top:18.5,n:2,back:.3},
+  {wall:'se-step',span:[2.8,12.05],y:terrace,top:18.5,n:7,doors:[3],back:.25},
+  // A gap in the wall returns between 16 and 18.3 m marks this window.
+  {wall:'ne-step',span:[-11.4,-6.3],y:16,top:18.3,n:4},
 ]
 // Set-back rooms under the two west boxes: a metal band over tall glass.
 export type BoxRoom={name:string,grid:GridName,a:Span,b:Span,n:[west:number,side:number]}
@@ -292,7 +316,7 @@ export const pavilions:Pavilion[]=[
   {name:'north-pavilion',grid:'b',planted:true,
     ring:[[-8.94,-8.75],[8.9,-8.75],[8.9,-9.37],[-8.94,-15.86]],glass:[true,true,false,true]},
 ]
-export const pavilionEave=18.7,pavilionRim=19.77
+export const pavilionEave=18.7,pavilionRim=19.88
 // A blade sign stands square to the court fascia of the south pavilion.
 export const starSign={grid:'a' as GridName,a:-10.18,b:5.5,y:18.55,top:19.62,w:.26,t:.06}
 
@@ -301,11 +325,11 @@ export const starSign={grid:'a' as GridName,a:-10.18,b:5.5,y:18.55,top:19.62,w:.
 export type Support={name:string,a:XY,b:XY,y:number,top:number}
 export const towerSupports:Support[]=walls.map(w=>{
   const at=(q:number):XY=>w.side==='n'||w.side==='s'?towerPlan(w.grid,q,w.plane):towerPlan(w.grid,w.plane,q)
-  return {name:w.name,a:at(w.span[0]),b:at(w.span[1]),y:terrace,top:parapet}
+  return {name:w.name,a:at(w.span[0]),b:at(w.span[1]),y:w.y??terrace,top:w.top??parapet}
 })
 const ring=(points:[GridName,number,number][]):XY[]=>points.map(p=>towerPlan(...p))
 export const northShell=ring([['a',-32.938,-11.889],['a',-32.938,-19.24],['a',-25.2,-19.24],['a',-25.2,-27.686],
-  ['a',15.1,-27.686],['b',24,-21.656],['b',42.688,-21.656],['b',42.688,-15.3],['b',39.928,-15.3],
+  ['a',16.49,-27.686],['b',24.95,-21.656],['b',42.688,-21.656],['b',42.688,-15.3],['b',39.928,-15.3],
   ['b',39.928,-5.916],['b',18.5,-5.916]])
 export const southShell=ring([['b',-29.942,4.091],['b',14.1,4.091],['a',16.1,-1.05],['a',19,-1.05],['a',19,2.44],['a',38.005,2.44],
   ['a',38.005,8.755],['a',34.489,8.755],['a',34.489,18.198],['a',16.95,18.198],['a',16.95,15.03],
