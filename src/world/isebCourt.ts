@@ -1,8 +1,8 @@
 import {Section} from './construction'
 import {isebGrid} from './surveySites'
-import {type Batch,type XYZ,ALUMINUM,AGGREGATE,CONCRETE,MULCH,SANDSTONE,LIGHT,WOOD,FORMED} from './mesh'
+import {type Batch,type XYZ,ALUMINUM,AGGREGATE,CONCRETE,MULCH,SANDSTONE,LIGHT,WOOD} from './mesh'
 import {cement,steel,dark,zinc,stone} from './isebPlan'
-import {forecourt,hallSteps,westSteps,southGrade,westGrade,mallJoint,westLink,stepEdge,southLink,porchEdge,westSlope,lotEdge,lotLevel} from './isebSite'
+import {forecourt,westSteps,southGrade,westGrade,mallJoint,westLink,stepEdge,southLink,porchEdge,westSlope,lotEdge,lotLevel} from './isebSite'
 import {bikeBank,bins,bench} from './fixtures'
 import type {Seat} from './streets'
 import {lounge} from './terraceFurniture'
@@ -147,13 +147,6 @@ function commons(s:Section,seats:Seat[]){
   s.block(-41.269,10.064,13.641,y,low,high,pavement,CONCRETE)
   s.block(10.064,28.146,13.612,y,-9.784,high,pavement,CONCRETE)
   s.block(-11.267,3.254,13.683,y+.006,-41.699,low,'#c9c3b3',CONCRETE)
-  for(const g of hallSteps)steps(s,-18.016,-14.837,g,[-17.92,-14.934])
-  s.block(-4.297,-2.761,13.731,14.974,-18.018,-14.832,pavement,CONCRETE)
-  s.block(3.712,5.044,13.982,18.639,-18.011,-14.832,cement,FORMED)
-  for(const v of [-18.03,-14.813]){
-    s.box(-3.541,15.423,v,.043,.934,.049,steel)
-    s.box(-3.539,15.89,v,1.661,.043,.038,zinc)
-  }
   // Recessed brass lighting at the west end, under a low planter wall.
   for(const [x,v,n] of [[-37.301,-18.187,5],[-27.671,-18.187,3],[-17.367,-18.187,4]]){
     const top=y+.443

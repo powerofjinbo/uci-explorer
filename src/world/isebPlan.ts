@@ -27,8 +27,17 @@ export const outline:XY[]=[
   [stairFront,south],[stairFront,lastFold],...folded.slice().reverse(),[west,foldStart],
 ]
 export const returnGlass=-6.127
+// West entrance. Beyond the fan of four plaza steps the long run
+// spans the service access and ends at a second floor gallery.
+export const entry={
+  low:-18.016,high:-14.837,side:-14.994,returnRun:.307,
+  cantilever:3.284,upper:8.703,service:6.921,door:9.469,
+  doorLeft:-12.581,doorRight:-10.651,vestibule:11.786,
+}
 export const groundEnvelope:XY[]=[
-  [west,returnGlass],[links[0],returnGlass],[links[0],annexFace],[annexLeft,annexFace],
+  [west,returnGlass],[entry.door,returnGlass],[entry.door,entry.doorRight],
+  [entry.vestibule,entry.doorRight],[entry.vestibule,entry.doorLeft],
+  [entry.door,entry.doorLeft],[entry.door,annexFace],[annexLeft,annexFace],
   [annexLeft,annexBack],[30.171,annexBack],[30.171,-18.164],[links[3],-18.164],
   [links[3],north],[37.783,north],[37.783,19.557],[west,19.557],
 ]

@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
-import {modules} from './load.mjs'
+import {modules,createCampus} from './load.mjs'
 
-const [sites,mesh,{Inscriptions},{iseb},n]=await modules(
-  'world/surveySites','world/mesh','world/craft','world/iseb','world/isebPlan')
+const [sites,mesh,{Inscriptions},{iseb},n,site,{Campus}]=await modules(
+  'world/surveySites','world/mesh','world/craft','world/iseb','world/isebPlan','world/isebSite','world/campus')
 const {isebGrid:grid,plan}=sites
 const solid=new mesh.Batch(),film=new mesh.Batch(),distant=new mesh.Batch(),words=new Inscriptions()
 iseb(solid,words,film)
@@ -86,4 +86,80 @@ test('cast letters and mixed-case second lines occur on both elevations',()=>{
   assert.ok(heights.length>500)
   close(Math.min(...heights),22.875,.024)
   close(Math.max(...heights),39.085,.019)
+})
+
+const {isebExtraLevel,isebDeck,isebObstacle,forecourt,hallSteps}=site
+const level=(u,v,last,ceiling)=>isebExtraLevel(...plan(grid,u,v),last,ceiling)??isebDeck(u,v)
+const blocked=(u,v,h)=>isebObstacle(...plan(grid,u,v),h)
+const campus=createCampus(Campus)
+
+test('four return treads and 22 steps connect the court and upper doors at walking height',()=>{
+  let previous=forecourt
+  for(let i=0;i<=139;i++){
+    const u=-6.116+i*.101,v=-16.368,h=level(u,v,previous)
+    assert.ok(Math.abs(h-previous)<.177)
+    assert.equal(blocked(u,v,h),false,'blocked at '+u)
+    assert.ok(campus.free(...plan(grid,u,v),.47))
+    if(i%4===0&&u>hallSteps[0][0])close(roof(near,u,v,h+.331),h,.011)
+    previous=h
+  }
+  close(previous,18.639)
+  assert.ok(blocked(3.427,-13.74,previous))
+  assert.ok(blocked(1.42,-14.958,17.52))
+  for(let k=0;k<4;k++){
+    const v=n.entry.side+(2.5-k)*n.entry.returnRun
+    const target=forecourt+(k+1)*(.627/4)
+    close(isebDeck(-3.491,v),target)
+    close(roof(near,-3.491,v,target+.128),target)
+  }
+})
+
+test('a pedestrian can walk underneath the stair to the service doors without changing floors',()=>{
+  for(let k=0;k<38;k++){
+    const u=4.87,v=-10.79-.18*k
+    close(level(u,v,forecourt),forecourt)
+    close(level(u,v,18.639),18.639)
+    close(level(u,v,forecourt,15.78),forecourt)
+    assert.equal(blocked(u,v,forecourt),false)
+    assert.ok(campus.free(...plan(grid,u,v),.47))
+  }
+  assert.ok(blocked(-.1,-16.77,forecourt))
+  assert.equal(blocked(2.145,-16.77,forecourt),false)
+  const stair=ray(near,2.145,-16.77,14.4,[0,1,0])
+  close(stair.point.y,14.974+3.665*(2.145+2.761)/6.473-.291)
+  for(const m of [near,far]){
+    const service=ray(m,4.632,-13.902,15.873,[0,0,-1],5)
+    assert.ok(service.distance>3.96&&service.distance<4.14)
+  }
+})
+
+test('the open outer glass doors lead to a separate pair inside the lobby',()=>{
+  for(let k=0;k<31;k++){
+    const u=5.273+k*.191,v=-11.638
+    assert.ok(campus.free(...plan(grid,u,v),.47))
+    const h=level(u,v,forecourt)
+    close(h,u<n.entry.door?forecourt:n.slab)
+    assert.equal(blocked(u,v,h),false)
+  }
+  assert.equal(campus.free(...plan(grid,12.32,-11.624),.47),false)
+  for(const m of [near,far,glazing]){
+    assert.equal(ray(m,6.344,-11.512,15.876,[1,0,0],4.659),undefined)
+  }
+  const leaf=ray(glazing,6.344,-11.315,16.004,[1,0,0])
+  close(leaf.distance,n.entry.vestibule-6.344-.048)
+  const rail=ray(glazing,1.972,-16.883,18.021,[0,0,1])
+  assert.equal(material(rail),mesh.RAIL_GLASS)
+})
+
+test('the fourth-storey cross terrace is open and the upper bridges are glazed on both sides',()=>{
+  for(const m of [near,far,glazing]){
+    assert.equal(ray(m,3.719,-13.401,28.892,[1,0,0],26.5),undefined)
+  }
+  for(const direction of [-1,1]){
+    const v=-13.405,x=direction<0?14.56:5.54
+    const front=ray(glazing,x,v,33.663,[direction,0,0],12)
+    const back=ray(glazing,9.163,v,33.663,[direction,0,0],6)
+    assert.equal(material(front),mesh.COATED_GLASS)
+    assert.equal(material(back),mesh.COATED_GLASS)
+  }
 })

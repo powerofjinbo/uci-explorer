@@ -1,4 +1,5 @@
 import type {Section} from './construction'
+import {pane} from './isebPanes'
 import {GLASS,COATED_GLASS,SANDSTONE,FORMED,LIGHT,ALUMINUM,WOOD,LOUVER,shade} from './mesh'
 import {levels,west,east,north,south,annexLeft,annexRight,annexBack,annexFace,links,returnGlass,foldStart,
   steel,light,stone,cement,bone,dark,glass,border,visor,zinc,slab} from './isebPlan'
@@ -30,7 +31,10 @@ export function curtain(s:Section,film:Section|undefined,w:number,bays:number,fi
       box(w/2,h-.536,-.29,w,.472,.418,black)
     }
     s.face(0,w,head,h,-.018,visor,GLASS,bays)
-    film.face(0,w,sill,head,-.027,colour,lobby?GLASS:COATED_GLASS,bays)
+    pane(s,film,0,w,sill,head,-.027,colour,lobby?GLASS:COATED_GLASS,bays)
+    if(bridge)for(const h of [base+.675,head-.767]){
+      box(w*.5,h,.012,w,.063,.104,dark,ALUMINUM)
+    }
     if(!bridge&&!lobby){
       const d=l?4.283:3.663
       s.face(.006,w-.006,base,h,-d,partitions[(j+Math.floor(w))%4])
@@ -91,7 +95,7 @@ export function curtain(s:Section,film:Section|undefined,w:number,bays:number,fi
 export function groundGlass(s:Section,f:Section|undefined,w:number,bays:number,door:number){
   const p=w/bays
   if(!f){s.face(0,w,slab,18.432,0,glass,GLASS,bays);return}
-  f.face(0,w,slab,18.423,-.05,glass,GLASS,bays,2)
+  pane(s,f,0,w,slab,18.423,-.05,glass,GLASS,bays,2)
   for(let i=0;i<=bays;i++){
     const x=i*p
     s.box(x,16.386,-.019,.087,4.109,.172,border,ALUMINUM)

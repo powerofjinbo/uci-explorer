@@ -1,7 +1,7 @@
 import type {Tree} from './campus'
 import {mall,mallEdge,walkGrade} from './croulMall'
 import {metric,isebGrid,croulGrid,plan} from './surveySites'
-import {slab} from './isebPlan'
+import {slab,levels,annexFace,north,entry} from './isebPlan'
 
 // ISEB is not quite square to the Croul Hall mall. Intersect each
 // side of a crosswalk separately so the concrete shares one edge.
@@ -51,16 +51,79 @@ function tread(u:number,[left,right,lo,hi,n]:number[]){
   const p=Math.max(0,Math.min(n,n*(u-left)/(right-left)))
   return lo+(hi-lo)*(hi>lo?Math.ceil(p):Math.floor(p))/n
 }
+// At the outer corner each of the first four treads wraps around to
+// the south. A second approach leads to the same intermediate landing.
+function entrySteps(u:number,v:number){
+  const [short,long]=hallSteps
+  if(v<entry.low||u<short[0])return
+  if(u<long[0]){
+    if(v>entry.side+3*entry.returnRun)return
+    const h=tread(u,short)
+    const drop=Math.max(0,Math.ceil((v-entry.side)/entry.returnRun))
+    return Math.min(h,short[3]-drop*(short[3]-forecourt)/short[4])
+  }
+  if(v<=entry.high&&u<entry.service)return tread(u,long)
+}
+
+// The unqualified grade query retains the historic stair profile.
+// A walker approaching underneath stays at plaza level. At the top
+// the floor continues sideways to the glazed upper vestibule.
+const atEntry=(x:number,z:number)=>x> -108&&x< -83&&z>304&&z<329
+export function isebExtraLevel(x:number,z:number,previous?:number,ceiling=Infinity){
+  if(previous===undefined||!atEntry(x,z))return
+  const [u,v]=metric(isebGrid,x,z)
+  if(u<hallSteps[1][0]||u>entry.door||v<annexFace||v>north)return
+  const match=(h:number)=>h<=ceiling&&Math.abs(h-previous)<.558
+  const rise=entrySteps(u,v)
+  if(rise!==undefined&&match(rise))return rise
+  const gallery=v<=entry.high?hallSteps[1][1]:entry.cantilever
+  if(u>=gallery&&u<=entry.upper&&match(levels[1]))return levels[1]
+  if(match(forecourt))return forecourt
+}
+
+export function isebObstacle(x:number,z:number,y:number,r=.24){
+  if(!atEntry(x,z))return false
+  const [u,v]=metric(isebGrid,x,z)
+  if(u< -7||u>12.4||v< -22||v> -8.34)return false
+  const hit=(a:number,b:number,c:number,d:number)=>u>a-r&&u<b+r&&v>c-r&&v<d+r
+  const [short,long]=hallSteps
+  if(y<forecourt+.45){
+    // Under the inclined soffit, check the available height at the
+    // downhill edge of a 0.24 m walking radius.
+    const underside=long[2]-.291+(u-r-long[0])*(long[3]-long[2])/(long[1]-long[0])
+    if(hit(long[0],long[1],entry.low,entry.high)&&underside<y+1.92)return true
+    if(hit(long[0],-.683,-15.142,-14.616))return true
+    if(hit(entry.service,entry.door,annexFace,entry.high))return true
+    if(hit(entry.door-.33,entry.door+.07,entry.doorLeft-.13,entry.doorLeft+.06))return true
+    if(hit(entry.door,entry.door+.946,entry.doorLeft,entry.doorLeft+.291))return true
+    if(hit(entry.door,entry.door+.946,entry.doorRight-.291,entry.doorRight))return true
+    if(hit(-.233,.113,-21.153,-20.761)||hit(2.983,3.512,-21.832,-21.325))return true
+  }
+  if(y>forecourt+.43){
+    if(hit(long[0]-.308,long[1],entry.low,entry.low+.104))return true
+    if(hit(long[0]-.21,long[1],entry.high-.106,entry.high))return true
+    if(hit(short[0]-.297,short[1]+.129,entry.low+.035,entry.low+.09))return true
+  }
+  if(y>levels[1]-.543){
+    if(hit(entry.cantilever,entry.cantilever+.079,entry.high,north))return true
+    if(hit(entry.cantilever,entry.upper,north-.167,north))return true
+    if(hit(long[1],entry.upper,annexFace,entry.low+.096))return true
+    if(hit(entry.upper-.024,entry.door,annexFace,north))return true
+  }
+  return false
+}
+
 export function isebDeck(u:number,v:number){
+
   if(u< -100.08||u>42.38||v< -41.7||v>36.183)return
   if(u>=-100.044&&u<lotEdge&&v>=(u< -84.413?-6.041:-3.648)&&v<36.158)return lotLevel(u,v)
   if(u< -85.68)return
   if(u>=-49.72&&u< -41.272&&v>=19.843&&v<21.791)return southGrade(u)
   if(v>31.56)return
-  if(v>=-18.01&&v<=-14.831&&u>=hallSteps[0][0]&&u<6.933){
-    return tread(u,hallSteps[u<-2.76?0:1])
-  }
-  if(u>=-41.26&&u<=10.064&&v>=-17.958&&v<=-5.761)return forecourt
+  const entrance=entrySteps(u,v)
+  if(entrance!==undefined)return entrance
+  if(v>=entry.doorLeft&&v<=entry.doorRight&&u>=entry.door&&u<=entry.vestibule)return slab
+  if(u>=-41.26&&u<=10.064&&v>=-18.221&&v<=-5.761)return forecourt
   if(u>10.064&&u<28.146&&v>=-9.784&&v<=-5.77)return forecourt
   if(u>=-42.724&&u< -41.26&&v>=-14.625&&v<=-10.142)return tread(u,westSteps)
   if(u>=westLink[0]&&u<westLink[1]&&v>=stepEdge[0]&&v<=westLink[3]){
@@ -93,7 +156,7 @@ export function isebGround(x:number,z:number,y:number){
   if(u>=-100.296&&u<lotEdge+.32&&v>(u< -84.32?-6.233:-3.88)&&v<36.37)return Math.min(y,lotLevel(u,v)-.14)
   const deck=isebDeck(u,v)
   if(deck!==undefined){
-    const h=u> -7&&u<9&&v>=-18.024&&v<=-14.733?forecourt:deck
+    const h=u> -7&&u<9&&v>=-18.228&&v<=-13.882?forecourt:deck
     return Math.min(y,h-.127)
   }
   if(u> -46.284&&u<6.45&&v> -18.556&&v< -5.13)return Math.min(y,forecourt-.114)
