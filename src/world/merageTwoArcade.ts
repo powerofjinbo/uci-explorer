@@ -23,7 +23,8 @@ function storefront(s:Section,film:Section|undefined,h:Opening,doors:boolean,det
   under(s,a,b,v,0,top,soffit)
   if(film)film.face(a,b,y+.08,top,v,'#7f8c8a',SMOKED_GLASS,4,2)
   else s.face(a,b,y,top,v,tint,GLASS,4,2)
-  s.block(a,b,y-.02,y+.1,v-.03,v+.05,brown,ALUMINUM)
+  // The sill stops at the doors, which have a level threshold.
+  for(const [l,r] of doors?[[a,mid-.98],[mid+.98,b]]:[[a,b]])s.block(l,r,y-.02,y+.1,v-.03,v+.05,brown,ALUMINUM)
   if(!detail)return
   const stops=[a+.045,mid-.98,mid,mid+.98,b-.045]
   for(const u of stops)s.box(u,(y+top)/2,v+.03,u===mid?.07:.09,top-y,.12,brown,ALUMINUM)
@@ -39,7 +40,7 @@ function storefront(s:Section,film:Section|undefined,h:Opening,doors:boolean,det
     s.pipe([mid+k*.11,y+.86,v+.13],[mid+k*.11,y+1.32,v+.13],.014,'#b9b4a8',7)
     for(const q of [.9,1.28])s.pipe([mid+k*.11,y+q,v+.06],[mid+k*.11,y+q,v+.13],.01,'#b9b4a8',6)
   }
-  s.box(mid,y+.008,v+.12,1.96,.016,.3,'#a29d92',ALUMINUM)
+  s.box(mid,y+.006,v+.03,1.96,.012,.3,'#a29d92',ALUMINUM)
 }
 
 function piers(s:Section,k:number,detail:boolean){
@@ -108,8 +109,9 @@ export function merageTwoArcade(s:Section,film:Section|undefined,detail:boolean)
     }
     // Walkway slab and soffit. Exterior paving meets the slab at the wall line.
     // Its deep edge also closes the storey below where the ground falls away.
-    const foot=k?8.4:floor-.6
-    s.block(start,east,foot,floor,Math.min(back,front),Math.max(back,front),slab,EXPOSED)
+    // It runs 16 cm behind the wall line, under the recessed storefronts.
+    const foot=k?8.4:floor-.6,sill=back+(k?-.16:.16)
+    s.block(start,east,foot,floor,Math.min(sill,front),Math.max(sill,front),slab,EXPOSED)
     if(k)s.block(east,hall.u,foot,floor,back,hall.v,slab,EXPOSED)
     else s.block(east-.05,east,floor-.4,ceiling+.01,recessN,-hall.v+.01,plaster,SANDED)
     under(s,start,east,Math.min(back,front),Math.max(back,front),ceiling,soffit)

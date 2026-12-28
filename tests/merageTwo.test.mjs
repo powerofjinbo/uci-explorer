@@ -109,6 +109,20 @@ test('both arcades are open at different grades, with nine piers and real floors
     }
   }
 })
+test('every doorway has a level threshold, and the other storefronts keep their sill',()=>{
+  for(const m of [near,far])for(const s of arcade.arcades)for(const [i,u] of hall.pierLines.entries()){
+    const line=s.back+(s.back>0?-.12:.12)
+    // Probe just inside, just outside and well clear of the closed leaves.
+    // The distant mesh has no room behind its opaque glass.
+    for(const off of [-.5,.5])for(const d of m===near?[-.06,.1,.4]:[.1,.4]){
+      const v=line+(s.back>0?d:-d),y=down(u+off,v,s.floor+.3,m)
+      if(arcade.doorBays.includes(i)||d>0)
+        assert.ok(y-s.floor>-.001&&y-s.floor<.0135,'step at '+[u+off,v,y])
+    }
+    const sill=ray(u+1.5,line+(s.back>0?.01:-.01),s.floor+.3,DOWN,m).point.y
+    close(sill,s.floor+.1)
+  }
+})
 test('the floor of the stair hall stops where its south corner is undercut',()=>{
   for(const m of [near,far]){
     close(down(27.3,7.3,12,m),hall.terrace)
