@@ -208,3 +208,41 @@ test('the underside of each return stair is a sloping slab below the risers',()=
   assert.ok(blocked(...plan(p.landingTable),p.fourth))
   assert.ok(!blocked(...plan(p.landingTable),p.third))
 })
+
+test('red-granite setbacks are mitred at the two recessed courtyard corners',()=>{
+  for(const [u,sign] of [[p.labEast,1],[p.officeWest,-1]]){
+    const [x,z]=plan([u+sign,p.court+1]),[x1,z1]=plan([u,p.court])
+    const h=cast(room,[x,z],13.731,[x1-x,0,z1-z])
+    assert.equal(finish(h),mesh.GRANITE)
+    close(h.distance,Math.SQRT2*1.0425)
+  }
+  const [x,z]=plan([12.1,8]),[x1,z1]=plan([12.1,6])
+  const h=cast(room,[x,z],17.32,[x1-x,0,z1-z])
+  assert.equal(finish(h),mesh.GLASS)
+  close(h.distance,8-p.court+.35)
+})
+
+test('curved copper canopy, court fold and six cantilever lights have two-sided glazing',()=>{
+  const sky=(at,y,tolerance=.003)=>{
+    const a=cast(glass,at,y+.97,[0,-1,0]),b=cast(glass,at,y-.97,[0,1,0])
+    assert.equal(finish(a),mesh.DICHROIC)
+    close(a.point.y,y,tolerance)
+    close(b.point.y,a.point.y)
+    assert.ok(a.face.normal.dot(b.face.normal)<-.999)
+  }
+  for(const [d,t] of [[9.92,-23.58],[12.08,-51.2],[14.74,-51.2],[15.495,-76.18]])
+    sky(radial(d,t),33.927)
+  for(const [u,v] of [[7.86,-16.14],[10.4,-16.273],[19.1,-16.01]])sky(plan([u,v]),33.927)
+  for(let i=0;i<6;i++)sky(plan([17.987,28.063+(i+.5)*.781]),33.739)
+  sky(plan([7.93,7.89]),15.245)
+  sky(plan([14.184,6.645]),15.24)
+})
+
+test('the cap and lower plenum remain distinct at each of the three exhaust heads',()=>{
+  for(const u of [-34.13,-30.632,-27.134]){
+    close(cast(room,plan([u+.26,-4.211]),38,[0,-1,0]).point.y,35.189)
+    close(cast(room,plan([u+.765,-4.48]),38,[0,-1,0]).point.y,35.175)
+    close(cast(room,plan([u-1.346,-4.48]),38,[0,-1,0]).point.y,33.491)
+  }
+  close(cast(room,plan([-24.964,-10.28]),38,[0,-1,0]).point.y,33.889)
+})

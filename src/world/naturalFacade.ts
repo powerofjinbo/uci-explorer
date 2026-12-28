@@ -117,14 +117,25 @@ export function elevation(s:Section,d:number,e:Elevation,detail:boolean) {
   for(const i of rows)for(const bay of e.bays)recess(s,bay,sills[i],heads[i],detail)
   if(!detail)return
   // Shadow gap between granite and concrete, then full-height joints.
-  s.face(0,d,plinth-.034,plinth-.004,-.08,'#403932')
+  let shoulder=0
+  for(const [a,b] of [...low].sort((a,b)=>a[0]-b[0])){
+    if(a>shoulder+.001)s.face(shoulder,a,plinth-.034,plinth-.004,-.08,'#403932')
+    shoulder=b
+  }
+  if(d>shoulder+.001)s.face(shoulder,d,plinth-.034,plinth-.004,-.08,'#403932')
   for(const i of rows)if(i)for(const [a,b] of e.grooves??[])rustication(s,a,b,sills[i]+.03,heads[i]-.1)
   for(const u of e.joints??[]){
-    const cut=rows.includes(0)&&e.bays.some(b=>u>b.a&&u<b.b)
-    const parts:[number,number][]=cut
-      ?[[heads[0]+.02,sills[1]-.13],[heads[1]+.02,sills[2]-.13],[heads[2]+.02,sills[3]-.13],[heads[3]+.02,e.top-.12]]
-      :[[plinth,e.top-.12]]
-    for(const [y,top] of parts)s.face(u-.011,u+.011,y,top,.004,seam)
+    // End each joint at the actual openings on this floor. The lab and
+    // courtyard elevations have windows only above their stone base.
+    let y=plinth
+    for(let i=0;i<4;i++){
+      const row=i?gaps(i):low
+      const cut=row.find(([a,b])=>u>a&&u<b)
+      if(!cut)continue
+      if(cut[2]-.13>y)s.face(u-.011,u+.011,y,cut[2]-.13,.004,seam)
+      y=Math.max(y,cut[3]+.02)
+    }
+    if(e.top-.12>y)s.face(u-.011,u+.011,y,e.top-.12,.004,seam)
   }
 }
 function graniteJoints(s:Section,d:number,gaps:Gap[]) {

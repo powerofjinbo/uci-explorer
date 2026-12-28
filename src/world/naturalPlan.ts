@@ -62,11 +62,11 @@ export const notch:XY[]=[[notchU,northEast(notchU)],[notchU,notchV],[east,notchV
 
 // The second, open stair fills the south-west corner of the office wing.
 export const annexU=23.9,annexV=25.35
-export const annex:XY[]=[[18.82,25.42],[annexU,25.42],[annexU,33.9],[18.82,35.36]]
+export const annex:XY[]=[[18.707,25.35],[annexU,25.35],[annexU,33.965],[18.707,35.479]]
 export const southEast:XY=[east,southFace(east)]
 
-export const penthouse={a:-46,b:-25.62,v:-14.5,front:5,top:35.18}
-export const screen={a:-40.35,b:-26.92,v:-13.32,front:3.46,top:36.33,gap:[-7.55,-1.55]}
+export const penthouse={a:-46,b:-25.592,v:-14.659,front:5.022,top:35.18}
+export const screen={a:-40.277,b:-26.908,v:-13.3,front:3.472,top:36.33,gap:[-7.196,-1.785]}
 
 // Full-height service bay in the western wall, below the penthouse.
 export const serviceBay=[-12.5,-2.3] as const,serviceDepth=1.65

@@ -14,7 +14,7 @@ export function naturalSciences(g:Batch,text?:Inscriptions,film?:Batch) {
   const s=new Section(g,naturalGrid),detail=!!text
   wings(s,detail)
   tower(s,detail,text,film)
-  naturalRoof(s,detail)
+  naturalRoof(s,detail,film)
   // Cast letters below the third-floor corner window on the Ring Road side.
   if(text)run(s,southEast,[east,northEast(east)],t=>{
     const x=(v:number)=>southEast[1]-v

@@ -1,30 +1,19 @@
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
-import {ALUMINUM,CONCRETE,FORMED,GLASS,GRANITE,LIGHT,PLINTH_BLOCK,WOOD,type Batch,type Tint} from './mesh'
+import {ALUMINUM,CONCRETE,FORMED,GLASS,GRANITE,LIGHT,PLINTH_BLOCK,WOOD,type Batch} from './mesh'
 import type {XY} from './surveySites'
-import {arcStart,awning,blade,bladeTop,coping,curtainAngles,drum,eave,entryPanes,halfLandings,hub,landingPanes,landingTable,levels,moduleAngle,northEast,
-  officeCap,polar,rim,stair,stairLane as lane,storefront,terrace} from './naturalPlan'
+import {arcStart,awning,blade,bladeTop,coping,curtainAngles,drum,entryPanes,halfLandings,hub,landingPanes,landingTable,levels,moduleAngle,northEast,
+  officeCap,polar,stair,stairLane as lane,storefront,terrace} from './naturalPlan'
 import {bronze,concrete,pane,run,sash,slate,steel} from './naturalFacade'
-import {castFlight} from './naturalTwoFlights'
+import {canopy} from './naturalTwoCanopy'
+import {castFlight,sector} from './naturalTwoFlights'
 import {downlight} from './naturalTwoLobby'
 import {glassAwning,rotunda} from './naturalTwoCurtain'
-import {storeEnd,storeStart,upperNorth} from './naturalWings'
+import {storeEnd,storeStart} from './naturalWings'
 
-// A solid ring segment, with a separate finish on its walking surface.
-export function sector(s:Section,r0:number,r1:number,from:number,to:number,y:number,top:number,c:Tint,m=0,n=1,
-  floor:Tint=c,fm=m) {
-  const a=Math.min(from,to),b=Math.max(from,to),p=s.at,g=s.g
-  const q=(r:number,t:number,h:number)=>{const [u,v]=polar(r,t);return p(u,h,v)}
-  for(let i=0;i<n;i++){
-    const k=a+(b-a)*i/n,l=a+(b-a)*(i+1)/n
-    g.quad(q(r0,k,top),q(r0,l,top),q(r1,l,top),q(r1,k,top),floor,fm)
-    g.quad(q(r1,k,y),q(r1,l,y),q(r0,l,y),q(r0,k,y),c,m)
-    g.quad(q(r1,k,y),q(r1,k,top),q(r1,l,top),q(r1,l,y),c,m,-1,-1)
-    g.quad(q(r0,l,y),q(r0,l,top),q(r0,k,top),q(r0,k,y),c,m,-1,-1)
-  }
-  g.quad(q(r1,b,y),q(r1,b,top),q(r0,b,top),q(r0,b,y),c,m,-1,-1)
-  g.quad(q(r0,a,y),q(r0,a,top),q(r1,a,top),q(r1,a,y),c,m,-1,-1)
-}
+export {canopyTop,canopyStep,canopyWest,stripWest,stripFront} from './naturalTwoCanopy'
+export {sector} from './naturalTwoFlights'
+
 const radial=(s:Section,t:number)=>s.turn(...hub,t*Math.PI/180)
 
 export const module=moduleAngle,mullions=curtainAngles
@@ -170,62 +159,6 @@ function graniteBlade(s:Section,detail:boolean) {
   panels(slot[1],last,5)
 }
 
-// A flat copper canopy follows the terrace, widens over the stair and
-// tapers towards the laboratories.
-export const canopyTop=33.95,canopyStep=-36.53,canopyWest=20.6,stripWest=2.35
-export const stripFront=(u:number)=>-19.55+.149*(u-stripWest)
-const rimEnd=Math.acos((canopyWest-hub[0])/rim)*-180/Math.PI
-const copper='#4b3a33',rimTint='#87807a',glassTop='#a5c8d2'
-function canopy(s:Section,detail:boolean) {
-  const p=s.at,g=s.g,low=canopyTop-.22
-  const eaveStart=8.6,r0=storefront+.18
-  const sweep=(r:number,edge:number,from:number,to:number,n:number)=>{
-    for(let i=0;i<n;i++){
-      const a=from+(to-from)*i/n,b=from+(to-from)*(i+1)/n
-      // Translucent field, metal rim and a two-step copper fascia.
-      sector(s,r,edge-.42,b,a,low+.1,canopyTop-.03,'#51413a',0,1,glassTop,ALUMINUM)
-    }
-    sector(s,edge-.42,edge,to,from,low,canopyTop,copper,ALUMINUM,n,rimTint)
-    sector(s,edge-.62,edge-.2,to,from,canopyTop-.86,low,copper,ALUMINUM,n)
-  }
-  sweep(r0,eave,eaveStart,canopyStep,8)
-  sweep(r0,rim,canopyStep,rimEnd,9)
-  // Radial edge between the shallow and the deep part of the canopy.
-  const edge=radial(s,canopyStep)
-  edge.box((eave+rim)/2-.1,(low+canopyTop)/2,.02,rim-eave+.2,canopyTop-low,.42,copper,ALUMINUM)
-  edge.box((eave+rim)/2-.3,(low+canopyTop-.86)/2,-.12,rim-eave-.4,.64,.3,copper,ALUMINUM)
-  // Long tapered strip above the fifth-floor terrace.
-  const zw=stripFront(stripWest),ze=stripFront(canopyWest)
-  g.quad(p(stripWest,canopyTop,zw),p(stripWest,canopyTop,upperNorth),p(canopyWest,canopyTop,upperNorth),
-    p(canopyWest,canopyTop,ze),glassTop,ALUMINUM)
-  g.quad(p(canopyWest,low,ze),p(canopyWest,low,upperNorth),p(stripWest,low,upperNorth),p(stripWest,low,zw),'#51413a')
-  run(s,[canopyWest,ze],[stripWest,zw],(t,d)=>{
-    t.box(d/2,(low+canopyTop)/2+.01,-.2,d,canopyTop-low,.42,copper,ALUMINUM)
-    t.lid(0,d,-.41,.012,canopyTop+.022,rimTint)
-    t.box(d/2,canopyTop-.54,-.42,d,.64,.3,copper,ALUMINUM)
-  })
-  s.box(stripWest+.2,canopyTop-.1,(zw+upperNorth)/2,.42,.24,upperNorth-zw,copper,ALUMINUM)
-  const rv=-Math.sqrt(rim**2-(canopyWest-hub[0])**2)+hub[1]
-  s.box(canopyWest+.02,canopyTop-.42,(rv+ze)/2,.42,.86,ze-rv+.1,copper,ALUMINUM)
-  if(!detail)return
-  // Exposed rafters and roof lights seen from the forecourt.
-  const beam=canopyTop-.52
-  for(let i=0;i<=17;i++){
-    const t=eaveStart-.6+(rimEnd+1-eaveStart)*i/17,deep=t<canopyStep-1
-    const q=radial(s,t),end=(deep?rim:eave)-.5
-    q.box((r0+end)/2,beam,0,end-r0,.56,.19,copper,ALUMINUM)
-    if(i===17)continue
-    const mid=t+(rimEnd+1-eaveStart)/34
-    for(const r of deep?[9.6,12.3,14.9]:[9.55])
-      sector(s,r-.33,r+.33,mid-1.95,mid+1.95,low+.06,low+.092,'#e3eff5',LIGHT)
-  }
-  for(const r of [11.0,13.6])sector(s,r-.09,r+.09,rimEnd+1,canopyStep-.6,beam-.26,beam+.28,copper,ALUMINUM,8)
-  for(let u=stripWest+1.1;u<canopyWest-.3;u+=1.216){
-    const front=stripFront(u)+.4
-    s.box(u,beam+.06,(front+upperNorth)/2,.16,.44,upperNorth-front,copper,ALUMINUM)
-    s.box(u+.6,low-.008,(front+upperNorth)/2,.5,.02,.55,'#d5e6ee',LIGHT)
-  }
-}
 function terraceFront(s:Section,detail:boolean) {
   const n=16
   for(let i=0;i<n;i++){
@@ -256,5 +189,5 @@ export function tower(s:Section,detail:boolean,text?:Inscriptions,film?:Batch) {
   outdoorStair(s,detail)
   graniteBlade(s,detail)
   terraceFront(s,detail)
-  canopy(s,detail)
+  canopy(s,detail,film)
 }

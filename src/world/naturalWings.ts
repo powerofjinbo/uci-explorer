@@ -194,7 +194,25 @@ function crown(s:Section,detail:boolean) {
   wall([annexU,annexV],[annexU,southFace(annexU)],coping)
   s.g.cap(outlineAt(s.grid,upperWalls),[],officeRoof,membrane,ROOF)
 }
+// At the four re-entrant corners, the 85 mm stone setback leaves two
+// open edges. A mitre joins the stone panels below the concrete soffit.
+function stoneMitres(s:Section) {
+  const join=(a:XY,b:XY,c:XY)=>{
+    const inset=(p:XY,q:XY):XY=>{
+      const x=q[0]-p[0],z=q[1]-p[1],l=.085/Math.hypot(x,z)
+      return [b[0]+l*z,b[1]-l*x]
+    }
+    const one=inset(a,b),two=inset(b,c),cap=([x,z]:XY)=>s.at(x,plinth,z)
+    run(s,one,two,(t,d)=>t.face(0,d,footing,plinth,0,granite,GRANITE))
+    s.g.tri(cap(b),cap(one),cap(two),concrete)
+  }
+  join([labEast,south],[labEast,court],[officeWest,court])
+  join([labEast,court],[officeWest,court],[officeWest,annexV])
+  join([officeWest,annexV],[annexU,annexV],[annexU,southFace(annexU)])
+  join(linkCorner,[labEast,linkFace(labEast)],[labEast,north])
+}
 export function wings(s:Section,detail:boolean) {
+  stoneMitres(s)
   laboratory(s,detail)
   office(s,detail)
   crown(s,detail)
