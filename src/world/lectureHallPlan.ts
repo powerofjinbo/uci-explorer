@@ -10,7 +10,7 @@ export type Point=[u:number,v:number]
 export const west=5.162,east=29.25,front=56.66,rear=32.5
 // The rear corner and its flanks stand two feet proud of the main walls.
 export const jog={u:18.76,east:29.86,rear:31.94,v:42.66}
-export const cope=17.42,capTop=cope+.05
+export const cope=17.42,capTop=cope+.03
 export const soffit=16.17,rearSoffit=12.8
 
 // Seven bays on each facade. A pair of joints, each marked by four white
@@ -66,12 +66,12 @@ export function roofHeight(u:number,v:number){
   return 16.729+.0183*(29.3-u)+Math.max(0,39.5-v,v-49)*Math.max(0,.0025*u-.0095)
 }
 export const folds=[39.5,49]
-export const strips={u:[5.86,11.58,21.31,28.55],v:[33.24,39.991,49.571,55.92],half:.42}
-export const lowStrips=[-10.68,-4.2,2.98]
+export const strips={u:[11.58,21.31],v:[39.991,49.571],half:.42}
+export const lowStrips=[-4.2,2.98]
 // Medians of the lower membrane. It drains to the middle of its rear edge
 // and to a shallow valley above the walk; nothing rises from the low point.
 export const lowFall={u:[-11.45,-6,-1.5,5.162],v:[38.93,48,51.3,52.82],
-  y:[[13.9,13.82,13.725,13.87],[14,13.945,13.92,13.94],[13.91,13.86,13.85,13.88],[13.93,13.88,13.87,13.9]]}
+  y:[[13.9,13.82,13.725,13.87],[14,13.945,13.92,13.94],[13.91,13.86,13.85,13.88],[13.9,13.87,13.86,13.86]]}
 export function lowHeight(u:number,v:number){
   const cell=(a:number[],x:number)=>{
     let i=0
@@ -92,7 +92,7 @@ export const lamps:Point[]=[[7.2,51.2],[10.5,54.68],[7.22,54.71],[8.95,52.3]]
 // Welded mesh for the climbers. Every panel faces away from the building.
 export type Panel={u:number,v:number,side:'mall'|'west',top:number}
 export const panelWidth=.93
-export const wallPanels=[3,4,5,6].map(k=>west+pairCentre(k))
+export const wallPanels=[...[3,4,5,6].map(k=>west+pairCentre(k)),28.72]
 export const panels:Panel[]=[
   ...wallPanels.map((u):Panel=>({u,v:57.15,side:'mall',top:13.72})),
   ...[0,1,2,3].map((i):Panel=>({u:2.18+3.39*i,v:59.95,side:'mall',top:13.72})),

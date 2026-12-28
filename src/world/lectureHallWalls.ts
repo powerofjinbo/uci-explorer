@@ -7,7 +7,7 @@ import {back,belt,board,boards,centres,cope,dado,doorHead,edge,exitDoor,front,jo
 
 export const stucco='#e3c39a',ceiling='#cf9b62',pale='#d8d4c8'
 const orange='#d59b5b',mauve='#a19597',trim='#e8e4d9',stripe='#d6d1c5',granite='#6d5f5c',
-  joint='#ad8a63',door='#e5decf',metal='#b5bbb8',dark='#4c4644'
+  joint='#bd9a72',door='#e5decf',metal='#b5bbb8',dark='#4c4644'
 const foot=6.02,tile=.045
 
 export type Facades=Record<'mall'|'west'|'east'|'rear',Section>
@@ -101,7 +101,7 @@ function tiled(w:Wall,top:number,detail:boolean){
     const y=w.grade((d[0]+d[1])/2)
     for(const [x,sign]of [[d[0],1],[d[1],-1]]){
       const p:XYZ[]=[s.at(x,y-.2,0),s.at(x,doorHead,0),s.at(x,doorHead,v),s.at(x,y-.2,v)]
-      s.g.quad(...(sign<0?p:[...p].reverse()) as [XYZ,XYZ,XYZ,XYZ],shade(mauve,.8))
+      s.g.quad(...(sign>0?p:[...p].reverse()) as [XYZ,XYZ,XYZ,XYZ],shade(mauve,.8))
     }
     flush(s,d,y,doorHead-(detail?.052:0),!!pair,detail)
   }
@@ -255,7 +255,9 @@ export function fittings(s:Section){
   for(const [u,v]of lamps){
     s.post(u,soffit-.09,v,.022,.09,metal,7)
     s.post(u,soffit-.135,v,.172,.05,metal,14,.12,ALUMINUM)
-    s.post(u,soffit-.142,v,.15,.008,'#fff3da',14,.15,LIGHT)
+    const ring=(r:number):[number,number][]=>Array.from({length:14},(_,i)=>[u+r*Math.cos(i*Math.PI/7),v+r*Math.sin(i*Math.PI/7)])
+    underside(s,ring(.172),soffit-.135,metal,ALUMINUM)
+    underside(s,ring(.147),soffit-.139,'#fff3da',LIGHT)
   }
   // Metering box and conduit beside the opening.
   s.box(13.52,12.13,front+.075,.25,.3,.15,dark,ALUMINUM)

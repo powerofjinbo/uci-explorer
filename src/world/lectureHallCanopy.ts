@@ -19,15 +19,18 @@ function rim(s:Section,a:Point,b:Point,y:number,beamed:boolean,ends:Pair=[0,0]){
 }
 
 export function canopies(s:Section,detail:boolean){
-  // The room stands below the first two edges; the rest are open beneath.
-  for(let i=0;i<lowOutline.length-1;i++){
-    if(i===1){
-      rim(s,[low.west,low.rear],[low.west,recess.v],lowSoffit,false)
-      rim(s,[low.west,recess.v],[low.west,low.front],beam,true)
-    }else rim(s,lowOutline[i],lowOutline[i+1],i?beam:lowSoffit,i>0,i===2?[0,depth]:i===3?[depth,0]:undefined)
-  }
-  rim(s,innerOutline[0],innerOutline[1],beam,true,[0,depth])
-  rim(s,innerOutline[1],innerOutline[2],beam,true,[depth,0])
+  // The room stands below the last two edges; the rest are open beneath.
+  // Each outline is anticlockwise, so a face runs from its far end back.
+  const o=lowOutline(),q=innerOutline()
+  rim(s,o[1],o[0],beam,true)
+  rim(s,o[2],o[1],beam,true)
+  rim(s,o[3],o[2],beam,true,[depth,0])
+  rim(s,o[4],o[3],beam,true,[0,depth])
+  rim(s,[low.west,recess.v],o[4],beam,true)
+  rim(s,o[5],[low.west,recess.v],lowSoffit,false)
+  rim(s,o[6],o[5],lowSoffit,false)
+  rim(s,q[1],q[0],beam,true,[depth,0])
+  rim(s,q[2],q[1],beam,true,[0,depth])
   const {west:a,east:b,front:c,innerU:u,innerV:v}=canopy
   underside(s,[[low.west,recess.v],[west,recess.v],[west,low.front],[low.west,low.front]],lowSoffit,ceiling)
   underside(s,[[a,low.front],[west,low.front],[west,c],[a,c]],lowSoffit,ceiling)
@@ -71,10 +74,14 @@ export function trellis(s:Section){
     for(let i=0;i<=rows;i++)e.pipe([-w/2,y+.12+(h-.12)*i/rows,0],[w/2,y+.12+(h-.12)*i/rows,0],.0055,wire,3)
   }
   const runs:[Point,Point][]=[
-    [[canopy.east+.12,57.15],[26.3,57.15]],[[1.6,59.95],[canopy.east+.12,59.95]],[[1.6,53.55],[1.6,59.95]],
+    [[canopy.east+.12,57.15],[29.19,57.15]],[[1.6,59.95],[canopy.east+.12,59.95]],[[1.6,53.55],[1.6,59.95]],
     [[-12.35,53.55],[1.6,53.55]],[[-12.35,low.rear+.2],[-12.35,53.55]],
     [[-15.3,60.25],[-11.5,60.25]],[[-12.35,53.55],[-12.35,60.25]]]
-  for(const [a,b]of runs)for(const y of [13.72,13])s.pipe([a[0],y,a[1]],[b[0],y,b[1]],tube,steel,6)
+  for(const [a,b]of runs)for(const y of [13.72,13]){
+    s.pipe([a[0],y,a[1]],[b[0],y,b[1]],tube,steel,6)
+    // A welded sleeve closes each end and joins the runs at the corners.
+    for(const [u,v]of [a,b])s.box(u,y,v,.075,.075,.075,steel,ALUMINUM)
+  }
   const tie=(a:Point,b:Point,y:number)=>s.pipe([a[0],y,a[1]],[b[0],y,b[1]],.022,steel,5)
   for(const y of [13.72,13]){
     const at=y<beam?beam+.1:y
