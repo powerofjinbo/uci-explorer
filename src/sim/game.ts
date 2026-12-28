@@ -779,7 +779,7 @@ export class Game {
     this.exit()
     this.near = this.stop = undefined
     this.seat = undefined
-    this.motion.teleport({ ...v, y: 0, mode: 'walk' })
+    this.motion.teleport({ ...v, y: v.y ?? 0, mode: 'walk' })
     if (light) Object.assign(this.stage.sky, { date: galleryDate,minutes: v.time, weather: v.weather, rate: 0, live: false })
     this.immerse(true, intro)
     if (!intro) this.hud.arrival()

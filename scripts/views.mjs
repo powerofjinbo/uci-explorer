@@ -42,7 +42,7 @@ try {
     const data = await page.evaluate((v) => {
       const s = window.stage
       s.pedestrians = v.id === 'robots'
-      s.motion.teleport({ ...v, mode: 'walk', y: 0 })
+      s.motion.teleport({ ...v, mode: 'walk', y: v.y ?? 0 })
       s.motion.immersive = true
       s.motion.photo = true
       Object.assign(s.sky, { minutes: v.time, weather: v.weather, rate: 0, live: false })

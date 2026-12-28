@@ -1,5 +1,5 @@
 import {random} from './campus'
-import {type XYZ, MOWN, SANDED, local, shade} from './mesh'
+import {type XYZ, CLIPPED_HEDGE, SANDED, local, shade} from './mesh'
 import {jaoSites, jaoBases, type JaoSite, type HedgeSection} from './jaoPlan'
 import type {JaoField} from './jaoGarden'
 
@@ -84,11 +84,18 @@ function balance(f:JaoField,s:JaoSite){
   }
 }
 
-function sprig({rng,g}:JaoField,x:number,y:number,z:number,size:number){
-  const a=rng()*turn,c=size*Math.cos(a),s=size*Math.sin(a)
+// Four triangles describe a curved, pointed leaf. Sink the stem below
+// the sheared surface so the highlights follow the crown in silhouette.
+function sprig({rng,g}:JaoField,x:number,y:number,z:number,size:number,azimuth?:number){
+  const a=azimuth??rng()*turn,c=size*Math.cos(a),s=size*Math.sin(a)
   const tint=leaves[Math.floor(rng()*leaves.length)]
-  g.tri([x+s,y,z-c],[x-s,y+.01,z+c],[x+c,y+.04,z+s],tint)
-  g.tri([x-s,y+.01,z+c],[x+s,y,z-c],[x-c,y+.027,z-s],shade(tint,.85))
+  const pt=(u:number,h:number,w:number):XYZ=>[x+u*c-w*s,y+size*h,z+u*s+w*c]
+  const root=pt(-.6,-.39,0),tip=pt(.86,.56,-.018)
+  const l=pt(-.11,.26,-.403),r=pt(-.11,.21,.411)
+  const m=pt(.412,.463,-.349),n=pt(.412,.423,.342)
+  g.tri(root,r,l,tint)
+  g.quad(l,r,n,m,shade(tint,1.068))
+  g.tri(m,n,tip,shade(tint,.931))
 }
 
 function clipped(f:JaoField,s:JaoSite){
@@ -103,24 +110,26 @@ function clipped(f:JaoField,s:JaoSite){
     return [
       position(outer-.154,-.014,true),position(outer-.046,-.314),
       position(outer,-.104),position(outer-.057,-.016),
-      position(outer-.171,.003),position(1.74,-.005),position(.76,-.012),
-      position(.646,-.061),position(.609,-.003,true),
+      position(outer-.171,.003),position(1.74,-.005),position(.573,-.017),
+      position(.337,-.057),position(.404,-.333),
     ]
   }
-  const colors=['#37411e','#48552d','#607337','#768747','#798e47','#7d9049','#56682e','#3c4c22']
+  const colors=['#4d6536','#58743d','#6b824a','#768951','#778d51','#768e4d','#687e43','#536d39']
+  // Only the stone itself interrupts the clipped crown. The foliage
+  // above the drum grows inwards to either side of the carved scrolls.
   for(let i=0;i<n;i++){
     const a=turn*i/n,b=turn*(i+1)/n
     const u=section(a),v=section(b)
-    for(let j=0;j<colors.length;j++)g.quad(u[j],u[j+1],v[j+1],v[j],shade(colors[j],.925+.13*rng()),MOWN)
-    for(let k=0;k<10;k++){
-      const t=a+(b-a)*rng(),r=Math.sqrt(.52+rng()*(outer-.08)**2)
+    for(let j=0;j<colors.length;j++)g.quad(u[j],u[j+1],v[j+1],v[j],shade(colors[j],.95+.095*rng()),CLIPPED_HEDGE)
+    for(let k=0;k<5;k++){
+      const t=a+(b-a)*rng(),r=Math.sqrt(.315+rng()*((outer-.153)**2-.315))
       const x=s.x+r*Math.cos(t),z=s.z+r*Math.sin(t)
-      sprig(f,x,crown(x)-.009,z,.046+.049*rng())
+      sprig(f,x,crown(x)-.012,z,.029+.043*rng())
     }
-    for(let k=0;k<4;k++){
-      const t=a+(b-a)*rng(),r=outer-.022
+    for(let k=0;k<2;k++){
+      const t=a+(b-a)*rng(),dy=.092+.224*rng(),r=outer-.005-Math.max(0,dy-.104)*.219
       const x=s.x+r*Math.cos(t),z=s.z+r*Math.sin(t)
-      sprig(f,x,crown(x)-.238*rng()-.083,z,.052+.036*rng())
+      sprig(f,x,crown(x)-dy,z,.052+.033*rng(),t+.93*(rng()-.5))
     }
   }
 }
@@ -140,15 +149,15 @@ export function jaoHedge(f:JaoField,row:HedgeSection[]){
   const ink=['#40522c','#4f632d','#6b7a39','#657c3c','#6a7f39','#53642f','#435329']
   for(let k=0;k<row.length-1;k++){
     const p=row[k],q=row[k+1],a=slice(p),b=slice(q)
-    for(let j=0;j<7;j++)g.quad(a[j],b[j],b[j+1],a[j+1],ink[j],MOWN)
-    for(let j=0;j<19*(q[0]-p[0]);j++){
+    for(let j=0;j<7;j++)g.quad(a[j],b[j],b[j+1],a[j+1],ink[j],CLIPPED_HEDGE)
+    for(let j=0;j<9.5*(q[0]-p[0]);j++){
       const t=rng(),[z,l,r,y]=p.map((v,i)=>v+t*(q[i]-v))
-      sprig(f,l+.129+rng()*(r-l-.258),y-.008,z,.075+.066*rng())
+      sprig(f,l+.129+rng()*(r-l-.258),y-.008,z,.037+.041*rng())
     }
   }
   for(const i of [0,row.length-1]){
     const pt=slice(row[i])
     if(i>0)pt.reverse()
-    for(let k=0;k<3;k++)g.quad(pt[k],pt[k+1],pt[6-k],pt[7-k],'#4c602b',MOWN)
+    for(let k=0;k<3;k++)g.quad(pt[k],pt[k+1],pt[6-k],pt[7-k],'#4c602b',CLIPPED_HEDGE)
   }
 }

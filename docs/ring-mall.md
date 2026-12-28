@@ -4,7 +4,7 @@
 
 ## 从拱顶下面进入公园
 
-[在桥下朝北看](https://powerofjinbo.github.io/uci-explorer/?en#view/jao-bridge)能看到另一端的树和路面。桥上沿 Ring Mall 横穿，桥下沿沥青道往返。桥面和桥下的路径可以落在同一平面坐标上。角色高度、运动方向和所在层共同决定脚下的地面，骑车进洞后也可以下车步行。
+[站在公园一侧看桥洞](https://powerofjinbo.github.io/uci-explorer/?en#view/jao-bridge)，或[从拱顶下朝公园走](https://powerofjinbo.github.io/uci-explorer/?en#view/jao-vault)。沿小路往南走就能到饶氏雕塑园。桥上沿 Ring Mall 横穿，桥下沿沥青道往返。桥面和桥下的路径可以落在同一平面坐标上。角色高度、运动方向和所在层共同决定脚下的地面，骑车进洞后也可以下车步行。
 
 ![桥下的拱腹、沥青路和出口](ring-underpass.jpg)
 
@@ -12,14 +12,14 @@
 
 ## 饶氏雕塑园
 
-[站在小径旁看四座石雕](https://powerofjinbo.github.io/uci-explorer/?en#view/jao)。[校报的现场报道和照片](https://newuniversity.org/2025/05/02/frozen-in-time-taking-a-tour-of-the-statues-at-uci/)标出李白、麻姑、屈原和老子。麻姑的塑像位于圆形绿篱中央。模型根据每座像的衣袖、手势、发饰和底座单独塑形。下表按模型由北到南排列。原点和单位见[地图说明](data.md)。
+[站在小径旁看四座石雕](https://powerofjinbo.github.io/uci-explorer/?en#view/jao)。[校报的现场报道和照片](https://newuniversity.org/2025/05/02/frozen-in-time-taking-a-tour-of-the-statues-at-uci/)标出李白、麻姑、屈原和老子。麻姑的塑像位于圆形绿篱中央。模型根据每座像的衣袖、手势、发饰和底座单独塑形。下表按模型由北到南排列，点击名字可以在游戏中近看每座石雕。原点和单位见[地图说明](data.md)。
 
 | 人物 | 建模时的辨认特征 | 向东坐标（米） | 向南坐标（米） |
 | --- | --- | ---: | ---: |
-| 老子 | 坐姿，长须垂向胸前 | −32.16 | −197.31 |
-| 屈原 | 立姿，宽袖在身前相合 | −22.46 | −191.25 |
-| 麻姑 | 一手托举寿桃，衣带向外飘起 | −28.13 | −185.21 |
-| 李白 | 仰首举杯，站在窄石台上 | −22.48 | −179.13 |
+| [老子](https://powerofjinbo.github.io/uci-explorer/?en#view/jao-lao-zi) | 坐姿，长须垂向胸前 | −32.16 | −197.31 |
+| [屈原](https://powerofjinbo.github.io/uci-explorer/?en#view/jao-qu-yuan) | 立姿，宽袖在身前相合 | −22.46 | −191.25 |
+| [麻姑](https://powerofjinbo.github.io/uci-explorer/?en#view/jao-magu) | 一手托举寿桃，衣带向外飘起 | −28.13 | −185.21 |
+| [李白](https://powerofjinbo.github.io/uci-explorer/?en#view/jao-li-bai) | 仰首举杯，站在窄石台上 | −22.48 | −179.13 |
 
 ![游戏中的雕塑园和四座不同的基座](ring-garden.jpg)
 

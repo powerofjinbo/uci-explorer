@@ -44,12 +44,15 @@ export function maGu(s:Carving){
     },carved)
   // The hem sweeps up at the front, revealing the inner skirt, and
   // turns under on the windward side of the stone.
-  s.loft([[141,6,0,361,202],[167,1,4,355,202],[212,-3,6,303,200],
+  s.loft([[141,6,0,361,206],[167,1,4,355,215],[212,-3,6,303,209],
     [261,1,0,263,189],[356,-1,-6,218,181],[528,-5,-3,170,171],
     [713,0,-3,166,159],[862,4,-4,136,132],[904,5,-4,117,115]],
     48,4,(p,a,t)=>{
       const z=Math.cos(a),k=1-t
-      p[1]+=k*(219*Math.max(0,z)**3+45*Math.sin(a*3+.2))*k
+      // Scale the displacement by height. The closely spaced
+      // rings at the lip must rise even at the crest of the high fold.
+      const lift=(904-p[1])/(904-141)
+      p[1]+=(219*Math.max(0,z)**3+45*Math.sin(a*3+.2))*lift*lift
       p[0]+=38*Math.cos(2*a)*k+29*Math.sin(a)*(1-t)*t
       p[2]+=bell((a+.36)/.66)*bell((t-.57)/.38)*32
       const f=bell((p[1]-716-Math.sin(a*2.4)*76)/43)

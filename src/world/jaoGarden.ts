@@ -1,7 +1,7 @@
 import {jaoGround} from './jaoGround'
 import {random, type Campus} from './campus'
 import {type Inscriptions} from './craft'
-import {EXPOSED, GRANITE, MULCH, SANDED, type Batch, type XYZ, shade, local} from './mesh'
+import {RIVER_GRAVEL, GRANITE, MULCH, SANDED, type Batch, type XYZ, local} from './mesh'
 import {jaoBases, jaoSites, jaoIsland, type JaoSite} from './jaoPlan'
 import {jaoPlanting,jaoHedge} from './jaoPlanting'
 import {jaoOverlook, jaoStream} from './jaoPaths'
@@ -75,7 +75,7 @@ function border({g,ground}:JaoField,s:JaoSite){
     for(let k=0;k<n;k++){
       const r=inner+.011,R=drum-.065
       const r0=r+(R-r)*k/n,r1=r+(R-r)*(k+1)/n
-      g.quad(at(a,r0,.027),at(a,r1,.027),at(m,r1,.027),at(m,r0,.027),field,s.id==='liBai'?EXPOSED:MULCH)
+      g.quad(at(a,r0,.027),at(a,r1,.027),at(m,r1,.027),at(m,r0,.027),field,s.id==='liBai'?RIVER_GRAVEL:MULCH)
     }
   }
 }
@@ -98,20 +98,30 @@ export function jaoStone({g,ground,rng}:JaoField,x:number,z:number,r:number,high
     base.push(P(b,.91+.11*rng(),-r*(high?.217:.131)))
     if(high)shoulder.push(P(b,.62+.16*rng(),h*(.57+.22*rng())))
   }
+  // The exposed stones are low ellipsoids. Keep the irregular outline
+  // but share the same tangent at every shoulder across adjacent faces.
+  const normal=(p:XYZ):XYZ=>{
+    const dy=.135+Math.max(0,(p[1]-y)/h),dx=(p[0]-x)/r,dz=(p[2]-z)/r
+    const k=(high?.91:.64),l=Math.hypot(dx*k,dy,dz*k)
+    return [dx*k/l,dy/l,dz*k/l]
+  }
+  const tri=(a:XYZ,b:XYZ,c:XYZ)=>g.smoothTri([a,b,c],[normal(a),normal(b),normal(c)],tint,GRANITE)
+  const quad=(a:XYZ,b:XYZ,c:XYZ,d:XYZ)=>g.smoothPanel(
+    [a,b,c,d],[normal(a),normal(b),normal(c),normal(d)],tint,GRANITE,1,1,0,0)
   if(high){
     for(let j=0;j<edges;j++){
       const k=(j+1)%edges
-      g.quad(base[j],shoulder[j],shoulder[k],base[k],shade(tint,.908))
-      g.tri(shoulder[j],crown,shoulder[k],tint)
+      quad(base[j],shoulder[j],shoulder[k],base[k])
+      tri(shoulder[j],crown,shoulder[k])
     }
   }else{
     const a=P(.18,.454,h*.83),b=P(2.21,.51,h*.91),c=P(4.29,.49,h*.81)
-    g.quad(base[0],a,b,base[1],tint)
-    g.tri(base[1],b,base[2],tint)
-    g.quad(base[2],b,c,base[3],tint)
-    g.tri(base[3],c,base[4],tint)
-    g.quad(base[4],c,a,base[0],tint)
-    g.tri(a,c,b,shade(tint,1.078))
+    quad(base[0],a,b,base[1])
+    tri(base[1],b,base[2])
+    quad(base[2],b,c,base[3])
+    tri(base[3],c,base[4])
+    quad(base[4],c,a,base[0])
+    tri(a,c,b)
   }
 }
 

@@ -29,7 +29,9 @@ test('four separate supports have surveyed centres and level bearing surfaces',(
     assert.ok(-Math.sin(s.angle)>.6,'all carvings face the eastern path')
     for(const dx of [-.167,.023,.164])for(const dz of [-.126,.14])close(ray(x+dx,z+dz),y)
     const {drum,block}=jaoBases[id]
-    close(ray(x+drum-.025,z),y-block)
+    // From above, the clipped crown hides the rim of Magu's drum.
+    // Probe below the foliage as well as checking its own upper surface.
+    close(ray(x+drum-.025,z,s.id==='maGu'?y+.035:undefined),y-block)
     assert.ok(y>ground(x,z)+.112)
   }
 })
@@ -44,8 +46,41 @@ test('concrete borders follow the cross slope on all four beds',()=>{
     }
   }
   const {x,z}=jaoSites.find(s=>s.id==='maGu')
+  for(let j=0;j<24;j++){
+    const a=j*Math.PI/12,dx=Math.cos(a),dz=Math.sin(a)
+    const tip=ray(x+.46*dx,z+.46*dz)
+    assert.ok(tip>-6.48&&tip<-6.31,'the crown overhangs the round drum')
+    close(ray(x+.2*dx,z+.2*dz),jaoSites.find(s=>s.id==='maGu').y)
+  }
   close(ray(x+1.3,z),-6.423,.082)
   close(ray(x-1.3,z),-6.342,.082)
+})
+
+test('one continuous turf surface reaches the wash without covering the gravel or the stone beds',()=>{
+  const finish=garden.geometry.getAttribute('finish')
+  const hits=(x,z)=>{
+    const h=ground(x,z)
+    return new Raycaster(new Vector3(x,h+.2,z),new Vector3(0,-1,0),0,.21)
+      .intersectObject(garden,false)
+      .map(hit=>({m:finish.getX(hit.face.a),rise:hit.point.y-h}))
+  }
+  // Straddle the former seam between the east path and the planting circles.
+  for(const [x,z] of [[-20.906,-187.02],[-18.078,-186.395],[-20.692,-184.478],
+    [-18.141,-184.336],[-21.119,-175.721],[-19.518,-176.173]]){
+    const turf=hits(x,z).filter(h=>h.m===mesh.MOWN)
+    assert.equal(turf.length,1,`turf at ${x}, ${z}`)
+    close(turf[0].rise,.017)
+  }
+  for(const s of jaoSites){
+    const {bed,rim}=jaoBases[s.id]
+    const surface=hits(s.x+bed-rim-.31,s.z)
+    assert.ok(!surface.some(q=>q.m===mesh.MOWN),s.id+' stays open')
+    const fill=s.id==='liBai'?mesh.RIVER_GRAVEL:mesh.MULCH
+    assert.ok(surface.some(q=>q.m===fill),s.id+' bed finish')
+  }
+  for(const [z,l,r] of jaoChannel().slice(2,-2).filter((_,i)=>i%7===0)){
+    assert.ok(hits((l+r)/2,z).some(q=>q.m===mesh.RIVER_GRAVEL),'gravel at '+z)
+  }
 })
 
 test('the ornamental grasses root inside their respective beds and follow the curved divide',()=>{
@@ -148,7 +183,7 @@ test('the two asphalt shoulders share the south bridge section and follow the su
     const hits=new Raycaster(new Vector3(x,y+.022,z),new Vector3(0,-1,0),0,.045).intersectObject(garden,false)
     // The tip of the rock swale crosses the western end of the cut.
     // Confirm that both layers meet the bridge in the right order.
-    if(underWash)assert.equal(finish.getX(hits[0].face.a),mesh.EXPOSED)
+    if(underWash)assert.equal(finish.getX(hits[0].face.a),mesh.RIVER_GRAVEL)
     const hit=hits[underWash?1:0]
     assert.ok(hit,'missing cover at '+[x,z])
     close(hit.point.y,y,.00004)

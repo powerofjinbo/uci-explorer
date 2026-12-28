@@ -79,7 +79,7 @@ export function portrait(c:Carving,id:JaoName){
       return pleat(p,a,10*a+5*t,1.95)
     },carved)
   for(const d of [-1,1])for(let i=0;i<(magu?3:5);i++){
-    c.stroke([[d*(4+i*8),153+i*3,77-2*i,2.2],[d*58,148+i*8,46-i*5,3.5],
+    c.stroke([[d*(4+i*8),(li||magu?153:158)+i*3,(li||magu?77:70)-2*i,2.2],[d*58,148+i*8,46-i*5,3.5],
       [d*(76-i),118+i*11,2-i*7,4.3],[d*63,97+i*12,-70,3.7],[d*19,88+i*11,-105,2.4]],stone,6,2)
   }
   if(magu){
@@ -107,10 +107,14 @@ export function portrait(c:Carving,id:JaoName){
     for(const d of [-1,1])c.stroke([[21*d,91,-116,21],[54*d,54,-133,24],[74*d,-3,-152,21],
       [93*d,-71,-124,25],[104*d,-145,-107,9]],carved,8,2,.54)
   }else{
-    c.loft([[172,0,-50,37,40],[209,0,-54,47,55],[245,0,-73,46,53],
-      [261,0,-84,39,44],[268,0,-91,16,32]],20,2,(p,a)=>pleat(p,a,8*a,1.9))
-    c.loft([[210,0,-59,49,57],[220,0,-62,50,58],[227,0,-67,49,56]],20,1,undefined,carved,false)
-    c.stroke([[-66,225,-43,8],[0,226,-54,8],[68,227,-65,7]],stone,8,1)
+    // The high ribbed binding leans backwards and has a flat top.
+    c.loft([[169,0,-39,37,42],[207,0,-51,45,51],[248,0,-64,49,52],
+      [263,0,-70,48,49],[267,0,-71,44,46]],48,3,(p,a,t)=>{
+        p[1]+=Math.cos(10*a+.6)*t*1.87
+        return pleat(p,a,10*a+.52*t,2.96)
+      })
+    c.loft([[191,0,-38,56,64],[198,0,-42,59,67],[206,0,-47,53,65]],
+      24,2,undefined,carved,false)
   }
 }
 
@@ -121,7 +125,7 @@ export function beard(c:Carving,id:'liBai'|'quYuan'|'laoZi'){
       [d*36,35,75,5],[d*(li?45:34),li?37:19,66,1.9]],carved,8,2)
   }
   if(long)return
-  const low=li?-76:-70,tip=li?104:93
+  const low=li?-76:-62,tip=li?104:93
   c.loft([[low,li?4:-2,tip,3,4],[low*.81,1,li?101:92,12,11],
     [low*.59,-1,96,li?17:27,15],[low*.35,0,82,li?24:35,19],
     [-3,0,72,li?30:39,22],[13,0,70,li?31:37,22],[22,0,73,20,17]],

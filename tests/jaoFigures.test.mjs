@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import { modules } from './load.mjs'
 
 const [{Batch,SANDED},{jaoFigure,jaoFigures},{jaoSites}] =
@@ -54,6 +55,43 @@ for (const s of jaoSites) {
     for(const [i,[description]] of pose.entries()) assert.ok(counts[i]>12,description)
   })
 }
+
+test('both of Qu Yuan’s sleeves drape continuously from the wrists to below the knees',()=>{
+  const q=jaoSites.find(s=>s.id==='quYuan'),a=Math.cos(q.angle),b=Math.sin(q.angle)
+  const mesh=figures.get(q.id).mesh(new MeshBasicMaterial({side:DoubleSide}))
+  const ray=new Raycaster(new Vector3(),new Vector3(b,0,-a))
+  // Trace the two sleeve fronts in local coordinates. A break below
+  // either wrist would expose the recessed skirt or the back of the robe.
+  for(const x of [-.09,.09]){
+    let previous
+    for(let y=1080;y>=460;y-=20){
+      ray.ray.origin.set(q.x+x*a-b,q.y+y/1000,q.z+x*b+a)
+      const hit=ray.intersectObject(mesh,false)[0]
+      const depth=1-hit?.distance
+      assert.ok(depth>.19 && depth<.34,`sleeve missing at ${x}, ${y}`)
+      if(previous!=null)assert.ok(Math.abs(depth-previous)<.022,`step at ${x}, ${y}`)
+      previous=depth
+    }
+  }
+})
+
+test('the high front of Magu’s robe rises continuously from the hem to the waist',()=>{
+  const magu=jaoSites.find(s=>s.id==='maGu'),g=new Batch()
+  let robes=0
+  g.rings=rows=>{
+    const bottom=rows[0].map(v=>v.p[1]-magu.y)
+    const upper=rows.at(-1)[0].p[1]-magu.y
+    // Only the outer skirt rises from ankle level at the back to
+    // above the carved scrolls in front, then meets the waist.
+    if(Math.min(...bottom)>.15||Math.max(...bottom)<.34||upper<.84)return
+    robes++
+    for(let i=1;i<rows.length;i++)rows[i].forEach(({p},j)=>{
+      assert.ok(p[1]>rows[i-1][j].p[1],`fold turns back on itself at ${i}, ${j}`)
+    })
+  }
+  jaoFigure(g,magu)
+  assert.equal(robes,1)
+})
 
 test('all four carvings share one indexed stone batch without collapsed faces',()=>{
   assert.deepEqual([...figures.keys()].sort(),Object.keys(poses).sort())

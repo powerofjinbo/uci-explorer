@@ -20,8 +20,8 @@ function profile(rows:Profile){
 }
 
 // The dark ground returns separate the approach from both the eastern
-// lawn and the lighter paving of the overlook. Keep the outside of the
-// fork curved instead of drawing the two paths at a constant separation.
+// lawn and the lighter paving of the overlook. The paths diverge
+// at the curved outer edge of the fork.
 const left=profile([
   [-208.053899,-17.800931],[-207,-17.51],[-204,-17.063],[-202,-16.505],
   [-201,-16.209],[-198,-15.212],[-195,-14.39],[-192,-13.368],[-190,-13.21],
@@ -94,17 +94,29 @@ export function jaoGround({g,ground}:JaoField){
   const island:Distance=(x,z)=>Math.min(z-jaoIsland[0][0],jaoIsland[jaoIsland.length-1][0]-z,x-split(z),join(z)-x)
   // Continue the two turf shoulders at the bridge cut. Release the
   // eastern shoulder where the side walk joins the road near z=-171.
-  const lawn=profile([[-207.210785,-26.199719],[-204,-22.768],[-202,-22.21],[-199,-21.41],
-    [-192,-19.073],[-188,-18.799],[-177,-20.191],[-173,-19.68],[-168,-17.05],[-163,-12.594]])
+  // The same turf continues up to the dry wash. A second, wider
+  // outline here used to expose strips of the old lawn along the
+  // path and underneath Li Bai. Tuck the south end into the fork.
+  const lawn=(z:number)=>toe(z)+Math.max(0,(z+170)/7)**2*(-12.594-toe(z))
   const shoulder=profile([[-208.912095,-9.251898],[-205,-9.635],[-204,-9.395],[-199,-7.738],
     [-192,-5.489],[-187,-3.835],[-182,-2.22],[-176,-2.033],[-173,-2.51],[-172,-3.459],[-171,-3.881]])
-  cover(-27,-2,-210,-163,.017,triangle=>{
+  // Exclude the bed interiors in both passes, including the places
+  // where a disk crosses the survey line.
+  function outsideBeds(p:XYZ[]){
+    for(const site of jaoSites){
+      const r=jaoBases[site.id].bed
+      if(p.length&&Math.abs(p[0][0]-site.x)<r+1.1&&Math.abs(p[0][2]-site.z)<r+1.1)
+        p=clip(p,(x,z)=>Math.hypot(x-site.x,z-site.z)-r+.056)
+    }
+    return p
+  }
+  cover(-31,-2,-210,-163,.017,triangle=>{
     const p=clip(triangle,station)
     if(!p.length)return
     const verge=clip(p,(x,z)=>x-lawn(z))
     const field=clip(verge,(x,z)=>(z< -171?shoulder(z):right(z))-x)
     if(!field.length)return
-    render(clip(field,(x,z)=>-inner(x,z)),'#76904a')
+    render(outsideBeds(clip(field,(x,z)=>-inner(x,z))),'#76904a')
     render(clip(field,(x,z)=>-outer(x,z)),'#678134')
     const road=clip(clip(field,inner),outer)
     render(clip(road,(x,z)=>-island(x,z)),'#5c5a5a',ASPHALT)
@@ -113,13 +125,8 @@ export function jaoGround({g,ground}:JaoField){
   cover(-55,-22,-217,-152,.012,triangle=>{
     const [x,,z]=triangle[0]
     if(x<bank(z)-3||x>toe(z)+3)return
-    let p=clip(clip(triangle,(x,z)=>x-bank(z)),(x,z)=>toe(z)-x)
+    const p=outsideBeds(clip(clip(triangle,(x,z)=>x-bank(z)),(x,z)=>toe(z)-x))
     if(!p.length)return
-    for(const site of jaoSites){
-      const r=jaoBases[site.id].bed
-      if(Math.abs(x-site.x)<r+1.1&&Math.abs(z-site.z)<r+1.1)
-        p=clip(p,(x,z)=>Math.hypot(x-site.x,z-site.z)-r+.056)
-    }
     const k=.98+.071*Math.sin(.707*x+.32*z)+.085*Math.cos(.34*x-.618*z)
     render(p,shade('#526f37',k))
   })

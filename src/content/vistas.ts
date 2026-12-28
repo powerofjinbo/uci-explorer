@@ -7,6 +7,8 @@ export interface Vista extends Point {
   id: string
   name: string
   cn: string
+  // A crossing can have two walkable decks at one plan position.
+  y?: number
   yaw: number
   pitch: number
   time: number
@@ -99,7 +101,12 @@ export const vistas: Vista[] = [
   vista('grove', 'Aldrich Park canopy', '奥德里奇公园林下', [87, 23], -1.3308, -0.0636, 1087),
   vista('gateway-ramp', 'Gateway Plaza ramp', 'Gateway 广场坡道', [107.4214, -211.1454], 2.21006, -0.04422, 548),
   vista('jao-bridge', 'Ring Mall underpass', '环路桥下通道', [-20.88, -230.3], -0.03236, 0.02915, 772),
+  { ...vista('jao-vault', 'Beneath Ring Mall', '人文桥拱下', [-21.7052, -253.1896], -3.121, -0.121, 761), y: -8.323 },
   vista('jao', 'Jao Family Sculpture Garden', '饶氏雕塑园', [-14.255, -182.14], -1.26827, 0.1332, 718),
+  vista('jao-li-bai', 'Li Bai raising a cup', '李白举杯', [-22.0158, -181.1904], -2.92, 0.04954, 934),
+  vista('jao-magu', 'Magu offering longevity', '麻姑献寿', [-24.9906, -188.015], -2.3, -0.0052, 569),
+  vista('jao-qu-yuan', 'Qu Yuan by the stone stream', '石溪旁的屈原', [-20.1244, -191.7326], -1.77498, 0.268, 713),
+  vista('jao-lao-zi', 'Seated Lao Zi', '老子坐像', [-28.95, -197.3074], -1.56999, 0.151, 655),
   vista('bio-steps', 'McGaugh Hall steps', '麦高楼前广场阶梯', [-219, 12.39], 2.46547, -0.14917, 660),
   vista('bio-north', 'BC\'s Cavern terrace', 'BC\'s Cavern 露台阶梯', [-170.5, 15.38], 1.56756, 0.44815, 740),
   vista('bio-cafe', 'Starbucks at Biological Sciences', '生科广场星巴克', [-266.68, 101.09], 2.63074, -0.0102, 816),
@@ -115,7 +122,7 @@ export const collections = [
   { id: 'light', cn: '光影与天气', name: 'Light & weather', tiny: 'Light', compact: '光影' },
 ] as const
 export function collectionOf(id: string) {
-  if (['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'gateway-ramp', 'jao-bridge', 'jao', 'grove', 'canopies', 'mesa-bridge', 'ma-garden'].includes(id)) return 'gardens'
+  if (id.startsWith('jao-') || ['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'gateway-ramp', 'jao', 'grove', 'canopies', 'mesa-bridge', 'ma-garden'].includes(id)) return 'gardens'
   if (['robots', 'watson', 'spiral', 'utc', 'west-court', 'doheny', 'terrace-stage', 'cafe', 'bio-cafe', 'bio-north', 'brandywine-hall'].includes(id)) return 'life'
   if (['barclay', 'rain', 'sunset', 'twilight', 'lamps', 'science-dusk', 'alp-dusk'].includes(id)) return 'light'
   return 'landmarks'

@@ -1,4 +1,4 @@
-import {EXPOSED, SANDED, AGED_BRONZE, type XYZ, local, shade} from './mesh'
+import {RIVER_GRAVEL, SANDED, AGED_BRONZE, type XYZ, local, shade} from './mesh'
 import {type Inscriptions, placement} from './craft'
 import {jaoBay,jaoChannel,type Section} from './jaoMap'
 import {jaoHedge} from './jaoPlanting'
@@ -18,7 +18,7 @@ function strip(f:JaoField,rows:Section[],dry:boolean){
     for(let k=0;k<n;k++){
       const a=k/n,b=(k+1)/n
       const tint=dry?shade('#ae9f93',.868+.206*rng()):'#c3b59e'
-      g.quad(point(p,a),point(q,a),point(q,b),point(p,b),tint,dry?EXPOSED:SANDED)
+      g.quad(point(p,a),point(q,a),point(q,b),point(p,b),tint,dry?RIVER_GRAVEL:SANDED)
     }
     for(const i of [0,1]){
       if(!dry&&i===1)continue

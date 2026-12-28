@@ -1,3 +1,4 @@
+import { hedgeFinish, gravelFinish } from './gardenFinish'
 import { interiorLight } from './interiorLight'
 import { mirrorFunctions, mirrorUniforms } from './reflection'
 import { contactFunctions, contactUniforms } from './contact'
@@ -142,6 +143,8 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         h+=dot(h,h.yzx+33.33);
         return fract((h.x+h.y)*h.z);
       }
+      ${hedgeFinish}
+      ${gravelFinish}
       ${ringFinish}
       ${lectureFinish}
     ` +
@@ -628,6 +631,10 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         float cap=ruled((uvTile+vec2(.017,0.))/vec2(.465,480.),vec2(.021,.00001));
         base*=.893+.108*streak+.083*grain.r-.39*seam+.231*cap;
         environmentSpec+=.254*lightSky(reflect(eye,n),4.41)*base;
+      }else if(mode==76.){
+        gravel(base,reliefN,campusPos,n,grain);
+      }else if(mode==75.){
+        hedge(base,reliefN,campusPos,n,grain);
       }else if(mode==51.){
         vec2 grass=plane*.572;
         vec2 cut=texture(finishNormals,vec3(grass,3.)).rg-.5;
@@ -998,7 +1005,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           '#include <normal_fragment_begin>',
           `
           #include <normal_fragment_begin>
-          if(rounded||mode==72.||mode==71.||mode==70.||mode==69.||mode==68.||mode==64.||mode==63.||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
+          if(rounded||mode==76.||mode==75.||mode==72.||mode==71.||mode==70.||mode==69.||mode==68.||mode==64.||mode==63.||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
         `
         )
         .replace(

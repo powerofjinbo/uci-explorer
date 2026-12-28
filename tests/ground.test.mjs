@@ -7,7 +7,8 @@ const [
   { Motion, still },
   { Walkway },
   { WalkTo },
-  { vistas },
+  { vistas, collectionOf, nearestVista },
+  { jaoSites },
   { gateway, physical, onAxis },
   { plazas },
   { Batch },
@@ -17,6 +18,7 @@ const [
   'sim/walkway',
   'sim/walkTo',
   'content/vistas',
+  'world/jaoPlan',
   'world/terraces',
   'world/plazas',
   'world/mesh'
@@ -36,6 +38,41 @@ test('each featured scene has an accessible, unobstructed starting position', ()
     assert.ok(world.free(v.x, v.z, 1.09), v.id + ' starts in a wall')
     assert.ok(paths.free(v.x, v.z), v.id + ' starts against a prop')
   }
+})
+
+test('the four stone portraits face the camera in their own gallery views',()=>{
+  const ids={maGu:'jao-magu',liBai:'jao-li-bai',quYuan:'jao-qu-yuan',laoZi:'jao-lao-zi'}
+  for(const s of jaoSites){
+    const id=ids[s.id],v=vistas.find(v=>v.id===id)
+    assert.ok(v,id)
+    const dx=s.x-v.x,dz=s.z-v.z,d=Math.hypot(dx,dz)
+    const center=Math.atan2(dx,-dz)
+    assert.ok(Math.abs(center-v.yaw)<.005,id+' centreline')
+    assert.ok(Math.cos(center-s.angle)>.7,id+' front or three-quarter pose')
+    const eye=world.deck(v.x,v.z)+1.66
+    const foot=Math.atan2(eye-s.y,d),top=Math.atan2(eye-s.y-s.height,d)
+    const half=33*Math.PI/180
+    assert.ok(foot<v.pitch+half && top>v.pitch-half,id+' fits the vertical field')
+    assert.equal(collectionOf(id),'gardens')
+    assert.equal(nearestVista(v),v)
+  }
+})
+
+test('the view inside Ring Mall starts below the arch and leads out toward the garden',()=>{
+  const v=vistas.find(v=>v.id==='jao-vault')
+  const m=new Motion(world)
+  m.walkway=walkways()
+  m.teleport({...v,mode:'walk'})
+  assert.ok(world.deck(m.x,m.z)-m.y>7)
+  assert.ok(Math.abs(m.y-v.y)<.025)
+  const start=m.z
+  for(let i=0;i<240;i++){
+    const before=m.y
+    m.step({...still(),forward:1,fast:true},1/60)
+    assert.ok(Math.abs(m.y-before)<.045,'no jump from the lane to the upper walk')
+  }
+  assert.ok(m.z>start+14,'clear of the south portal')
+  assert.ok(Math.abs(world.deck(m.x,m.z)-m.y)<.04)
 })
 
 test('short walking routes pass the fountain and can climb the terrace at a range of frame intervals', () => {

@@ -96,7 +96,9 @@ export const WALL = 0,
   ARTS_PAVING = 71,
   GLASS_BLOCK = 72,
   CYCLE_PATH = 73,
-  GROUND_COVER = 74
+  GROUND_COVER = 74,
+  CLIPPED_HEDGE = 75,
+  RIVER_GRAVEL = 76
 // Build directly in single-precision pages. A large plaza can contain over
 // half a million vertices. Growing twelve arrays of JS numbers in parallel
 // would keep old allocations alive at the same time as the WebGL buffers.
@@ -234,6 +236,14 @@ export class Batch {
         this.pushFace(a+j,b+width,a+j+width)
       }
     }
+  }
+  smoothTri(points:[XYZ,XYZ,XYZ],normals:[XYZ,XYZ,XYZ],tint:Tint,finish:number) {
+    const base=this.size,col=color(tint)
+    for(let i=0;i<3;i++){
+      const p=points[i]
+      this.vertex(p,normal.set(...normals[i]),col,p[0],p[2],finish)
+    }
+    this.pushFace(base,base+1,base+2)
   }
   // Smooth cast surfaces keep a distinct tangent normal at each
   // corner. Their face indexing matches the architectural light baker.

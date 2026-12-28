@@ -1,4 +1,4 @@
-import {Carving,stone,carved,groove,pleat,bell,type Stroke} from './jaoCarving'
+import {Carving,stone,carved,groove,pleat,bell} from './jaoCarving'
 import {portrait,beard} from './jaoFaces'
 
 function shoe(s:Carving,x:number,z:number,w:number,l:number){
@@ -94,90 +94,102 @@ export function liBai(s:Carving){
   beard(head,'liBai')
 }
 
-export function quYuan(s:Carving){
-  shoe(s,78,223,71,108);shoe(s,-100,69,65,100)
-  // Stepped hem above one extended foot. The upper garment overlaps
-  // on both sides, with the folds gathered into the clasped hands.
-  s.loft([[0,4,-24,354,293],[21,2,-20,349,289],[65,11,-9,330,269],
-    [167,13,1,299,245],[266,7,-4,266,241],[491,3,-8,222,189],
-    [721,0,0,173,173],[990,-5,5,171,167],[1125,-6,6,164,169]],
-    36,3,(p,a,t)=>{
-      const k=bell((a-.295)/.45)
-      p[1]+=Math.min(1,12*t)*(k*69+18*Math.sin(3*a+.3))*(1-t)
-      p[2]+=k*(1-t)*26+19*bell((p[1]-142-Math.abs(Math.sin(a-.56))*61)/31)
-      return pleat(p,a,8*a+t*4.1,11-4*t)
-    },carved)
-  s.loft([[272,5,-5,337,277],[281,3,-4,341,284],[305,1,-3,337,279],
-    [405,-2,-3,297,257],[550,-1,-2,274,242],[895,-5,-2,209,193],[1115,-6,-5,187,178]],
-    32,2,(p,a,t)=>{
-      p[1]+=(20*Math.cos(3*a-.3)+15*Math.sin(a-.6)+7*Math.cos(6*a+.8))*(1-t)
-      return pleat(p,a,6*a+3.2*t,8)
+// Qu Yuan's joined sleeves form one sheet down the front. The front
+// elevation shows a high edge over the skirt, much lower at the sides.
+// The oblique view reveals three broad swags returning around each elbow.
+function robe(s:Carving){
+  s.loft([[332,0,-8,344,242],[355,0,-8,362,252],[385,2,-7,362,255],
+    [436,2,-7,345,247],[524,2,-4,324,237],[630,1,-6,308,232],
+    [735,-2,-4,321,233],[823,-3,-5,317,237],[937,-1,2,316,247],
+    [1011,0,7,320,253],[1066,0,8,322,248],[1128,0,6,313,214],
+    [1192,-1,2,300,182],[1282,-2,-3,279,167],[1399,-4,-6,252,143],
+    [1453,-5,-9,205,129],[1500,-6,-9,129,102],[1536,-7,-9,82,81]],
+    144,7,(p,a)=>{
+      const x=p[0],u=Math.sin(a),v=Math.cos(a),front=Math.max(0,v)
+      const high=Math.max(0,(909-p[1])/577)
+      p[1]+=high*high*(92*front*front+27*front+16*Math.sin(5*a-.27)+10*Math.cos(9*a))
+      const h=p[1],r=Math.abs(x),side=Math.abs(u),d=x<0?-1:1
+      // The upper part of the sleeve follows the forearm, then turns
+      // over the outside of the wrist. The wrists meet on the centreline.
+      const forearm=1051+.52*r-.00065*r*r-182*side**7+7*d
+      const arm=bell((h-forearm)/69)
+      const wrist=bell((h-1052)/76)*bell((r-93)/28)
+      const cuff=bell((h-forearm-49)/18)+.87*bell((h-forearm-99)/21)
+      const turn=bell((h-forearm-33)/13)+.82*bell((h-forearm-84)/15)
+      const shoulder=bell((r-186+.12*(h-1320))/22)*bell((h-1327)/117)
+      const sleeve=bell((h-1152)/212)*Math.max(0,1+.3*(v-1))*front**.45
+      p[2]+=front*(arm*(6+125*side)+(cuff-turn*.47)*39*side*sleeve+wrist*19-shoulder*28)
+      p[0]+=u*(31*arm*front+(cuff*18-turn*8)*sleeve)
+      // Ripples on the two sleeves fall away from the clasp. At the
+      // side of the figure these same grooves wrap round to the back.
+      const drop=Math.max(0,(1088-h)/647)
+      const gather=bell((h-766)/371)
+      const rolled=(r-69-d*6)-drop*drop*216-drop*31
+      const fold=bell(rolled/29)+.86*bell((rolled-61+21*drop)/27)+.66*bell((rolled-123+43*drop)/27)
+      const cut=bell((rolled-30)/15)+.88*bell((rolled-88+20*drop)/16)
+      const drape=bell((v-.085)/.618)
+      const q=h-308*v*v-143*v-d*16
+      const swag=bell((q-397)/41)+bell((q-549)/47)+bell((q-711)/56)
+      const recess=bell((q-458)/42)+bell((q-633)/43)+.8*bell((q-802)/45)
+      const roll=(swag*22-recess*16)*drape
+      const open=bell((x-48+111*drop)/14)*bell((h-733)/364)
+      p[0]+=u*(roll+3.9*Math.sin(7*a+h*.006))
+      p[2]+=v*roll+front*(gather*(fold*36-cut*24)-open*24)
+      // Broad crossed lapels, with a shallow cut along the overlap.
+      const torso=bell((h-1349)/233)*front**1.3
+      const over=h-1341-1.076*x,under=h-1344+1.135*x
+      const band=bell(over/53)+.83*bell(under/51)*Math.min(1,Math.max(0,(h-1331)/37))
+      const trim=bell((over-35)/13)+.8*bell((under-32)/15)*bell((h-1448)/90)
+      const joint=bell((over+42)/15)+1.06*bell((under+45)/14)*bell((h-1445)/90)
+      const sash=h-1149-21*Math.cos(a*5)
+      const tuck=bell((sash+17)/16)*front**6
+      p[2]+=torso*(band*29+trim*12-joint*8)+front*bell((sash-5)/24)*13-tuck*12
+      const crease=.21*gather*cut+.185*drape*recess+.32*torso*joint+.34*open+.13*shoulder+.15*tuck
+      return pleat(p,a,9*a+.002*h,5.7)*(1-crease-.185*turn*sleeve*side)
     })
-  s.loft([[451,-1,0,292,259],[459,3,0,306,264],[484,0,-1,304,253],
-    [618,-3,-1,275,233],[899,-6,-2,221,209],[1057,0,-4,210,201],[1110,-2,3,193,194],
-    [1219,-8,2,201,182],[1354,-7,-6,211,168],[1458,-8,-13,206,145],
-    [1500,-6,-8,158,119],[1550,-7,-8,84,81]],
-    44,3,(p,a,t)=>{
-      const front=Math.max(0,Math.cos(a)),loose=(1-t)
-      p[1]+=(17*Math.cos(a*2-.9)-21*Math.sin(a*4.7))*loose
-      const band=bell((p[1]-1137-45*Math.cos(4*a-.2))/28)
-      const over=bell((p[1]-1205+p[0]*.36)/21)
-      p[2]+=front*(14*band+10*over)
-      return pleat(p,a,7*a-3*t-2.7*Math.sin(t),loose*9+4)*(1-.055*band)
-    })
-  for(const d of [-1,1]){
-    // Each sleeve is a single gathered sheet. The raised front edge,
-    // trailing back and three slack folds hang from the same two cuffs.
-    s.loft([[288,d*280,-55,73,171],[304,d*278,-45,89,186],[351,d*260,-32,92,209],
-      [445,d*249,-14,82,240],[530,d*238,-7,87,255],[616,d*228,6,79,256],
-      [702,d*221,10,87,262],[816,d*211,14,86,254],[901,d*203,26,89,248],
-      [993,d*191,34,96,247],[1073,d*181,45,112,228],[1178,d*194,47,100,190],
-      [1276,d*184,32,102,149],[1396,d*162,9,101,127],[1465,d*133,-11,95,93],
-      [1508,d*87,-12,50,79]],40,4,(p,a,t)=>{
-        const u=Math.sin(a)*d,v=Math.cos(a),k=Math.max(0,v),low=1-t
-        const drop=(190*v*v+87*v+55*Math.max(0,-u)+d*16*v)
-        const h=p[1],carry=bell((h-892)/305)
-        p[1]+=drop*low**1.6
-        p[0]-=d*k*k*(124*carry+68*low+25*k)
-        p[2]+=k*k*(11*carry-12*v*low)
-        // Alternate crests and undercuts, measured along the fall.
-        const a0=h-87*v*v-35*v-15*d
-        const rolls=bell((a0-521)/44)+.92*bell((a0-694)/39)+.83*bell((a0-892)/45)
-        const recess=bell((a0-463)/38)+bell((a0-636)/39)+bell((a0-837)/41)
-        const fullness=(25*rolls-11*recess)*(.41+.59*Math.abs(u))
-        p[0]+=d*u*fullness;p[2]+=v*fullness*.86
-        return pleat(p,a,5*a-2.6*t*d,3.8)*(1-.165*recess)
-      })
-    // Arms sweep inwards from the shoulders and the pleats rise with
-    // the cuffs. The two hands meet, one just above the other.
-    s.stroke([[162*d,1377,6,94],[193*d,1256,65,96],[220*d,1163,143,97],
-      [173*d,1104,188,97],[97*d,1076,237,79],[44*d,1067+d*15,258,50]],stone,14,3)
-    for(let i=0;i<3;i++){
-      s.stroke([[d*(68+33*i),1067+22*i,269-8*i,16],
-        [d*(104+36*i),1131+25*i,256-8*i,17],
-        [d*(162+35*i),1178+20*i,238-11*i,18],
-        [d*(218+26*i),1180+12*i,210-24*i,18],
-        [d*(253+21*i),1139,163-23*i,17],[d*(264+13*i),1060,94-11*i,12],
-        [d*262,1011-i*24,82,6]],i===2?carved:stone,8,3)
-      const a=d*(52+38*i)
-      const hem:Stroke[]=[[a,1065+6*i,264-4*i,14],[a+d*9,946-i*55,280-31*i,18],
-        [a+d*42,827-87*i,266-6*i,18],[a+d*93,681-64*i,249-12*i,18],
-        [a+d*147,536-52*i,206-28*i,14],[a+d*168,492-42*i,144-27*i,5]]
-      s.stroke(hem,stone,10,3)
-    }
-    s.oval(25*d,1061+15*d,256,54,40,40)
-    for(let j=0;j<4;j++)s.stroke([[d*(24+11*j),1083+14*d,282,9],
-      [d*(11+10*j),1065+14*d,292,8],[d*(1+11*j),1047+14*d,289,6]],stone,6,2)
+}
+function foldedHands(s:Carving){
+  // The right hand lies across the back of the left. The fingers
+  // form a single descending contour.
+  s.stroke([[83,1065,249,32],[47,1062,267,34],[14,1057,275,32],[-30,1050,277,23],[-61,1050,275,10]],carved,12,3,.78)
+  s.stroke([[-85,1075,251,34],[-58,1083,263,34],[-22,1087,281,32],[9,1079,283,27],
+    [39,1062,279,16]],stone,14,3,.8)
+  for(let j=0;j<4;j++){
+    const u=14*j
+    s.stroke([[-46+u,1092-2*j,293,8.7],[-27+u,1076-2*j,302,8.9],
+      [2+u,1063-2*j,301-j,8],[16+u,1053-5*j,295-j,6.6]],stone,7,3)
   }
-  s.loft([[1001,0,0,176,166],[1047,3,-2,184,175],[1085,4,-2,186,175]],
-    24,1,(p,a)=>{p[1]+=31*Math.cos(a-.46);return 1},carved)
-  s.stroke([[-68,1530,-20,18],[-96,1470,78,25],[-65,1412,134,18],[3,1342,151,15]],
-    carved,8,3)
-  s.stroke([[65,1528,-20,14],[96,1462,76,23],[60,1408,130,17],
-    [-11,1329,164,21],[-126,1195,152,17],[-165,1136,116,6]],stone,10,3)
-  s.stroke([[81,1493,60,9],[71,1458,110,10],[39,1410,143,8],[-45,1317,168,7],
-    [-149,1201,146,5]],carved,7,3)
-  s.oval(-5,1549,-12,77,84,83)
+  s.stroke([[-47,1089,270,12],[-32,1105,283,12],[-2,1102,285,9],[6,1096,283,5]],stone,8,3)
+}
+
+export function quYuan(s:Carving){
+  shoe(s,83,219,62,108)
+  // An arched fold just clears the raised toe. Keep the very bottom
+  // seated on the plinth as the smaller flutes sweep around the ankle.
+  s.loft([[0,2,-18,354,284],[24,4,-19,348,284],[68,9,-13,335,272],
+    [132,10,-10,317,261],[205,6,-7,291,248],[278,4,-4,268,228],[433,1,-3,233,202]],
+    64,4,(p,a,t)=>{
+      const k=Math.max(0,1-((a-.27)/.45)**2)**2
+      p[1]+=k*96*(1-p[1]/433)**2+14*t*Math.sin(3*a+.44)
+      p[2]+=k*48*(1-t)+21*bell((p[1]-25-103*k)/29)*Math.max(0,Math.cos(a))
+      return pleat(p,a,8*a+2*t,10-3*t)
+    },carved)
+  s.loft([[279,5,-5,337,274],[291,3,-5,345,282],[322,0,-4,339,280],
+    [397,-2,-5,305,257],[551,-3,-3,279,232],[703,-6,-5,245,196]],48,4,
+    (p,a,t)=>{
+      p[1]+=(18*Math.cos(3*a-.3)+12*Math.sin(a-.6)+6*Math.cos(6*a+.8))*(1-t)
+      return pleat(p,a,7*a+3.2*t,9)
+    })
+  robe(s)
+  foldedHands(s.frame(0,19,16))
+  // Folded borders turn over the upper arm and down into the wrists.
+  for(const d of [-1,1]){
+    s.stroke([[64*d,1063,267,32],[85*d,1078,274,35],[108*d,1089,265,26],
+      [131*d,1093,246,18]],carved,12,3)
+    s.stroke([[64*d,1087,269,9],[70*d,1074,295,10],[77*d,1045,298,10],
+      [85*d,1003,284,7],[96*d,973,263,3]],stone,8,3)
+  }
+  s.oval(-5,1540,-12,78,87,88)
   const head=s.frame(-7,1582,32,.045,-.089,.018,1.102)
   portrait(head,'quYuan')
   beard(head,'quYuan')
