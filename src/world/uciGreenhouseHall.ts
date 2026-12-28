@@ -139,7 +139,7 @@ function coveredYard(s:Section,detail:boolean){
   const out=s.turn(west,0,Math.PI/2),{north:d0,south:d1,y:floor}=landing
   const door={a:d0+.12,b:d1-.12,head:1.9}
   const low=ground-.35
-  for(const [a,b] of [[north+.04,door.a],[door.b,south-.04]]){
+  for(const [a,b] of [[north+.05,door.a],[door.b,south-.05]]){
     out.face(a,b,low,floor,.03,concrete,EXPOSED)
     const n=detail?Math.max(1,Math.round((b-a)/1.22)):1
     for(let i=0;i<n;i++)out.face(a+(b-a)*i/n,a+(b-a)*(i+1)/n,floor,roof-.1,0,detail?tone(siding,i):siding,SANDED)

@@ -110,6 +110,8 @@ function pitch(s:Section,low:Cut,high:Cut,marks:number[],rows:number,detail:bool
   const a=marks[0],b=marks.at(-1)!
   if(!detail){
     slope(s,low,high,a,b,roofPane)
+    // Keep one bar per bay so the pitch does not go blank at a distance.
+    for(let i=paneColumns;i<marks.length-1;i+=paneColumns)bar(s,low,high,marks[i],.05,.024,'#aab3b5',ALUMINUM)
     return
   }
   for(let i=1;i<marks.length;i++)for(let j=0;j<rows;j++)
