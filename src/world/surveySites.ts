@@ -14,6 +14,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import {croulOutline} from './croulPlan'
+import {trevorTheatreOutline,trevorTheatreWalls} from './trevorTheatrePlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -115,6 +116,7 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const isebGrid=axis(-105.98,330.49,.47801)
 export const croulGrid=axis(-178.68,247.15,-1.0633)
+export const trevorTheatreGrid=axis(-223.37,-401.72,-.46899719495754355)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
@@ -196,6 +198,10 @@ export const surveys:Record<string,Survey>={
   '417':{
     axis:croulGrid,base:14.62,roof:26.97,top:33.4,levels:3,label:[1.7,2.65],
     outline:croulOutline,groundWalls:[croulOutline],
+  },
+  '711':{
+    axis:trevorTheatreGrid,base:-1.12,roof:19.127,top:19.75,levels:2,label:[-6,5],
+    outline:trevorTheatreOutline,groundWalls:trevorTheatreWalls,
   },
   '419':{
     axis:isebGrid,base:14.372,roof:40.314,top:46.46,levels:6,label:[-1.369,3.184],
