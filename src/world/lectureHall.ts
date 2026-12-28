@@ -5,7 +5,7 @@ import type { Inscriptions } from './craft'
 import { bikeBank } from './fixtures'
 import { hallGrade,rackGrade } from './engineeringSite'
 import { channelLetters } from './studentLetters'
-import { facades,fittings,panels,shell,tileWalls } from './lectureHallWalls'
+import { fittings,panels,shell,tileWalls } from './lectureHallWalls'
 import { lowRoof,mainRoof } from './lectureHallRoof'
 import { canopies,planting,trellis } from './lectureHallCanopy'
 import { front,signs,west } from './lectureHallPlan'
@@ -72,4 +72,3 @@ export function lectureHall(g:Batch,text?:Inscriptions) {
   planting(s)
   forecourt(s)
 }
-export { facades as lectureHallFacades }

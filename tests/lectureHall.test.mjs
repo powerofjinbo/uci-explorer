@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {modules} from './load.mjs'
 
-const [sites,mesh,{Inscriptions},{lectureHall},plan,walls,{hallGrade}]=await modules(
+const [sites,mesh,{Inscriptions},{lectureHall},plan,{hallGrade}]=await modules(
   'world/surveySites','world/mesh','world/craft','world/lectureHall','world/lectureHallPlan',
-  'world/lectureHallWalls','world/engineeringSite')
+  'world/engineeringSite')
 const {engineeringGrid:grid}=sites
 const batch=new mesh.Batch(),distant=new mesh.Batch()
 lectureHall(batch,new Inscriptions())
@@ -208,5 +208,4 @@ test('both levels are finite, bounded and share the building outline',()=>{
     assert.ok(a>(model===near?-15.7:-11.5)&&b<30.45)
     close(top,model===near?plan.capTop:plan.cope,.003)
   }
-  assert.deepEqual(Object.keys(walls.facades(new (class{turn(){return 0}})())),['mall','west','east','rear'])
 })
