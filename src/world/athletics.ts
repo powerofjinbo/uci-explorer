@@ -6,7 +6,7 @@ import {
   bar,block,cellar,court,footing,lodge,lower,northBays,northDeckY,pair,pane,rise,sign,southBays,tower,undercroft,
   upper,wing,wingTop,
 } from './athleticsPlan'
-import {apertures,buff,facade,frame,masonrySkin as stone,parapet,plasterSkin as stucco,recess,rim,surface,type Aperture,type Skin} from './athleticsWall'
+import {apertures,facade,frame,masonrySkin as stone,parapet,plasterSkin as stucco,recess,rim,surface,type Aperture,type Skin} from './athleticsWall'
 import {athleticsLetters} from './athleticsLetters'
 import {athleticsLinks} from './athleticsLinks'
 import {athleticsRoof} from './athleticsRoof'
@@ -137,7 +137,7 @@ export function athletics(g:Batch,text?:Inscriptions,film?:Batch){
   }
 
   function fixtures(){
-    const south=s.turn(tower.a,bar.d),{a,b,y,h:cap,text:name}=sign
+    const {a,b,y,h:cap,text:name}=sign
     athleticsLetters(s.turn(a,bar.d),name,b-a,y,cap,.008)
     // Drum-shaped light, corner lamp and small boxes on the entrance wall.
     const east=s.turn(lodge.b,bar.d,-quarter),x=1.55
@@ -146,8 +146,10 @@ export function athletics(g:Batch,text?:Inscriptions,film?:Batch){
     east.pipe([x,-1.45,.258],[x,-1.45,.27],.215,'#c9cbc6',24,.2)
     disc(x,-1.45,.2705,.2,'#d3d5d0')
     disc(x,-1.45,.002,.29,'#6c675f')
-    east.box(4.72,3.02,.1,.16,.12,.24,'#5d5b56',ALUMINUM)
-    east.box(4.72,2.96,.21,.13,.1,.03,'#d9d8cf',LIGHT)
+    // The upper one is a drum-shaped flood lamp on a short arm.
+    east.pipe([4.5,3.05,0],[4.5,3.05,.12],.05,'#5d5b56',8)
+    east.pipe([4.5,3.1,.13],[4.5,2.99,.36],.13,'#8f8c86',16)
+    east.pipe([4.5,2.992,.355],[4.5,2.985,.37],.115,'#d9d8cf',16,.1)
     east.pipe([5.95,-1.5,0],[5.95,-1.5,.09],.09,'#d6d2c3',14)
     disc(5.95,-1.5,.0905,.08,'#efe9d6')
     for(const [q,w,k,c] of [[5.87,.13,.3,'#35322e'],[6.18,.26,.2,'#66615a'],[6.52,.15,.26,'#35322e']] as const)
@@ -164,7 +166,6 @@ export function athletics(g:Batch,text?:Inscriptions,film?:Batch){
       t.box(side,q+2.35,.07,.3,.16,.14,frame,ALUMINUM)
       t.box(side,q+2.265,.075,.24,.012,.1,'#fff0d0',LIGHT)
     }
-    south.box(4.9,-3.15,.015,.35,.25,.03,buff,ALUMINUM)
 
     function disc(u:number,q:number,z:number,r:number,c:string){
       const p=east.at,n=24,m=p(u,q,z)

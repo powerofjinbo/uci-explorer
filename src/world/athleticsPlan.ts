@@ -20,7 +20,7 @@ export const tower={a:20.72,b:24.112,v:5.62,d:10.609,roof:6.72,top:7.34}
 export const lodge={a:24.112,b:26.706,v:5.62,d:10.609,roof:3.04,top:3.67}
 // The lower storey of the lodge continues under the bridge. Laser returns
 // on its north wall lie between u=24 and 26.7 below the deck.
-export const cellar={a:24,b:lodge.b,v:3.85,d:lodge.v}
+export const cellar={a:24,b:lodge.b,v:3.67,d:lodge.v}
 // The parapet on the north side of the wing climbs to meet the east wall.
 export const rise={from:-10.5,to:8.6,top:4.94}
 export const wingTop=(u:number)=>u<=rise.from?wing.top:
@@ -47,7 +47,8 @@ export const pair={w:2.15,at:[11.58,14.42]}
 // Upper court with its walk along the bar, and the bridge to the hillside.
 export const court={a:wing.b,b:15.75,v:block.d,d:3.66}
 export const walk={a:wing.b,b:lodge.b,v:3.66,d:bar.v,y:upper}
-export const span={a:lodge.b,b:35.6,v:3.66,d:6.1,y:upper}
+// The south edge of the bridge meets the near corner of the hill flight.
+export const span={a:lodge.b,b:35.6,v:3.66,d:5.88,y:upper}
 export const courtLevel=(u:number,v:number)=>{
   const y=-.051+.008*u,f=Math.min(1,Math.max(0,(v-2.4)/(court.d-2.4)))
   return y+(upper-y)*f
@@ -65,9 +66,13 @@ export function toEntry(u:number,v:number):XY{
   const c=Math.cos(entryTurn),s=Math.sin(entryTurn),x=u-entryOrigin[0],z=v-entryOrigin[1]
   return [x*c+z*s,z*c-x*s]
 }
+// Distance down the entry axis at which a line meets the bridge edge.
+export const atBridge=(x:number)=>(span.d-entryOrigin[1]-x*Math.sin(entryTurn))/Math.cos(entryTurn)
 // Four exterior flights share seven inch risers and eleven inch treads.
 export type Flight={a:number,b:number,from:number,n:number,rise:number,tread:number,y:number}
-export const hillStair:Flight={a:.22,b:1.74,from:.33,n:16,rise:.1748,tread:.272,y:upper}
+// The hill flight is four feet wide between timber stringers. Its west
+// stringer was resected from the photograph, .20 m clear of the cast wall.
+export const hillStair:Flight={a:.45,b:1.65,from:.33,n:16,rise:.1748,tread:.272,y:upper}
 export const westDeck={a:-27.79,b:wing.a,v:-.58,d:3.32,y:upper}
 export const westStair:Flight={a:westDeck.a,b:westDeck.b,from:westDeck.d,n:10,rise:.172,tread:.2794,y:upper}
 export const westLanding={a:-27.79,b:-25.65,v:5.835,d:8.1,y:-1.62}

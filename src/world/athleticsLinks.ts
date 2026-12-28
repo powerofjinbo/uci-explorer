@@ -3,7 +3,7 @@ import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,FORMED,SANDED,STANDING_SEAM,WOOD,shade} from './mesh'
 import {metric,type XY} from './surveySites'
 import {
-  block,cellar,court,courtLevel,eave,entryOrigin,entryTurn,footOf,half,hillStair,lodge,northDeck,northDeckY,
+  atBridge,block,cellar,court,courtLevel,eave,entryOrigin,entryPoint,entryTurn,footOf,half,hillStair,lodge,northDeck,northDeckY,
   northLanding,northLower,northUpper,porch,porchY,runOf,shade as cover,shadeY,span,turnAt,undercroft,upper,
   walk,westDeck,westLanding,westStair,wing,type Flight,
 } from './athleticsPlan'
@@ -27,12 +27,12 @@ export function sheet(s:Section,path:XY[],height:(u:number,v:number)=>number,c:s
 // Side-mounted guard. The posts are bolted to the face of the edge beam,
 // with a round cap, one tube below it, six thin rails and a toe plate.
 export const guardTop=1.07
-export function guard(s:Section,a:number,b:number,y:number,detail:boolean,mounted=true){
-  const w=b-a,m=(a+b)/2,n=Math.max(1,Math.round(w/(detail?1:2.1))),v=.035
+export function guard(s:Section,a:number,b:number,y:number,detail:boolean,mounted=true,lead=.05){
+  const w=b-a,m=(a+b)/2,n=Math.max(1,Math.round((w-lead)/(detail?.98:2.1))),v=.035
   s.pipe([a,y+guardTop-.024,v],[b,y+guardTop-.024,v],.024,teal,detail?8:4)
   s.box(m,y+.075,v,w,.1,.012,teal,ALUMINUM)
   for(let i=0;i<=n;i++){
-    const u=a+.05+(w-.1)*i/n,lo=mounted?y-.36:y
+    const u=a+lead+(w-lead-.05)*i/n,lo=mounted?y-.36:y
     if(detail)for(const d of [-.019,.019])s.box(u+d,(lo+y+guardTop-.04)/2,v,.011,y+guardTop-.04-lo,.055,teal,ALUMINUM)
     else s.box(u,(lo+y+guardTop)/2,v,.05,y+guardTop-lo,.05,teal)
     if(detail&&mounted){
@@ -62,7 +62,7 @@ function treads(s:Section,f:Flight,detail:boolean){
 function handrails(s:Section,f:Flight,detail:boolean,wall?:-1|1,guarded=true){
   const run=runOf(f),k=f.rise/f.tread,z0=f.from,z1=f.from+run,line=(z:number)=>f.y-(z-z0)*k
   for(const side of [-1,1] as const){
-    const x=side<0?f.a+(wall===-1?.07:-.075):f.b+(wall===1?-.07:.075),h=.92,g=guarded&&wall!==side
+    const x=side<0?(wall===-1?castWall.front+.17:f.a-.075):f.b+(wall===1?-.07:.075),h=.87,g=guarded&&wall!==side
     s.pipe([x,line(z0)+h,z0],[x,line(z1)+h,z1],.021,teal,detail?8:4)
     s.pipe([x,line(z0)+h,z0-.3],[x,line(z0)+h,z0],.021,teal,detail?8:4)
     s.pipe([x,line(z1)+h,z1],[x,line(z1)+h,z1+.3],.021,teal,detail?8:4)
@@ -71,7 +71,7 @@ function handrails(s:Section,f:Flight,detail:boolean,wall?:-1|1,guarded=true){
     for(let i=0;i<=n;i++){
       const z=z0+.05+(run-.1)*i/n,y=line(z)
       if(wall===side){
-        s.pipe([x,y+h-.02,z],[x-side*-.09,y+h-.07,z],.009,teal,5)
+        s.pipe([x,y+h-.02,z],[side<0?castWall.front:x+.08,y+h-.07,z],.009,teal,5)
         continue
       }
       s.box(x,y+h/2-.03,z,.045,h+.02,.045,teal,ALUMINUM)
@@ -101,12 +101,13 @@ function bridge(s:Section,detail:boolean){
   underside(s,undercroft,walk.v,span.a,walk.d,y)
   underside(s,span.a,span.v,span.b,span.d,y)
   const south=s.turn(span.a,span.d),north=s.turn(span.b,span.v,Math.PI)
-  const [corner]=[entryOrigin[0]-.02]
+  const [corner,end]=[castWall.v,hillStair.b+.15].map(x=>entryPoint(x,atBridge(x))[0]-span.a)
   deckEdge(south,0,span.b-span.a,y,detail)
   deckEdge(north,0,span.b-court.b,y,detail)
   s.turn(span.b,span.d,-quarter).face(0,span.d-span.v,y-slabEdge-beam,y,0,pour,FORMED)
-  guard(south,.42,corner-span.a,y,detail)
-  guard(south,entryOrigin[0]+2.02-span.a,span.b-span.a,y,detail)
+  // Six posts were resected along this edge, the first .40 m from the wall.
+  guard(south,.01,corner,y,detail,true,.4)
+  guard(south,end,span.b-span.a,y,detail)
   guard(north,0,span.b-court.b,y,detail)
   if(!detail)return
   // Saw cuts, cross beams and the posts of the covered lower passage.
@@ -139,14 +140,19 @@ function raisedCourt(s:Section,detail:boolean){
 
 // The cast wall stands beside a flight with timber stringers. Its level
 // top steps up where the bridge lands.
-export const castWall={v:-.1,front:.12,end:6.41,top:-.57,step:[1.92,2.62] as const,high:-.12}
+export const castWall={v:-.1,front:.1,end:6.41,top:-.57,step:[1.92,2.62] as const,high:-.12}
 function hillside(s:Section,detail:boolean){
-  const t=s.turn(...entryOrigin,entryTurn),r=t.turn(.01,0,quarter),{end,top,step,high}=castWall,foot=-3.95
+  const t=s.turn(...entryOrigin,entryTurn),r=t.turn(0,0,quarter),{end,top,step,high}=castWall,foot=-3.95
   treads(t,hillStair,detail)
   handrails(t,hillStair,detail,-1)
+  // The flight is skewed to the bridge. A wedge of deck closes the joint.
+  const {from,a:l,b:q}=hillStair,x0=l-.15,x1=q+.15,z0=atBridge(x0),e=t.turn(0,from)
+  sheet(t,[[x0,z0],[x1,Math.min(from,atBridge(x1))],[x1,from],[x0,from]],()=>upper,paving,SANDED)
+  e.face(x0,x1,upper-slabEdge,upper,0,pour,FORMED,x1-x0,slabEdge)
+  t.turn(x0,z0,quarter).face(0,from-z0,upper-slabEdge-beam,upper,0,pour,FORMED)
   // A quarter turn reverses the cross axis: positive v faces the plaza.
   const lo=castWall.v,hi=castWall.front
-  r.block(.05,step[0],foot,high,lo,hi,pour,EXPOSED)
+  r.block(atBridge(0),step[0],foot,high,lo,hi,pour,EXPOSED)
   r.block(step[1],end,foot,top,lo,hi,pour,EXPOSED)
   r.block(step[0],step[1],foot,top,lo,hi,pour,EXPOSED)
   const p=r.at,g=r.g
@@ -154,8 +160,8 @@ function hillside(s:Section,detail:boolean){
   g.tri(p(step[1],top,hi),p(step[0],high,hi),p(step[0],top,hi),pour,EXPOSED)
   g.tri(p(step[0],top,lo),p(step[0],high,lo),p(step[1],top,lo),pour,EXPOSED)
   if(!detail)return
-  r.box((step[1]+end)/2,top+.006,.01,end-step[1]+.02,.018,.235,'#beb9ac',SANDED)
-  for(const z of [step[0],4.4])for(const v of [lo-.002,hi+.002])r.box(z,(foot+top)/2,v,.012,top-foot,.004,'#77746b')
+  r.box((step[1]+end)/2,top+.006,0,end-step[1]+.01,.018,.21,'#beb9ac',SANDED)
+  for(const z of [step[1]])for(const v of [lo-.002,hi+.002])r.box(z,(foot+top)/2,v,.012,top-foot,.004,'#77746b')
 }
 
 function westEntry(s:Section,detail:boolean){
