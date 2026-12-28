@@ -2,7 +2,7 @@ import { Section } from './construction'
 import { axis } from './surveySites'
 import { balcony, gateway, approachGrade } from './terraces'
 import { langsonEntries, type libraryEntries, langsonSlope, slopeFaces } from './libraryPlan'
-import { Batch, TILES, PRECAST, SANDED, EXPOSED, type XYZ, type Tint } from './mesh'
+import { Batch, TILES, PRECAST, SANDED, EXPOSED, LIGHT, type XYZ, type Tint } from './mesh'
 
 const stone='#e8e1d6',clay='#bc806b',bronze='#674f43'
 export function plazaFrame(g:Batch){
@@ -45,14 +45,25 @@ export function libraryStairs(p:Section,e:(typeof libraryEntries)[number],near:b
     tilt(s,x,.232,a-.22,b-.255,y+.561,h+.567,2.47,stone)
     tilt(s,x-.023*side,.298,a-.222,b-.255,y+.59,h+.596,.092,'#e8e3d8')
     tilt(s,x,.307,a-.18,b-.255,y+1.07,h+1.077,.142,'#f0ede2')
-    for(let i=0;i<=3;i++){
-      const f=i/3
-      s.box(x,y+.766+(h-y)*f,a-.087+f*(b-.34-a),.188,.445,.163,stone)
+    if(e.sign>0){
+      for(let i=0;i<=3;i++){
+        const f=i/3
+        s.box(x,y+.766+(h-y)*f,a-.087+f*(b-.34-a),.188,.445,.163,stone)
+      }
+    }else{
+      // The study centre has closed cheeks and two inset step lights
+      // on each side, visible in the wet-weather view of the entrance.
+      tilt(s,x,.213,a-.171,b-.256,y+.961,h+.968,.436,stone)
+      if(near)for(const f of [.298,.835]){
+        const height=y+.321+(h-y)*f,z=a+(b-a)*f
+        s.box(x-.117*side,height,z,.031,.182,.176,'#71665a')
+        s.box(x-.136*side,height,z,.015,.118,.136,'#ffe6c7',LIGHT)
+      }
     }
     s.block(x-.109,x+.109,y-1.17,h+.58,b-.255,end,stone)
     s.block(x-.148,x+.148,h+.934,h+1.077,b-.255,end,stone)
     if(near){
-      // Two third-point rails, leaving the centre and aisle edges clear.
+      // Paired rails leave both the centre and the outer aisles clear.
       const rail=side*half*(e.sign < 0 ? .486 : .413)
       tilt(s,rail,.067,a-.133,b-.21,y+.965,h+.965,.101,bronze)
       s.box(rail,h+.914,b-.066,.067,.101,.288,bronze)
@@ -61,7 +72,7 @@ export function libraryStairs(p:Section,e:(typeof libraryEntries)[number],near:b
         const f=i/3
         s.box(rail,y+.467+rise*(n*f),a+.1+f*(b-.37-a),.054,.91,.056,bronze)
       }
-      s.box(x,y+.266,a-.228,.164,.121,.017,'#6c5f4e')
+      if(e.sign>0)s.box(x,y+.266,a-.228,.164,.121,.017,'#6c5f4e')
     }
   }
 }

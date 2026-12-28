@@ -55,7 +55,7 @@ function gallery(s:Section,film:Section|undefined,side:number,count:number,z:num
     scallop(s,m,pitch,z-.146,cap,.217,impost,soffit,near)
     if(side===2&&Math.abs(Math.abs(m)-4*pitch)<pitch){
       galleryDoors(s,m,pane,galleryY,pitch,text,Math.abs(m)>4*pitch?'LANGSON LIBRARY':undefined)
-    }else if(side===0&&Math.abs(m)<2.5*pitch){
+    }else if(side===0&&Math.abs(m)<2*pitch){
       galleryDoors(s,m,pane,galleryY,pitch,text)
     }else if(near){
       s.box(m,8.138,pane+.024,pitch-.205,.056,.099,'#4a443c')

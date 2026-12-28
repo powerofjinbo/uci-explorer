@@ -45,8 +45,25 @@ export function libraryLocal(q:Library,u:number,v:number):Point {
 
 export function libraryFootprint(big:boolean):Point[] {
   const q=big?langson:studyHall
-  const a=q.w/2-(big ? .64 : .18),b=q.d/2-(big ? .64 : .18)
-  return [[-a,-b],[a,-b],[a,b],[-a,b]].map(([x,z])=>libraryPlace(q,x,z))
+  const offset=big ? .142 : 0
+  const a=q.w/2-offset,b=q.d/2-offset
+  const throat=q.d/2-q.glassOffset+.087
+  const outline:Point[]=[]
+  // Follow each door recess to the outer stile, leaving the full-height
+  // pier between adjacent doors. Distances are in structural bays.
+  for(const side of [-1,1]){
+    const portals=big
+      ?side<0?[-4.5,-3.5,3.5,4.5]:[-1.5,-.5,.5,1.5]
+      :side>0?[-3.5,-2.5,-1.5,-.5]:[]
+    outline.push([side*a,side*b])
+    for(const centre of portals){
+      const half=q.pitch/2-.126
+      const x=-side*(centre*q.pitch-half),u=-side*(centre*q.pitch+half)
+      outline.push([x,side*b],[x,side*throat],[u,side*throat],[u,side*b])
+    }
+    outline.push([-side*a,side*b])
+  }
+  return outline.map(([x,z])=>libraryPlace(q,x,z))
 }
 
 // The gaps in the front guard follow the bay centres, while the treads

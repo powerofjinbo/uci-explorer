@@ -77,6 +77,28 @@ test('ten physical steps and the landing connect the four doors to the upper pla
   }
 })
 
+test('a pedestrian can approach every actual door without entering the glass or the piers',()=>{
+  for(const [q,side,stations] of [[s,1,[.5,1.5,2.5,3.5]],[plan.langson,-1,[-4.5,-3.5,3.5,4.5]],
+    [plan.langson,1,[-1.5,-.5,.5,1.5]]]){
+    const front=q.d/2-q.glassOffset
+    const blocked=(x,z)=>!!world.obstacle(...t.via(...libraryPlace(q,x,side*z)),.208,galleryY)
+    for(const bay of stations){
+      assert.equal(blocked(q.pitch*bay,front+.47),false)
+      assert.equal(blocked(q.pitch*bay,front+.12),true)
+      assert.equal(blocked(q.pitch*(bay-.5),front+.47),true)
+    }
+  }
+})
+
+test('a recessed pair of lights faces each outer stair aisle',()=>{
+  const [e]=studyEntries
+  const [a,b,y,h,,half]=t.approachGrade(e)
+  for(const side of [-1,1])for(const f of [.298,.835]){
+    const light=ray(hall,e.u+side*(half-.41),-a-(b-a)*f,y+.321+(h-y)*f,side,0,0)
+    assert.equal(light.m,m.LIGHT)
+  }
+})
+
 test('a separate eastern ramp descends without steps and leaves the low portico open',()=>{
   const {start,end,v0,v1,low}=studySlope
   let previous=low
