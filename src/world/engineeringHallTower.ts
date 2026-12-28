@@ -16,7 +16,7 @@ export const doors=[[2.95,5.25],[6.19,8.53]] as const
 export const fins={east:[2.02,2.91,5.29,6.15,8.57,9.49],north:[1.49,2.2,4.61,5.43,7.79,8.63]}
 export const marquee={from:1.54,to:9.04,front:2.31,top:13.78}
 export const portalName={at:5.7,length:4.05,height:.3}
-export const westName={at:6.64,length:4.16,height:.31,y:22.4}
+export const westName={at:6.42,length:4.17,height:.35,y:22.2}
 
 function lattice(a:Section,entrance:boolean,near:boolean){
   const d=tower.frame,x=entrance?fins.east:fins.north
@@ -119,8 +119,8 @@ function interior(s:Section,a:Section){
   const {west,south}=tower
   // Local u follows the entrance glass, negative v moves into the lobby.
   const inner=-10.32,edge=-4.55,near=-.38,l=.28,r=10.2,a0=1.9,b0=8.55
-  s.block(west+.02,west+.24,10.38,33.8,slotV,south-.02,wall,CONCRETE)
-  s.block(west+.24,portalSide,overhang,33.8,south-.2,south-.02,wall,CONCRETE)
+  s.block(west+.02,west+.24,10.38,33.96,slotV,south-.02,wall,CONCRETE)
+  s.block(west+.24,portalSide,overhang,33.96,south-.2,south-.02,wall,CONCRETE)
   s.block(west+.24,bridgeEdges.west,10.38,overhang,south-.2,south-.02,wall,CONCRETE)
   s.block(bridgeEdges.west,portalSide,12.8,floors[1]-.32,south-.2,south-.02,wall,CONCRETE)
   a.block(0,span-.02,9.5,10.375,-10.55,-.02,'#c6bfb2',TERRAZZO)
@@ -154,14 +154,14 @@ function interior(s:Section,a:Section){
 
 export function lanternRoof(s:Section,near:boolean){
   const {u0,u1,v0,v1,rim,deck,soffit}=crown
-  const p=s.at,{g}=s,low=rim-.14
+  const p=s.at,{g}=s,low=rim-.07
   const inside=[[tower.west-.05,tower.north-.05],[tower.east+.05,tower.north-.05],[tower.east+.05,tower.south+.05],[tower.west-.05,tower.south+.05]]
   const outside=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]]
   for(let i=0;i<4;i++){
     const j=(i+1)%4,[a,b]=inside[i],[c,d]=inside[j],[e,f]=outside[i],[h,k]=outside[j]
     // Tapered eaves meet the glass below, with only a fine vertical edge.
-    g.quad(p(c,soffit,d),p(h,low,k),p(e,low,f),p(a,soffit,b),'#bd8335',ALUMINUM)
-    g.quad(p(h,low,k),p(h,rim,k),p(e,rim,f),p(e,low,f),'#d09a45',ALUMINUM)
+    g.quad(p(a,soffit,b),p(e,low,f),p(h,low,k),p(c,soffit,d),'#bd8335',ALUMINUM)
+    g.quad(p(e,low,f),p(e,rim,f),p(h,rim,k),p(h,low,k),'#d09a45',ALUMINUM)
   }
   const flat=(y:number,[a,b,c,d]:number[],tint:string,down=false,m=0)=>{
     const q=[p(a,y,c),p(a,y,d),p(b,y,d),p(b,y,c)]
@@ -169,14 +169,15 @@ export function lanternRoof(s:Section,near:boolean){
     g.quad(q[0],q[1],q[2],q[3],tint,m)
   }
   flat(soffit,[inside[0][0],inside[1][0],inside[0][1],inside[2][1]],'#a86f2c',true,ALUMINUM)
-  flat(rim,[u0,u1,v0,v1],'#d8a75c',false,ALUMINUM)
-  // The membrane sits visually inside the metal rim, slightly dished.
-  const mid=deck+.105
-  flat(mid,[u0+.17,u1-.17,v0+.17,v1-.17],'#e3dfd5',false,MEMBRANE)
-  if(!near)return
-  const l=u0+2.1,r=u1-2.1,a=v0+2.1,b=v1-2.1
-  for(const [x,z,q,w] of [[l,a,r,a],[r,a,r,b],[r,b,l,b],[l,b,l,a]])s.run(x,z,q,w,mid+.012,.11,.02,'#aba69a')
-  s.post((u0+u1)/2,mid,(v0+v1)/2,.16,.3,'#96968e',9)
+  // Returns fall 17 cm from the thin metal rim to the middle of the roof.
+  const e=.17,x=(u0+u1)/2,z=(v0+v1)/2,edge=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]]
+  const inner=[[u0+e,v0+e],[u1-e,v0+e],[u1-e,v1-e],[u0+e,v1-e]]
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4,[a,b]=edge[i],[c,d]=edge[j],[q,w]=inner[i],[h,k]=inner[j]
+    g.quad(p(q,rim-.012,w),p(h,rim-.012,k),p(c,rim,d),p(a,rim,b),'#d8a75c',ALUMINUM)
+    g.tri(p(x,deck,z),p(h,rim-.012,k),p(q,rim-.012,w),'#e3dfd5',MEMBRANE)
+  }
+  if(near)s.post(x,deck-.02,z,.16,.3,'#96968e',9)
 }
 
 function westTitle(face:Section){

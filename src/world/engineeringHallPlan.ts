@@ -71,8 +71,17 @@ export const canopySpan=[6.2,47.9] as const // local to the north face
 // corner pier and encloses the inside of the covered passage.
 export const greyWall={u:26,v:17,r:20,end:33.8,inner:15.1,cap:16.65,thickness:.34}
 export const greyFace=(u:number)=>greyWall.v-Math.sqrt(greyWall.r**2-(u-greyWall.u)**2)
-export const service={from:18.9,to:25.7,head:14.1,depth:.95}
-export const gallery={from:18.6,to:25.9}
+export const service={from:18.05,to:26.1,head:14.1,depth:.62}
+export const gallery={from:18.3,to:25.95}
+// The balcony walls were read where they meet the soffit in the night view.
+// The first follows the arc's chord, the second returns towards the passage.
+export const balcony={corner:[15.78,-1.42] as XY,start:[18.3,.135] as XY,rear:[13.44,2.36] as XY,
+  end:[11.95,.2] as XY,far:[8.6,1.67] as XY,court:[8.6,5.1] as XY}
+export const soffitLamps:XY[]=[
+  [26.24,-6.99],[23.16,-7.07],[20.07,-6.55],[17.06,-5.8],[13.94,-4.5],
+  [26.05,-4.45],[23.18,-4.38],[20.36,-3.82],[17.5,-3.03],[14.76,-2.01],[12.21,-.67],[9.86,.85],
+  [17.54,-.95],[15.94,-.29],[14.39,.4],
+]
 export const pier={u0:28.4,u1:29.75,v0:-7.96,v1:-6.12,cap:14.47}
 
 // Street base, planted roof and the terrace reached by two outside stairs.
@@ -96,4 +105,4 @@ export const plants=[
   {u0:9.05,u1:24.7,v0:8.4,v1:13.6,y:38,shelf:14.35},
 ]
 export const stairHead={u0:-30.8,u1:-25.62,v0:-7.47,v1:-1.7}
-export const crown={u0:7.5,u1:20.6,v0:-22.55,v1:-9.45,rim:39.4,deck:39.31,soffit:38.5}
+export const crown={u0:7.35,u1:20.76,v0:-22.74,v1:-9.22,rim:39.46,deck:39.29,soffit:38.5}

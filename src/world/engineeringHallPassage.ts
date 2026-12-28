@@ -1,7 +1,7 @@
 import {type Section} from './construction'
 import {GLASS,BRICK,PLINTH_BLOCK,ALUMINUM,FORMED,CONCRETE,LIGHT,LOUVER} from './mesh'
 import {greyWall,greyFace,service,gallery,overhang,floors,coping,street,endWall,portalSide,courtEast,
-  courtNorth,tower} from './engineeringHallPlan'
+  courtNorth,tower,balcony,soffitLamps} from './engineeringHallPlan'
 import {brick,buff,pale,frame} from './engineeringHallFacade'
 import {cableRail} from './metalwork'
 import {type XY} from './surveySites'
@@ -30,13 +30,13 @@ export function masonryArc(s:Section,near:boolean){
   const {end,inner,cap:top,thickness:d}=greyWall
   // Blocks run from the exposed east end, behind the pier and into shade.
   const spans:[number,number,number,number][]=[
-    [service.to,end,9.9,top],[service.from,service.to,service.head,top],
-    [gallery.from,service.from,9.9,top],[inner,gallery.from,9.9,15.46],
+    [service.to,end,9.9,top],[gallery.from,service.to,service.head,top],
+    [service.from,gallery.from,service.head,15.46],[inner,service.from,9.9,15.46],
   ]
   for(const [from,to,y,h] of spans){
     const points=arc(from,to,near)
     for(let i=1;i<points.length;i++)run(s,points[i-1],points[i],(a,l)=>{
-      const free=points[i][0]>street
+      const free=points[i-1][0]>street+.01
       if(free)a.block(0,l,y,h,-d,0,grey,PLINTH_BLOCK)
       else a.face(0,l,y,h,0,grey,near?PLINTH_BLOCK:0)
       if(h===top&&near)a.block(-.004,l+.004,h,h+.045,-d-.02,.025,cap,ALUMINUM)
@@ -47,19 +47,26 @@ export function masonryArc(s:Section,near:boolean){
 function serviceDoors(s:Section,near:boolean){
   const {from,to,head,depth}=service
   const l:XY=[to,greyFace(to)],r:XY=[from,greyFace(from)]
+  const edge=arc(from,to,near)
   run(s,l,r,(a,w)=>{
+    const p=a.at,{g}=a
     a.face(0,w,9.9,head,-depth,bronze)
-    a.lid(0,w,-depth,.02,10.4,'#a8a298')
-    const p=a.at
-    a.g.quad(p(0,9.9,.02),p(0,head,.02),p(0,head,-depth),p(0,9.9,-depth),warm)
-    a.g.quad(p(w,9.9,-depth),p(w,head,-depth),p(w,head,.02),p(w,9.9,.02),warm)
-    a.g.quad(p(w,head,-depth),p(0,head,-depth),p(0,head,.02),p(w,head,.02),warm)
+    g.quad(p(0,9.9,-depth),p(0,head,-depth),p(0,head,0),p(0,9.9,0),warm)
+    g.quad(p(w,9.9,0),p(w,head,0),p(w,head,-depth),p(w,9.9,-depth),warm)
+    // The front of the soffit and threshold follows the masonry arc.
+    for(let i=1;i<edge.length;i++){
+      const [x,z]=[i-1,i].map(j=>w*(to-edge[j][0])/(to-from))
+      const [q,t]=[edge[i-1],edge[i]]
+      g.quad(p(x,head,-depth),p(z,head,-depth),s.at(t[0],head,t[1]),s.at(q[0],head,q[1]),warm)
+      g.quad(s.at(q[0],10.14,q[1]),s.at(t[0],10.14,t[1]),p(z,10.14,-depth),p(x,10.14,-depth),'#a8a298')
+      if(!near)continue
+      run(s,q,t,(c,len)=>c.box(len/2,head+.03,.012,len+.012,.06,.03,cap,ALUMINUM))
+    }
     if(!near)return
-    a.box(w/2,head+.035,.045,w+.12,.07,.07,cap,ALUMINUM)
-    for(const x of [w/2-.34,w/2+.34])a.box(x,12.25,-depth+.02,.022,3.62,.03,'#a88b70')
-    a.box(w/2,11.9,-depth+.05,.4,.52,.06,'#26282a',ALUMINUM)
-    a.box(w/2,12.06,-depth+.085,.12,.09,.02,cap,ALUMINUM)
-    for(const x of [w*.28,w*.62])downlight(a,x,-.45,head-.006,.1)
+    for(const x of [2.72,3.57])a.box(x,11.9,-depth+.012,.022,3.5,.02,'#a88b70')
+    a.box(3.12,11.78,-depth+.045,.4,.52,.06,'#26282a',ALUMINUM)
+    a.box(3.12,11.94,-depth+.08,.12,.09,.02,cap,ALUMINUM)
+    for(const x of [1,3.4])downlight(a,x,-.3,head-.012,.1)
   })
 }
 
@@ -73,6 +80,34 @@ function upperGallery(s:Section,near:boolean){
   })
 }
 
+function upperRooms(s:Section,near:boolean){
+  const y=floors[1],h=overhang,m=near?FORMED:0,{start,rear,end,far,court}=balcony
+  // A short pier closes the gallery before the wall steps back.
+  const pier:XY=[17.93,greyFace(17.93)+.1]
+  run(s,[gallery.from,greyFace(gallery.from)+.1],pier,(a,l)=>a.block(0,l,y,h,-.3,0,buff,m))
+  s.block(pier[0],gallery.from-.02,y,h,pier[1]+.05,.3,buff,m)
+  run(s,start,rear,(a,l)=>{
+    a.face(0,l,y,h,0,buff,m)
+    if(!near)return
+    a.box(2.62,y+1.08,.02,1.1,2.16,.05,'#5d7180',ALUMINUM)
+    a.box(3.02,y+1.02,.075,.05,.2,.05,cap,ALUMINUM)
+    a.box(3.76,y+1.98,.03,.13,.16,.05,'#a3392f')
+  })
+  run(s,rear,end,(a,l)=>{
+    a.face(0,l,y,h,0,buff,m)
+    if(!near)return
+    a.box(.49,y+1.08,.02,.74,2.16,.05,'#263c3d',ALUMINUM)
+    a.face(.92,1.17,y+.05,y+2.13,.02,'#2f484c',GLASS)
+    a.box(1.045,y+2.14,.03,.29,.05,.06,frame,ALUMINUM)
+    a.box(1.86,y+1.73,.012,1,.2,.012,'#756553')
+  })
+  run(s,end,far,(a,l)=>{
+    a.face(0,l,y-.31,h,0,buff,m)
+    if(near)a.ribbon(.4,l-.35,y+.08,h-.12,.012,3,'#7c9296',frame,.06)
+  })
+  run(s,far,court,(a,l)=>a.face(0,l,y-.31,h,0,buff,m))
+}
+
 export function coveredPassage(s:Section,near:boolean){
   const deck=floors[1],{west,east}=bridgeEdges
   const north:XY[]=[[courtEast-.3,courtNorth],[3.45,-1.286],[8.814,-5.74],[portalSide,-5.74],[portalSide,tower.south]]
@@ -82,9 +117,10 @@ export function coveredPassage(s:Section,near:boolean){
   for(let i=1;i<southRuns.length;i++)run(s,southRuns[i-1],southRuns[i],(a,l)=>{
     if(near)a.block(-.01,l+.01,9.9,15.46,-.36,0,grey,PLINTH_BLOCK)
     else a.face(0,l,9.9,15.46,0,grey)
-    a.face(0,l,15.46,overhang,-.02,buff,near?FORMED:0)
-    if(near&&l>4.5)a.ribbon(.7,l-.7,deck+.92,overhang-.35,.01,3,'#3a4d55',frame,.07)
   })
+  for(const [a,b] of [[balcony.court,southRuns[2]],[southRuns[2],southRuns[3]]])
+    run(s,a,b,(q,l)=>q.face(0,l,15.4,overhang,-.02,buff,near?FORMED:0))
+  upperRooms(s,near)
   for(let i=1;i<north.length;i++)run(s,north[i-1],north[i],(a,l)=>{
     if(near){
       a.block(0,l,9.9,coping-.1,-.4,.045,brick,BRICK)
@@ -97,25 +133,26 @@ export function coveredPassage(s:Section,near:boolean){
     }else a.face(0,l,9.9,overhang,0,buff)
   })
   // Continuous upper balcony and link to the lantern's second level.
-  s.block(west,east,deck-.31,deck,tower.south-.04,greyFace(east)+.02,'#c7b9a4',near?CONCRETE:0)
-  s.block(west,east,deck-.31,deck,greyFace(east)+.02,1.16,'#c7b9a4',near?CONCRETE:0)
-  const nose:XY[]=[[gallery.from,greyFace(gallery.from)],[17.2,greyFace(17.2)],[east,greyFace(east)]]
-  for(let i=1;i<nose.length;i++){
-    const [a,b]=[nose[i-1],nose[i]],p=s.at,q=(x:XY,h:number)=>p(x[0],h,x[1])
-    s.g.quad(p(b[0],deck,b[1]),p(b[0],deck,1.16),p(a[0],deck,1.16),p(a[0],deck,a[1]),'#bcae99',near?CONCRETE:0)
-    s.g.quad(q(b,deck-.31),q(b,deck),q(a,deck),q(a,deck-.31),pale)
-    if(near)run(s,a,b,(f,l)=>cableRail(f,0,l,deck,-.05,1.07))
+  const {corner}=balcony,first:XY=[gallery.from,-1.47],under=deck-.31
+  s.block(west,east,under,deck,tower.south-.04,corner[1],'#c7b9a4',near?CONCRETE:0)
+  const floor:XY[]=[[west,corner[1]],[west,-.24],balcony.end,balcony.rear,balcony.start,first]
+  const q=(x:XY,h:number)=>s.at(x[0],h,x[1])
+  for(let i=1;i<floor.length;i++){
+    s.g.tri(q(corner,deck),q(floor[i-1],deck),q(floor[i],deck),'#bcae99',near?CONCRETE:0)
+    s.g.tri(q(corner,under),q(floor[i],under),q(floor[i-1],under),'#a99d8c',near?CONCRETE:0)
   }
-  run(s,[gallery.from,1.16],[inner,1.16],(a,l)=>a.block(0,l,deck,overhang,-.24,0,buff,near?FORMED:0))
-  run(s,[gallery.from,greyFace(gallery.from)+.1],[gallery.from,1.16],(a,l)=>a.block(0,l,deck,overhang,-.2,0,buff,near?FORMED:0))
+  for(const [a,b] of [[first,corner],[floor[1],balcony.end],[floor[0],floor[1]]])
+    run(s,a,b,(f,l)=>f.face(0,l,under,deck,0,pale))
+  // The rooms west of the balcony oversail the lower masonry.
+  const room=[balcony.rear,balcony.end,balcony.far,balcony.court]
+  s.g.quad(q(room[3],under),q(room[2],under),q(room[1],under),q(room[0],under),warm,near?FORMED:0)
   if(near){
-    cableRail(s.turn(east-.05,0,-Math.PI/2),-greyFace(east),-tower.south-.08,deck,0,1.07)
-    cableRail(s.turn(west+.05,0,Math.PI/2),tower.south+.08,1.1,deck,0,1.07)
-    const balcony=s.turn(gallery.from,1.16,Math.PI)
-    for(const x of [1.15,2.52]){
-      balcony.box(x,deck+1.07,.035,1.02,2.14,.05,'#5d7180',ALUMINUM)
-      balcony.box(x+.37,deck+1.02,.08,.05,.2,.05,cap,ALUMINUM)
-    }
+    run(s,[17.9,first[1]],corner,(f,l)=>cableRail(f,0,l,deck,-.05,1.07))
+    cableRail(s.turn(east-.05,0,-Math.PI/2),-corner[1],-tower.south-.08,deck,0,1.07)
+    cableRail(s.turn(west+.05,0,Math.PI/2),tower.south+.08,-.3,deck,0,1.07)
+    // One surface lamp hangs beneath the bridge.
+    s.post(15.02,under-.2,-2.85,.13,.2,'#8f8c84',10)
+    downlight(s,15.02,-2.85,under-.215,.1)
   }
   // Three pieces of soffit leave the court end open to daylight.
   s.block(courtEast,street-.02,overhang,overhang+.2,endWall+.36,courtNorth,warm,near?FORMED:0)
@@ -124,10 +161,8 @@ export function coveredPassage(s:Section,near:boolean){
   s.block(courtEast,4.65,9.9,overhang,5.43,6.86,buff,near?FORMED:0)
   if(!near)return
   s.block(courtEast-.04,4.7,9.9,coping,5.38,6.91,brick,BRICK)
-  // Recessed downlights follow the photographed three-metre spacing.
-  const lamps:XY[]=[...[26.1,23.1,20.1,17.1,14.1].flatMap(u=>[[u,-6.9],[u,-4.45]] as XY[]),
-    [17.7,-.6],[14.9,-.2],[12.1,-1.7],[9.2,-.7],[6.3,.6]]
-  for(const [u,v] of lamps)downlight(s,u,v,overhang-.008,.12)
+  // Recessed downlights stand in three rows concentric with the masonry.
+  for(const [u,v] of soffitLamps)downlight(s,u,v,overhang-.008,.12)
   s.block(14.2,15.4,16.3,17.6,tower.south+.03,tower.south+.1,'#777a77',LOUVER)
 }
 

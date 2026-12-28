@@ -1,11 +1,11 @@
 import {type Section} from './construction'
 import {GLASS,BRICK,ALUMINUM,FORMED,LIGHT,PRECAST,AGGREGATE,WALL} from './mesh'
 import {faces,coping,overhang,wallTop,windowRows,joints,openingWidth,storefront,canopySpan,
-  street,greyFace,pier,type Face} from './engineeringHallPlan'
+  greyWall,pier,type Face} from './engineeringHallPlan'
 
-export const buff='#bf9a7b',brick='#7f5140',pale='#ddd8cd',frame='#3d4346',gold='#c8923f'
+export const buff='#bf9a7b',brick='#9b7060',pale='#ddd8cd',frame='#3d4346',gold='#c8923f'
 const glass='#5f7785',smoke='#3a4d55',seam='#80604c',flute='#cbaa8b'
-const half=openingWidth/2,wall=.38,reveal=.25
+const half=openingWidth/2,wall=.38,reveal=.25,tie=.16
 const storeSill=16.55,storeHead=19.48,lightHead=15.3
 type Piece={l:number,r:number,foot:number,window?:number}
 
@@ -21,7 +21,7 @@ export function pieces(f:Face):Piece[]{
   const store=f.name==='north'?storefront():[]
   const open=openings[f.name]
   const stops=[0,f.length,...f.windows.flatMap(x=>[x-half,x+half]),...(open??[]),...store.flatMap(b=>[b.from,b.to])]
-  const at=[...new Set(stops.map(x=>+x.toFixed(4)))].filter(x=>x>=0&&x<=f.length).sort((a,b)=>a-b)
+  const at=[...new Set(stops.map(x=>+x.toFixed(4)))].filter(x=>x>=0&&x<=f.length+.001).sort((a,b)=>a-b)
   const base=f.foot>coping?f.foot:f.name==='street'||f.name==='return'||f.name==='notch'?15.7:coping
   return at.slice(1).flatMap((r,i)=>{
     const l=at[i],x=(l+r)/2
@@ -35,19 +35,27 @@ export function pieces(f:Face):Piece[]{
 const present=(f:Face,row:number,window:number)=>row>=f.first&&!(f.name==='courtEast'&&row===0&&window===0)
 const rowsAt=(f:Face,p:Piece)=>p.window===undefined?[]:windowRows.filter((r,i)=>present(f,i,p.window!)&&r[0]>p.foot)
 
+const insideStart=new Set(['exit','courtEast','return','portal','slotEnd'])
+const insideEnd=new Set(['step','courtNorth','notch','end','slot'])
+
 function upper(a:Section,f:Face){
   const all=pieces(f)
   for(const p of all){
     // Leave a hairline at a convex corner so two end faces never coincide.
-    const l=p.l<.01?.004:p.l,r=p.r>f.length-.01?f.length-.004:p.r
+    // At an inside corner the two walls overlap and close the angle.
+    const l=p.l<.01?insideStart.has(f.name)?-.03:.004:p.l
+    const r=p.r>f.length-.01?f.length-(insideEnd.has(f.name)?-.03:.004):p.r
     let y=p.foot
+    // A passage jamb below may divide the wall under one undivided window.
+    const c=f.windows[p.window??0]??0,first=Math.abs(l-c+half)<.01,last=Math.abs(r-c-half)<.01
     for(const [sill,head,transom] of rowsAt(f,p)){
       a.block(l,r,y,sill-.1,-wall,0,buff,FORMED)
       a.face(l,r,sill-.02,head+.01,-reveal,glass,GLASS)
       a.box((l+r)/2,head-.03,-reveal+.045,r-l,.06,.1,frame,ALUMINUM)
       if(transom)a.box((l+r)/2,transom,-reveal+.05,r-l,.07,.11,frame,ALUMINUM)
-      for(const x of [l+.033,r-.033])a.box(x,(sill+head)/2,-reveal+.045,.066,head-sill,.1,frame,ALUMINUM)
-      a.block(l-.05,r+.05,sill-.105,sill,-.27,.1,pale)
+      for(const [x,jamb] of [[l+.033,first],[r-.033,last]] as const)
+        if(jamb)a.box(x,(sill+head)/2,-reveal+.045,.066,head-sill,.1,frame,ALUMINUM)
+      a.block(first?l-tie:l,last?r+tie:r,sill-.105,sill,-.27,.1,pale)
       y=head
     }
     a.block(l,r,y,wallTop,-wall,0,buff,FORMED)
@@ -55,10 +63,9 @@ function upper(a:Section,f:Face){
     // Shallow horizontal flutes occupy only the solid parts of the top floor.
     if(r-l>.25&&f.length>4)for(let j=0;j<11;j++)
       a.box((l+r)/2,30.02+j*.186,.013,r-l-.02,.083,.026,flute)
-    if(r-l>.5&&r-l<1.4)for(const k of [-.3,.3]){
-      const x=(l+r)/2+k*(r-l)
-      a.box(x,(p.foot+29.7)/2,.003,.018,29.7-p.foot,.01,seam)
-    }
+    // Upright saw joints meet the ends of each sill.
+    for(const [x,c] of [[l+tie,p.l-half],[r-tie,p.r+half]])
+      if(r-l>.5&&f.windows.some(w=>Math.abs(w-c)<.01))a.box(x,(p.foot+29.7)/2,.003,.018,29.7-p.foot,.01,seam)
   }
   // Continuous shadow joints follow the actual lower edge of each run.
   const runs:Piece[]=[]
@@ -89,8 +96,12 @@ function plinth(a:Section,f:Face){
   if(open)cuts.push(open)
   const court=f.name==='courtNorth'
   if(court)cuts.push([entry.from,entry.to])
-  for(const [l,r] of gaps(f.length,cuts)){
-    a.block(l,r,coping-.1,coping+.012,-.42,.1,pale)
+  for(const [start,end] of gaps(f.length,cuts)){
+    // The projecting base turns every outside corner without a notch.
+    const out=(d:number)=>[start<.01&&!insideStart.has(f.name)?start-d:start,
+      end>f.length-.01&&!insideEnd.has(f.name)?end+d:end]
+    const [l,r]=out(.048),[cl,cr]=out(.096)
+    a.block(cl,cr,coping-.1,coping+.012,-.42,.1,pale)
     // Low laboratory windows share the grid but end below the coping.
     const holes=court?f.windows.filter(x=>x-half>l&&x+half<r):[]
     let from=l
@@ -115,13 +126,23 @@ function blade(a:Section,l:number,r:number,y:number,back:number,front:number,roo
   g.quad(p(r,y-root,back),p(r,y,back),p(r,y,front),p(r,y-nose,front),gold,ALUMINUM)
 }
 
+// The far jambs, head and sill retain the depth of every opening.
+function recess(a:Section,l:number,r:number,sill:number,head:number,tint:string,grid?:number){
+  const q=a.at,{g}=a
+  a.face(l,r,sill,head,-reveal,tint,GLASS,grid)
+  g.quad(q(l,sill,-reveal),q(l,head,-reveal),q(l,head,0),q(l,sill,0),seam)
+  g.quad(q(r,sill,0),q(r,head,0),q(r,head,-reveal),q(r,sill,-reveal),seam)
+  g.quad(q(l,head,-reveal),q(r,head,-reveal),q(r,head,0),q(l,head,0),seam)
+  a.lid(l,r,-reveal,.08,sill,pale)
+}
+
 function northRooms(a:Section,near:boolean){
   const bays=storefront()
   if(!near){
     for(const b of bays){
-      a.face(b.from,b.to,storeSill,storeHead,-reveal,glass,GLASS,b.columns.length*2-1)
-      a.face(b.from,b.to,storeSill-1.25,storeSill,-.05,'#a99680')
-      a.face(b.from,b.to,11.05,lightHead,-reveal,smoke,GLASS,b.columns.length*2-1)
+      recess(a,b.from,b.to,storeSill,storeHead,glass,b.columns.length*2-1)
+      a.face(b.from,b.to,lightHead,storeSill,-.05,'#a99680')
+      recess(a,b.from,b.to,11.05,lightHead,smoke,b.columns.length*2-1)
       a.face(b.from,b.to,9.9,11.05,0,brick,BRICK)
     }
     blade(a,...canopySpan,15.5,0,1.36,.3,.09)
@@ -169,9 +190,10 @@ function courtEntry(a:Section,near:boolean){
   for(const x of [mid-.12,mid+.12])a.box(x,floor+1.05,-.08,.035,.62,.05,'#c9cbc6',ALUMINUM)
   for(const x of [17.23,21.34,25.49]){
     const g=a.g
-    g.quad(p(x-.06,.1,-.32),p(x-.06,.1,-.15),p(x-.06,4.9,-.15),p(x-.06,4.9,-.32),'#927d65')
-    g.quad(p(x+.06,4.9,-.32),p(x+.06,4.9,-.15),p(x+.06,.1,-.15),p(x+.06,.1,-.32),'#927d65')
-    g.quad(p(x+.06,.1,-.32),p(x-.06,.1,-.32),p(x-.06,4.9,-.32),p(x+.06,4.9,-.32),'#7d6a55')
+    g.quad(p(x-.06,4.9,-.32),p(x-.06,4.9,-.15),p(x-.06,.1,-.15),p(x-.06,.1,-.32),'#927d65')
+    g.quad(p(x+.06,.1,-.32),p(x+.06,.1,-.15),p(x+.06,4.9,-.15),p(x+.06,4.9,-.32),'#927d65')
+    g.quad(p(x+.06,4.9,-.32),p(x-.06,4.9,-.32),p(x-.06,.1,-.32),p(x+.06,.1,-.32),'#7d6a55')
+    g.quad(p(x+.06,4.9,-.32),p(x+.06,4.9,-.15),p(x-.06,4.9,-.15),p(x-.06,4.9,-.32),'#927d65')
     a.box(x,slope(3.6)-.35,3.6,.28,.05,.28,'#f2e8d6',LIGHT)
   }
 }
@@ -181,12 +203,7 @@ function distant(a:Section,f:Face){
     let y=p.foot
     for(const [sill,head] of rowsAt(f,p)){
       a.face(p.l,p.r,y,sill,0,buff)
-      a.face(p.l,p.r,sill,head,-reveal,glass,GLASS)
-      // The far jamb and the head retain the depth of every opening.
-      const q=a.at,{g}=a
-      g.quad(q(p.l,sill,0),q(p.l,head,0),q(p.l,head,-reveal),q(p.l,sill,-reveal),seam)
-      g.quad(q(p.r,sill,-reveal),q(p.r,head,-reveal),q(p.r,head,0),q(p.r,sill,0),seam)
-      a.lid(p.l,p.r,-reveal,.08,sill,pale)
+      recess(a,p.l,p.r,sill,head,glass)
       y=head
     }
     a.face(p.l,p.r,y,wallTop,0,buff)
@@ -194,7 +211,7 @@ function distant(a:Section,f:Face){
   if(f.foot<coping){
     const open=openings[f.name]
     for(const [l,r] of gaps(f.length,[...(open?[open]:[]),...(f.name==='north'?storefront().map(b=>[b.from,b.to] as [number,number]):[])]))
-      if(!['street','return','notch'].includes(f.name))a.face(l,r,f.foot,coping,.03,brick,BRICK)
+      if(!['street','return','notch'].includes(f.name))a.face(l,r,f.foot,coping,0,brick,BRICK)
   }
 }
 
@@ -207,7 +224,7 @@ export function hallFacade(s:Section,near:boolean){
     if(f.name==='courtNorth')courtEntry(a,near)
     if(f.name==='street'&&near)
       // Finish the exposed jamb where the masonry arc meets this wall.
-      a.block(29.46,29.51,greyFace(street)>-3?15.7:9.9,overhang,-wall,.003,buff)
+      a.block(29.46,29.51,greyWall.cap+.05,overhang,-wall,.003,buff,FORMED)
   }
   // Corner pier with a separate brick socle and a thin precast course.
   const {u0,u1,v0,v1,cap}=pier

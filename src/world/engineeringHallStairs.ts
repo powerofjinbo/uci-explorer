@@ -19,10 +19,10 @@ export function flight(s:Section,u:number,end:number,y:number,top:number,v:numbe
   const [a,b,lo,hi]=end>u?[u,end,y,top]:[end,u,top,y]
   const p=(x:number,h:number,z:number)=>s.at(x,h,z),{g}=s
   const band=(z:number,q:number,depth:number,upper=0)=>{
-    g.quad(p(a,lo-depth,q),p(a,lo+upper,q),p(b,hi+upper,q),p(b,hi-depth,q),f.side)
-    g.quad(p(b,hi-depth,z),p(b,hi+upper,z),p(a,lo+upper,z),p(a,lo-depth,z),f.side)
-    g.quad(p(a,lo-depth,z),p(a,lo-depth,q),p(b,hi-depth,q),p(b,hi-depth,z),f.side)
-    g.quad(p(a,lo+upper,z),p(b,hi+upper,z),p(b,hi+upper,q),p(a,lo+upper,q),f.side)
+    g.quad(p(b,hi-depth,q),p(b,hi+upper,q),p(a,lo+upper,q),p(a,lo-depth,q),f.side)
+    g.quad(p(a,lo-depth,z),p(a,lo+upper,z),p(b,hi+upper,z),p(b,hi-depth,z),f.side)
+    g.quad(p(b,hi-depth,z),p(b,hi-depth,q),p(a,lo-depth,q),p(a,lo-depth,z),f.side)
+    g.quad(p(a,lo+upper,q),p(b,hi+upper,q),p(b,hi+upper,z),p(a,lo+upper,z),f.side)
   }
   if(f.open)for(const z of [v+.03,front-.03])band(z-.03,z+.03,.17,.09)
   else band(v+.002,front-.002,f.waist)
@@ -65,10 +65,10 @@ export function exitTower(s:Section,near:boolean){
       cableRail(a.turn(0,w-.05,0),-l,outer,out,0,1.06)
       cableRail(a.turn(0,-w+.05,Math.PI),-outer,l,out,0,1.06)
       // The doors are set in the solid notch wall beside each landing.
-    }else for(const [u,v,x,z,q,r] of [[inner,split,outer,out,.1,w-.05],[outer,out,inner,up,-w+.05,-.1]]){
+    }else for(const [u,v,x,z,q,r] of [[outer,out,inner,split,.1,w-.05],[outer,out,inner,up,-w+.05,-.1]]){
       const p=a.at
       a.g.quad(p(u,v,q),p(u,v,r),p(x,z,r),p(x,z,q),deck)
-      a.g.quad(p(x,z-.2,q),p(x,z-.2,r),p(u,v-.2,r),p(u,v-.2,q),steel)
+      a.g.quad(p(x,z-.02,q),p(x,z-.02,r),p(u,v-.02,r),p(u,v-.02,q),steel)
     }
   }
 }
@@ -100,7 +100,8 @@ export function streetBase(s:Section,near:boolean){
     a.block(0,length,9.9,sill-.1,-.45,.03,brick,BRICK)
     a.block(0,length,sill-.1,sill,-.36,.13,pale)
     const piers=[23.53,17.9,12.27,6.64,1.01].map(v=>notchV-v)
-    let start=.06
+    let start=.08
+    a.block(.004,start,sill,head,-.42,.016,brick,BRICK)
     for(const x of [...piers,length]){
       const lo=Math.max(.02,x-.3),hi=Math.min(length-.004,x+.3)
       a.block(lo,hi,sill,head,-.42,.016,brick,BRICK)
@@ -113,6 +114,8 @@ export function streetBase(s:Section,near:boolean){
     }
     s.block(street,front,9.9,roof-.24,from,from+.35,buff,FORMED)
   }
+  // The south end stands above the lower terrace deck.
+  s.turn(street,notchV,0).face(0,front-street,9.9,roof-.24,0,buff,near?FORMED:0)
   // Slatted cedar shade, surveyed separately at the edge of the planted roof.
   const lo=2.35,hi=length+.12
   if(near){
@@ -138,6 +141,8 @@ export function southTerrace(s:Section,near:boolean){
     const p=s.at,e=eastFlight,q=southFlight
     s.g.quad(p(e.u0,y,e.from),p(e.u0,e.low,e.to),p(e.u1,e.low,e.to),p(e.u1,y,e.from),'#bdb4a6')
     s.g.quad(p(q.to,q.low,q.v0),p(q.to,q.low,q.v1),p(q.from,y,q.v1),p(q.from,y,q.v0),'#bdb4a6')
+    s.g.tri(p(q.to,q.low,q.v1),p(q.from,q.low,q.v1),p(q.from,y,q.v1),'#bdb4a6')
+    s.g.tri(p(e.u1,e.low,e.to),p(e.u1,e.low,e.from),p(e.u1,y,e.from),'#bdb4a6')
   }else{
     const e=eastFlight,q=southFlight
     solidFlight(s.turn(0,0,Math.PI/2),e.to,e.from,e.low,y,-e.u1,-e.u0)
