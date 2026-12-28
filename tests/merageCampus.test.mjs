@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {modules} from './load.mjs'
 
-const [sites,mesh,p,site,central,north,south,arc,west,one,two,model,behavior,furn,details]=await modules(
+const [sites,mesh,p,site,central,north,south,arc,west,one,two,model,behavior,furn,details,garden,plaza]=await modules(
   'world/surveySites','world/mesh','world/merageCampusPlan','world/merageCampusSite',
   'world/merageCampusCentral','world/merageCampusNorth','world/merageCampusSouth',
   'world/merageCampusArc','world/merageCampusWest','world/merageOnePlan','world/merageTwoPlan',
   'world/merageCampusCourt','world/behaviorSite',
-  'world/merageCampusFurniture','world/merageCampusDetails')
+  'world/merageCampusFurniture','world/merageCampusDetails','world/merageCampusGarden','world/plazaSite')
 const {merageGrades:field,merageCampusLevel:level,underMerageCampus:cut}=site
 const world=(u,v)=>sites.plan(p.campusGrid,u,v)
 const height=(u,v)=>level(...world(u,v))
@@ -233,4 +233,47 @@ test('ground furniture and memorial stay out of both glazed door paths',()=>{
     close(end[1],14.574)
     assert.ok(end[2]>start[2]+12.5)
   }
+})
+
+test('the eastern return climbs five nosings and eases out at the tree bed',()=>{
+  for(const x of [17.249,18.451,20.16,23.146,26.91]){
+    let previous=height(x,south.returnZ(0)-.051)
+    for(let i=0;i<south.returnCount;i++){
+      const v=south.returnZ(i)+.135,y=height(x,v)
+      close(y,south.returnY(x,i+1),.008)
+      assert.ok(y>previous&&y<previous+.143)
+      close(hit(x,v,11.849).point.y,y,.013)
+      previous=y
+    }
+  }
+})
+
+test('each brush root is on measured soil or inside one of the eight elevated boxes',()=>{
+  const list=[],repeat=[]
+  garden.merageCampusPlants(list)
+  garden.merageCampusPlants(repeat)
+  assert.deepEqual(list,repeat)
+  assert.ok(list.length>340&&list.length<520)
+  const boxes=one.terracePlanters??[],touched=new Set()
+  const soil=field.faces.filter(f=>f.finish==='earth').map(({a,b,c})=>[a,b,c].map(([x,,v])=>[x,v]))
+  for(const plant of list){
+    const {x,z,w,d,top,base}=plant
+    assert.ok([x,z,w,d,top,base].every(Number.isFinite))
+    const [u,v]=sites.metric(p.campusGrid,x,z)
+    if(plant.elevated){
+      const [a,b]=p.toOne(u,v)
+      const box=boxes.find(({at:[q,r],size})=>Math.max(Math.abs(q-a),Math.abs(r-b))<size*.44)
+      assert.ok(box,'potted shrub is above open air')
+      close(base,one.deckLevel+box.h-.07)
+      continue
+    }
+    close(base,height(u,v),.001)
+    assert.ok(plant.relative&&top<1.146)
+    assert.ok(soil.some(q=>plaza.includes(q,u,v)),'root on paving at '+[u,v])
+    const index=site.merageCampusBeds.findIndex(q=>plaza.includes(q.ring,u,v))
+    assert.ok(index>=0,'missing bed at '+[u,v])
+    touched.add(index)
+  }
+  assert.equal(touched.size,site.merageCampusBeds.length)
+  assert.equal(list.filter(q=>q.elevated).length,boxes.length*3)
 })

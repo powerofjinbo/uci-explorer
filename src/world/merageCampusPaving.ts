@@ -7,6 +7,7 @@ import {merageGrades as field} from './merageCampusSite'
 import {between,SW,toOne} from './merageCampusPlan'
 import {rows,along} from './merageCampusCentral'
 import {wells} from './merageCampusWest'
+import {ringLip,returnCount,returnZ,returnY,riseKnots,eastWalkBed,eastIsland} from './merageCampusSouth'
 
 export const curb='#c6bbae',cap='#d2c7b8',metal='#929595',shadow='#706966'
 type FinishStyle=[string,number]
@@ -115,11 +116,23 @@ export function meragePaving(s:Section){
   drainage(s)
   for(const z of [-21.114,-19.175,-14.463,-12.524])mark(s,[-17.742,z],[26.158,z],.026,'#81746a',.006,1.264)
   for(const x of [-15.372,-9.282,-3.104,3.106,9.306])mark(s,[x,-23.573],[x,-10.036],.018)
-  for(const z of [18.242,21.901])mark(s,[-35.92,z],[28.32,z],.019)
+  for(let i=0;i<returnCount;i++)for(let j=1;j<riseKnots.length;j++){
+    const point=(x:number):XYZ=>[x,returnY(x,i+1)+.006,returnZ(i)+.045]
+    lip(s,point(riseKnots[j-1]),point(riseKnots[j]),.031,0,'#817363')
+  }
+  for(const {ring,height} of [eastWalkBed,eastIsland]){
+    const p=([x,z]:XY):XYZ=>[x,height(x,z)+.051,z]
+    for(let i=0;i<ring.length;i++)lip(s,p(ring[i]),p(ring[(i+1)%ring.length]),.104,.212,cap,SANDED,true)
+  }
+  for(let j=-35.83;j<28.21;j+=.543){
+    const knot=(x:number):XYZ=>[x,floor(x,ringLip(x)+.024)+.009,ringLip(x)+.024]
+    lip(s,knot(j),knot(Math.min(28.29,j+.543)),.086,.018,'#cdbc9f')
+  }
+  for(const z of [18.242,21.901])mark(s,[-35.92,z],[Math.sqrt((z-16.8074)/.005106)-6.55,z],.019)
   for(let i=-9;i<=7;i++){
-    const x=3.6576*i
-    mark(s,[x,16.826],[x,23.058],.021)
-    for(const d of [-.201,.201])mark(s,[x+d,16.826],[x+d,23.058],.07,'#ccbea9',.006,2.145)
+    const x=3.6576*i,z=ringLip(x)+.089
+    mark(s,[x,z],[x,23.058],.021)
+    for(const d of [-.201,.201])mark(s,[x+d,z],[x+d,23.058],.07,'#ccbea9',.006,2.145)
   }
   for(const z of [-7.008,-4.987,-2.423,-.403])mark(s,[38.96,z],[44.821,z],.066,'#ddd3c1',.013,.621)
   mark(s,[38.96,-7.008],[38.96,-.403],.066,'#ddd3c1',.013,.693)

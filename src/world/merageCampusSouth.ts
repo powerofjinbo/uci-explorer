@@ -29,6 +29,53 @@ export const stairBeds:Bed[]=[
 export const stairBreaks=[[-25.692,-22.482],[-17.067,-13.674]] as const
 export const stairZones=[[west,-25.692],[-22.482,-17.067],[-13.674,stairEnd]] as const
 
+// The broad flight loses its last riser at the tree island. A shorter
+// flight then climbs the other way. Five dark nosings on the 2024 aerial
+// coincide with a 0.55 m rise across the 14.1–15.5 m laser section.
+export const returnStart=16.861,returnCount=5
+export const returnZ=(i:number)=>14.111+.352*i
+export const ringLip=(x:number)=>southFoot+.005106*Math.max(0,x+6.532)**2
+const innerFall=profile([[stairEnd,10.403],[returnStart,10.581],[18.228,10.723],[19.395,10.839],
+  [20.578,10.916],[22.535,10.917],[24.155,10.923],[26.48,10.926],[hall.u,10.963]])
+const outerFall=profile([[stairEnd,10.402],[returnStart,10.613],[18.228,10.672],[19.395,10.736],
+  [20.578,10.803],[22.535,10.891],[24.155,10.996],[26.48,11.127],[hall.u,11.186]])
+export const returnY=(x:number,i:number)=>interpolate(landing(x),innerFall(x),i/returnCount)
+const upper:Ground=(x,z)=>interpolate(innerFall(x),outerFall(x),
+  (z-returnZ(4))/(mallEnd-returnZ(4)))
+const eastBorder:XY[]=[[19.226,16.943],[20.578,16.172],[22.535,16.318],[24.155,16.766],
+  [25.642,17.456],[26.48,17.761],[hall.u,18.314]]
+const mallBorder:XY[]=[[19.226,19.323],[20.578,19.922],[22.535,20.672],[24.155,21.361],
+  [25.642,21.953],[26.48,22.122],[hall.u,22.948]]
+const lawnStart=profile(eastBorder),lawnEnd=profile(mallBorder),firstEnd=17.821
+const mulch:Ground=(x,z)=>upper(x,z)+.036
+export const eastIsland:Bed={name:'terrace tree',ring:rect(stairEnd,returnZ(0),returnStart,firstEnd),
+  height:(x,z)=>interpolate(10.431,mulch(x,z),(z-returnZ(0))/(firstEnd-returnZ(0)))}
+export const eastWalkBed:Bed={name:'mall edge',ring:[...eastBorder,...mallBorder.slice().reverse()],height:mulch}
+export const riseKnots=[returnStart,18.228,...eastBorder.map(p=>p[0])]
+function ring(field:CourtGrade){
+  const z=returnZ(0),top=returnZ(4)
+  const entry:Ground=(x,v)=>interpolate(terrace,landing(x),Math.min(1,1.458*(v-south)/(z-south)))
+  field.pad([stairEnd,...riseKnots],[south,10.902,11.714,12.754,z],entry,'walk',.433)
+  field.slab(eastIsland.ring,eastIsland.height,'earth',.539)
+  for(let i=0;i<returnCount;i++){
+    const v=returnZ(i)
+    field.skirt(riseKnots.map(x=>[x,v]),x=>returnY(x,i+1),.142)
+    if(i+1<returnCount)field.run(riseKnots,()=>v,()=>returnZ(i+1),x=>returnY(x,i+1),'curb')
+  }
+  field.run([stairEnd,returnStart],()=>firstEnd,ringLip,upper,'walk')
+  field.run(riseKnots.slice(0,3),()=>top,ringLip,upper,'walk')
+  const stations=riseKnots.slice(2)
+  field.run(stations,()=>top,lawnStart,upper,'walk')
+  field.run(stations,lawnStart,lawnEnd,mulch,'earth',false,.295)
+  field.run(stations,lawnEnd,ringLip,upper,'walk')
+  field.run([stairEnd,...riseKnots],ringLip,()=>mallEnd,upper,'stone',false,.541)
+  field.skirt([[returnStart,z],[returnStart,top],[returnStart,firstEnd]],upper,.333)
+  const xs=divisions(ecoTop[0],stairEnd,2.475,
+    [turnX(southFoot),-21.453,-14.706,-12.47,-8.54,-6.532,.56,8.82])
+  field.run(xs,()=>southFoot,ringLip,ringGrade,'walk')
+  field.run(xs,ringLip,()=>mallEnd,ringGrade,'stone',false,.707)
+}
+
 function stairs(field:CourtGrade){
   for(const [u,end] of stairZones){
     const left=(v:number)=>u===west?turnX(v):u
@@ -52,12 +99,8 @@ function stairs(field:CourtGrade){
     field.pad([a[0],b[0]],[south,a[1]],portico,'walk',.407)
     field.slab(bed.ring,bed.height,'earth',1.791)
   }
-  field.pad(divisions(stairEnd,hall.u,2.585,[16.845,21.762,east]),
-    [south,12.733,southHead,southFoot],(x,v)=>v<southHead?portico(x,v):
-      interpolate(landing(x),mall(x),(v-southHead)/(southFoot-southHead)),'walk')
   field.pad([east,hall.u],[hall.v,south],()=>terrace,'walk',.827)
-  const xs=divisions(ecoTop[0],hall.u,2.552,[turnX(southFoot),-21.453,-14.706,-12.47,-8.54,.56,8.82,13.452,16.845,21.762])
-  field.pad(xs,[southFoot,20.301,mallEnd],ringGrade,'stone',.707)
+  ring(field)
 }
 
 const stairBank=profile([[-10,6.435],[-8.915,6.802],[-7.289,7.244],[-5.155,7.837],[-3.26,8.234],

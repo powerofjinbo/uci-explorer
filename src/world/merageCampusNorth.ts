@@ -56,6 +56,13 @@ const walker=[northL,-32.52,-30.185,-29.965,-26.518,-23.031,-19.568,-18.7,-16.36
 const lip=(x:number)=>curbZ(x)+.264
 const planting=(x:number)=>curbZ(x)+1.318
 
+export const vergeSpans=[[northL,-7.871],[14.589,21.711],[26.172,31.071]] as const
+export const northVergeBeds:Bed[]=vergeSpans.map(([a,b])=>{
+  const cuts=walker.filter(u=>u>=a&&u<=b)
+  const ring=[...cuts.map(u=>fromOne(u,lip(u))),...cuts.map(u=>fromOne(u,planting(u))).reverse()]
+  return {name:'road verge',ring,height:(x,v)=>walkNorth(...toOne(x,v))}
+})
+
 export function northCourt(field:CourtGrade){
   const pos=(x:number,z:number,h:number):XYZ=>{
     const [a,b]=fromOne(x,z)
@@ -75,7 +82,7 @@ export function northCourt(field:CourtGrade){
       if(l===curbZ)field.side(p,t,.41)
     }
     strip(curbZ,lip,'curb')
-    strip(lip,planting,mid< -7.871||mid>13.8&&mid<22.47||mid>26&&mid<31?'earth':'walk')
+    strip(lip,planting,vergeSpans.some(([u,v])=>mid>u&&mid<v)?'earth':'walk')
     strip(planting,()=>northEdge,mid>38.676?'road':'stall')
     if(mid>northR)continue
     if(mid>northLo&&mid<northHi){
