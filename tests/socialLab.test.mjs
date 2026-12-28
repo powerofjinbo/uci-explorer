@@ -40,14 +40,14 @@ test('SSL keeps separate door pockets on the ground floor and the upper deck',()
       close(world.deck(...position(u,v),pavement),pavement)
     }
     assert.equal(obstacle(u,-14.763,pavement),true)
-    assert.equal(obstacle(u,-17.037,floor),true)
+    assert.equal(obstacle(u,-17.037,floor),false)
     for(const end of [-1,1]){
       const door=end<0?side*7.322:side*.46
-      for(let v=21.064;v>15.797;v-=.167){
+      for(let v=21.064;v>labGlass+.336;v-=.167){
         assert.equal(obstacle(door,v*end,floor),false,'foyer '+[door,v*end])
         close(world.deck(...position(door,v*end),floor),floor)
       }
-      assert.equal(obstacle(door,15.568*end,floor),true)
+      assert.equal(obstacle(door,(labGlass+.118)*end,floor),true)
     }
     for(let v=-11.744;v<=11.757;v+=.268){
       assert.equal(obstacle(13.453*side,v,pavement),true)
@@ -63,7 +63,7 @@ test('the 16-light curtain walls, doors and corridor are separated by real revea
   assert.ok(film.surface.length>0&&film.surface.every(x=>x===SMOKED_GLASS))
   for(const k of [-1,1]){
     for(let i=0;i<16;i++){
-      const u=(i-7.5)*1.219
+      const u=(i-7.5)*1.51
       const pane=rays(u,k*20,13.586,0,-k,0,windows)[0]
       close(k*pane.v,labGlass)
       close(k*rays(u,k*20,13.586,0,-k,0,distant)[0].v,labGlass)
@@ -78,7 +78,7 @@ test('the 16-light curtain walls, doors and corridor are separated by real revea
     const light=rays(3.048,k*16.8,13,0,0,1)[0]
     close(light.y,14.329,.01)
   }
-  assert.deepEqual(text.items.map(i=>i.text).sort(),['206','228','248','270','270','290','290'])
+  assert.deepEqual(text.items.map(i=>i.text).sort(),['206','228','228','248','248','270','270','290','290'])
 })
 
 test('three projecting galleries retain open slots, an unglazed infill and a recessed soffit',()=>{
@@ -96,7 +96,7 @@ test('three projecting galleries retain open slots, an unglazed infill and a rec
   }
 })
 
-test('the sloping tank, four separate wells and the clay band agree in both meshes',()=>{
+test('the sloping roof basin, four separate wells and the clay band agree in both meshes',()=>{
   for(const mesh of [lab,distant]){
     for(const k of [-1,1]){
       for(const u of [-4.75,5.25])for(const v of [2.737,7.395,9.86]){

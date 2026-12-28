@@ -77,12 +77,13 @@ function glassWall(s:Section,w:number,y:number,h:number,n:number,pairs:number[],
 
 export function upperFoyer(s:Section,north:boolean,text?:Inscriptions,film?:Batch){
   const w=labJamb,d=labGlass,h=14.402,back=12.674
-  // The deck cutout begins at 15.436. Its edge and the terrazzo floor
-  // share a seam underneath the glazing, with no duplicate tile surface.
-  s.block(-w,w,floor-.365,floor,back-.075,15.436,'#a29683',TERRAZZO)
+  // The deck stops at 15.436. The extended sill carries the last
+  // 45 cm into the door recess, where the terrazzo floor begins.
+  s.block(-w,w,floor-.365,floor,back-.075,d,'#a29683',TERRAZZO)
+  s.block(-w,w,floor-.362,floor,d,15.436,'#bcb29f',FORMED)
   s.block(-w,w,floor-.039,h+.016,12.151,back,north?'#9e9583':'#918a7c',SANDSTONE)
   const door=s.turn(0,d)
-  glassWall(door,w,floor,h,16,north?[2,14]:[8],!!text,film)
+  glassWall(door,w,floor,h,16,north?[3,13]:[8],!!text,film)
   if(!text)return
   for(let i=-3;i<=3;i++){
     const x=i*3.048
@@ -90,11 +91,12 @@ export function upperFoyer(s:Section,north:boolean,text?:Inscriptions,film?:Batc
     if(i===0||i%2)s.box(x,h-.039,13.765,.967,.048,.309,'#dfd9bd',LIGHT)
   }
   for(const i of plusMinus){
-    s.box(i*9.527,floor+1.355,back+.169,.189,2.693,.339,'#736a5f')
+    s.box(i*11.977,floor+1.355,back+.169,.189,2.693,.339,'#736a5f')
   }
   if(north){
-    // 228 and 248 open at the two ends of the corridor, behind the
-    // solid stair cheeks. The recessed central bay is an unlit reveal.
+    // Both end classrooms also have a door inside the glazed gallery.
+    roomDoor(s,10.17,floor,back,false,text,'228')
+    roomDoor(s,-10.17,floor,back,false,text,'248')
     s.face(-3.193,3.193,floor+.03,h-.009,back+.013,'#575247')
     s.box(0,12.031,back+.051,.052,2.534,.045,'#8c806c')
     for(const k of plusMinus)s.box(k*3.256,12.611,back+.122,.148,3.684,.258,paint)
@@ -104,7 +106,7 @@ export function upperFoyer(s:Section,north:boolean,text?:Inscriptions,film?:Batc
     for(const k of plusMinus)s.box(-8.713+k*.405,floor+1.09,back+.044,.803,2.18,.07,'#837d72',ALUMINUM)
     s.box(-7.725,floor+1.221,back+.04,.119,.277,.054,iron)
   }
-  s.box(0,floor+.091,back+.021,19.286,.178,.046,'#766c59')
+  s.box(0,floor+.091,back+.021,2*w-.011,.178,.046,'#766c59')
 }
 
 export function lowerDoor(s:Section,y:number,d:number,w:number,text?:Inscriptions,film?:Batch){

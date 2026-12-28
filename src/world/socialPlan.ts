@@ -48,7 +48,7 @@ const hallQuadrant:XY[]=[
 const hallRight=[...hallQuadrant,...hallQuadrant.slice().reverse().map(([u,v]):XY=>[u,-v])]
 export const hallWalls:XY[]=[...hallRight,...hallRight.map(([u,v]):XY=>[-u,-v])]
 export const labOutline=reentrant(labX,labZ,labX-6.124,labEnd,labSide,labZ-6.14)
-export const labGlass=15.466,labJamb=9.754,labWall=12.19
+export const labGlass=14.988,labJamb=12.079,labWall=12.19
 export const labBase=17.96,labCheek=9.162,labLowerDoor=14.594
 export const labWalls=reentrant(labX,labZ,12.218,labLowerDoor,labWall,12.217)
 
