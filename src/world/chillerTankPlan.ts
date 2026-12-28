@@ -12,7 +12,7 @@ export const tankShell={r:13.583,foot:-2.0,top:27.38}
 export const panels=140,panelTurn=ring/panels
 export const joint={half:.01,depth:.018}
 // Forty foot sheets, lapped by half a length in alternate columns.
-export const seams=[[21.4,9.21],[15.3,3.11]] as const
+export const seams=[[21.45,9.29],[15.37,3.21]] as const
 export const seamHalf=.007
 
 // Tank wall behind the open foot of the cladding, a weathered kerb and a narrow
@@ -80,7 +80,7 @@ export const shelter={u:10.95,v:10.27,turn:rad(41.2),w:2.12,d:1.94,y:-1.35,floor
 
 // 31 by 29 feet, centred by the pinhole fit to the photograph. Its bearing
 // comes from the blue paint visible below the eave in the 2024 aerial, +-4 degrees.
-export const markFace={az:rad(270),y:20.5,w:29*.3048,h:31*.3048}
+export const markFace={az:rad(270),y:20.55,w:29*.3048,h:31*.3048}
 export const firstJoint=markFace.az+.088/tankShell.r
 export const columnAt=(k:number)=>firstJoint+panelTurn*k
 

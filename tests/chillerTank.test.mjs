@@ -3,11 +3,10 @@ import assert from 'node:assert/strict'
 import {Color,FrontSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus},sites,mesh,{Inscriptions},{chillerTank},tank,mark,shell,pipes,{buildings}]=await modules(
+const [{Campus},sites,mesh,{Inscriptions},{chillerTank},tank,mark,shell,pipes,{Guide}]=await modules(
   'world/campus','world/surveySites','world/mesh','world/craft','world/chillerTank','world/chillerTankPlan',
-  'world/chillerTankMark','world/chillerTankShell','world/chillerTankPipes','world/buildings').then(m=>
-  [...m.slice(0,9),{buildings:m[9]}])
-const {chillerTankGrid:grid,metric,plan,surveys}=sites
+  'world/chillerTankMark','world/chillerTankShell','world/chillerTankPipes','content/guide')
+const {chillerTankGrid:grid,metric,plan,surveys,outlineAt}=sites
 const world=createCampus(Campus)
 const make=text=>{
   const b=new mesh.Batch()
@@ -195,6 +194,19 @@ test('both mains run clear of the soil to their flanged ends at the plant',()=>{
     const [a,b,c]=path.at(-4)
     close(ray(a,b,3,[0,-1,0]).y,c,.03,'crown')
   }
+})
+test('map, label and directory use the fitted circle, with a clear place to stand',()=>{
+  const b=world.byNumber.get('900')
+  assert.equal(b.id,168468696)
+  assert.deepEqual(b.p,outlineAt(grid,tank.chillerTankOutline))
+  close(b.x,grid.x,.001);close(b.z,grid.z,.001)
+  close(b.base+b.h,tank.eave.y,.001)
+  assert.equal(b.levels,1)
+  assert.equal(b.rooftop,undefined)
+  const place=new Guide(world).places.find(p=>p.no==='900')
+  assert.ok(place)
+  assert.ok(world.free(place.entry.x,place.entry.z,1.05))
+  assert.ok(Math.hypot(place.entry.x-grid.x,place.entry.z-grid.z)<30)
 })
 test('visitors can walk round the tank but not through the wall or the mains',()=>{
   for(let az=60;az<=360;az+=15)assert.ok(!world.free(...plan(grid,...round(13.7,az)),.27),'wall at '+az)
