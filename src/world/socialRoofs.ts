@@ -1,6 +1,8 @@
 import type {Section} from './construction'
 import {ALUMINUM, LOUVER, MEMBRANE, PANTILES, SANDSTONE} from './mesh'
 import {brick,clayRoof,cream,fog,grey,hallRoof,labRoof,plusMinus,shade,towerRoof,white,zinc} from './socialPlan'
+import {hip} from './socialTowerPlan'
+import {coreCrowns,roofRed,towerPlant,wellRed} from './socialTowerCrown'
 
 // Four identical mitres form the corners. Measure the u axis between
 // the two eaves, never across a trapezoid's shorter edge, so tile ridges
@@ -30,43 +32,20 @@ export function clayHip(s:Section,x:number,z:number,eave:number,run:number,rise:
 }
 
 export function towerCrown(s:Section,detail:boolean){
-  // The four 6 m cores have individual rooftop wells and different
-  // equipment. The southwest core is capped at the top of the wall.
-  s.lid(-29.672,29.672,-8.819,8.819,towerRoof,'#b6afa2',MEMBRANE)
-  s.curb(-29.706,29.706,-8.928,8.928,towerRoof-.031,36.138,cream,white,.427)
-  for(const end of plusMinus)for(const sign of plusMinus){
-    const t=s.turn(end*30.488,sign*6.137)
-    const capped=end===-1&&sign===1
-    const y=capped?38.204:towerRoof+.034
-    t.lid(-3.001,3.001,-3.015,3.015,y,capped?'#b6ab96':'#686458',MEMBRANE)
-    t.curb(-3.048,3.048,-3.078,3.078,y-.12,38.215,white,'#cec9ba',.736)
-    if(!detail||capped||end>0)continue
-    for(const k of [-1,1]){
-      const l=k*1.038,u=1.263*end
-      t.box(u,y+.467,l,1.685,.929,1.718,zinc,LOUVER)
-      t.box(u,y+.941,l,1.726,.081,1.772,'#c0beb4')
-      t.post(u,y+.977,l,.659,.055,grey,14)
-      t.post(u,y+1.034,l,.239,.054,fog,8)
-      for(let j=0;j<6;j++)t.turn(u,l,j*Math.PI/6).box(0,y+1.044,0,.026,.018,1.335,fog)
-      t.pipe([.84*end,y+.439,l],[-1.324*end,y+.439,l],.153,zinc)
-    }
-    t.box(-1.411*end,y+.757,-.471,1.386,1.541,3.686,'#a8a498',LOUVER)
-    t.box(-1.42*end,y+1.547,-.471,1.473,.087,3.745,'#dedbcc',ALUMINUM)
-  }
-  s.block(-25.661,25.661,towerRoof-.134,36.142,-5.153,5.153,shade,LOUVER)
-  clayHip(s,25.794,5.166,35.937,2.79,2.77,detail)
-  s.block(-23.011,23.011,36.432,37.367,-2.417,2.417,'#a29582',MEMBRANE)
-  s.curb(-23.011,23.011,-2.417,2.417,37.297,38.405,'#a6917e','#dbd1be',.149)
-  s.block(-5.702,4.472,37.33,38.396,-2.428,2.428,'#d6cab8',MEMBRANE)
-  if(!detail)return
-  for(const u of [-22.181,-18.033,-11.729,-7.537,5.042,9.846,15.763,20.331]){
-    const v=1.477*Math.sign(Math.sin(u*.635))
-    s.post(u,37.353,v,.169,.397,zinc)
-    s.post(u,37.747,v,.245,.099,grey,10,.151)
-    s.box(u,37.391,v,.681,.093,.701,fog)
-  }
-  s.box(-13.183,37.445,-.12,.177,.184,4.652,grey)
-  s.box(15.543,37.447,.127,.181,.188,4.576,grey)
+  // The main slab stops at the leaning parapets. It reaches between the
+  // cores at both ends, and never crosses their open wells.
+  s.lid(-27.41,27.41,-8.59,8.59,towerRoof,roofRed,MEMBRANE)
+  for(const end of plusMinus)s.lid(end>0?27.41:-28.96,end>0?28.96:-27.41,-3.02,3.02,towerRoof,roofRed,MEMBRANE)
+  coreCrowns(s)
+  // Four fitted planes meet at a crest; behind it two shallow wells flank
+  // the raised roof over the plant room.
+  s.block(1.04-hip.u,hip.u-1.04,towerRoof-.1,hip.eave-.05,-hip.v+.06,hip.v-.06,shade)
+  clayHip(s,hip.u,hip.v,hip.eave,hip.run,hip.rise,detail)
+  const u=hip.u-hip.run,v=hip.v-hip.run,crest=hip.eave+hip.rise
+  s.block(-u+.1,u-.1,36.432,37.385,-v+.1,v-.1,wellRed,MEMBRANE)
+  s.curb(-u,u,-v,v,37.297,crest-.059,cream,'#dbd1be',.32)
+  s.block(-5.72,4.5,37.33,38.39,-v+.31,v-.31,wellRed,MEMBRANE)
+  towerPlant(s,detail)
 }
 
 export function labCrown(s:Section,detail:boolean){
