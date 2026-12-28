@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {ALUMINUM,CONCRETE,EXPOSED,LIGHT,MEMBRANE,PERFORATED_STEEL,SANDED,shade,type XYZ} from './mesh'
 import {floorY} from './trevorTheatrePlan'
 import {type Flight,mix} from './trevorCourtPlan'
-import {equipment} from './trevorCourtEast'
+import {alleyWells,equipment} from './trevorCourtEast'
 import {gateFlights} from './trevorCourtLane'
 import {southRuns,westRun} from './trevorCourtSouth'
 import {cap} from './trevorCourtPaving'
@@ -64,7 +64,20 @@ function retaining(s:Section){
   for(const [a,b,z] of [[-19.64,-10.33,-20.359],[-15.924,-10.33,-16.777]])
     ledge([a,-3.395,z],[b,-3.385,z],.152)
   ledge([-10.362,-3.388,-20.375],[-10.362,-3.387,-16.772],.163,.652)
-  ledge([10.55,-.399,-17.36],[26.925,-.457,-17.36],.139,.24)
+  ledge([10.55,-.399,-17.36],[21.335,-.444,-17.36],.139,.24)
+  ledge([22.965,-.444,-17.36],[26.925,-.457,-17.36],.139,.24)
+  for(const u of [21.34,22.97])ledge([u,-.444,-17.36],[u,-.472,-19.12],.129,.174)
+  ledge([21.335,-.472,-19.12],[22.971,-.472,-19.12],.13,.18)
+  for(const [u,v] of alleyWells){
+    for(let i=0;i<4;i++){
+      const a=Math.PI/4+i*Math.PI/2,b=a+Math.PI/2
+      const at=(t:number):XYZ=>{
+        const x=u+1.087*Math.cos(t),z=v+1.087*Math.sin(t)
+        return [x,grade(x,z)+.038,z]
+      }
+      ledge(at(a),at(b),.125,.186)
+    }
+  }
   ledge([10.55,-.399,-17.36],[10.55,-.396,-14.219],.139,.24)
   // South face, a low wall with a descending handrail beside the
   // landing under the outer glass frame.

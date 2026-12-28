@@ -1,7 +1,7 @@
 import {type CourtGrade,profile} from './highBayGrade'
 import type {Ground} from './studentGradeField'
 import {bridge,eaves,floorY,house,lower,southBlock,stairWell,upper} from './trevorTheatrePlan'
-import {add,arts,atV,beall,cuts,flat,mix,plazaCorner,plazaSouth,plazaWest,
+import {add,arts,atV,beall,cuts,flat,mix,rect,type Bed,plazaCorner,plazaSouth,plazaWest,
   prop,ribbon,seamEnd,seamHeight,seamX,sections,studioPoint,studioSeam,vertex} from './trevorCourtPlan'
 import {courtReturn,eastGate} from './trevorCourtLane'
 import type {XY} from './surveySites'
@@ -10,6 +10,12 @@ export const westReturn=arts(7.02,-3.49),walkTurn=arts(7.02,-14.9)
 export const exitTurn=arts(6.98,-14.9),exitBack=arts(6.98,-21.2)
 export const equipment={w:23.371,e:30.926,n:-39.216,s:upper.end,red:32.663,
   corner:36.406,front:-33.046,end:-37.924,cap:-41.104}
+// Three almost collinear tree crowns run beside the brick wall. Open
+// the two isolated wells and the return at the end of the longer bed.
+export const alleyWells:XY[]=[[22.287,-29.715],[22.264,-23.74]]
+export const alleyBeds:Bed[]=alleyWells.map(([x,z],i)=>({
+  name:'East passage '+(i+1),ring:rect(x-.755,z-.755,x+.755,z+.755),
+}))
 const insideX=(z:number)=>atV(westReturn,courtReturn,z)
 const doorLevel=sections([19.45,21.7,23.37,26.91,27.4],
   [-42.71,-39.216,-36.5,-33,-31.4,-28.5,-25.6,-22,-20.37],[
@@ -27,8 +33,19 @@ function alley(f:CourtGrade){
   const zs=[westReturn[1],a.cap,a.n,-36.5,-33,upper.end]
   ribbon(f,zs.map(z=>[vertex([cx(z),z],doorLevel(cx(z),z)),
     vertex([right(z),z],doorLevel(right(z),z))]))
-  ribbon(f,[upper.end,-28.5,-25.6,-22,courtReturn[1]].map(z=>[
-    vertex([cx(z),z],doorLevel(cx(z),z)),vertex([lower.leg,z],doorLevel(lower.leg,z))]))
+  const cutsZ=cuts(upper.end,-28.5,-25.6,-22,courtReturn[1],...alleyWells.flatMap(([,v])=>[v-.755,v+.755]))
+  for(let i=1;i<cutsZ.length;i++){
+    const lo=cutsZ[i-1],hi=cutsZ[i]
+    const tree=alleyWells.find(([,v])=>Math.abs(v-(lo+hi)*.5)<.75499)
+    const band=(l:(z:number)=>number,r:(z:number)=>number)=>
+      ribbon(f,[lo,hi].map(z=>[vertex([l(z),z],doorLevel(l(z),z)),vertex([r(z),z],doorLevel(r(z),z))]))
+    if(tree){
+      const x=tree[0]
+      band(cx,()=>x-.755)
+      add(f,[x-.755,x+.755],[lo,hi],(x,z)=>doorLevel(x,z)-.046,'earth')
+      band(()=>x+.755,()=>lower.leg)
+    }else band(cx,()=>lower.leg)
+  }
   add(f,[courtReturn[0],21.7,23.37,26.91,lower.leg],[courtReturn[1],-20.37],doorLevel)
   add(f,[26.91,lower.leg],[-20.37,-18,eaves.n,upper.n],(_,z)=>mix(-.53,-.475,prop(z,-20.37,upper.n)))
   // Hold the actual offset at the stair enclosure instead of stretching

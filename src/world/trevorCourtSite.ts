@@ -3,10 +3,10 @@ import {metric} from './surveySites'
 import {bridge,floorY,house,southBlock,stairWell} from './trevorTheatrePlan'
 import {grid,mix,type Bed} from './trevorCourtPlan'
 import {crossing,backBeds} from './trevorCourtLane'
-import {equipment,theatreEntry} from './trevorCourtEast'
+import {alleyBeds,equipment,theatreEntry} from './trevorCourtEast'
 import {theatreSouth,southBeds} from './trevorCourtSouth'
 
-export const trevorCourtBeds:Bed[]=[...backBeds,...southBeds]
+export const trevorCourtBeds:Bed[]=[...backBeds,...alleyBeds,...southBeds]
 export const theatreField=new CourtGrade()
 crossing(theatreField)
 theatreEntry(theatreField)

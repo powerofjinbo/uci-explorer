@@ -26,7 +26,8 @@ export const backBeds:Bed[]=[
   {name:'Scene shop service bed',ring:westSide},
   {name:'Theatre stair terrace',ring:bankEdge},
   {name:'Garden stair pocket',ring:rect(1.756,gardenJoin,4.571,-21.79)},
-  {name:'Wing sycamores',ring:rect(10.52,-17.34,26.91,eaves.n)},
+  {name:'Wing sycamores',ring:[[10.52,-17.34],[21.34,-17.34],[21.34,-19.125],[22.97,-19.125],
+    [22.97,-17.34],[26.91,-17.34],[26.91,eaves.n],[10.52,eaves.n]]},
 ]
 
 // Cohen's service paving ends along this measured pair of corners. Keep
@@ -95,9 +96,12 @@ export function crossing(f:CourtGrade){
   stair(f,lower)
   add(f,[lower.end,3.9,upperRun.start],[-20.37,-17,laneEnd,eaves.n],centre)
   stair(f,upperRun)
-  const island=[10.52,11,14,17,21,24,26.91]
+  const island=[10.52,11,14,17,21,21.34,22.97,24,26.91]
   add(f,[eastGate,10.52],[-20.37,-17.34,eaves.n],(x,z)=>x===eastGate?upperRun.top:sycamores(x,z))
-  add(f,island,[-20.37,-19.08,-17.34],sycamores)
+  add(f,island,[-20.37,-19.125],sycamores)
+  add(f,island.slice(0,6),[-19.125,-17.34],sycamores)
+  add(f,island.slice(5,7),[-19.125,-17.34],(u,v)=>sycamores(u,v)-.036,'earth')
+  add(f,island.slice(6),[-19.125,-17.34],sycamores)
   add(f,island,[-17.34,-16.45,eaves.n],sycamores,'earth')
   // The short strip under the theatre eaves falls towards the passage,
   // while the doorway on the recessed north wall stays at court grade.
