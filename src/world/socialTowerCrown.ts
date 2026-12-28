@@ -3,24 +3,20 @@ import {ALUMINUM,LOUVER,MEMBRANE,SANDSTONE} from './mesh'
 import type {XY} from './surveySites'
 import {chalk,cream,fog,grey,plusMinus,towerRoof,white,zinc} from './socialPlan'
 import {core,vent} from './socialTowerPlan'
-import {corePlan} from './socialTowerEnds'
 
 // The flat roofs are red-brown in both aerial surveys.
 export const roofRed='#97594b',wellRed='#8a5246'
 
-// Offset a closed plan towards its inside.
-export function inset(path:readonly XY[],d:number):XY[]{
-  const n=path.length
-  const area=path.reduce((t,[x,z],i)=>{const [a,b]=path[(i+1)%n];return t+x*b-z*a},0)
-  const side=path.map(([x,z],i)=>{
-    const [a,b]=path[(i+1)%n],l=Math.hypot(a-x,b-z),k=Math.sign(area)/l
-    const p=-(b-z)*k,q=(a-x)*k
-    return {p,q,r:p*x+q*z+d}
-  })
-  return path.map((_,i)=>{
-    const a=side[(i+n-1)%n],b=side[i],t=a.p*b.q-a.q*b.p
-    return [(a.r*b.q-a.q*b.r)/t,(a.p*b.r-a.r*b.p)/t]
-  })
+type Point=[u:number,y:number,v:number]
+// Fan of triangles turned towards a given direction, so that mirrored cores
+// can share one outline.
+function fan(s:Section,points:readonly Point[],[a,b,c]:Point,tint:string){
+  const [o,...rest]=points
+  for(let i=1;i<rest.length;i++){
+    const p=rest[i-1],q=rest[i],[x,y,z]=p.map((k,j)=>k-o[j]),[d,e,f]=q.map((k,j)=>k-o[j])
+    const out=(y*f-z*e)*a+(z*d-x*f)*b+(x*e-y*d)*c>0
+    s.g.tri(s.at(...o),s.at(...(out?p:q)),s.at(...(out?q:p)),tint,SANDSTONE)
+  }
 }
 function ring(s:Section,outer:readonly XY[],holes:readonly XY[][],y:number,tint:string,mode=0){
   const flat=(path:readonly XY[])=>path.flatMap(([u,v])=>{const p=s.at(u,y,v);return [p[0],p[2]]})
@@ -28,19 +24,26 @@ function ring(s:Section,outer:readonly XY[],holes:readonly XY[][],y:number,tint:
 }
 
 // Three cores are open wells almost three metres deep; the southwest one is
-// roofed just below its coping. Copings slope outwards on every side.
+// roofed just below its coping. Every coping falls outwards over half a
+// metre, and the corner notches cut up through it almost to the crest.
 export function coreCrowns(s:Section){
+  const {ru,rv,cutU,cutV,edge,slope:w}=core,crest=core.top
+  const notch=edge+(crest-edge)*Math.min(cutU,cutV)/w
   for(const side of plusMinus)for(const dir of plusMinus){
-    const t=s.turn(side*core.u,dir*core.v),path=corePlan(side,dir)
-    const lip=inset(path,.15),y=core.top,capped=side<0&&dir>0
-    const n=path.length,p=t.at,area=path.reduce((k,[x,z],i)=>k+x*path[(i+1)%n][1]-z*path[(i+1)%n][0],0)
-    for(let i=0;i<n;i++){
-      const j=(i+1)%n,[a,b]=area>0?[j,i]:[i,j]
-      s.g.quad(p(path[b][0],y-.13,path[b][1]),p(lip[b][0],y,lip[b][1]),
-        p(lip[a][0],y,lip[a][1]),p(path[a][0],y-.13,path[a][1]),chalk)
+    const t=s.turn(side*core.u,dir*core.v),capped=side<0&&dir>0
+    const at=(u:number,y:number,v:number):Point=>[u*side,y,v*dir]
+    const x=ru-w,z=rv-w,c=ru-cutU
+    for(const i of plusMinus){
+      const n=i*(rv-cutV)
+      fan(t,[at(-x,crest,i*z),at(-ru,edge,i*rv),at(c,edge,i*rv),at(c,notch,n),at(x,crest,i*z)],[0,1,0],chalk)
+      fan(t,[at(c,edge,i*rv),at(c,edge,n),at(c,notch,n)],[side,0,0],chalk)
+      fan(t,[at(c,edge,n),at(ru,edge,n),at(c,notch,n)],[0,0,i*dir],chalk)
     }
-    const a=core.ru-core.wall,b=core.rv-core.wall,base=capped?core.cap:towerRoof+.034
-    ring(t,lip,[[[-a,-b],[a,-b],[a,b],[-a,b]]],y,white,SANDSTONE)
+    const n=rv-cutV
+    fan(t,[at(x,crest,z),at(c,notch,n),at(ru,edge,n),at(ru,edge,-n),at(c,notch,-n),at(x,crest,-z)],[0,1,0],chalk)
+    fan(t,[at(-x,crest,z),at(-ru,edge,rv),at(-ru,edge,-rv),at(-x,crest,-z)],[0,1,0],chalk)
+    const y=crest,a=ru-core.wall,b=rv-core.wall,base=capped?core.cap:towerRoof+.034
+    ring(t,[[-x,-z],[x,-z],[x,z],[-x,z]],[[[-a,-b],[a,-b],[a,b],[-a,b]]],y,white,SANDSTONE)
     t.lid(-a,a,-b,b,base,capped?roofRed:wellRed,MEMBRANE)
     for(let j=0;j<4;j++){
       const [w,d]=j%2?[b,a]:[a,b]

@@ -1,6 +1,6 @@
 import type {Section} from './construction'
-import type {Tint} from './mesh'
-import {bay,floor,shades,towerRoof} from './socialPlan'
+import {LIGHT,type Tint} from './mesh'
+import {bay,floor,grey,light,shades,towerRoof} from './socialPlan'
 
 // Social Science Tower, second survey. Heights and wall planes come from
 // individual returns in socialGrid; openings come from three photographs
@@ -11,26 +11,34 @@ export type Rib=[height:number,front:number]
 // starts this far above a hood and leans back towards the next window.
 export const panelFoot=.62
 export const course={
-  lip:10.49,lipTop:-.12,lipFoot:-.31,     // hood edge, falling outwards
+  // Thin hood falling outwards over a level soffit. Returns smear past its
+  // edge by as much as they do at the core rims, so the edge is from a photo.
+  lip:10.34,lipTop:-.06,lipFoot:-.25,
   crown:.045,crownAt:9.55,back:8.86,rise:.2,
   foot:9.36,head:9.14,ledge:-2,           // the leaning spandrel
-  sill:-1.65,glass:8.97,apron:9.02,
-  fin:9.83,finFoot:-2.04,finWidth:.12,flare:.36,flareFoot:-.95,flareFront:10.03,
+  // No return reaches the glass. Three photographs put it .69, .71 and .80
+  // behind the blades, level with the head of the panel below.
+  sill:-1.65,glass:9.11,apron:9.135,
+  fin:9.85,finFoot:-2.04,finWidth:.12,finBase:.075,finTop:.17,
+  rib:.3,ribFoot:-.31,ribBack:9.66,       // flat T under the hood, over each blade
   pier:9.37,pierBase:.39,pierTop:.32,
-  end:27.26,cheek:27.78,cheekFoot:-2.24,cheekTop:.51,cheekFront:9.85,
+  end:27.5,cheekIn:27.58,cheek:27.78,cheekFoot:-2.24,cheekTop:.51,cheekFront:9.88,
 }
 // The lowest panel hangs over the deck colonnade behind a shadow gap.
 export const beam={foot:shades[0]-3.81+panelFoot,lip:14.86,soffit:14.72,front:9.34,gap:9.03}
-export const colonnade={wall:7.06,rib:7.31,ribWidth:.15,window:.72,sill:floor+.41,head:13.72,glass:6.93}
+export const colonnade={wall:7.06,rib:7.31,ribWidth:.15,window:.8,sill:floor+.41,head:13.84,glass:6.93}
 // The wide north opening is eighteen bays from the west core: the centre line.
 // It takes the place of the two windows on either side of the middle rib.
-export const deckDoor={u:0,half:bay/2,head:13.72}
+export const deckDoor={u:0,half:bay/2,head:13.84}
 
 // Outside and inside of the roof parapet, measured from the main slab.
-export const parapetLine:Rib[]=[[shades[4]+panelFoot,9.37],[35.38,9.33],[35.57,9.16],[36.1,8.97],
-  [36.24,8.8],[36.38,8.45],[36.31,8.42],[36.29,8.6],[towerRoof-.03,8.58]]
+export const parapetLine:Rib[]=[[shades[4]+panelFoot,9.37],[35.42,9.33],[35.47,9.19],[36.02,9],
+  [36.22,8.84],[36.38,8.45],[36.31,8.42],[36.29,8.6],[towerRoof-.03,8.58]]
 
-export const core={u:30.488,v:6.115,ru:3.078,rv:3.095,bevel:.27,return:.2,top:38.25,wall:.78,cap:38.19}
+// Every outer corner of a core is cut back square; returns alone could not
+// tell this from a bevel, the four shaded bands in the deck photograph can.
+// The coping climbs from edge to top over a band of width slope.
+export const core={u:30.488,v:6.115,ru:3.078,rv:3.095,cutU:.47,cutV:.39,edge:38.15,top:38.39,slope:.52,wall:.78,cap:38.19}
 export const outerCore=core.u+core.ru
 // Open galleries tie the pairs of cores together at five levels.
 export const gallery={back:25.6,half:core.v-core.rv,foot:29.93,fold:15.3,soffit:14.72,
@@ -50,6 +58,18 @@ export function sweep(s:Section,a:number,b:number,line:readonly Rib[],tint:Tint,
   for(let i=1;i<line.length;i++){
     const [y,v]=line[i-1],[h,d]=line[i]
     s.g.quad(p(b,y,v),p(b,h,d),p(a,h,d),p(a,y,v),tints?.[i-1]??tint,mode)
+  }
+}
+// Round ceiling light. Cylinders have no lower face, and these are only
+// ever seen from below, so the lens is a fan that looks down.
+export function lamp(s:Section,u:number,y:number,v:number){
+  const p=s.at,foot=y-.1,n=12
+  s.post(u,foot,v,.165,.1,grey,n)
+  for(let i=0;i<n;i++){
+    const [a,b]=[i,i+1].map(k=>k*Math.PI*2/n)
+    const rim=(r:number,k:number)=>p(u+r*Math.cos(k),foot,v+r*Math.sin(k))
+    s.g.quad(rim(.12,a),rim(.165,a),rim(.165,b),rim(.12,b),grey)
+    s.g.tri(p(u,foot,v),rim(.12,a),rim(.12,b),light,LIGHT)
   }
 }
 // Close a sweep with its section. The profile must be convex from its

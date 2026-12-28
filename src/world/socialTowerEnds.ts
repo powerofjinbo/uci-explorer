@@ -1,18 +1,17 @@
 import type {Section} from './construction'
-import {ALUMINUM,CONCRETE,LIGHT,SANDSTONE} from './mesh'
+import {ALUMINUM,CONCRETE,SANDSTONE} from './mesh'
 import type {XY} from './surveySites'
 import {incline} from './socialDeck'
-import {bay,chalk,cream,floor,grey,grout,light,ninety,pavement,plusMinus,shade,shades,white} from './socialPlan'
-import {beam,core,endCap,flight,gallery as e,galleryLine,landingEdge,panelFoot,sweep,type Rib} from './socialTowerPlan'
+import {bay,chalk,cream,floor,grey,grout,ninety,pavement,plusMinus,shade,shades,white} from './socialPlan'
+import {beam,core,endCap,flight,gallery as e,galleryLine,lamp,landingEdge,panelFoot,sweep,type Rib} from './socialTowerPlan'
 
 const dark='#3a3733',paint='#e6e5dc',plate='#b9b8b0',leaf='#6b675f'
 
-// Plan of one stair core about its own centre. The corner on the long face
-// is a bevel that stops at a narrow square return; the corner facing the
-// recess is a plain bevel. Both run the full height of the wall.
+// Plan of one stair core about its own centre. Both corners of the end face
+// are notched for the full height of the wall.
 export function corePlan(side:number,dir:number):XY[]{
-  const {ru,rv,bevel:b,return:r}=core,k=.42
-  const path:XY[]=[[-ru,rv],[ru-r-b,rv],[ru-r,rv-b],[ru,rv-b],[ru,-rv+k],[ru-k,-rv],[-ru,-rv]]
+  const {ru,rv,cutU:a,cutV:b}=core
+  const path:XY[]=[[-ru,rv],[ru-a,rv],[ru-a,rv-b],[ru,rv-b],[ru,-rv+b],[ru-a,-rv+b],[ru-a,-rv],[-ru,-rv]]
   return path.map(([a,c])=>[a*side,c*dir])
 }
 
@@ -20,8 +19,8 @@ export function coreWalls(s:Section,detail:boolean){
   for(const side of plusMinus)for(const dir of plusMinus){
     const q=s.turn(side*core.u,dir*core.v)
     q.edges(corePlan(side,dir),(t,_,length)=>{
-      t.face(0,length,pavement-2.341,core.top-.13,0,length<1?chalk:white,SANDSTONE)
-      if(detail&&length>4)t.face(0,length,core.top-.152,core.top-.138,.003,grout)
+      t.face(0,length,pavement-2.341,core.edge,0,length<1?chalk:white,SANDSTONE)
+      if(detail&&length>4)t.face(0,length,core.edge-.022,core.edge-.008,.003,grout)
     })
   }
 }
@@ -51,9 +50,7 @@ function balcony(t:Section,k:number,open:boolean,detail:boolean){
   if(open)t.box(cut+.1,(solid+y+e.guard-.16)/2,29.16,.2,y+e.guard-.16-solid+.004,.23,white)
   if(!detail)return
   // One round light hangs a little north of centre at every ceiling.
-  const lamp=e.soffit+3.81*(k+1)
-  t.post(.65,lamp-.09,28.57,.17,.1,grey,12)
-  t.post(.65,lamp-.105,28.57,.12,.02,light,12,.12,LIGHT)
+  lamp(t,.65,e.soffit+3.81*(k+1),28.57)
   t.block(-.46,.46,y,y+2.1,e.back,e.back+.045,leaf,ALUMINUM)
   t.box(.36,y+1.02,e.back+.08,.03,.16,.06,'#b4b3ac')
   t.box(0,y+2.13,e.back+.035,1.04,.07,.07,grey)
