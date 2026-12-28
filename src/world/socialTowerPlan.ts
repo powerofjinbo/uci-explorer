@@ -22,7 +22,8 @@ export const course={
   fin:9.85,finFoot:-2.04,finWidth:.12,finBase:.075,finTop:.17,
   rib:.3,ribFoot:-.31,ribBack:9.66,       // flat T under the hood, over each blade
   pier:9.37,pierBase:.39,pierTop:.32,
-  end:27.5,cheekIn:27.58,cheek:27.78,cheekFoot:-2.24,cheekTop:.51,cheekFront:9.88,
+  // The end cheeks stand in the notches of the cores and stop the hoods.
+  end:27.58,cheek:27.78,cheekFoot:-2.24,cheekTop:.51,cheekFront:9.88,
 }
 // The lowest panel hangs over the deck colonnade behind a shadow gap.
 export const beam={foot:shades[0]-3.81+panelFoot,lip:14.86,soffit:14.72,front:9.34,gap:9.03}

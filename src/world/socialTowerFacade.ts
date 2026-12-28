@@ -5,7 +5,8 @@ import {beam,colonnade as deck,core,course as c,deckDoor,endCap,lamp,panelFoot,p
   sweep,type Rib} from './socialTowerPlan'
 
 const pane='#2c2e2f',frame='#4d463e',warm='#d9c9ac'
-export const inner=core.u-core.ru          // where the long walls meet the cores
+const inner=core.u-core.ru                 // where the deck storey meets the cores
+const reach=inner+core.cutU                // panels run on into the core notches
 const ribs=Array.from({length:35},(_,k)=>(k-17)*bay)
 
 // One sun-breaker: a flat blade, narrow at the foot and a little wider at the
@@ -42,8 +43,8 @@ const panelLine=(foot:number,head:number):Rib[]=>[[foot,c.back],[foot,c.foot],[h
 export function screenWall(s:Section,detail:boolean){
   for(const [j,h] of shades.entries()){
     const sill=h+c.sill,head=h+c.lipFoot,ledge=h+c.ledge
-    sweep(s,-inner,inner,panelLine(h-3.81+panelFoot,ledge),white,SANDSTONE,[shade,white,cream])
-    s.face(-inner,inner,ledge,sill,c.apron,white,SANDSTONE)
+    sweep(s,-reach,reach,panelLine(h-3.81+panelFoot,ledge),white,SANDSTONE,[shade,white,cream])
+    s.face(-c.end,c.end,ledge,sill,c.apron,white,SANDSTONE)
     s.face(-18*bay,18*bay,sill,head,c.glass,pane,GLASS,36)
     sweep(s,-c.end,c.end,hoodLine(h),white,SANDSTONE,[cream,chalk,white,white])
     s.face(-inner,inner,h+c.rise-.05,h+panelFoot,c.back,white,SANDSTONE)
@@ -51,8 +52,8 @@ export function screenWall(s:Section,detail:boolean){
       endCap(s,i*c.end,hoodLine(h),i,white)
       // The cheeks close each storey against the cores. Unlike the blades
       // they are plain slabs and rise above the hood.
-      const a=i<0?-c.cheek:c.cheekIn,b=i<0?-c.cheekIn:c.cheek
-      s.block(a,b,h+c.cheekFoot,h+c.cheekTop,c.back,c.cheekFront,white,SANDSTONE)
+      const a=i<0?-c.cheek:c.end,b=i<0?-c.end:c.cheek
+      s.block(a,b,h+c.cheekFoot,h+c.cheekTop,core.v+core.rv-core.cutV+.004,c.cheekFront,white,SANDSTONE)
     }
     for(const u of ribs)blade(s,u,h,detail)
     if(!detail)continue
@@ -67,12 +68,12 @@ export function screenWall(s:Section,detail:boolean){
     s.box(0,ledge+.006,c.apron+.012,2*inner,.014,.024,grout)
     if(j===4)for(const u of [-18.29,-6.1,6.1,18.29])s.face(u-.006,u+.006,h+panelFoot+.01,35.36,c.pier+.001,grout)
   }
-  sweep(s,-inner,inner,[[parapetLine[0][0],c.back],...parapetLine],white,SANDSTONE,
+  sweep(s,-reach,reach,[[parapetLine[0][0],c.back],...parapetLine],white,SANDSTONE,
     [shade,white,chalk,white,chalk,chalk,white,cream,cream])
   // Panels stand proud of the core faces, so their ends are seen.
   for(const i of plusMinus){
-    for(const h of shades)endCap(s,i*inner,panelLine(h-3.81+panelFoot,h+c.ledge),i,white)
-    endCap(s,i*inner,[[parapetLine[0][0],c.back],...parapetLine.slice(0,6)],i,white)
+    for(const h of shades)endCap(s,i*reach,panelLine(h-3.81+panelFoot,h+c.ledge),i,white)
+    endCap(s,i*reach,[[parapetLine[0][0],c.back],...parapetLine.slice(0,6)],i,white)
   }
 }
 
@@ -88,10 +89,10 @@ function opening(s:Section,u:number,half:number,sill:number,head:number){
 // height lights alternate with slender ribs; the soffit runs through.
 export function colonnade(s:Section,detail:boolean){
   const v=deck.wall,mid=(k:number)=>(k-17.5)*bay
-  sweep(s,-inner,inner,[[beam.soffit+.03,deck.glass],[beam.soffit+.03,beam.gap],[beam.soffit,beam.gap],
+  sweep(s,-reach,reach,[[beam.soffit+.03,deck.glass],[beam.soffit+.03,beam.gap],[beam.soffit,beam.gap],
     [beam.soffit,beam.front],[beam.lip,beam.front],[beam.lip,beam.gap],[beam.foot,beam.gap],[beam.foot,c.back]],
   cream,SANDSTONE,[warm,warm,warm,chalk,white,shade,shade])
-  for(const i of plusMinus)endCap(s,i*inner,[[beam.soffit,beam.gap],[beam.soffit,beam.front],[beam.lip,beam.front],[beam.lip,beam.gap]],i,white)
+  for(const i of plusMinus)endCap(s,i*reach,[[beam.soffit,beam.gap],[beam.soffit,beam.front],[beam.lip,beam.front],[beam.lip,beam.gap]],i,white)
   s.block(-inner,inner,floor-.07,floor,deck.glass-.03,8.136,'#c0b6a4',CONCRETE)
   s.face(-18*bay,18*bay,floor,deck.head+.05,deck.glass,pane,GLASS,36)
   const door=(k:number)=>k===17||k===18,half=deck.window/2

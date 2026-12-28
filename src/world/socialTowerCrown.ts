@@ -33,15 +33,16 @@ export function coreCrowns(s:Section){
     const t=s.turn(side*core.u,dir*core.v),capped=side<0&&dir>0
     const at=(u:number,y:number,v:number):Point=>[u*side,y,v*dir]
     const x=ru-w,z=rv-w,c=ru-cutU
-    for(const i of plusMinus){
-      const n=i*(rv-cutV)
-      fan(t,[at(-x,crest,i*z),at(-ru,edge,i*rv),at(c,edge,i*rv),at(c,notch,n),at(x,crest,i*z)],[0,1,0],chalk)
-      fan(t,[at(c,edge,i*rv),at(c,edge,n),at(c,notch,n)],[side,0,0],chalk)
-      fan(t,[at(c,edge,n),at(ru,edge,n),at(c,notch,n)],[0,0,i*dir],chalk)
+    const n=rv-cutV,up:Point=[0,1,0]
+    fan(t,[at(-x,crest,z),at(-c,notch,n),at(-c,edge,rv),at(c,edge,rv),at(c,notch,n),at(x,crest,z)],up,chalk)
+    fan(t,[at(-x,crest,-z),at(-ru,edge,-rv),at(c,edge,-rv),at(c,notch,-n),at(x,crest,-z)],up,chalk)
+    fan(t,[at(x,crest,z),at(c,notch,n),at(ru,edge,n),at(ru,edge,-n),at(c,notch,-n),at(x,crest,-z)],up,chalk)
+    fan(t,[at(-x,crest,z),at(-c,notch,n),at(-ru,edge,n),at(-ru,edge,-rv),at(-x,crest,-z)],up,chalk)
+    // Wall above the coping edge inside each notch.
+    for(const [i,j] of [[1,1],[1,-1],[-1,1]]){
+      fan(t,[at(i*c,edge,j*rv),at(i*c,edge,j*n),at(i*c,notch,j*n)],[i*side,0,0],chalk)
+      fan(t,[at(i*c,edge,j*n),at(i*ru,edge,j*n),at(i*c,notch,j*n)],[0,0,j*dir],chalk)
     }
-    const n=rv-cutV
-    fan(t,[at(x,crest,z),at(c,notch,n),at(ru,edge,n),at(ru,edge,-n),at(c,notch,-n),at(x,crest,-z)],[0,1,0],chalk)
-    fan(t,[at(-x,crest,z),at(-ru,edge,rv),at(-ru,edge,-rv),at(-x,crest,-z)],[0,1,0],chalk)
     const y=crest,a=ru-core.wall,b=rv-core.wall,base=capped?core.cap:towerRoof+.034
     ring(t,[[-x,-z],[x,-z],[x,z],[-x,z]],[[[-a,-b],[a,-b],[a,b],[-a,b]]],y,white,SANDSTONE)
     t.lid(-a,a,-b,b,base,capped?roofRed:wellRed,MEMBRANE)
@@ -57,7 +58,9 @@ export function coreCrowns(s:Section){
 function exhaust(s:Section,u:number,v:number,y:number,top:number,detail:boolean){
   const r=vent.r,h=top-y,n=detail?18:8
   s.post(u,y,v,r*.8,h*.32,fog,n)
-  s.post(u,y+h*.32,v,r*.72,h*.36,'#5b5c59',n,r*.72,detail?LOUVER:0)
+  s.post(u,y+h*.32,v,r*.72,h*.3,'#5b5c59',n,r*.72,detail?LOUVER:0)
+  // Flared neck: the underside of the cap is seen from the street.
+  s.post(u,y+h*.62,v,r*.72,h*.06,'#8d8e89',n,r)
   s.post(u,y+h*.68,v,r,h*.2,zinc,n)
   s.post(u,y+h*.88,v,r,h*.12,'#b4b5ae',n,r*.72)
   if(!detail)return

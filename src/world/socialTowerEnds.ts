@@ -7,11 +7,13 @@ import {beam,core,endCap,flight,gallery as e,galleryLine,lamp,landingEdge,panelF
 
 const dark='#3a3733',paint='#e6e5dc',plate='#b9b8b0',leaf='#6b675f'
 
-// Plan of one stair core about its own centre. Both corners of the end face
-// are notched for the full height of the wall.
+// Plan of one stair core about its own centre. The three corners that can be
+// seen are notched for the full height of the wall. The fourth is inside the
+// gallery, where the slabs meet a plain corner.
 export function corePlan(side:number,dir:number):XY[]{
   const {ru,rv,cutU:a,cutV:b}=core
-  const path:XY[]=[[-ru,rv],[ru-a,rv],[ru-a,rv-b],[ru,rv-b],[ru,-rv+b],[ru-a,-rv+b],[ru-a,-rv],[-ru,-rv]]
+  const path:XY[]=[[-ru+a,rv],[ru-a,rv],[ru-a,rv-b],[ru,rv-b],[ru,-rv+b],[ru-a,-rv+b],[ru-a,-rv],
+    [-ru,-rv],[-ru,rv-b],[-ru+a,rv-b]]
   return path.map(([a,c])=>[a*side,c*dir])
 }
 
@@ -114,6 +116,6 @@ export function body(s:Section,detail:boolean){
     f.block(-w,w,beam.soffit+.04,35.27,h,8.835,cream,SANDSTONE)
   }
   if(detail)for(const side of plusMinus)for(const i of plusMinus){
-    s.block(side>0?w-.02:-w,side>0?w:-w+.02,floor,beam.soffit,i>0?6.9:-9.18,i>0?9.18:-6.9,cream)
+    s.block(side>0?w-.02:-w,side>0?w:-w+.02,floor,beam.soffit,i>0?6.9:-8.81,i>0?8.81:-6.9,cream)
   }
 }

@@ -29,6 +29,9 @@ test('four stair cores have plain ends and square notches at both corners',()=>{
     close(end(side,20,dir*(v-rv+.1),mesh),u+ru-cutU)
     close(rays(side*30,20,dir*14,0,0,-dir,mesh)[0].v*dir,v+rv)
     close(rays(side*33.4,20,dir*14,0,0,-dir,mesh)[0].v*dir,v+rv-cutV)
+    // On the long face the inner corner takes the cheeks of the window bays.
+    close(rays(side*27.83,20.4,dir*14,0,0,-dir,mesh)[0].v*dir,v+rv-cutV)
+    close(rays(side*28,20.4,dir*14,0,0,-dir,mesh)[0].v*dir,v+rv)
   }
 })
 
