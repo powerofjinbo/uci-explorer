@@ -27,6 +27,11 @@ export class Elevation{
     if(b-a<.004||top-y<.004)return
     this.s.face(...this.span(a,b),y,top,d,c,m,n,rows)
   }
+  // The same sheet turned towards the room behind the wall.
+  back(a:number,b:number,y:number,top:number,c:Tint,d=0,m=0){
+    const [l,r]=this.span(a,b),p=this.s.at
+    this.s.g.quad(p(l,y,d),p(l,top,d),p(r,top,d),p(r,y,d),c,m)
+  }
   block(a:number,b:number,y:number,top:number,d:number,front:number,c:Tint,m=0){
     this.s.block(...this.span(a,b),y,top,d,front,c,m)
   }
@@ -62,34 +67,37 @@ export function border(e:Elevation,h:Hole,d:number,c:Tint=silver,w=.06,deep=.1){
 
 // A framed window or storefront set back inside its opening. Near glass is
 // clear and has a shallow room behind it. Distant glass is one opaque sheet.
-export type Pane={back?:number,n?:number,bars?:number[],room?:number,c?:Tint,m?:number,sill?:boolean,wall?:Tint}
+export type Pane={back?:number,n?:number,cuts?:number[],bars?:number[],room?:number,c?:Tint,m?:number,sill?:boolean,wall?:Tint}
 export function glaze(e:Elevation,film:Section|undefined,h:Hole,o:Pane={}){
   const {back=.12,n=1,bars=[],room=3,c=brick,m=BOND,sill=true,wall='#cfc7b6'}=o
+  const cuts=o.cuts??Array.from({length:n-1},(_,i)=>h.a+(h.b-h.a)*(i+1)/n)
   reveal(e,h,0,-back,c,m,sill)
   if(!film){
-    e.face(h.a,h.b,h.y,h.top,sight,GLASS,-back,n)
+    e.face(h.a,h.b,h.y,h.top,sight,GLASS,-back,cuts.length+1)
     return
   }
   border(e,h,-back+.03,silver,.06,.09)
-  const step=(h.b-h.a)/n
-  for(let i=1;i<n;i++)e.block(h.a+step*i-.027,h.a+step*i+.027,h.y+.06,h.top-.06,-back-.01,-back+.07,silver,ALUMINUM)
+  for(const q of cuts)e.block(q-.027,q+.027,h.y+.06,h.top-.06,-back-.01,-back+.07,silver,ALUMINUM)
   for(const y of bars)e.block(h.a+.06,h.b-.06,y-.025,y+.025,-back-.008,-back+.065,silver,ALUMINUM)
   new Elevation(film,e.side,e.plane).face(h.a,h.b,h.y,h.top,'#9db4b8',COATED_GLASS,-back)
-  if(!room)return
-  const far=-back-room,p=e.at,g=e.s.g
-  e.face(h.a-.4,h.b+.4,h.y,h.top+.25,wall,0,far)
-  for(const [q,turn] of [[h.a-.4,1],[h.b+.4,-1]]){
-    const a=p(q,h.y,far),b=p(q,h.top+.25,far),d=p(q,h.top+.25,-back-.02),f=p(q,h.y,-back-.02)
-    if(turn===e.sign)g.quad(a,b,d,f,wall)
-    else g.quad(f,d,b,a,wall)
+  if(room)chamber(e,h.a-.4,h.b+.4,h.y,h.top+.25,-back,room,wall)
+}
+// Five inner sides of a room, open towards the wall it lies behind.
+export function chamber(e:Elevation,a:number,b:number,y:number,top:number,front:number,depth:number,wall:Tint){
+  const far=front-depth,p=e.at,g=e.s.g,near=front-.02
+  e.face(a,b,y,top,wall,0,far)
+  for(const [q,turn] of [[a,1],[b,-1]]){
+    const m=p(q,y,far),n=p(q,top,far),d=p(q,top,near),f=p(q,y,near)
+    if(turn===e.sign)g.quad(m,n,d,f,wall)
+    else g.quad(f,d,n,m,wall)
   }
-  const [l,r]=e.span(h.a-.4,h.b+.4)
-  e.s.lid(l,r,far,-back,h.y,'#8d867b',SANDED)
-  under(e.s,l,r,far,-back-.02,h.top+.25,'#ebe7dc')
+  const [l,r]=e.span(a,b)
+  e.s.lid(l,r,far,near,y,'#8d867b',SANDED)
+  under(e.s,l,r,far,near,top,'#ebe7dc')
 }
 // Painted steel or glazed doors, flush with their sill.
-export function leaves(e:Elevation,h:Hole,back:number,n:number,c:Tint,detail:boolean){
-  reveal(e,h,0,-back)
+export function leaves(e:Elevation,h:Hole,back:number,n:number,c:Tint,detail:boolean,wall:Tint=brick,m=BOND){
+  reveal(e,h,0,-back,wall,m)
   e.face(h.a,h.b,h.y,h.top,c,ALUMINUM,-back)
   if(!detail)return
   border(e,h,-back+.02,shade(c,.8),.05,.07)
@@ -100,6 +108,18 @@ export function leaves(e:Elevation,h:Hole,back:number,n:number,c:Tint,detail:boo
     e.block(q-.07,q+.07,h.y+.98,h.y+1.02,-back+.03,-back+.07,steel,ALUMINUM)
     e.block(h.a+w*i+.06,h.a+w*(i+1)-.06,h.y+.02,h.y+.24,-back,-back+.008,steel,ALUMINUM)
   }
+}
+
+// A roof edge whose outer skin is the wall itself. Only the pale top and
+// the inner sides are added, so no metal line shows from the ground.
+export function upstand(s:Section,u:P,v:P,t:number,y:number,top:number,c:Tint='#d8d7d1'){
+  const [a,b]=u,[l,r]=v
+  s.lid(a,b,l,l+t,top,c);s.lid(a,b,r-t,r,top,c)
+  s.lid(a,a+t,l+t,r-t,top,c);s.lid(b-t,b,l+t,r-t,top,c)
+  new Elevation(s,'garden',l+t).face(a+t,b-t,y,top,c)
+  new Elevation(s,'walk',r-t).face(a+t,b-t,y,top,c)
+  new Elevation(s,'south',a+t).face(l+t,r-t,y,top,c)
+  new Elevation(s,'entry',b-t).face(l+t,r-t,y,top,c)
 }
 
 // A horizontal sheet seen from below.
@@ -136,9 +156,12 @@ export function steps(s:Section,r:Run,foot?:number,c:Tint=concrete){
   if(foot!==undefined)return
   // Steel stringers close the saw-tooth edges on both sides.
   const p=s.at,g=s.g,at=(x:number,y:number,z:number):XYZ=>axis==='u'?p(x,y,z):p(z,y,x)
-  for(const z of [a,b]){
-    const m=[at(from,lo-.2,z),at(from,lo+.2,z),at(to,hi+.06,z),at(to,hi-.34,z)] as const
-    g.quad(m[0],m[1],m[2],m[3],steel,ALUMINUM)
-    g.quad(m[3],m[2],m[1],m[0],steel,ALUMINUM)
+  // Two thin faces, so each side of the plate keeps its own normal.
+  const forward=(axis==='u')===(to>from)
+  for(const z of [a,b])for(const k of [1,-1]){
+    const d=z+k*.012
+    const m=[at(from,lo-.2,d),at(from,lo+.2,d),at(to,hi+.06,d),at(to,hi-.34,d)] as const
+    if(forward===(k<0))g.quad(m[0],m[1],m[2],m[3],steel,ALUMINUM)
+    else g.quad(m[3],m[2],m[1],m[0],steel,ALUMINUM)
   }
 }

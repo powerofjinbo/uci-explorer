@@ -44,28 +44,24 @@ function cast(s:Section,name:string,y:number,k:number,depth:number,face:Tint,sid
   })
 }
 
-// Individual letters stand on the canopy rail with wide, even gaps. The
-// two word spaces take up the rest of the length measured on the photo.
-export function letterRow(text:string,length:number,height:number,gap=27){
-  const k=height/100,letters=Array.from(text)
-  const solid=letters.reduce((n,c)=>n+(widths[c]??0),0)
-  const words=letters.filter(c=>c===' ').length,joints=letters.length-1-2*words
-  const space=(length/k-solid-gap*joints)/Math.max(1,words)
-  const row:{name:string,x:number,w:number}[]=[]
-  let x=-length/2
-  letters.forEach((name,i)=>{
-    if(name===' '){x+=space*k;return}
-    const w=widths[name]*k
-    row.push({name,x:x+w/2,w})
-    x+=w+(letters[i+1]===undefined||letters[i+1]===' '?0:gap*k)
+// Individual letters stand on the canopy rail. Even gaps fill each word to
+// its measured length.
+export function letterRow(words:[string,number,number][],height:number){
+  const k=height/100
+  return words.flatMap(([text,a,b])=>{
+    const w=Array.from(text,c=>widths[c]*k),gap=(b-a-w.reduce((p,q)=>p+q,0))/(w.length-1)
+    let x=a-gap
+    return Array.from(text,(name,i)=>{
+      x+=gap+w[i]
+      return {name,x:x-w[i]/2,w:w[i]}
+    })
   })
-  return row
 }
-export function standingLetters(s:Section,text:string,length:number,y:number,height:number,
-    face:Tint='#4e4338',side:Tint='#393129',depth=.05){
-  for(const {name,x,w} of letterRow(text,length,height)){
+export function standingLetters(s:Section,words:[string,number,number][],y:number,height:number,
+    face='#4e4338',side='#393129',depth=.05){
+  for(const {name,x,w} of letterRow(words,height)){
     const t=s.turn(x,0)
     if(extra[name])cast(t,name,y,height/100,depth,face,side)
-    else channelLetters(t,name,w,y,height,0,face as string,side as string,side as string,depth)
+    else channelLetters(t,name,w,y,height,0,face,side,side,depth)
   }
 }

@@ -2,62 +2,47 @@ import type {Section} from './construction'
 import {ALUMINUM,LIGHT,SANDED} from './mesh'
 import {annex,exitStair as exit,four,gallery,garden,gardenStair,plaza,sidePath,sideStair,southStair,terrace,
   three,tower,two} from './contemporaryPlan'
-import {concrete,cream,Elevation,guard,leaves,plaster,steps,type Hole} from './contemporaryWall'
+import {concrete,cream,Elevation,guard,leaves,pierce,plaster,steps,type Hole} from './contemporaryWall'
 
 const footing=garden-.5
 
-// The upper terrace carries the entrance level to the garden stair. A low
-// store opens beneath it on the garden side.
+// The upper terrace carries the entrance level to the garden stair. The
+// lower storey beneath it is an open recess with one door at the back.
+export const lowerDoor:Hole={a:-16.75,b:-15.45,y:garden,top:garden+2.2}
 function upperTerrace(s:Section,detail:boolean){
-  const {u,end,v,under:low}=terrace,back=tower.d
+  const {u,end,v,under:low,wall}=terrace,back=tower.d
   s.block(u,end,low,plaza,back,v,concrete,SANDED)
-  const front=new Elevation(s,'garden',v-.35),store:Hole={a:-17.9,b:-16.1,y:garden,top:garden+2.15}
-  front.face(u,store.a,footing,low,plaster,SANDED)
-  front.face(store.a,store.b,store.top,low,plaster,SANDED)
-  front.face(store.a,store.b,footing,garden,plaster,SANDED)
-  front.face(store.b,end,footing,low,plaster,SANDED)
-  leaves(front,store,.12,2,'#8b8f8c',detail)
-  new Elevation(s,'entry',u).face(back,v,footing,low,plaster,SANDED)
-  new Elevation(s,'south',end).face(back,gardenStair.v,footing,low,plaster,SANDED)
+  s.block(u,u+.3,footing,low,back,v-.02,plaster,SANDED)
+  s.block(wall,end,footing,low,back,v-.02,plaster,SANDED)
+  const inner=new Elevation(s,'garden',back+.02)
+  pierce(inner,u+.3,wall,footing,low,[lowerDoor],plaster,SANDED)
+  leaves(inner,lowerDoor,.015,1,'#8b8f8c',detail,plaster,SANDED)
+  s.lid(u+.3,wall,back+.02,v,garden,concrete,SANDED)
   guard(s,[u+.1,v-.1],[end,v-.1],plaza,detail)
-  guard(s,[end-.05,back+.1],[end-.05,gardenStair.v],plaza,detail)
+  guard(s,[u+.1,back+.1],[u+.1,v-.1],plaza,detail)
+  if(detail)for(const q of [-20,-17.4,-14.8])s.box(q,low-.012,11.6,.17,.02,.17,'#fff2d4',LIGHT)
 }
 
+// Saw-tooth treads stay exposed above the solid outer face.
 function gardenRun(s:Section,detail:boolean){
-  const {v,d,run:[a,b,c,e],levels:[lo,mid,hi]}=gardenStair,wall=.18
-  steps(s,{axis:'u',from:a,to:b,lo,hi:mid,a:v+.02,b:d-wall},footing)
-  s.block(c,b,footing,mid,v+.02,d-wall,concrete,SANDED)
-  steps(s,{axis:'u',from:c,to:e,lo:mid,hi,a:v+.02,b:d-wall},footing)
-  // The outer parapet follows the pitch and is plastered on both faces.
-  const p=s.at,g=s.g,top:[number,number][]=[[e,hi+.12],[c,mid+.12],[b,mid+.12],[a,lo+.12]]
-  for(let i=1;i<top.length;i++){
-    const [l,yl]=top[i-1],[r,yr]=top[i]
-    g.quad(p(r,footing,d),p(r,yr,d),p(l,yl,d),p(l,footing,d),plaster,SANDED)
-    g.quad(p(l,footing,d-wall),p(l,yl,d-wall),p(r,yr,d-wall),p(r,footing,d-wall),plaster,SANDED)
-    g.quad(p(l,yl,d-wall),p(l,yl,d),p(r,yr,d),p(r,yr,d-wall),plaster,SANDED)
-  }
-  new Elevation(s,'south',a).face(d-wall,d,footing,lo+.12,plaster,SANDED)
-  for(const q of [v+.07,d-wall-.07]){
-    guard(s,[a,q],[b,q],lo+.02,detail,mid,.98)
-    guard(s,[b,q],[c,q],mid,detail,mid,.98,false)
-    guard(s,[c,q],[e,q],mid,detail,hi,.98,false)
+  const {v,d,run:[a,b,c,e],levels:[lo,mid,hi]}=gardenStair
+  steps(s,{axis:'u',from:a,to:b,lo,hi:mid,a:v,b:d},footing)
+  s.block(c,b,footing,mid,v,d,concrete,SANDED)
+  steps(s,{axis:'u',from:c,to:e,lo:mid,hi,a:v,b:d},footing)
+  for(const q of [v+.12,d-.09]){
+    guard(s,[a,q],[b,q],lo+.02,detail,mid,.95)
+    guard(s,[b,q],[c,q],mid,detail,mid,.95,false)
+    guard(s,[c,q],[e,q],mid,detail,hi,.95,false)
   }
 }
 
-// Broad concrete steps climb from the lower garden to the walk by 725.
+// Open steps climb from the lower garden to the walk by 725. The sloping
+// stringers leave a clear triangle beneath them.
 function sideRun(s:Section,detail:boolean){
-  const {v,d,run:[a,b],levels:[lo,hi]}=sideStair
-  steps(s,{axis:'u',from:a,to:b,lo,hi,a:v,b:d},footing)
-  s.block(b,annex.end+.4,footing,hi,v,d,concrete,SANDED)
-  s.block(a,annex.end+.4,footing,lo+.12,d,d+.2,plaster,SANDED)
-  const p=s.at,g=s.g,end=annex.end+.4
-  for(const [q,out] of [[d,-1],[d+.2,1]]){
-    const m=[p(a,lo+.12,q),p(a,lo+.12,q),p(b,hi+.12,q),p(b,lo+.12,q)] as const
-    if(out>0)g.tri(m[3],m[2],m[0],plaster,SANDED)
-    else g.tri(m[0],m[2],m[3],plaster,SANDED)
-  }
-  g.quad(p(a,lo+.12,d),p(a,lo+.12,d+.2),p(b,hi+.12,d+.2),p(b,hi+.12,d),plaster,SANDED)
-  s.block(b,end,lo+.12,hi+.12,d,d+.2,plaster,SANDED)
+  const {v,d,run:[a,b],levels:[lo,hi]}=sideStair,end=annex.end+.4
+  s.block(a-.06,a+.3,footing,lo+.05,v,d,concrete,SANDED)
+  steps(s,{axis:'u',from:a,to:b,lo,hi,a:v,b:d})
+  s.block(b,end,footing,hi,v,d,concrete,SANDED)
   for(const q of [v+.09,d-.09]){
     guard(s,[a,q],[b,q],lo+.02,detail,hi,.98)
     guard(s,[b,q],[end,q],hi,detail,hi,.98,false)

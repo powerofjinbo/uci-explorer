@@ -3,7 +3,7 @@ import type {Section} from './construction'
 import {ALUMINUM,BOND,COATED_GLASS,GLASS,LIGHT,SANDED,WOOD} from './mesh'
 import {balcony,box,canopy,four,front,lobbyStart,plaza,posts,postU,sidePath,sideWall,soffit,three,title,tower,
   two} from './contemporaryPlan'
-import {black,brick,cream,Elevation,glaze,guard,pierce,red,silver,steel,under,type Hole} from './contemporaryWall'
+import {black,brick,chamber,cream,Elevation,glaze,guard,pierce,red,silver,steel,under,type Hole} from './contemporaryWall'
 import {standingLetters} from './contemporaryLetters'
 
 export const sill=plaza+.04
@@ -38,20 +38,24 @@ function redCanopy(s:Section,detail:boolean){
   // Folded joints between the painted sheets.
   for(let q=-18.35;q<-1;q+=2.4)new Elevation(s,'entry',u).face(q-.006,q+.006,lip,top,'#6d1c20',0,.003)
   for(let q=-24;q<3.4;q+=2.4)new Elevation(s,'walk',v).face(q-.006,q+.006,lip,top,'#6d1c20',0,.003)
-  const w=title.b-title.a
-  standingLetters(s.turn(title.u,(title.a+title.b)/2,Math.PI/2),title.text,w,title.y,title.h)
+  standingLetters(s.turn(title.u,0,Math.PI/2),title.words,title.y,title.h)
 }
 
 function groundWalls(s:Section,film:Section|undefined){
   const face=new Elevation(s,'entry',front),side=new Elevation(s,'walk',sideWall),low=plaza-.45
   face.face(sideWall,lobbyStart,low,canopy.back+.02,brick,BOND)
-  face.face(lobbyStart,lobby.a,low,canopy.back+.02,black,ALUMINUM,-.12)
-  face.face(lobby.b,passage.a,low,canopy.back+.02,black,ALUMINUM)
+  s.block(front+.12,front+.2,low,canopy.back+.02,lobbyStart-.02,lobby.a,black,ALUMINUM)
+  s.block(front,front+.121,low,canopy.back+.02,lobby.a-.06,lobby.a,black,ALUMINUM)
+  new Elevation(s,'garden',lobbyStart).face(front,front+.12,low,canopy.back+.02,brick,BOND)
+  s.block(front,front+.08,low,canopy.back+.02,lobby.b,passage.a,black,ALUMINUM)
   face.face(lobby.a,lobby.b,low,sill,'#8d877c',SANDED)
   face.face(passage.a,passage.b,low,sill,'#8d877c',SANDED)
   pierce(side,front,box.back,sidePath-.7,canopy.lip,sideWindows)
-  for(const h of sideWindows)glaze(side,film,h,{room:1.6,back:.16,bars:[1.75]})
-  if(film)return
+  for(const h of sideWindows)glaze(side,film,h,{room:0,back:.16,bars:[1.75]})
+  if(film){
+    chamber(side,-20.7,-12,.5,2.5,-.16,1.7,'#cfc7b6')
+    return
+  }
   face.face(lobby.a,lobby.b,sill,canopy.back+.02,'#7a3b38',GLASS,-.03,4)
   face.face(passage.a,passage.b,sill,canopy.back+.02,'#8e6a60',GLASS,-.03,2)
 }
@@ -111,7 +115,7 @@ function interiors(s:Section,text?:Inscriptions){
   s.lid(edge,far,l,r,sill,'#aaa69d',SANDED)
   under(s,edge,far,l,r,top,'#fbf7ec',LIGHT)
   near.face(edge,-15.4,sill,top,'#b32a26');near.face(-15.4,far,sill,top,'#ebe9e2')
-  brickSide.face(edge,-16.6,sill,top,brick,BOND);brickSide.face(-16.6,far,sill,top,'#ebe9e2')
+  brickSide.face(balcony.back,-16.6,sill,top,brick,BOND);brickSide.face(-16.6,far,sill,top,'#ebe9e2')
   new Elevation(s,'entry',far).face(l,r,sill,top,'#b7302a')
   text?.put(near.at(-17,1.45,.02),near.s.grid.angle,'GALLERY',1.4,.24,'#f5f1e7')
 }

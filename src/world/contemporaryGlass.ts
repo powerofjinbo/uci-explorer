@@ -5,44 +5,52 @@ import {black,blind,border,cream,Elevation,ink,pale,plaster,sight,silver,under,w
 
 // Three kinds of column repeat across the curtain wall. `high` columns
 // open beside the third floor, `low` columns beside the second floor.
-export type Column={a:number,b:number,kind:'high'|'low'|'wide',blind?:boolean,open?:boolean}
+export type Column={a:number,b:number,kind:'high'|'low'|'wide',blind?:boolean,open?:number}
 const [y0,y1,y2,y3,y4,y5,y6,y7,y8]=rows
+// Opening angles from the frontal view: wide on the third floor and on the
+// long side, a little less on the second floor of the front.
+const wideOpen=1.08,ajar=.72
 
 export function frontColumns():Column[]{
   const list:Column[]=[
-    {a:box.v,b:box.v+narrow,kind:'low'},{a:box.v+narrow,b:frontCaps[0],kind:'wide'},
+    {a:box.v,b:box.v+narrow,kind:'low',open:.3},{a:box.v+narrow,b:frontCaps[0],kind:'wide'},
   ]
   frontCaps.forEach((c,i)=>{
     const last=i===frontCaps.length-1,m=c+2.4
-    list.push({a:c,b:c+narrow,kind:'high',open:true})
+    list.push({a:c,b:c+narrow,kind:'high',open:wideOpen})
     list.push({a:c+narrow,b:last?box.end:m,kind:'wide',blind:true})
     if(last)return
-    list.push({a:m,b:m+narrow,kind:'low',open:i<3})
+    list.push({a:m,b:m+narrow,kind:'low',open:ajar})
     list.push({a:m+narrow,b:c+4.8,kind:'wide'})
   })
   return list
 }
+// Seen from outside, both fronts read narrow, wide, narrow, wide after each
+// cap. On the long side that order runs towards -u.
 export function sideColumns():Column[]{
   const list:Column[]=[{a:box.u,b:sideCaps[0]-narrow,kind:'wide'},{a:sideCaps[0]-narrow,b:sideCaps[0],kind:'high'}]
-  sideCaps.forEach((c,i)=>{
-    list.push({a:c,b:c+narrow,kind:'low',open:i>1&&i<5})
-    list.push({a:c+narrow,b:c+1.9,kind:'wide',blind:i%3===1})
-    if(i===sideCaps.length-1){list.push({a:c+1.9,b:box.back,kind:'wide'});return}
-    list.push({a:c+1.9,b:c+3.8-narrow,kind:'wide'})
-    list.push({a:c+3.8-narrow,b:c+3.8,kind:'high'})
-  })
+  for(let i=1;i<=sideCaps.length;i++){
+    const c=sideCaps[0]+3.8*i,start=c-3.8,end=Math.min(c,box.back)
+    list.push({a:start,b:start+1.14,kind:'wide'})
+    list.push({a:start+1.14,b:c-1.9,kind:'low',open:i>2&&i<6?wideOpen:undefined})
+    list.push({a:c-1.9,b:c-narrow,kind:'wide',blind:i%3===1})
+    list.push({a:c-narrow,b:end,kind:'high'})
+  }
   return list
 }
 
-// Side-hung sashes stand open on most fine days.
-function sash(e:Elevation,h:Hole,open:boolean,detail:boolean){
+// Side-hung sashes slide a little into the opening as they swing out.
+function sash(e:Elevation,h:Hole,open:number|undefined,detail:boolean){
   if(!open||!detail){
     e.face(h.a,h.b,h.y,h.top,ink,POLISHED)
-    if(detail)border(e,h,.015,silver,.045,.07)
+    if(detail){
+      border(e,h,.015,silver,.045,.07)
+      e.back(h.a,h.b,h.y,h.top,'#5b6062',-.05)
+    }
     return
   }
   const [l,r]=e.span(h.a+.03,h.b-.03),w=r-l
-  const t=e.s.turn(l,.05,.92)
+  const t=e.s.turn(l+.17*open/wideOpen,.05,open)
   t.block(.04,w-.04,h.y+.07,h.top-.07,-.012,.012,ink,POLISHED)
   for(const x of [.02,w-.02])t.box(x,(h.y+h.top)/2,0,.045,h.top-h.y-.05,.05,black,ALUMINUM)
   for(const y of [h.y+.045,h.top-.045])t.box(w/2,y,0,w-.04,.045,.05,black,ALUMINUM)
@@ -50,16 +58,20 @@ function sash(e:Elevation,h:Hole,open:boolean,detail:boolean){
 
 function column(e:Elevation,film:Elevation|undefined,c:Column){
   const {a,b,kind}=c,detail=!!film
-  const panel=(y:number,top:number,dark=false)=>e.face(a,b,y,top,dark?ink:pale,POLISHED)
+  const panel=(y:number,top:number,dark=false)=>{
+    e.face(a,b,y,top,dark?ink:pale,POLISHED)
+    // Rooms see an opaque lining behind every solid panel.
+    if(detail)e.back(a,b,y,top,dark?'#5b6062':'#d3ddd9',-.05)
+  }
   if(kind==='high'){
     panel(y0,y5,true)
-    sash(e,{a,b,y:y5,top:y6},!!c.open,detail)
+    sash(e,{a,b,y:y5,top:y6},c.open,detail)
     panel(y6,y8)
     return
   }
   if(kind==='low'){
     panel(y0,y2)
-    sash(e,{a,b,y:y2,top:y3},!!c.open,detail)
+    sash(e,{a,b,y:y2,top:y3},c.open,detail)
     panel(y3,y8,true)
     return
   }
@@ -70,7 +82,7 @@ function column(e:Elevation,film:Elevation|undefined,c:Column){
       continue
     }
     film.face(a,b,y,top,'#8fa9b2',COATED_GLASS,-.01)
-    if(hidden)e.face(a+.03,b-.03,y+.03,top-.03,blind,SANDED,-.14)
+    if(hidden)e.block(a+.03,b-.03,y+.03,top-.03,-.15,-.138,blind,SANDED)
   }
 }
 
@@ -111,10 +123,11 @@ function rooms(s:Section){
     s.lid(roomBack,u1,v0,roomSide,y,'#8e8a82',SANDED)
     under(s,u0,roomBack,v0,v1,top,'#e6e3da')
     under(s,roomBack,u1,v0,roomSide,top,'#e6e3da')
-    back.face(roomSide,v1,y,top,white)
+    back.face(roomSide,box.end,y,top,white)
     long.face(roomBack,u1,y,top,white)
     end.face(v0,roomSide,y,top,white)
-    near.face(u0,roomBack,y,top,white)
+    near.face(balcony.u,roomBack,y,top,white)
+    s.block(balcony.u-.04,balcony.u+.02,y,top,v1-.02,box.end-.004,silver,ALUMINUM)
     back.face(roomSide,v1,y,y+.92,'#a8714a',WOOD,.012)
     for(const v of [frontCaps[1],frontCaps[2]])s.block(u0+.1,roomBack,y,top,v-.06,v+.06,white)
     for(const i of [1,3,5])s.block(sideCaps[i]-.06,sideCaps[i]+.06,y,top,v0+.1,roomSide,white)
@@ -164,7 +177,7 @@ export function contemporaryGlass(s:Section,film?:Section){
   const parts:[side:'entry'|'walk'|'garden',plane:number,columns:Column[],caps:number[]][]=[
     ['entry',box.u,frontColumns(),frontCaps],
     ['walk',box.v,sideColumns(),sideCaps],
-    ['garden',box.end,[{a:box.u,b:box.u+.65,kind:'low'},{a:box.u+.65,b:balcony.u,kind:'wide'}],[]],
+    ['garden',box.end,[{a:box.u,b:box.u+.65,kind:'low',open:ajar},{a:box.u+.65,b:balcony.u,kind:'wide'}],[]],
   ]
   for(const [side,plane,columns,caps] of parts){
     const e=new Elevation(s,side,plane)

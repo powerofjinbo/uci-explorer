@@ -25,7 +25,9 @@ export const sideCaps=[0,1,2,3,4,5,6].map(k=>-22.42+3.8*k)
 export const canopy={u:-26.4,v:-20.75,end:-.56,lip:2.62,top:2.95,crown:3.13,back:2.35}
 export const posts=[-19.88,-14.31,-8.75,-3.19],postU=-25.6
 export const front=-21.95,sideWall=-20.15,lobbyStart=-12.3
-export const title={text:'CONTEMPORARY ARTS CENTER',a:-14.4,b:-.92,u:-26.05,y:3.11,h:.49}
+// Each word is set between the ends seen in the frontal photographs.
+export const title={a:-14.4,b:-.92,u:-26.05,y:3.11,h:.49,
+  words:[['CONTEMPORARY',-14.4,-7.18],['ARTS',-6.75,-4.73],['CENTER',-4.32,-.92]] as [string,number,number][]}
 
 // Brick tower beside the open balconies, and the set-back top floor.
 export const tower={u:-21.85,v:1.42,d:9.2,end:-.95,rim:20.5,roof:20.24,wall:-18.1}
@@ -48,8 +50,9 @@ export const bladeStep=.6096
 export const blades={upper:-14,right:-14+33*bladeStep,lower:-14+17*bladeStep,n:31,low:12}
 
 // Stairs. Runs are listed from their lowest nosing to the top landing.
-export const terrace={u:-21.85,end:-11.9,v:13.55,d:14.3,under:-1.6}
-export const gardenStair={v:12.35,d:14.3,run:[-3.9,-6.65,-7.95,-11.9],levels:[garden,-2.85,plaza]}
+// The garden stair fills the bay between the wall and its open side.
+export const terrace={u:-21.85,end:-11.9,v:13.55,wall:-13.3,under:-1.6}
+export const gardenStair={v:9.3,d:13.95,run:[-3.9,-6.65,-7.95,-11.9],levels:[garden,-2.85,plaza]}
 export const sideStair={v:9.35,d:11.4,run:[21.4,26.6],levels:[-4.2,sidePath]}
 export const southStair={u:27.95,end:29.15,run:[-.3,3.35,5.3,8.5],levels:[plaza,2.01,two]}
 export const exitStair={u:4.3,end:6.98,mid:5.4,v:-21.2,landing:-19.55,floor:-16.35,back:-14.9,

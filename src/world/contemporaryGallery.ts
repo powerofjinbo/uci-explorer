@@ -1,5 +1,5 @@
 import type {Section} from './construction'
-import {ALUMINUM,LIGHT,PERFORATED_STEEL,SANDED} from './mesh'
+import {ALUMINUM,LIGHT,PERFORATED_STEEL,SANDED,type XYZ} from './mesh'
 import {bladeStep,blades,block,columns,columnV,columnW,deck,four,gallery,garden,hung,soffit,southStair,
   three,tower,two} from './contemporaryPlan'
 import {blade,cream,Elevation,glaze,guard,pierce,plaster,steel,under,type Hole} from './contemporaryWall'
@@ -16,14 +16,33 @@ export const tiers:Tier[]=[
   {u:blades.lower,step:2*bladeStep,n:blades.low,y:-.3,top:4.17},
 ]
 
+// Each leaf is a shallow rolled lens, so sunlight grades across it. The
+// facets share smooth normals and two thin plates close the ends.
+function foil(t:Section,y:number,top:number){
+  const n=4,half=leaf.w/2,p=t.at,o=p(0,0,0)
+  const x=(i:number)=>-half+leaf.w*i/n,deep=(i:number)=>.006+(leaf.t/2-.006)*(1-(x(i)/half)**2)
+  const way=(i:number,k:number):XYZ=>{
+    const slope=2*(leaf.t/2-.006)*x(i)/half**2*1.9,q=p(slope,0,k),l=Math.hypot(q[0]-o[0],q[2]-o[2])
+    return [(q[0]-o[0])/l,0,(q[2]-o[2])/l]
+  }
+  for(const k of [1,-1])for(let i=0;i<n;i++){
+    const [a,b]=k>0?[i+1,i]:[i,i+1],at=(j:number,h:number)=>p(x(j),h,k*deep(j))
+    t.g.smoothPanel([at(a,y),at(a,top),at(b,top),at(b,y)],[way(a,k),way(a,k),way(b,k),way(b,k)],
+      blade,PERFORATED_STEEL,0,0,1,1)
+  }
+  for(const k of [1,-1])t.block(k>0?half-.004:-half-.004,k>0?half+.004:-half+.004,y,top,-.012,.012,blade,ALUMINUM)
+  for(const h of [y,top-.012])t.block(-half+.05,half-.05,h,h+.012,-.02,.02,steel,ALUMINUM)
+}
+
 function screens(s:Section,detail:boolean){
   for(const [k,{u,step,n,y,top}] of tiers.entries()){
     for(let i=0;i<n;i++){
       const q=u+step*i,t=s.turn(q,leaf.v,leaf.angle)
-      t.box(0,(y+top)/2,0,leaf.w,top-y,leaf.t,blade,PERFORATED_STEEL)
-      if(!detail)continue
-      // Folded lips stiffen the two long edges of each leaf.
-      for(const x of [-1,1])t.box(x*(leaf.w/2-.012),(y+top)/2,.036,.024,top-y,.03,blade,ALUMINUM)
+      if(!detail){
+        t.box(0,(y+top)/2,0,leaf.w,top-y,leaf.t,blade,PERFORATED_STEEL)
+        continue
+      }
+      foil(t,y,top)
       const high=k===2?top-.12:top-.22,foot=y+.2
       for(const h of [high,foot]){
         if(k===3&&h===foot)continue
@@ -32,8 +51,8 @@ function screens(s:Section,detail:boolean){
       }
     }
     if(!detail||k===3)continue
-    // A slim rod ties the leaves together at both ends of every tier.
-    for(const h of [y+.32,top-.34])s.pipe([u,h,leaf.v],[u+step*(n-1),h,leaf.v],.014,steel,5)
+    // A slim rod ties the brackets together behind each tier.
+    for(const h of [y+.32,top-.34])s.pipe([u,h,gallery.v+.05],[u+step*(n-1),h,gallery.v+.05],.014,steel,5)
   }
   const low=tiers[3],end=low.u+low.step*(low.n-1)
   s.block(low.u-.42,end+.42,-.42,-.3,14.86,15.16,steel,ALUMINUM)
