@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,GLASS,MEMBRANE,PANTILES,SANDED,SMOKED_GLASS,shade} from './mesh'
 import {attic,drains,east,gutter,hall,hatches,pitch,rake,ridge,roofY,shoulder,south,step,tileEdge,west,type P} from './merageTwoPlan'
-import {dark,metal,plaster,tint,under} from './merageTwoWall'
+import {dark,lining,metal,plaster,tint,under} from './merageTwoWall'
 
 const clay={south:'#ab6353',north:'#99604f'},membrane='#ddd1af',butt=.034
 const fall=Math.hypot(1,pitch)
@@ -87,10 +87,11 @@ function clerestory(s:Section,film:Section|undefined,detail:boolean){
     t.face(b,w,y,top,0,plaster,SANDED,w-b,top-y)
     if(film)film.turn(k>0?west:east,k*v,k>0?0:Math.PI).face(a,b,y,top,-.05,'#8c9a9a',SMOKED_GLASS,n,2)
     else t.face(a,b,y,top,-.01,tint,GLASS,n,2)
-    under(t,-.02,w+.02,0,tileEdge-v,soffit,shade(plaster,.86).getStyle())
+    under(t,0,w,0,tileEdge-v,soffit,shade(plaster,.86).getStyle())
     // Box gutter along the eaves. Its lip is the highest return at 8.45 m.
-    t.block(-rake,w+rake,soffit,roofY(tileEdge)+.07,tileEdge-v+.002,gutter-v,metal,ALUMINUM)
+    t.block(-rake,w+rake,soffit,roofY(tileEdge)+.07,tileEdge-v-.012,gutter-v,metal,ALUMINUM)
     if(!detail)continue
+    lining(t,0,w,shoulder.y,22.16,[{a,b,y,top,stops:[],rails:[]}],.03)
     t.block(-rake+.03,w+rake-.03,roofY(tileEdge)+.071,roofY(tileEdge)+.074,tileEdge-v+.05,gutter-v-.03,'#77736b')
     for(let i=0;i<=n;i++)t.box(a+i*light,(y+top)/2,.0,i%4?.05:.075,top-y,.1,metal,ALUMINUM)
     for(const q of [y+.03,y+(top-y)*.36,top-.03])t.box(w/2,q,.005,b-a,.05,.09,metal,ALUMINUM)
@@ -126,7 +127,7 @@ export function merageTwoRoof(s:Section,film:Section|undefined,detail:boolean){
     tiles(s,k,east+rake,hall.u+rake,lip,detail)
     // The eaves of the stair hall carry a narrow fascia of their own.
     const t=s.turn(k>0?east:hall.u,k*hall.gable,k>0?0:Math.PI)
-    t.block(k>0?rake:-rake,hall.u-east+(k>0?rake:-rake),roofY(lip)-.17,roofY(lip)-.02,.02,.17,metal,ALUMINUM)
+    t.block(k>0?rake:-rake,hall.u-east+(k>0?rake:-rake),roofY(lip)-.2,roofY(lip)-.02,-.01,.17,metal,ALUMINUM)
   }
   verge(s,west,-rake,0,tileEdge)
   verge(s,east,rake,lip,tileEdge)

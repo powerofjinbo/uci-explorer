@@ -59,20 +59,31 @@ function piers(s:Section,k:number,detail:boolean){
 }
 
 // Navy and cream foot-square tiles line an alcove below the west gable.
-function chequered(s:Section,detail:boolean){
+function chequered(s:Section){
   const {a,b,y,top,u}=chequer,t=s.turn(u,a,Math.PI/2),w=b-a,tile=.305,d=u-west
   t.face(0,w,y,top,0,'#d8c9a4',CHECK_TILE)
   t.g.mapUV(w/tile,0,w/tile,(top-y)/tile,0,(top-y)/tile,0,0)
   const p=t.at
-  t.g.quad(p(0,y,0),p(0,top,0),p(0,top,d),p(0,y,d),plaster,SANDED,d,top-y)
-  t.g.quad(p(w,y,d),p(w,top,d),p(w,top,0),p(w,y,0),plaster,SANDED,d,top-y)
+  // The north return stops at grade. The soffit is level with the opening.
+  t.g.quad(p(0,y-.9,0),p(0,top,0),p(0,top,d),p(0,y-.9,d),plaster,SANDED,d,top-y)
+  t.face(0,w,y-.9,y,0,plaster,SANDED,w,.9)
   under(t,0,w,0,d,top,soffit)
-  if(detail)t.box(w/2,top-.03,.02,w,.06,.05,brown,ALUMINUM)
+  t.block(chequer.from-a,w,y-.9,chequer.ledge,.001,d-.04,'#b9ab93',EXPOSED)
+  // The pier at the south end has the same facing and cap as the arcade.
+  clad(t,w,chequer.end-a,y-.9,8.59,top+.01,.001,d+.02)
+}
+
+function clad(s:Section,a:number,b:number,y:number,cap:number,top:number,v:number,front:number){
+  s.block(a,b,y,cap,v,front,granite,GRANITE,b-a,cap-y)
+  s.block(a,b,cap,cap+.09,v,front+.02,navy,ALUMINUM)
+  s.block(a,b,cap+.09,top,v,front-.01,plaster,SANDED)
 }
 
 export function merageTwoArcade(s:Section,film:Section|undefined,detail:boolean){
   for(const [k,{floor,top,back,front,ceiling,flip}] of arcades.entries()){
-    const end=k?hall.u:east,t=s.turn(flip?end:west,back,flip?Math.PI:0),w=end-west
+    // The court arcade starts behind the tiled alcove at the west corner.
+    const start=k?west:chequer.u+.01,end=k?hall.u:east
+    const t=s.turn(flip?end:west,back,flip?Math.PI:0),w=end-start
     const shops=pierLines.map(c=>{
       const x=flip?end-c:c-west
       return {a:x-shopHalf,b:x+shopHalf,y:floor,top,stops:[],rails:[]} as Opening
@@ -96,16 +107,18 @@ export function merageTwoArcade(s:Section,film:Section|undefined,detail:boolean)
       }
     }
     // Walkway slab and soffit. Exterior paving meets the slab at the wall line.
-    s.block(west,east,floor-.22,floor,Math.min(back,front),Math.max(back,front),slab,EXPOSED)
-    if(k)s.block(east,hall.u,floor-.22,floor,back,hall.v,slab,EXPOSED)
+    // Its deep edge also closes the storey below where the ground falls away.
+    const foot=k?8.4:floor-.6
+    s.block(start,east,foot,floor,Math.min(back,front),Math.max(back,front),slab,EXPOSED)
+    if(k)s.block(east,hall.u,foot,floor,back,hall.v,slab,EXPOSED)
     else s.block(east-.05,east,floor-.4,ceiling+.01,recessN,-hall.v+.01,plaster,SANDED)
-    under(s,west,east,Math.min(back,front),Math.max(back,front),ceiling,soffit)
+    under(s,start,east,Math.min(back,front),Math.max(back,front),ceiling,soffit)
     piers(s,k,detail)
     if(detail)for(const c of pierLines)s.box(c,ceiling-.012,(back+front)/2,.2,.024,.2,'#fff0d4',LIGHT)
   }
   const {u,v}=cornerPost
-  s.block(west+.001,u,court-.4,soffitN+.01,north+.001,v,plaster,SANDED)
+  clad(s.turn(u,v,Math.PI),.001,u-west-.001,court-.4,8.59,soffitN+.01,0,v-north-.001)
   // The arcade ends against the back of the tiled alcove.
   s.block(chequer.u+.01,chequer.u+.06,court-.2,soffitN,pierN[1],recessN+.01,plaster,SANDED)
-  chequered(s,detail)
+  chequered(s)
 }

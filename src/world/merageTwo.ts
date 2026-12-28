@@ -4,7 +4,7 @@ import {ALUMINUM,EXPOSED,LIGHT,SANDED,shade,type Batch} from './mesh'
 import {merageTwoGrid} from './surveySites'
 import {attic,chequer,court,east,hall,hallGlass,hallHalf,hallSide,lower,north,pierLines,recessS,roofY,shoulder,
   soffitN,soffitS,south,terrace,title,upper,west,westGable,westLower,westUpper,yard} from './merageTwoPlan'
-import {bayLines,bayWindows,brown,course,dark,even,glazed,joints,metal,pierce,plaster,under,
+import {bayLines,bayWindows,brown,course,dark,even,glazed,joints,lining,metal,pierce,plaster,under,
   type Opening} from './merageTwoWall'
 import {merageTwoArcade} from './merageTwoArcade'
 import {merageTwoRoof} from './merageTwoRoof'
@@ -33,6 +33,7 @@ function longSides(s:Section,film:Section|undefined,detail:boolean){
     // Both overhangs have a slightly prouder band along the lower edge.
     t.block(-.09,length+.09,n?soffitN:soffitS,n?soffitN+.26:13.6,-.02,n?.09:.12,plaster,SANDED)
     if(!detail)continue
+    lining(t,.2,length-.2,n?soffitN:soffitS,shoulder.y,rows)
     joints(t,length,bayLines(side),n?[[upper.top+.05,crown],[lower.top+.05,upper.y-.17],[soffitN+.26,lower.y-.17]]:
       [[upper.top+.05,crown],[13.76,upper.y-.17]],n?[upper.top,lower.top]:[upper.top],rows)
   }
@@ -40,8 +41,9 @@ function longSides(s:Section,film:Section|undefined,detail:boolean){
   if(detail){
     for(const {text,y,w} of title.rows)raised(n.turn(east-title.u,0),text,w,y,title.h)
     // Round floodlight below the shoulder, visible at the west end in photo 14.
-    n.pipe([east+22.05,19.33,0],[east+22.05,19.33,.2],.035,dark,8)
-    n.pipe([east+22.05,19.33,.18],[east+22.05,19.27,.36],.1,metal,14,.115)
+    n.pipe([east+22.05,19.33,-.01],[east+22.05,19.33,.2],.035,dark,8)
+    n.pipe([east+22.05,19.33,.16],[east+22.05,19.27,.36],.115,metal,14)
+    n.box(east+22.05,19.3,.34,.155,.155,.02,'#fff1d6',LIGHT)
   }
 }
 
@@ -54,7 +56,7 @@ function westEnd(s:Section,film:Section|undefined,detail:boolean){
       corner:a===north?'a':b===south?'b':undefined}
   }
   const rows=[...westUpper.map(w=>unit(w,upper,2)),...westLower.map(w=>unit(w,lower,3))]
-  const alcove:Opening={a:x(chequer.a),b:x(chequer.b),y:court-.6,top:chequer.top,stops:[],rails:[]}
+  const alcove:Opening={a:x(chequer.a),b:x(chequer.end),y:court-.6,top:chequer.top,stops:[],rails:[]}
   // The arcade is open below the south-west corner. Planting covers the foot.
   pierce(t,0,x(recessS),court-.6,crown,[...rows,alcove])
   pierce(t,x(recessS),depth,soffitS,crown,rows)
@@ -71,6 +73,9 @@ function westEnd(s:Section,film:Section|undefined,detail:boolean){
   course(t,x(5.3),depth+.2,13.76,.16,.22)
   t.block(x(recessS),depth+.09,soffitS,13.6,-.02,.12,plaster,SANDED)
   if(!detail)return
+  lining(t,.2,x(recessS)-.16,chequer.top+.01,soffitS,rows)
+  lining(t,.2,depth-.2,soffitS,shoulder.y,rows)
+  lining(t,x(-attic.v),x(attic.v),shoulder.y,22.16,[gable])
   for(const {text,y,w} of title.rows)raised(t.turn(x(title.west),0),text,w,y,title.h)
   joints(t,depth,[x(-3.47),x(0),x(3.61)],[[upper.top+.05,crown],[9.4,upper.y-.17]],[upper.top],rows)
 }
@@ -97,6 +102,15 @@ function eastEnd(s:Section,film:Section|undefined,detail:boolean){
     for(const h of rows)glazed(t,glass,h,detail)
     course(t,k<0?0:-.1,k<0?w+.1:w,upper.y)
     if(k<0)course(t,0,w+.1,lower.y)
+    else{
+      // Returns at 26.39 and 7.95 show the south band turning both corners.
+      course(t,-.2,w,13.76,.16,.22)
+      t.block(-.09,w,soffitS,13.6,-.02,.12,plaster,SANDED)
+      const side=s.turn(east,v)
+      course(side,.21,u-east+.2,13.76,.16,.22)
+      side.block(.11,u-east+.09,soffitS,13.6,-.02,.12,plaster,SANDED)
+    }
+    if(detail)lining(t,k<0?0:.2,k<0?w-.2:w,k<0?soffitN:soffitS,shoulder.y,rows)
     const top=s.turn(east,k<0?-gable:attic.end,-quarter),span=attic.end-gable
     slant(top,0,span,shoulder.y-.05,roofY(k<0?gable:attic.end),roofY(k<0?attic.end:gable))
   }
@@ -117,6 +131,16 @@ function eastEnd(s:Section,film:Section|undefined,detail:boolean){
   slant(e,x(0),x(-gable),hallGlass[2].top,roofY(0),roofY(gable))
   for(const h of [...tiers,...pair])glazed(e,glass,h,detail)
   course(e,-.1,w+.1,upper.y)
+  course(e,-.2,x(hallHalf)-.11,13.76,.16,.22)
+  if(detail){
+    lining(e,x(recessS)+.16,w-.16,court,soffitS,[...tiers,...pair,door])
+    lining(e,.16,w-.16,soffitS,19.6,[...tiers,...pair])
+    lining(e,x(gable-.16),x(.16-gable),19.6,22.1,tiers)
+    const back=s.turn(east,v,-quarter)
+    lining(back,x(recessS)+.16,w,terrace,soffitS,[],.16)
+    lining(back,0,w,soffitS,shoulder.y,[],.16)
+    lining(back,x(attic.v),x(-attic.v),shoulder.y,22.16,[],.16)
+  }
   // A plain service door opens onto the walled yard. Its position is inferred.
   e.face(door.a,door.b,door.y,door.top,-.08,brown,ALUMINUM)
   for(const k of [-1,1]){
@@ -134,15 +158,21 @@ function eastEnd(s:Section,film:Section|undefined,detail:boolean){
     s.block(u-.15,u-.01,19.6,19.73,l+.01,r-.01,plaster,SANDED)
   }
   under(s,east,u,recessS,v,soffitS,shade(plaster,.87).getStyle())
-  if(film)hallStair(s)
+  if(detail)hallStair(s)
 }
 
-// Freestanding yard wall beside the stair hall, 2.5 m above the court.
+// Yard walls beside the stair hall: a freestanding screen 2.6 m high, and a
+// retaining wall that stands about a metre above the lawn behind it.
 function serviceYard(s:Section,detail:boolean){
-  const {v,end,top,grade,back,ledge}=yard,a=hall.u-.01
-  s.block(a,end,grade-.5,top-.08,v-.1,v+.1,'#c4b498',EXPOSED)
+  const {v,end,top,grade,back,ledge,level,far,low}=yard,a=hall.u-.01,wall='#c4b498',p=s.at
+  s.block(a,end,grade-.5,top-.08,v-.1,v+.1,wall,EXPOSED)
   s.block(a,end+.03,top-.08,top,v-.14,v+.14,'#b7a98f',EXPOSED)
-  s.block(a,end,grade-.5,ledge,back-.12,back+.08,'#b9ab93',EXPOSED)
+  const l=back-.15,r=back+.15,y=grade-.5
+  s.block(a,level,y,ledge,l,r,wall,EXPOSED)
+  s.g.quad(p(level,ledge,l),p(level,ledge,r),p(far,low,r),p(far,low,l),wall,EXPOSED,7,.3)
+  s.g.quad(p(far,y,r),p(far,low,r),p(level,ledge,r),p(level,y,r),wall,EXPOSED,7,3)
+  s.g.quad(p(level,y,l),p(level,ledge,l),p(far,low,l),p(far,y,l),wall,EXPOSED,7,3)
+  s.g.quad(p(far,y,l),p(far,low,l),p(far,low,r),p(far,y,r),wall,EXPOSED,.3,2)
   if(detail)for(let u=a+3.05;u<end-1;u+=3.05){
     s.box(u,(grade+top)/2,v-.101,.012,top-grade-.1,.004,'#96876d')
     s.box(u,(grade+top)/2,v+.101,.012,top-grade-.1,.004,'#96876d')
@@ -159,7 +189,7 @@ export function merageTwo(g:Batch,text?:Inscriptions,film?:Batch){
   merageTwoRoof(s,glass,detail)
   serviceYard(s,detail)
   if(!detail)return
-  if(film)merageTwoRooms(s)
+  merageTwoRooms(s)
   // Shielded lamps between the south windows light the terrace doors.
   for(const u of pierLines)s.box(u,terrace+2.41,south-.25,.18,.05,.18,'#ffeccb',LIGHT)
 }

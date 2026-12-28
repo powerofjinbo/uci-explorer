@@ -36,7 +36,7 @@ export const rake=.2
 export const pier=1.055
 export const recessN=-8,recessS=6.95
 // Plain corner of the ground floor, beside the first granite pier.
-export const cornerPost={u:-25.5,v:-9.4}
+export const cornerPost={u:-25.5,v:-9.8}
 
 // Low curbs over the roof hatches: centre u, centre v, width, depth.
 export const hatches:[number,number,number,number][]=[[-19.68,1.27,1.75,1.36],[20.58,1.24,1.75,1.36]]
@@ -46,7 +46,9 @@ export const drains=[-3,-1,1,3].map(k=>k*step)
 export const westUpper:P[]=[[-10,-7.9],[-4.62,-2.32],[-1.2,1.44],[2.36,4.86],[7.78,10]]
 export const westLower:P[]=[[-10,-7.9]]
 export const westGable={a:-5.1,b:5.3,y:20.05,top:22.1}
-export const chequer={a:-9.45,b:-6,y:6.75,top:8.95,u:-25.45}
+// Tiled alcove below the west gable. A granite pier closes its south end, and
+// two returns at 7.55 and 7.63 m lie on the ledge in front of the tiles.
+export const chequer={a:-9.8,b:-6,end:-5.1,y:6.75,top:8.95,u:-25.48,ledge:7.55,from:-8.75}
 export const hallGlass=[{y:11.72,top:14.02},{y:15.93,top:19.05},{y:19.42,top:21.62}]
 export const hallSide:P=[5.42,7.6]
 export const hallHalf=4.7
@@ -56,8 +58,9 @@ export const title={u:21.45,west:-7.3,rows:[
   {text:'THE PAUL MERAGE',y:15.21,w:4.55},{text:'SCHOOL OF BUSINESS',y:14.74,w:4.8},
 ],h:.31}
 
-// Service yard walls attached to the stair hall.
-export const yard={v:-7.24,end:37.4,top:9.02,grade:6.5,back:.32,ledge:8.6}
+// Service yard walls attached to the stair hall. The south one retains the
+// lawn and falls with it beyond u = 38.
+export const yard={v:-7.24,end:37.4,top:9.02,grade:6.42,back:.07,ledge:9.45,level:38,far:45,low:8.32}
 
 export const merageTwoOutline:P[]=[
   [west,north],[east,north],[east,-hall.v],[hall.u,-hall.v],
@@ -72,5 +75,7 @@ export const merageTwoWalls:P[][]=[
   ...bays.map(u=>box(span(u)[0],pierN[0],span(u)[1],pierN[1])),
   ...bays.map(u=>box(span(u)[0],pierS[0],span(u)[1],pierS[1])),
   box(west,north,cornerPost.u,cornerPost.v),
+  box(chequer.u,pierN[1],chequer.u+.1,recessN),
   box(hall.u,yard.v-.1,yard.end,yard.v+.1),
+  box(hall.u,yard.back-.15,yard.far,yard.back+.15),
 ]

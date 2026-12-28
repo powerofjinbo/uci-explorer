@@ -45,6 +45,11 @@ export function pierce(s:Section,a:number,b:number,y:number,top:number,holes:Ope
   }
 }
 
+// Painted inner face of the same wall, seen across a room through the glass.
+export function lining(s:Section,a:number,b:number,y:number,top:number,holes:Opening[],v=reveal+.02){
+  pierce(s.turn(0,0,Math.PI),-b,-a,y,top,holes.map(h=>({...h,a:-h.b,b:-h.a})),v,'#d8cebb')
+}
+
 export function under(s:Section,a:number,b:number,v:number,front:number,y:number,c:string,finish=SANDED){
   const p=s.at
   s.g.quad(p(a,y,v),p(b,y,v),p(b,y,front),p(a,y,front),c,finish,b-a,front-v)
