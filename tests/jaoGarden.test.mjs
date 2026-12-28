@@ -144,24 +144,31 @@ test('only the old park plaza and four offset garden shapes are superseded',()=>
 
 test('the two asphalt shoulders share the south bridge section and follow the surveyed fork',()=>{
   const finish=garden.geometry.getAttribute('finish')
-  function check(x,z,y,m){
-    const hit=new Raycaster(new Vector3(x,y+.022,z),new Vector3(0,-1,0),0,.045).intersectObject(garden,false)[0]
+  function check(x,z,y,m,underWash=false){
+    const hits=new Raycaster(new Vector3(x,y+.022,z),new Vector3(0,-1,0),0,.045).intersectObject(garden,false)
+    // The tip of the rock swale crosses the western end of the cut.
+    // Confirm that both layers meet the bridge in the right order.
+    if(underWash)assert.equal(finish.getX(hits[0].face.a),mesh.EXPOSED)
+    const hit=hits[underWash?1:0]
     assert.ok(hit,'missing cover at '+[x,z])
     close(hit.point.y,y,.00004)
     assert.equal(finish.getX(hit.face.a),m,'surface at '+[x,z])
   }
   const c=Math.cos(.10005),s=Math.sin(.10005)
-  for(const u of [-2.158,-.59,-.431,.2,1.714,2.56,2.719,4.1]){
+  for(const u of [-8.718,-2.158,-.59,-.431,.2,1.714,2.56,2.719,4.1,7.854]){
     const x=-21.986+c*u+s*47.01,z=-254.87-s*u+c*47.01
-    check(x,z,ground(x,z)+.017,u>-.512&&u<2.622?mesh.ASPHALT:mesh.MOWN)
+    check(x,z,ground(x,z)+.017,u>-.512&&u<2.622?mesh.ASPHALT:mesh.MOWN,u< -8)
   }
   for(const [x,z] of [[-16.012,-206.725],[-13.94,-199.584],[-11.128,-190.732],
-    [-9.434,-189.76],[-12.545,-177.5],[-12.734,-174.1],[-6.056,-170.11]])
+    [-9.434,-189.76],[-12.545,-177.5],[-12.734,-174.1],[-6.056,-170.11],[-4.098,-171.04]])
     check(x,z,ground(x,z)+.017,mesh.ASPHALT)
   for(const [x,z] of [[-15.195,-177.2],[-16.152,-173.62],[-8.602,-189.76]])
     check(x,z,ground(x,z)+.017,mesh.MOWN)
   for(const [x,z] of [[-44.91,-201],[-41.3,-185.9],[-38.41,-175.2],[-36.9,-161.3],[-50.645,-195.3]])
     check(x,z,ground(x,z)+.012,mesh.MOWN)
+  const edge=-32.547054+6.347335*3.772/10.418107,z=-217.628892+3.772
+  check(edge-.03,z,ground(edge-.03,z)+.012,mesh.MOWN)
+  assert.equal(ray(edge+.03,z),undefined)
 })
 
 test('measured paths rejoin at both ends of the clipped island and avoid the hedge in either direction',()=>{

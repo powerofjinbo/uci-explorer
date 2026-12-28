@@ -32,7 +32,7 @@ const left=profile([
 const right=profile([
   [-208.366933,-14.682603],[-207,-14.434],[-205,-13.89],[-202,-12.902],[-199,-11.993],
   [-196,-11.071],[-193,-10.079],[-189,-8.78],[-186,-7.79],[-184,-7.263],[-181,-6.511],
-  [-178,-5.851],[-175,-5.136],[-172,-4.623],[-170,-4.157],[-169,-4.009],
+  [-178,-5.851],[-175,-5.136],[-172,-4.623],[-171,-3.881],[-170,-3.815],[-169,-4.009],
   [-167,-4.59],[-165,-5.694],[-163,-7.05],
 ])
 const split=profile(jaoIsland.map(([z,x])=>[z,x-.053]))
@@ -45,8 +45,10 @@ const bank=profile([
   [-195,-52.023],[-189,-50.42],[-183,-48.203],[-177,-46.004],
   [-171,-43.04],[-166,-40.684],[-160,-38.412],[-155,-35.735],[-152,-32.8],
 ])
+// The upper end coincides with the bridge verge's western edge from
+// v=36 to v=47. The planted slope ends there to avoid doubled turf.
 const toe=profile([
-  [-217,-28.929],[-211,-26.594],[-206,-26.609],[-202,-26.755],
+  [-217.628892,-32.547054],[-207.210785,-26.199719],[-206,-26.609],[-202,-26.755],
   [-199,-27.801],[-195,-29.53],[-192,-27.907],[-189,-27.025],
   [-185,-25.028],[-181,-26.18],[-178,-26.414],[-175,-26.173],
   [-171,-26.342],[-167,-25.741],[-162,-24.38],[-158,-22.873],[-154,-29.712],[-152,-32.8],
@@ -90,11 +92,17 @@ export function jaoGround({g,ground}:JaoField){
   const inner:Distance=(x,z)=>x-left(z)
   const outer:Distance=(x,z)=>right(z)-x
   const island:Distance=(x,z)=>Math.min(z-jaoIsland[0][0],jaoIsland[jaoIsland.length-1][0]-z,x-split(z),join(z)-x)
-  cover(-25,-2,-210,-163,.017,triangle=>{
+  // Continue the two turf shoulders at the bridge cut. Release the
+  // eastern shoulder where the side walk joins the road near z=-171.
+  const lawn=profile([[-207.210785,-26.199719],[-204,-22.768],[-202,-22.21],[-199,-21.41],
+    [-192,-19.073],[-188,-18.799],[-177,-20.191],[-173,-19.68],[-168,-17.05],[-163,-12.594]])
+  const shoulder=profile([[-208.912095,-9.251898],[-205,-9.635],[-204,-9.395],[-199,-7.738],
+    [-192,-5.489],[-187,-3.835],[-182,-2.22],[-176,-2.033],[-173,-2.51],[-172,-3.459],[-171,-3.881]])
+  cover(-27,-2,-210,-163,.017,triangle=>{
     const p=clip(triangle,station)
     if(!p.length)return
-    const verge=clip(p,(x,z)=>x-left(z)+Math.min(5.705,1.74+.6*(-163-z)))
-    const field=clip(verge,(x,z)=>right(z)-x+Math.max(0,Math.min(4.255,.7*(-170-z))))
+    const verge=clip(p,(x,z)=>x-lawn(z))
+    const field=clip(verge,(x,z)=>(z< -171?shoulder(z):right(z))-x)
     if(!field.length)return
     render(clip(field,(x,z)=>-inner(x,z)),'#76904a')
     render(clip(field,(x,z)=>-outer(x,z)),'#678134')
