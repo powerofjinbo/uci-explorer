@@ -31,7 +31,7 @@ const turn=p.productionStudioTurn,street=(s,d)=>{
 const into=[Math.sin(turn),0,-Math.cos(turn)]
 
 test('723 is registered with its own frame, measured heights and four walls on the ground',()=>{
-  const b={id:723,c:'723',rooftop:[[]]},survey=sites.registerBuilding(b)
+  const b={id:158053289,c:'723',rooftop:[[]]},survey=sites.registerBuilding(b)
   assert.equal(survey.axis,grid)
   assert.deepEqual(survey.groundWalls,p.productionStudioWalls)
   assert.deepEqual(b.p,sites.outlineAt(grid,p.productionStudioOutline))
@@ -125,7 +125,7 @@ test('the louvre, loading doors, side door and lane entry stand back in their wa
 })
 
 test('the slot beside the hall, the lane and the way past the column stay open',()=>{
-  close(mid.north-south,2.41)
+  close(mid.north-south,2.36)
   for(const m of [near,far]){
     for(const u of [10,14,17])assert.equal(down(m,u,.6),undefined)
     // Walk in from the lane along the slot and pass beneath the canopy.
@@ -148,6 +148,9 @@ test('the canopy is an open channel that slims in front of the red storey',()=>{
     close(ray(m,4.4,(low+top)/2,15,[0,0,-1]).distance,15-web-.06)
     close(down(m,14.1,slim[1]-.02),top)
     close(down(m,14.1,slim[2]-.03),low+.06)
+    // The red storey and the block behind it meet without a slit at the end
+    // of the street wall.
+    for(const y of [1.3,1.65,1.85,2.3])close(ray(m,mid.west-1,y,12.5,[1,0,0]).distance,1,.035)
     for(const v of [slim[0]-.05,slim[2]+.05,lip])close(down(m,14.1,v),p.productionStudioRedY(14.1))
   }
 })
@@ -195,7 +198,7 @@ test('both meshes are finite and stay within their budgets',()=>{
     for(let i=0;i<q.count;i++)close(Math.hypot(q.getX(i),q.getY(i),q.getZ(i)),1,.02)
   }
   const count=m=>m.geometry.index.count/3
-  assert.ok(count(near)>9000&&count(near)<18000,count(near)+' near triangles')
+  assert.ok(count(near)>9000&&count(near)<20000,count(near)+' near triangles')
   assert.ok(count(far)<1300,count(far)+' far triangles')
   assert.ok(count(detailed.film)<=30)
 })

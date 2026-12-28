@@ -8,7 +8,7 @@ export const productionStudioAngle=1.1016
 export const productionStudioFloor=-3.56
 export const productionStudioFoot=-5
 
-export const productionStudioHall={west:-17.72,east:17.66,north:-13.39,south:-.86}
+export const productionStudioHall={west:-17.72,east:17.66,north:-13.39,south:-.81}
 export const productionStudioMid={west:9.33,east:21.51,north:1.55,south:12.66,rim:5.6}
 export const productionStudioRed={south:13.96,rim:1.5}
 export const productionStudioLowRim=3.36

@@ -16,15 +16,17 @@ function crown(s:Section,detail:boolean){
   const {out,low,high}=productionStudioFascia,rand=random(723)
   productionStudioBand(s,[[.68,low],[out,low]],shade(cast,.7),SANDED)
   const m=productionStudioMansard,last=m.length-1,steps=detail?m.filter((_,i)=>i!==1&&i!==9):[m[0],m[4],m[6],m[8],m[last]]
-  // Weathering differs from one narrow bay to the next. The two shaded
-  // sides hold more of the dark streaks than the street side.
-  const tones:Tint[][]=[0,1,2,3].map(k=>Array.from({length:100},()=>{
-    const r=rand(),dark=k===0?.12:.34
-    return r<dark?shade(cast,k===0?.64:.46+.16*rand()):shade(cast,(k===0?.92:.8)+.24*rand())
+  // Rain leaves narrow streaks that start at the crest or rise from the
+  // ledge. The shaded sides hold more and darker ones than the street side.
+  const n=steps.length-1,streaks=[0,1,2,3].map(k=>Array.from({length:130},()=>{
+    const wet=rand()<(k===0?.24:.46),reach=2+Math.floor(rand()*(n-1)),falls=rand()<.6
+    const dry=shade(cast,(k===0?.94:.82)+.2*rand()),dark=shade(cast,k===0?.62+.2*rand():.42+.24*rand())
+    return (part:number)=>wet&&(falls?part>n-reach:part<=reach)?dark:dry
   }))
-  const drips=tones.map(q=>q.map(()=>shade(cast,rand()<.14?.74:.9+.12*rand())))
-  productionStudioBand(s,[[out,low],[out,high]],detail?(k,j)=>drips[k][j]:cast,SANDED,false,detail?.55:100)
-  productionStudioBand(s,steps,detail?(k,j)=>tones[k][j]:cast,SANDED,true,detail?.42:100)
+  const drips=streaks.map(q=>q.map(()=>shade(cast,rand()<.18?.78:.92+.1*rand())))
+  productionStudioBand(s,[[out,low],[out,high-.05]],detail?(k,j)=>drips[k][j]:cast,SANDED,false,detail?.4:100)
+  productionStudioBand(s,[[out,high-.05],[out,high]],shade(cast,.62),SANDED)
+  productionStudioBand(s,steps,detail?(k,j,part)=>streaks[k][j](part):cast,SANDED,true,detail?.3:100)
   const {inner,top}=productionStudioCrest
   productionStudioBand(s,[[m[last][0],top],[inner,top]],'#c4bcab',SANDED)
   productionStudioBand(s,[[inner,top],[inner,6.24]],'#93897a',SANDED)

@@ -64,7 +64,7 @@ export const productionStudioHoles={
 // Carry a section of [outward offset, height] points round the four sides of
 // the hall, with mitred corners. The outside is always on the same side of
 // the section. Curved parts take a common normal at each point.
-export function productionStudioBand(s:Section,path:XY[],tint:Tint|((side:number,strip:number)=>Tint),finish:number,smooth=false,grain=100){
+export function productionStudioBand(s:Section,path:XY[],tint:Tint|((side:number,strip:number,part:number)=>Tint),finish:number,smooth=false,grain=100){
   const {west,east,north,south}=productionStudioHall,zero=s.at(0,0,0),sides:XY[]=[[0,1],[1,0],[0,-1],[-1,0]]
   const corner=(k:number,o:number)=>([[west-o,south+o],[east+o,south+o],[east+o,north-o],[west-o,north-o]] as XY[])[k%4]
   const slopes=path.slice(1).map(([o,y],i):XY=>{
@@ -81,7 +81,7 @@ export function productionStudioBand(s:Section,path:XY[],tint:Tint|((side:number
     const l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(l/grain)),rise=Math.hypot(q-o,h-y)
     const at=(p:XY,r:XY,f:number,z:number)=>s.at(p[0]+(r[0]-p[0])*f,z,p[1]+(r[1]-p[1])*f)
     for(let j=0;j<n;j++){
-      const w:[XYZ,XYZ,XYZ,XYZ]=[at(a,b,(j+1)/n,y),at(c,d,(j+1)/n,h),at(c,d,j/n,h),at(a,b,j/n,y)],color=typeof tint==='function'?tint(k,j):tint
+      const w:[XYZ,XYZ,XYZ,XYZ]=[at(a,b,(j+1)/n,y),at(c,d,(j+1)/n,h),at(c,d,j/n,h),at(a,b,j/n,y)],color=typeof tint==='function'?tint(k,j,i):tint
       if(smooth){
         const e=normal(i-1,k),f=normal(i,k)
         s.g.smoothPanel(w,[e,f,f,e],color,finish,j*l/n,y,l/n,rise)
@@ -111,8 +111,8 @@ function hall(s:Section,detail:boolean){
       t.g.quad(p(x+.015,y,o+.004),p(x+.015,h,q+.004),p(x-.015,h,q+.004),p(x-.015,y,o+.004),productionStudioSeam)
     }
   }
-  joint(f.west,-3.78,productionStudioDoorHead)
-  joint(f.south,-15.62,2.6)
+  joint(f.west,-3.7,productionStudioDoorHead)
+  joint(f.south,-15.2,2.6)
 }
 
 export function productionStudioShell(s:Section,detail:boolean){
@@ -124,7 +124,7 @@ export function productionStudioShell(s:Section,detail:boolean){
   block(f.street,0,productionStudioStreetLength,foot,rim,productionStudioStreetWindows.map(productionStudioWindowHole))
   block(f.slot,-mid.north,-south,foot,rim)
   // The middle block rises behind the low roof and over the red storey.
-  block(f.midWest,mid.north,mid.south,2,mid.rim)
+  block(f.midWest,mid.north,mid.south,red.rim-.1,mid.rim)
   block(f.midNorth,-mid.east,-mid.west,foot,mid.rim,[productionStudioHoles.slot])
   block(f.midEast,-mid.south,-mid.north,foot,mid.rim,[productionStudioHoles.entry])
   block(f.midSouth,mid.west,mid.east,1,mid.rim)
