@@ -5,7 +5,7 @@ import { adminEdges, adminRing, adminTint as tint, rectangle, trayWall, type Tra
 
 const frame = '#e4dccb',
   infill = '#d8c9ac',
-  tile = '#7a4a40',
+  tile = '#6e483e',
   butt = '#5b352e',
   dome = '#eef0ec',
   duct = '#c9cac5',
@@ -50,22 +50,21 @@ export function adminTowerBody(s: Section, detail: boolean) {
     ],
     tint.cheek
   )
-  if (detail)
-    adminRing(
-      s,
-      outline,
-      [
-        [0, tower.band],
-        [0.04, tower.band],
-      ],
-      tint.cast
-    )
   adminRing(
     s,
     outline,
     [
       [0.33, tower.band - 0.002],
-      [0.03, tower.band - 0.002],
+      [0, tower.band - 0.002],
+    ],
+    tint.under
+  )
+  adminRing(
+    s,
+    outline,
+    [
+      [0, tower.band],
+      [0.03, tower.band],
       [0.03, 23.25],
       [0.46, tower.crest],
       [0.56, tower.crest],
@@ -81,21 +80,27 @@ function plates(side: Section, width: number, count: number, i: number) {
   const pitch = (width - 2 * tower.corner) / count
   const odd = i % 2 === 0
   for (let k = 1; k < count; k++) {
-    if (odd ? k % 2 === 0 : k % 2 === 1 && k !== 1 && k !== count - 1) continue
+    const tied = odd ? k % 2 === 1 : k === 1 || k === count - 1 || (k % 2 === 0 && k > 2 && k < count - 2)
+    if (!tied) continue
     const u = -width / 2 + tower.corner + k * pitch
     for (const top of [...tower.joints, tower.band]) {
-      side.box(u, top - 0.36, -0.03, 0.088, 0.5, 0.05, tint.steel, ALUMINUM)
-      for (const y of [-0.54, -0.36, -0.18]) side.box(u, top + y, 0.004, 0.036, 0.036, 0.022, '#57544f')
+      side.box(u, top - 0.43, -0.03, 0.088, 0.78, 0.05, tint.steel, ALUMINUM)
+      for (const y of [-0.74, -0.43, -0.12]) side.box(u, top + y, 0.004, 0.036, 0.036, 0.022, '#57544f')
     }
   }
-  // Short faces also carry three brackets in the third bay from each end.
+  // Short faces carry a notched plate on four bolts in the third bay from
+  // each end, one on every panel.
   if (odd) return
   for (const bay of [2, count - 3])
     for (const top of [...tower.joints, tower.band]) {
-      const u = -width / 2 + tower.corner + (bay + 0.5) * pitch
-      for (const e of [-1, 0, 1]) {
-        side.box(u + e * 0.27, top - 0.15, 0.012, 0.15, 0.12, 0.024, tint.steel, ALUMINUM)
-        side.box(u + e * 0.27, top - 0.15, 0.028, 0.095, 0.03, 0.012, '#57544f')
+      const u = -width / 2 + tower.corner + (bay + 0.5) * pitch,
+        face = top === tower.band
+      const y = top - (face ? 0.21 : 0.32),
+        v = face ? 0 : -0.32
+      side.box(u, y + 0.08, v + 0.008, 0.41, 0.19, 0.016, tint.cast, SANDED)
+      for (const e of [-1, 1]) {
+        side.box(u + e * 0.115, y - 0.095, v + 0.008, 0.18, 0.16, 0.016, tint.cast, SANDED)
+        for (const h of [-0.11, 0.13]) side.box(u + e * 0.15, y + h, v + 0.024, 0.035, 0.035, 0.018, '#57544f')
       }
     }
 }
@@ -156,9 +161,9 @@ export function adminCrown(s: Section, detail: boolean) {
         detail
           ? [
               [0, house.roof],
-              [0, 26.6],
-              [0.08, 26.68],
-              [0.36, 26.78],
+              [0, 26.64],
+              [0.05, 26.7],
+              [0.38, domes.top],
             ]
           : [
               [0, house.roof],
@@ -166,7 +171,7 @@ export function adminCrown(s: Section, detail: boolean) {
             ],
         dome
       )
-      flat(s, shrink(r, detail ? 0.36 : 0.2), domes.top - (detail ? 0.02 : 0.05), dome, SANDED)
+      flat(s, shrink(r, detail ? 0.38 : 0.2), domes.top - (detail ? 0 : 0.05), dome, SANDED)
     }
   plant(s, detail)
 }
@@ -201,7 +206,7 @@ function penthouse(s: Section, detail: boolean) {
     for (let k = 0; k <= n; k++) {
       const u = -width / 2 + w / 2 + k * pitch
       // Neighbouring sides share the corner column.
-      if (k < n) side.block(u - w / 2, u + w / 2, base, house.fascia, k ? -depth : -w, 0, frame, SANDED)
+      if (k < n) side.block(u - w / 2, k ? u + w / 2 : -width / 2 + depth, base, house.fascia, -depth, 0, frame, SANDED)
       if (k === n) continue
       const a = k ? u + w / 2 : -width / 2 + depth,
         b = k === n - 1 ? width / 2 - depth : u + pitch - w / 2
@@ -209,10 +214,12 @@ function penthouse(s: Section, detail: boolean) {
         side.face(a, b, base, house.fascia, -depth + 0.02, infill, SANDED)
         for (const t of [1 / 3, 2 / 3]) side.face(a + (b - a) * t - 0.008, a + (b - a) * t + 0.008, base, house.fascia, -depth + 0.024, '#a4977e')
         if (i === 0 && k === 1) {
-          side.box(b - 0.62, 24.38, -depth + 0.05, 0.85, 0.8, 0.07, '#a79f8f', LOUVER)
-          for (const e of [-1, 1]) side.box(b - 0.62 + e * 0.44, 24.38, -depth + 0.06, 0.05, 0.86, 0.1, frame)
+          // The vent fills the upper part of the last of three panels.
+          const w = (b - a) / 3
+          side.box(b - w / 2, 24.53, -depth + 0.05, w - 0.03, 0.94, 0.07, '#a79f8f', LOUVER)
+          for (let j = 0; j < 7; j++) side.box(b - w / 2, 24.12 + j * 0.135, -depth + 0.1, w - 0.05, 0.03, 0.06, '#c6bba4')
         }
-      } else side.ribbon(a, b, base + 0.14, house.fascia - 0.02, -depth, 3, tint.glass, '#6d4c3c', 0.05)
+      } else side.ribbon(a, b, base + 0.14, house.fascia - 0.02, -depth, 3, tint.glass, '#453830', 0.042)
     }
     side.box(0, base + 0.07, -depth + 0.05, width - 2 * depth, 0.14, 0.14, frame)
   })
@@ -325,9 +332,16 @@ function plant(s: Section, detail: boolean) {
     }
     box(u, (v + 0.1 + wall) / 2, 0.8, wall - v - 0.1, top - 0.6, top, duct)
   }
-  box(-10.6, 10.3, 2.1, 1.6, lower + 0.15, 24.25)
+  for (const u of [-11.05, -10.15]) box(u, 10.3, 0.72, 0.95, lower + 0.15, 24.22)
+  box(-18.1, -0.9, 0.5, 0.6, 26, 26.5, '#8b6a5e')
   if (!detail) return
-  box(-10.6, 10.3, 2.4, 1.9, lower + 0.05, lower + 0.15, '#6f6b63')
+  box(-10.6, 10.3, 2, 1.5, lower + 0.05, lower + 0.15, '#6f6b63')
+  for (const u of [-11.05, -10.15]) s.post(u, 24.22, 10.3, 0.3, 0.2, duct, 12, 0.16)
+  // A cable lifeline and a short mast stand beside them.
+  const posts = [-13.34, -11.77, -9.9, -7.12]
+  for (const u of posts) s.pipe([u, lower, 11.5], [u, 24.36, 11.5], 0.028, '#77736a', 5)
+  for (const y of [23.75, 24.32]) s.pipe([posts[0], y, 11.5], [posts[3], y, 11.5], 0.009, '#77736a', 4)
+  s.pipe([-11.95, lower, 11.3], [-11.95, 25.15, 11.3], 0.022, '#55524c', 5)
   s.pipe([-10.2, lower + 0.3, 9.5], [-10.2, lower + 0.3, 8.6], 0.09, duct, 8)
   // Paving slabs around the coolers and the small roof drains and vents.
   for (const [a, b, c, d] of [

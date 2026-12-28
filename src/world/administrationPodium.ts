@@ -103,15 +103,17 @@ function downlight(t: Section, u: number, v: number) {
   t.box(u, portico.soffit - 0.035, v, 0.15, 0.012, 0.15, '#ffebc1', LIGHT)
 }
 // Glazing with real mullions, a transom at door height and a sill.
-function screen(t: Section, u: number, end: number, v: number, n: number, transom: number) {
+function screen(t: Section, u: number, end: number, v: number, n: number, transom?: number) {
   t.face(u, end, level, portico.soffit, v, pane, GLASS, n)
   for (let i = 0; i <= n; i++) t.box(u + ((end - u) * i) / n, (level + portico.soffit) / 2, v + 0.05, 0.055, portico.soffit - level, 0.11, bronze)
-  for (const [y, h] of [
+  // A push rail runs at counter height across every light.
+  const bars = [
     [level + 0.05, 0.1],
-    [transom, 0.075],
+    [4.35, 0.055],
     [portico.soffit - 0.04, 0.08],
-  ])
-    t.box((u + end) / 2, y, v + 0.055, end - u, h, 0.12, bronze)
+  ]
+  if (transom) bars.push([transom, 0.075])
+  for (const [y, h] of bars) t.box((u + end) / 2, y, v + 0.055, end - u, h, 0.12, bronze)
 }
 function westPortico(s: Section, detail: boolean) {
   const t = s.turn(podium.west, 1.3, Math.PI / 2),
@@ -141,12 +143,22 @@ function westPortico(s: Section, detail: boolean) {
   screen(t, -portico.doors[1] + w / 2, portico.doors[1] - w / 2, back, 1, sash)
   for (const e of [-1, 1]) {
     const far = e < 0 ? inner[0] : inner[1]
-    screen(t, Math.min(e * jamb, far), Math.max(e * jamb, far), back, 6, sash)
-    const from = e * (jamb + 0.05),
-      to = far - e * 0.04
-    for (let j = 0; j < 4; j++) t.box((from + to) / 2, 4.075 + j * 0.111, back + 0.125, Math.abs(to - from), 0.098, 0.03, timber, WOOD)
+    screen(t, Math.min(e * jamb, far), Math.max(e * jamb, far), back, 4)
+    counter(t, Math.min(e * 3.7, far), Math.max(e * 3.7, far), podium.west - portico.counter)
   }
   for (let k = -2.5; k <= 2.5; k++) downlight(t, k * 3.66, (slope + back) / 2)
+}
+// The timber counter behind the outer columns: a deep board under a cap, on
+// paired posts and a bottom rail, open below to the glass.
+function counter(t: Section, a: number, b: number, v: number) {
+  const mid = (a + b) / 2,
+    w = b - a
+  t.box(mid, 4.25, v, w, 0.42, 0.05, timber, WOOD)
+  t.box(mid, 4.475, v, w, 0.03, 0.17, '#6f4d33', WOOD)
+  t.box(mid, level + 0.09, v, w, 0.12, 0.06, '#6f4d33', WOOD)
+  const n = Math.max(1, Math.round(w / 1.83))
+  for (let i = 0; i <= n; i++)
+    for (const e of [-1, 1]) t.box(a + 0.1 + ((w - 0.2) * i) / n + e * 0.055, (level + 4.46) / 2, v - 0.045, 0.05, 4.46 - level, 0.05, '#5a3f2b', WOOD)
 }
 function southPortal(s: Section, detail: boolean) {
   const t = s.turn(portal.middle, podium.south),
@@ -183,8 +195,8 @@ function southPortal(s: Section, detail: boolean) {
   const a = shift(portal.opening)[0],
     d = -portico.depth,
     e = portal.slope - podium.south,
-    plate = t.turn((a + inner[0]) / 2, (d + e) / 2, Math.atan2(d - e, a - inner[0]) + Math.PI)
-  plate.box(0, 4.4, 0.016, 0.34, 0.46, 0.032, bronze)
+    plate = t.turn(a + 0.74 * (inner[0] - a), d + 0.74 * (e - d), Math.atan2(d - e, a - inner[0]) + Math.PI)
+  plate.box(0, 4.78, 0.016, 0.34, 0.46, 0.032, bronze)
   for (const u of [-1.3, 1.3]) downlight(t, u, (e + back) / 2)
 }
 
@@ -193,12 +205,16 @@ export function adminLower(s: Section, detail: boolean) {
   const foot = under.foot,
     top = 3,
     wall = adminInset(adminOutline, 0.62)
-  adminEdges(s, wall, (side, width) => {
+  adminEdges(s, wall, (side, width, i) => {
     const n = Math.max(1, Math.round(width / podium.module))
     side.face(-width / 2, width / 2, foot, top, 0, '#4a3c34', GLASS, n)
     if (!detail) return
     for (let i = 0; i <= n; i++) side.box(width * (i / n - 0.5), (foot + top) / 2, 0.035, 0.06, top - foot, 0.09, '#2c2725')
     side.box(0, top - 0.09, 0.05, width, 0.18, 0.1, '#2c2725')
+    // One span left of the stairs is the lit lower lobby.
+    if (i !== 0) return
+    const middle = (podium.wing[0] + podium.wing[1]) / 2
+    side.face(under.u[1] + 0.25 - middle, under.u[2] - 0.25 - middle, -0.6, top - 0.18, 0.012, '#8a5f33', GLASS, 6)
   })
   const half = under.size / 2,
     spots: XY[] = []

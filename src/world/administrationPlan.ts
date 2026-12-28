@@ -20,13 +20,13 @@ export const adminTower = {
   trayFoot: 10.72,
   sills: [11.72, 15.88, 20.04],
   glass: 1.8,
-  arch: 0.07,
+  arch: 0.06,
   joints: [14.8, 18.96],
   trayHead: 22.76,
   band: 23.15,
   crest: 23.44,
   roof: 23.32,
-  recess: 0.56,
+  recess: 0.46,
 }
 // The storey below the slab: concrete columns with glass on their line.
 export const adminNeck = {
@@ -73,9 +73,10 @@ export const adminPortico = {
   width: 0.41,
   depth: 0.42,
   beam: 7.2,
-  soffit: 6.14,
-  slope: -33.85,
-  glass: -32.2,
+  soffit: 6.2,
+  slope: -34.05,
+  glass: -31.95,
+  counter: -34.2,
   doors: [-1.82, 1.82],
   door: [1.83, 2.13],
 }
@@ -85,7 +86,7 @@ export const adminPortal = {
   outer: [-1.81, 5.57] as Span,
   inner: [-0.45, 4.2] as Span,
   lintel: 7.2,
-  soffit: 6.14,
+  soffit: 6.2,
   slope: 21.9,
   back: 19.75,
 }
@@ -100,9 +101,9 @@ export const adminGuard = {
   pitch: 1.851,
 }
 export const adminPenthouse = {
-  eave: [-20.55, 24.2, -6.42, 9.17] as Rect,
-  curb: [-17.38, 21, -3.22, 5.95] as Rect,
-  glass: [-19.9, 23.72, -5.86, 8.55] as Rect,
+  eave: [-20.65, 24.32, -6.48, 9.23] as Rect,
+  curb: [-17.5, 21.12, -3.28, 6] as Rect,
+  glass: [-20.05, 23.72, -5.88, 8.63] as Rect,
   edge: 25.41,
   slope: 26.4,
   crest: 26.65,
@@ -120,5 +121,5 @@ export const adminClock = {
   dial: [-12.82, 28.43, 1.207],
   louvre: [-15.4, -14.23, 28.75, 29.63] as Rect,
 }
-export const adminSkylights = { u: spaced(1.84, 3.69, 10), v: [-0.34, 3.1], size: 1.25, top: 26.8 }
+export const adminSkylights = { u: spaced(1.84, 3.69, 10), v: [-0.34, 3.1], size: 1.25, top: 26.86 }
 export const adminUndercroft = { u: spaced(1.88, 7.384, 7), v: spaced(1.31, 7.384, 4), size: 0.5, foot: -3.65 }

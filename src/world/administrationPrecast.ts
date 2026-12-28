@@ -73,8 +73,10 @@ export type Tray = {
 const grooveHalf = 0.0575,
   lip = 0.1325,
   splay = 0.1125,
-  panel = 0.34,
-  nose = 0.2
+  panel = 0.32,
+  nose = 0.22
+
+const stations = [-1, -0.94, -0.82, -0.42, 0, 0.42, 0.82, 0.94, 1]
 
 export function trayWall(s: Section, width: number, count: number, t: Tray, detail: boolean) {
   if (detail) nearTray(s, width, count, t)
@@ -88,13 +90,16 @@ function nearTray(s: Section, width: number, count: number, t: Tray) {
     set = Math.min(panel, t.recess - 0.1),
     open = pitch / 2 - lip - splay
   const half = (d: number) => open + (splay * (t.recess - d)) / t.recess
+  // A wing has no room for an open joint at its ends, so the arris is solid.
+  const open0 = t.corner > 0.1
   for (const e of [-1, 1]) {
     const a = (e * width) / 2,
-      b = e * (width / 2 - t.corner + grooveHalf)
+      b = e * (width / 2 - t.corner + (open0 ? grooveHalf : -grooveHalf))
     s.face(Math.min(a, b), Math.max(a, b), t.foot, t.top, 0, adminTint.cast, SANDED)
   }
-  for (let i = 0; i <= count; i++) {
+  for (let i = open0 ? 0 : 1; i <= (open0 ? count : count - 1); i++) {
     const u = start + pitch * i
+    s.lid(u - grooveHalf, u + grooveHalf, -0.29, 0, t.foot + 0.002, adminTint.under)
     s.face(u - grooveHalf, u + grooveHalf, t.foot, t.top, -0.29, adminTint.groove)
     for (const e of [-1, 1]) {
       const x = u + e * grooveHalf,
@@ -149,11 +154,10 @@ function nearTray(s: Section, width: number, count: number, t: Tray) {
       }
     })
     // Rounded shoulders and a soffit close the head of the tray.
-    const steps = 6,
-      shoulder = (x: number) => t.trayHead - 0.11 * x ** 6
-    for (let k = 0; k < steps; k++) {
-      const a = Math.sin(Math.PI * (k / steps - 0.5)),
-        b = Math.sin(Math.PI * ((k + 1) / steps - 0.5)),
+    const shoulder = (x: number) => t.trayHead - 0.045 * x * x - 0.075 * Math.max(0, Math.abs(x) * 5 - 4) ** 2
+    for (let k = 1; k < stations.length; k++) {
+      const a = stations[k - 1],
+        b = stations[k],
         w = half(set)
       g.quad(p(c + b * wide, shoulder(b), 0), p(c + b * wide, t.top, 0), p(c + a * wide, t.top, 0), p(c + a * wide, shoulder(a), 0), adminTint.cast, SANDED)
       g.quad(p(c + b * w, shoulder(b) - 0.1, -set), p(c + b * wide, shoulder(b), 0), p(c + a * wide, shoulder(a), 0), p(c + a * w, shoulder(a) - 0.1, -set), adminTint.under, SANDED)
@@ -172,7 +176,11 @@ function farTray(s: Section, width: number, count: number, t: Tray) {
     u = end - t.corner,
     p = s.at,
     back = -0.2
-  for (const e of [-1, 1]) s.face(e < 0 ? -end : u, e < 0 ? -u : end, t.foot, t.top, 0, adminTint.cast, SANDED)
+  for (const e of [-1, 1]) {
+    if (t.corner > 0.02) s.face(e < 0 ? -end : u, e < 0 ? -u : end, t.foot, t.top, 0, adminTint.cast, SANDED)
+    const [a, b] = e < 0 ? [back, 0] : [0, back]
+    s.g.quad(p(e * u, t.trayFoot, a), p(e * u, t.trayHead, a), p(e * u, t.trayHead, b), p(e * u, t.trayFoot, b), adminTint.cheek, SANDED)
+  }
   const strip = (y: number, d: number, top: number, e: number, tint: Tint) =>
     s.g.quad(p(u, y, d), p(u, top, e), p(-u, top, e), p(-u, y, d), tint, SANDED)
   strip(t.foot, 0, t.trayFoot, 0, adminTint.cast)
@@ -185,4 +193,11 @@ function farTray(s: Section, width: number, count: number, t: Tray) {
     strip(t.heads[j] + margin, back, j < t.joints.length ? t.joints[j] : t.trayHead, 0, adminTint.cheek)
   })
   strip(t.trayHead, 0, t.top, 0, adminTint.cast)
+  // The fins and open joints read as vertical lines from across the campus.
+  const pitch = (2 * u) / count
+  for (let i = 1; i < count; i++) {
+    const x = -u + pitch * i
+    s.face(x - lip, x + lip, t.trayFoot, t.trayHead, 0, adminTint.cast, SANDED)
+    s.face(x - grooveHalf, x + grooveHalf, t.foot, t.top, 0.03, adminTint.groove)
+  }
 }
