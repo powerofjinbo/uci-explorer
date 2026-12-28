@@ -1,0 +1,151 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
+import {modules} from './load.mjs'
+
+const [sites,mesh,p,site,lane,east,south,hall,model,beall,music]=await modules(
+  'world/surveySites','world/mesh','world/trevorCourtPlan','world/trevorCourtSite',
+  'world/trevorCourtLane','world/trevorCourtEast','world/trevorCourtSouth',
+  'world/trevorTheatrePlan','world/trevorCourt','world/beallSite','world/musicMediaSite')
+const {theatreField:field,trevorCourtLevel:level,underTrevorCourt:cut,trevorCourtObstacle:obstacle}=site
+const point=(u,v)=>sites.plan(p.grid,u,v)
+const height=(u,v,...rest)=>level(...point(u,v),...rest)
+const close=(x,y,e=.003)=>assert.ok(Math.abs(x-y)<e,'got '+x+', expected '+y+' ± '+e)
+const batch=new mesh.Batch()
+model.trevorCourt(batch,new mesh.Batch())
+const court=batch.mesh(new MeshBasicMaterial())
+function hit(u,v,y){
+  const [x,z]=point(u,v)
+  const ray=new Raycaster(new Vector3(x,y,z),new Vector3(0,-1,0))
+  const h=ray.intersectObject(court,false)[0]
+  assert.ok(h,'no front face at '+[u,v])
+  return h.point.y
+}
+
+test('portico slab, stair landings and theatre thresholds use surveyed finished levels',()=>{
+  for(const [u,v] of [[6,22],[6,-8],[-1,-12],[3.2,-5],[10.9,13]]){
+    close(height(u,v),hall.floorY)
+    assert.ok(cut(...point(u,v),0)<hall.floorY-.025)
+  }
+  close(height(-12.54,-14.9),-3.55,.028)
+  close(height(35.953,-9.59),-.624,.024)
+  close(height(-9.18,23.2),-4.25)
+  close(height(5.2,16.92),-1.12)
+  close(hit(5.2,16.92,.17),-.659,.01)
+  assert.equal(level(0,0),undefined)
+  assert.equal(cut(0,0,7.5),7.5)
+  assert.equal(height(-22,4),undefined)
+})
+
+test('ground and the traverse above the same grating stay distinct',()=>{
+  close(height(-8.8,24.1,-4.2),-4.25)
+  close(height(-8.8,24.1,.02),.04)
+  close(height(-8.8,24.1,.02,-1),-4.25)
+  close(height(2.264,21.35,-.21),-.12571)
+  assert.ok(obstacle(...point(-9,27.32),.04))
+  assert.ok(!obstacle(...point(-9,27.32),-5.15))
+  assert.ok(!obstacle(...point(-9.3,-14.97),-3.55))
+  assert.ok(obstacle(...point(25,-35),-.5))
+})
+
+test('both north flights and all five southern flights have horizontal riser-by-riser mesh hits',()=>{
+  for(const run of [...lane.gateFlights,...south.southRuns,south.westRun]){
+    const xs=p.stepStations(run)
+    const v=(run.near+run.far)*.5
+    close(height(run.start-.009,v),run.bottom,.022)
+    close(height(run.end+.009,v),run.top,.022)
+    assert.ok((run.top-run.bottom)/run.n<.18)
+    for(let i=1;i<xs.length;i++){
+      const u=(xs[i]+xs[i-1])*.5,y=p.mix(run.bottom,run.top,i/run.n)
+      close(height(u,v),y)
+      close(hit(u,v,y+.36),y)
+    }
+  }
+})
+
+test('the through passage, grating, lower door and parking route have continuous traversal',()=>{
+  for(const path of [
+    [[-26,-22],[-9.28,-22],[-9.28,-14.89],[5.21,-14.89],[5.21,15.28]],
+    [[6.63,21.361],[-9.17,21.361],[-9.17,26.482]],
+    [[-9.08,22.03],[-9.08,36.221],[-19.136,36.221]],
+    [[-8.87,32.37],[18.24,32.37],[18.24,17.46]],
+    [[5.023,-14.71],[5.023,-18.622],[11.6,-18.622]],
+  ]){
+    let prev
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.084)
+      for(let j=0;j<=n;j++){
+        const [u,v]=p.between(a,b,j/n),world=point(u,v)
+        const y=level(...world,prev,prev===undefined?Infinity:prev+.205)
+        assert.ok(Number.isFinite(y)&&!obstacle(...world,y,.24),'blocked at '+[u,v])
+        if(prev!==undefined)assert.ok(Math.abs(y-prev)<.185,'jump at '+[u,v,y,prev])
+        prev=y
+      }
+    }
+  }
+})
+
+test('the narrow east joins follow every measured edge of 712, 722 and 726',()=>{
+  for(let z=-3.8;z<17.4;z+=.174){
+    const x=p.plazaX(z)
+    close(height(x-.0002,z),beall.beallLevel(...point(x+.0002,z)),.002)
+  }
+  for(let z=17.46;z<33.63;z+=.174){
+    const x=p.musicX(z)
+    close(height(x-.0002,z),music.musicMediaLevel(...point(x+.0002,z)),.003)
+  }
+  for(const [v,y] of p.studioSeam){
+    const [x,z]=p.studioPoint(v)
+    if(z>=east.exitBack[1])close(height(x-.0001,z),y,.001)
+  }
+})
+
+function areaAndSeparation(f,expected){
+  const area=f.faces.reduce((a,b)=>a-b.det*.5,0)
+  close(area,expected,.00001)
+  const list=f.faces.map(({a,b,c})=>{
+    const xs=[a[0],b[0],c[0]],zs=[a[2],b[2],c[2]]
+    return {pts:[a,b,c],l:Math.min(...xs),r:Math.max(...xs),n:Math.min(...zs),s:Math.max(...zs)}
+  }).sort((a,b)=>a.l-b.l)
+  // Each face is clockwise in plan. Find a separating edge of either
+  // triangle even when they share a vertex or a subdivided boundary.
+  function separated(a,b){
+    return a.some(([x,,z],i)=>{
+      const [u,,v]=a[(i+1)%3]
+      return b.every(([r,,q])=>(u-x)*(q-z)-(v-z)*(r-x)>=-1e-8)
+    })
+  }
+  for(let i=0;i<list.length;i++){
+    const a=list[i]
+    for(let j=i+1;j<list.length&&list[j].l<a.r-1e-9;j++){
+      const b=list[j]
+      if(a.s<=b.n+1e-9||b.s<=a.n+1e-9)continue
+      assert.ok(separated(a.pts,b.pts)||separated(b.pts,a.pts),'double paving at '+[a.l,a.n])
+    }
+  }
+}
+
+test('the theatre and lane have no duplicate floor area',()=>areaAndSeparation(field,1974.38136804))
+
+test('terrain support posts clear every non-overlapping ground triangle',()=>{
+  for(const {a,b,c} of field.faces){
+    const [u,y,v]=a.map((x,i)=>(x+b[i]+c[i])/3)
+    close(field.level(u,v),y,.00001)
+    const [x,z]=point(u,v)
+    assert.ok(cut(x,z,12)<y-.028)
+    const i=Math.floor(x),j=Math.floor(z),dx=x-i,dz=z-j
+    const right=cut(i+1,j,12),below=cut(i,j+1,12)
+    const t=dx+dz<=1?cut(i,j,12)*(1-dx-dz)+right*dx+below*dz:
+      cut(i+1,j+1,12)*(dx+dz-1)+right*(1-dz)+below*(1-dx)
+    assert.ok(t<y-.027&&t>-9.35,'terrain interpolation at '+[u,v,t,y])
+  }
+})
+
+test('the batch is finite, with upward paving and utility roofs in the three measured bands',()=>{
+  for(const n of ['normal','position','finish','color'])assert.ok(court.geometry.getAttribute(n).array.every(Number.isFinite))
+  const finishes=new Set(court.geometry.getAttribute('finish').array)
+  for(const m of [mesh.CONCRETE,mesh.MULCH,mesh.MOWN,mesh.ASPHALT,mesh.ALUMINUM])assert.ok(finishes.has(m))
+  for(const [u,v,y] of [[24.1,-38,6.106],[31.8,-36,3.138],[34.7,-35,6.103],[33.72,-39.25,7.466]])
+    close(hit(u,v,8.5),y)
+  assert.ok(court.geometry.index.count/3<51000)
+})
