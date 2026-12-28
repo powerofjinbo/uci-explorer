@@ -1,3 +1,4 @@
+import {gardenExit,pathLift} from './brandywineGardenPlan'
 import {stations,triangulate} from './bonneyGrade'
 import {profile,type CourtGrade} from './highBayGrade'
 import type {Ground} from './studentGradeField'
@@ -39,7 +40,7 @@ const eastY:Ground=(a,b)=>{
   const vary=.223*Math.max(0,Math.min(1,(b-8.77)/6.41,(23.51-b)/4.8))
   if(b>=20.121&&a<=36.53) {
     const k=Math.max(0,Math.min(1,(a-32.733)/3.797))
-    const centre=b<22.991?12.624:b<28.065?gardenY(32.733):Math.max(11.839,12.219-.066*(b-28.065))
+    const centre=b<22.991?12.624:b<=gardenExit.end?gardenY(32.733)+pathLift:Math.max(11.839,12.219-.066*(b-28.065))
     return centre+(northY(b)-centre)*k
   }
   return northY(b)+vary*spread
@@ -74,7 +75,8 @@ export function towerAprons(field:CourtGrade) {
     return 14.977-run*1.876
   },'earth')
   const low:XY[]=[eastPassage[1],lobbyJoint,eastLobby,southNotch,southStep,southCorner,
-    [sideStair.end,sideStair.north],stairToe,gardenEnd,[32.733,36.679],[36.513,35.725],[42.538,31.254],
+    [sideStair.end,sideStair.north],stairToe,[32.733,gardenExit.start],[32.733,gardenExit.end],gardenEnd,
+    [32.733,36.679],[36.513,35.725],[42.538,31.254],
     [42.038,24.01],[42.038,south],[stop(south),south]]
   surface(field,low,eastY)
 }

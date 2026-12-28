@@ -67,8 +67,9 @@ export const brow=-13.82,gardenEast=32.733
 export const gardenStations=[brow,diningEnd,-4,2,7,11.4,14.48,18.06,22.5,27.3,gardenEast]
 export function gardenBack(a:number) {return Math.max(19.47,23.547-.35762*a)+.651*Math.max(0,Math.min(1,(a-22.5)/4.8))}
 export function gardenFront(a:number) {return front-Math.max(0,a-18.06)*.33297}
+// Lower laser returns along the garden path give an eastward fall of 6.26%.
 export function gardenY(a:number) {
-  return terrace-Math.max(0,a-brow)*.0667
+  return terrace-Math.max(0,a-brow)*.06264
 }
 export const gardenEnd:XY=[gardenEast,gardenFront(gardenEast)]
 export const gardenOuter:XY=[18.06,front]

@@ -78,9 +78,9 @@ function planks(s:Section) {
   s.edges([first[0],second[0],third[0],fourth[0],fifth[0],sixth[0],seventh[0],seventh[1],
     sixth[1],fifth[1],fourth[1],third[1],second[1],first[1]],(e,_,l)=>e.face(0,l,y,y+.024,0,'#524238'))
 }
-export function seat(s:Section,x:number,z:number,h:number,w:number,turn:number) {
+export function seat(s:Section,x:number,z:number,h:number,w:number,turn:number,drop=0) {
   const f=s.turn(x,z,turn)
-  f.box(0,h+.212,0,w-.101,.407,.506,'#5c5450',ALUMINUM)
+  f.box(0,h+.204-drop/2,0,w-.101,.414+drop,.506,'#5c5450',ALUMINUM)
   for(let i=0;i<6;i++){
     const v=(i-2.5)*.098
     f.box(0,h+.443,v,w,.058,.09,i%2?'#9b5e43':'#a96d4b',WOOD)

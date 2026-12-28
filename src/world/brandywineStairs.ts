@@ -6,7 +6,7 @@ import {entryStep,shortFlight,stepLine} from './brandywineForecourt'
 import {flights,stairLeft,stairRight,westLanding} from './brandywinePlan'
 
 const cast='#bbb1a1',lip='#d2cabe'
-function rail(s:Section,path:XYZ[],risers:number[]) {
+export function rail(s:Section,path:XYZ[],risers:number[]) {
   const points=path.map(([x,h,z]):XYZ=>[x,h+.928,z])
   for(let i=1;i<path.length;i++)s.pipe(points[i-1],points[i],.025,graphite,8)
   for(const i of risers) {

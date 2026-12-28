@@ -1,5 +1,6 @@
 import {courtSurface} from './highBayGrade'
 import {brandywineGrid,metric,pivot,type XY} from './surveySites'
+import {besideSeat,gardenExit,gardenPavers,gardenStair,railRuns} from './brandywineGardenPlan'
 import {commonsStairs,onEastStair} from './brandywineApproach'
 import {lowerGrade,shortFlight,southPlanter,stepLine} from './brandywineForecourt'
 import {
@@ -33,6 +34,10 @@ function stairs(a:number,b:number) {
   return a>=stairA&&a<westLanding&&b>=stairLeft&&b<=stairRight
 }
 function upper(a:number,b:number) {
+  if(b>=gardenStair.start&&a<=gardenEast+.00001){
+    const walk=gardenPavers.level(a,b)
+    if(walk!==undefined)return walk
+  }
   if(a>=brow&&a<=gardenEast&&b>=gardenBack(a)&&b<=gardenFront(a))return gardenY(a)
   if(inside(a,b,slab))return terrace
 }
@@ -86,16 +91,25 @@ export function brandywineObstacle(x:number,z:number,y:number,r=.24) {
   if(stairs(a,b)||onEastStair(a,b))return false
   const planter=southPlanter
   if(y<13.88&&a>planter.start-r&&a<planter.end+r&&b>planter.back-r&&b<planter.edge+r)return true
+  // The landscaped ramp meets the exterior walk through a break in
+  // the perimeter wall. Test both sides of the joint before the walls.
+  if(a>=gardenEast-1.34&&a<gardenEast+r+.09&&b>gardenExit.start+r&&b<gardenExit.end-r&&
+    y>gardenY(gardenEast)-.46)return false
   const top=upper(a,b)
   if(top!==undefined&&y>top-.58) {
     for(const p of upperRooms)if(inside(a,b,p)||fencing(a,b,r,p))return true
     for(const [x,z] of pillars)if((a-x)**2+(b-z)**2<(r+.3)**2)return true
     for(const [x,z] of wells)if((a-x)**2+(b-z)**2<(r+wellEdge+.042)**2)return true
-    // Leave both the western flight and the descending garden exit open.
+    if(b>18.7) {
+      const {left,right,start,last}=gardenStair
+      if(b>start-.38-r&&b<last+.385+r&&(Math.abs(a-left-.086)<r+.04||Math.abs(a-right+.086)<r+.04))return true
+      for(const rail of railRuns)for(let i=1;i<rail.length;i++)if(edge(a,b,rail[i-1],rail[i],r+.039))return true
+      if(besideSeat(a,b,r))return true
+    }
+    // Keep the landing and the transverse stair clear of the curb.
     const flight=a<westLanding+1.336&&b>=stairLeft&&b<=stairRight
-    const end=a>gardenEast-1.34&&b>23.107&&b<28.283
     const passage=a>eastCut[0]-1.137&&b>eastCut[1]&&b<eastPorch[1]
-    if(!flight&&!passage&&!end&&fencing(a,b,r+.397,outerLine))return true
+    if(!flight&&!passage&&fencing(a,b,r+.397,outerLine))return true
     return false
   }
   if(foyer(a,b,r))return false

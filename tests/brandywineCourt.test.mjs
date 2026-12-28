@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {modules} from './load.mjs'
 
-const [m,p,w,sites,site,ground]=await modules('world/mesh','world/brandywinePlan','world/brandywineCourt',
-  'world/surveySites','world/brandywineSite','world/brandywineForecourt')
+const [m,p,w,sites,site,ground,garden]=await modules('world/mesh','world/brandywinePlan','world/brandywineCourt',
+  'world/surveySites','world/brandywineSite','world/brandywineForecourt','world/brandywineGardenPlan')
 const {brandywineLevel:level,brandywineObstacle:blocked,underBrandywine:cut,diningGrid:grid}=site
 const pos=(a,b)=>sites.plan(grid,a,b)
 const batch=new m.Batch(),film=new m.Batch()
@@ -132,5 +132,48 @@ test('mulch, boardwalk and seating clear every glazed well in the commons',()=>{
       assert.equal(down(x,z,16.84),undefined)
       assert.ok(blocked(...pos(x,z),p.terrace))
     }
+  }
+})
+
+test('the winding roof path follows the planted roof and leaves the parapet at pavement level',()=>{
+  const line=garden.walkSections
+  assert.ok(line.at(-1).distance>84.6&&line.at(-1).distance<85)
+  for(const direction of [1,-1]){
+    const walk=[...line,{x:p.gardenEast+.13,z:26.97},{x:p.gardenEast+.43,z:26.97}]
+    if(direction<0)walk.reverse()
+    let previous=direction===1?p.terrace:p.gardenY(p.gardenEast)
+    for(const {x,z} of walk){
+      const at=pos(x,z),y=level(...at,previous,previous+.17)
+      assert.ok(!blocked(...at,y),'blocked at '+x+', '+z)
+      assert.ok(Math.abs(y-previous)<.061,'drop at '+x+', '+z+' from '+previous+' to '+y)
+      if(x<p.gardenEast-.01){
+        close(y,p.gardenY(x)+garden.pathLift,.017)
+        // At the two exact end cuts a float32 mesh can round either
+        // side of the ray. Probe one centimetre inside each joint.
+        const nudge=x===line[0].x?.01:0
+        close(down(x+nudge,z+nudge,y+.12),y,.007)
+      }
+      previous=y
+    }
+  }
+  for(const {x,z} of garden.gardenSeats)assert.ok(blocked(...pos(x,z),p.gardenY(x)))
+})
+
+test('the south cross stair has an unobstructed landing and twelve real nosings',()=>{
+  const {left,right,start,last,steps}=garden.gardenStair
+  const x=(left+right)/2
+  let y=p.terrace,n=0
+  for(let i=0;i<=126;i++) {
+    const z=start-.211+.04*i,at=pos(x,z),h=level(...at,y,y+.17)
+    assert.ok(!blocked(...at,h),'blocked at stair '+z)
+    assert.ok(Math.abs(y-h)<.17)
+    if(z>start&&z<last)assert.ok(blocked(...pos(left+.083,z),h))
+    if(y-h>.116)n++
+    y=h
+  }
+  assert.equal(n,steps)
+  for(let i=0;i<steps-1;i++){
+    const z=(garden.riserB(i)+garden.riserB(i+1))/2
+    close(down(x,z),garden.treadY(i+1))
   }
 })

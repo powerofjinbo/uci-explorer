@@ -10,6 +10,7 @@ import {
   parapet,shopA,slab,soffit,southStudio,span,terrace,upperRoof,west,westLanding,
 } from './brandywinePlan'
 import {cap,ceilingLight,cement,charcoal,faceOf,formed,graphite,guard,sheet} from './brandywineDetail'
+import {gardenExit,pathLift,railRuns} from './brandywineGardenPlan'
 import {logo} from './brandywineSign'
 import {street} from './brandywineStreet'
 import {storefront} from './brandywineStorefront'
@@ -76,8 +77,13 @@ function fallingRoof(s:Section,detail:boolean) {
       }
     }
   }
-  const east=s.turn(gardenEast,gardenFront(gardenEast),-Math.PI/2)
-  formed(east,gardenFront(gardenEast)-gardenBack(gardenEast),9.22,gardenY(gardenEast)+.246,3,detail)
+  const exitY=gardenY(gardenEast),entry=gardenBack(gardenEast),end=gardenFront(gardenEast)
+  for(const [u,v,h] of [[entry,gardenExit.start,.246],[gardenExit.start,gardenExit.end,pathLift],[gardenExit.end,end,.246]]){
+    const east=s.turn(gardenEast,v,-Math.PI/2)
+    formed(east,v-u,9.22,exitY+h,Math.ceil((v-u)/3.1),detail)
+    if(h>.2)east.block(0,v-u,exitY,exitY+h,-.19,-.004,cement,FORMED)
+  }
+  for(const rail of railRuns)for(let i=1;i<rail.length;i++)guard(s,rail[i-1],rail[i],terrace,terrace,detail,1.094)
   for(const a of [-1.648,6.874]) {
     s.box(a,12.21,front+.108,1.922,.37,.26,graphite,LOUVER,12,3)
     s.box(a,12.421,front+.148,2.114,.061,.357,charcoal,ALUMINUM)
