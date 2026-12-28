@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {BRONZE,type XYZ} from './mesh'
 import {letterDepth,letterHeight,north,numerals,signLines,south,west} from './gillespiePlan'
 
-const face='#80633f',side='#4b3a26'
+const face='#876a45',side='#57442f'
 
 // Capitals of the building name on a 100 unit body, as rectified from the
 // photograph: 40 mm stems, light diagonals and flat serifs. Each letter is a

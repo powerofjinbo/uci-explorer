@@ -16,8 +16,8 @@ export const step=12.9
 export const block=.4064,course=.2032,pitch=5.5*course,datum=8.27
 export const bandHeight=course/2,bandProud=.025
 export const bandPair=(k:number)=>[datum-k*pitch,datum-k*pitch-course] as const
-// First and last pairs carried by each block. The photograph shows five and
-// the proud laser returns repeat on the same pitch down to the walks.
+// First and last pairs carried by each block. The second photograph shows
+// all eight of the west block down to the paving.
 export const highPairs=[0,7],lowPairs=[1,7]
 
 // Copings: 100 mm face, projecting 28 mm. Laser profiles of all six outer
@@ -41,18 +41,26 @@ export const bayWidth=8.5*block,bayPitch=11*block
 export const bay=(k:number)=>west+bayWidth+k*bayPitch
 
 export const foundation=-3.2
-export const floorHigh=-.38,floorLow=-.86
+export const floorHigh=-.38,floorLow=-.86,floorLane=-.42
 export const ribbonSill=bandPair(3)[1],ribbonHead=bandPair(2)[1]-course
-export const lowHead=bandPair(5)[1]-course
+// The second photograph (0.27 pixel median on the bands) shows the lintel of
+// a low bay two courses below the fifth pair.
+export const lowHead=bandPair(5)[1]-2*course
 export const tallSill=bandPair(6)[1]-2*course,tallHead=bandPair(3)[1]
+// Blue doors under the fourth bay. Paint shows between the leaves of a tree
+// up to 2.95 m and the first wall return above them is at 3.56 m.
+export const doorHead=bandPair(5)[0]+bandHeight+2*course,leafHead=1.82
+// Low lane bays and doors stand one block behind the wall face.
+export const recessDepth=block
 
-export type Fitting='ribbon'|'tall'|'window'|'front'|'doors'|'alcove'
+export type Fitting='ribbon'|'tall'|'window'|'front'|'doors'|'steel'|'recess'
 export type Opening={a:number,b:number,lo:number,hi:number,kind:Fitting}
 const span=(k:number,lo:number,hi:number,kind:Fitting):Opening=>({a:bay(k),b:bay(k)+bayWidth,lo,hi,kind})
+export const laneDoors:Opening={a:-14.01,b:-11.97,lo:floorLane,hi:doorHead,kind:'steel'}
 export const southOpenings:Opening[]=[
   ...[0,1,4,5,6].map(k=>span(k,ribbonSill,ribbonHead,'ribbon')),
-  span(5,floorHigh,lowHead,'alcove'),span(6,floorHigh,lowHead,'alcove'),
-  span(11,floorLow,lowHead,'doors'),
+  laneDoors,span(5,floorLane,lowHead,'recess'),span(6,floorLane,lowHead,'recess'),
+  span(11,floorLow,lowHead,'steel'),
 ]
 export const northOpenings:Opening[]=[
   span(4,tallSill,lowHead,'window'),
@@ -62,14 +70,8 @@ export const northOpenings:Opening[]=[
   {a:17.35,b:21.008,lo:tallSill,hi:tallHead,kind:'tall'},
   {a:29.436,b:33.094,lo:tallSill,hi:tallHead,kind:'tall'},
 ]
-// Open metal shades above the heads. The returns are too sparse for a slab.
-export const shadeDepth=.38
-export const southShades=[
-  {a:bay(5),b:bay(12)+bayWidth,y:2.46},{a:bay(4),b:bay(6)+bayWidth,y:5.97},
-]
-export const northShades=[
-  {a:bay(4),b:bay(8)+bayWidth,y:2.46},{a:17.35,b:21.008,y:4.76},{a:29.436,b:33.094,y:4.76},
-]
+// Fittings on the lane beside the doors, read from the second photograph.
+export const laneLight={u:-11.66,y:2.03,r:.19},standpipe={u:-8.36,v:south-recessDepth+.2,top:1.36}
 
 // A low platform against the lane wall, 42 cm above the paving.
 export const platform={a:-5.3,b:-2.55,front:9.2,top:-.04}

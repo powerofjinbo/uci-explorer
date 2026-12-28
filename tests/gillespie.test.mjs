@@ -74,7 +74,7 @@ test('paired bands stand proud on one pitch around all four sides of both meshes
       for(const [y,off] of [[lo+.03,p.bandProud],[lo-.05,0]]){
         if(inside(list,u,y)||inside(list,u,y+.1)||name==='west'&&y>5.9&&y<7)continue
         const d=depth(name,t,y,m)
-        // Shades and the platform stand in front of some courses.
+        // The platform and the lantern stand in front of some courses.
         if(d>.05)continue
         close(d,off,.002,name+' '+[t,y])
       }
@@ -104,23 +104,38 @@ test('the surveyed bays of the lane are open and the blank bays are masonry',()=
   close(p.ribbonSill,4.714)
   close(p.ribbonHead,5.6284)
 })
-test('low recesses, entrances and tall windows have depth and lead to rooms',()=>{
-  for(const k of [5,6]){
-    const t=laneAt(bay(k)+.7)
-    close(depth('lane',t,1.6,far),-.52,.002)
-    if(k===5)close(depth('lane',t,.3),-.36,.002)
-  }
+test('north entrances and tall windows have depth and lead to rooms',()=>{
   for(const o of p.northOpenings){
     const t=walkAt(o.a+.35),y=o.lo+.8
     close(3-look('walk',t,y,glazing)[0].distance,-.19,.002)
-    // One tall window looks straight through the lane doors opposite.
-    const hit=look('walk',t,y)[0]
-    assert.ok(!hit||hit.distance>3.6,'no room behind '+o.kind)
+    assert.ok(look('walk',t,y)[0].distance>3.6,'no room behind '+o.kind)
   }
-  // Floors meet the thresholds behind both pairs of doors.
-  close(down(18.5,south-1.6,1.5),p.floorLow)
   close(down(5,north+1.6,1.5),p.floorHigh)
-  close(down(-4,8.9,1),p.platform.top)
+  close(down(18.5,south-1.6,1.5),p.floorLow)
+})
+test('two low lane bays are masonry recesses whose bands continue on the back wall',()=>{
+  close(p.lowHead,2.0725,.001)
+  for(const m of both)for(const k of [5,6]){
+    const t=laneAt(bay(k)+.31)
+    for(const y of [1.9,1.2,.7])close(depth('lane',t,y,m),-block,.002)
+    for(const pair of [6,7])for(const lo of p.bandPair(pair))close(depth('lane',t,lo+.05,m),p.bandProud-block,.002)
+    close(depth('lane',t,2.2,m),0,.002)
+    close(down(bay(k)+.1,south-.2,1.5,m),p.floorLane)
+  }
+  for(const m of both)close(down(-4,8.9,1,m),p.platform.top)
+})
+test('blue steel doors stand in tall and low openings of the lane and close them',()=>{
+  const o=p.laneDoors
+  close(o.b-o.a,2.04)
+  close(p.doorHead,3.1902,.001)
+  for(const m of both){
+    for(const y of [.5,1.5,2.4,3])close(depth('lane',laneAt(o.a+.3),y,m),-block,.002)
+    close(depth('lane',laneAt(o.a+.3),3.3,m),0,.002)
+    close(depth('lane',laneAt(bay(11)+1),.4,m),-block,.002)
+  }
+  // The light bar covers the meeting stiles and ends above the leaves.
+  close(depth('lane',laneAt((o.a+o.b)/2),1.9),.05-block,.002)
+  close(depth('lane',laneAt((o.a+o.b)/2),2.3),-block,.002)
 })
 test('the block bond starts with the joints measured beside the corner',()=>{
   const joint=(side,t,y)=>{
@@ -168,12 +183,13 @@ test('both names and the street number are raised beside the south-west corner',
   assert.ok(number('west')>8)
   assert.equal(number('lane'),0)
 })
-test('sun reaches the walls between the blades of the open shades',()=>{
-  for(const q of p.southShades){
-    const u=(q.a+q.b)/2+.31
-    close(down(u,south+.09,q.y+.05),q.y-.02,.004)
-    const next=hits(u,south+.135,q.y+.05,[0,-1,0])[0]
-    assert.ok(!next||next.point.y<q.y-.5)
+test('nothing overhangs the lane or the north walk, as in the photograph and aerials',()=>{
+  for(const m of both)for(let u=west+.7;u<east;u+=1.37){
+    if(Math.abs(u-p.laneLight.u)<.3)continue
+    for(const v of [south+.13,north-.13]){
+      const hit=hits(u,v,9,[0,-1,0],m)[0]
+      assert.ok(!hit||v>0&&u>p.platform.a&&u<p.platform.b&&hit.point.y<0,'overhang at '+[u,v,hit?.point.y])
+    }
   }
 })
 test('no surface shows its back to an observer outside',()=>{
@@ -197,7 +213,9 @@ test('panes are clear and separate nearby, opaque in the far mesh, within triang
   const ids=m=>Array.from(m.geometry.getAttribute('finish').array)
   assert.ok(ids(glazing).every(x=>x===mesh.GLASS))
   assert.equal(ids(near).includes(mesh.GLASS),false)
-  assert.equal(ids(far).filter(x=>x===mesh.GLASS).length,4*(p.southOpenings.length+p.northOpenings.length))
+  const ribbons=p.southOpenings.filter(o=>o.kind==='ribbon').length
+  assert.equal(ribbons,5)
+  assert.equal(ids(far).filter(x=>x===mesh.GLASS).length,4*(ribbons+p.northOpenings.length))
   for(const [m,limit] of [[near,16000],[far,1700],[glazing,60]]){
     assert.ok(Array.from(m.geometry.attributes.position.array).every(Number.isFinite))
     assert.ok(m.geometry.index.count/3<limit,m.geometry.index.count/3+' triangles')

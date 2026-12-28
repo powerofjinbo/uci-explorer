@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,LIGHT,WOOD,shade} from './mesh'
-import {crossWalls,east,floorHigh,floorLow,lowHead,north,northOpenings,south,southOpenings,step,west,type Opening} from './gillespiePlan'
-import {alcoveDepth,cream,paneBack} from './gillespieWall'
+import {crossWalls,east,floorHigh,floorLow,lowHead,north,northOpenings,recessDepth,south,southOpenings,step,west,type Opening} from './gillespiePlan'
+import {cream,paneBack} from './gillespieWall'
 
 // Plain studios behind the panes. Their plan is not published: partitions
 // stand below the measured cross walls, or on the nearest pier.
@@ -31,19 +31,20 @@ function leaf(s:Section,length:number,lo:number,hi:number,holes:Opening[]){
 }
 
 export function gillespieRooms(s:Section){
-  const v0=north+paneBack,v1=south-alcoveDepth-.088
+  // The lane wall is lined behind its recesses. Only the ribbons pierce it.
+  const v0=north+paneBack,v1=south-recessDepth-.2,ribbons=southOpenings.filter(o=>o.kind==='ribbon')
   for(const [i,r] of studios.entries()){
     const width=r.b-r.a,p=s.at,clip=(list:Opening[],mirror:boolean)=>list.filter(o=>o.a>r.a-.3&&o.b<r.b+.3)
-      .map(o=>mirror?{...o,a:r.b-o.b,b:r.b-o.a}:{...o,a:o.a-r.a,b:o.b-r.a}).map(o=>({...o,a:Math.max(0,o.a),b:Math.min(width,o.b),lo:o.kind==='alcove'?.72:o.lo}))
+      .map(o=>mirror?{...o,a:r.b-o.b,b:r.b-o.a}:{...o,a:o.a-r.a,b:o.b-r.a}).map(o=>({...o,a:Math.max(0,o.a),b:Math.min(width,o.b)}))
     s.lid(r.a,r.b,v0,v1,r.floor,oak,WOOD)
     s.g.quad(p(r.a,r.ceiling,v0),p(r.b,r.ceiling,v0),p(r.b,r.ceiling,v1),p(r.a,r.ceiling,v1),shade(grey,.7))
     // Leaves face the room: the lane wall looks north, the walk wall south.
-    leaf(s.turn(r.b,v1,Math.PI),width,r.floor,r.ceiling,clip(southOpenings,false).map(o=>({...o,a:width-o.b,b:width-o.a})))
+    leaf(s.turn(r.b,v1,Math.PI),width,r.floor,r.ceiling,clip(ribbons,true))
     leaf(s.turn(r.a,v0),width,r.floor,r.ceiling,clip(northOpenings,false))
     s.turn(r.a,v1,-Math.PI/2).face(0,v1-v0,r.floor,r.ceiling,0,cream)
     s.turn(r.b,v0,Math.PI/2).face(0,v1-v0,r.floor,r.ceiling,0,cream)
     // Reveals of the lane windows between the pane and the thicker leaf.
-    for(const o of southOpenings.filter(o=>o.kind!=='alcove'&&o.a>r.a&&o.b<r.b)){
+    for(const o of ribbons.filter(o=>o.a>r.a&&o.b<r.b)){
       const back=v1-.001,front=south-paneBack
       s.lid(o.a,o.b,back,front,o.lo,cream)
       s.g.quad(p(o.a,o.hi,back),p(o.b,o.hi,back),p(o.b,o.hi,front),p(o.a,o.hi,front),shade(cream,.85))

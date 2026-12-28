@@ -1,12 +1,14 @@
 import type {Section} from './construction'
 import {ALUMINUM,CURVED_BLOCK,GLASS,shade,type Tint} from './mesh'
-import {bandHeight,bandPair,bandProud,block,bayWidth,copingHigh,copingLow,copingFace,course,east,foundation,highPairs,lowPairs,north,
-  northOpenings,south,southOpenings,step,west,type Opening} from './gillespiePlan'
+import {bandHeight,bandPair,bandProud,block,bayWidth,copingHigh,copingLow,copingFace,course,east,foundation,highPairs,laneDoors,laneLight,
+  leafHead,lowPairs,north,northOpenings,recessDepth,south,southOpenings,standpipe,step,west,type Opening} from './gillespiePlan'
 
-// Colours balance the sunlit and the shaded side of the photograph.
-export const buff='#d8caae',ochre='#d8995b',bronze='#30343a',steel='#474c52',cream='#d9d2c2',flashing='#8d98b6'
-const pane='#a9b8b2',dusk='#3f4d53'
-export const glassDepth=.19,paneBack=.278,alcoveDepth=.52,kneeDepth=.36,kneeTop=.72
+// Colours balance the sunlit and shaded sides of both photographs. Frames
+// and doors share one blue paint.
+export const buff='#d8caae',ochre='#d8995b',cream='#d9d2c2'
+const blue='#5580a8',doorBlue='#5a8cb8',pale='#d3d4cf',pane='#a9b8b2',dusk='#3f4d53',paving='#a7a297'
+export const glassDepth=.19,paneBack=.278
+const setBack=(o:Opening)=>o.kind==='recess'||o.kind==='steel'?recessDepth:glassDepth
 
 // One elevation: u runs to the right for an observer outside.
 export type Elevation={s:Section,film?:Section,length:number,openings:Opening[],
@@ -107,8 +109,12 @@ function bands(e:Elevation,detail:boolean){
       e.s.g.quad(q(a,lo,0),q(b,lo,0),q(b,lo,p),q(a,lo,p),shade(ochre,.72),CURVED_BLOCK)
       e.s.lid(a,b,0,p,hi,ochre)
       // Bands turn into the window reveals and stop at the frame.
-      if(turned(0))e.s.block(x.a-p,x.a,lo,hi,-glassDepth+.03,p,ochre)
-      if(turned(1))e.s.block(x.b,x.b+p,lo,hi,-glassDepth+.03,p,ochre)
+      const inset=(u:number)=>{
+        const o=e.openings.find(o=>(Math.abs(o.a-u)<.003||Math.abs(o.b-u)<.003)&&o.lo<hi-.004&&o.hi>lo+.004)
+        return .03-(o?setBack(o):glassDepth)
+      }
+      if(turned(0))e.s.block(x.a-p,x.a,lo,hi,inset(x.a),p,ochre)
+      if(turned(1))e.s.block(x.b,x.b+p,lo,hi,inset(x.b),p,ochre)
     }
   }
 }
@@ -131,8 +137,8 @@ function glaze(s:Section,film:Section|undefined,a:number,b:number,lo:number,hi:n
 // Dark metal frame around a set of lights, seen from both sides. It stands
 // 15 mm in front of the pane, from the apparent width of the mullions. The
 // wide dark strips in the photograph are the reveals mirrored in the glass.
-function frame(s:Section,o:Opening,v:number,posts:number[],rails:number[],head=.055,foot=.045,jamb=.05){
-  const mid=(o.a+o.b)/2,bar=(u:number,y:number,w:number,h:number,d=.1)=>s.box(u,y,v+.015-d/2,w,h,d,bronze,ALUMINUM)
+function frame(s:Section,o:Opening,v:number,posts:number[],rails:number[],head=.055,foot=.1,jamb=.05){
+  const mid=(o.a+o.b)/2,bar=(u:number,y:number,w:number,h:number,d=.1)=>s.box(u,y,v+.015-d/2,w,h,d,blue,ALUMINUM)
   bar(mid,o.hi-head/2,o.b-o.a,head)
   bar(mid,o.lo+foot/2,o.b-o.a,foot)
   for(const u of [o.a+jamb/2,o.b-jamb/2])bar(u,(o.lo+o.hi)/2,jamb,o.hi-o.lo-head-foot)
@@ -145,35 +151,82 @@ function doors(s:Section,o:Opening,v:number){
   const mid=(o.a+o.b)/2,leaf=.915,head=o.lo+2.13
   for(const side of [-1,1]){
     const u=mid+side*leaf/2
-    for(const x of [mid+side*.045,mid+side*(leaf-.045)])s.box(x,(o.lo+head)/2,v-.004,.085,head-o.lo-.02,.05,steel,ALUMINUM)
-    s.box(u,o.lo+.15,v-.004,leaf-.18,.27,.05,steel,ALUMINUM)
-    s.box(u,head-.06,v-.004,leaf-.18,.1,.05,steel,ALUMINUM)
+    for(const x of [mid+side*.045,mid+side*(leaf-.045)])s.box(x,(o.lo+head)/2,v-.004,.085,head-o.lo-.02,.05,blue,ALUMINUM)
+    s.box(u,o.lo+.15,v-.004,leaf-.18,.27,.05,blue,ALUMINUM)
+    s.box(u,head-.06,v-.004,leaf-.18,.1,.05,blue,ALUMINUM)
     // Pulls stand on the meeting stiles.
     s.box(mid+side*.05,o.lo+1.08,v+.066,.028,.36,.03,'#b9bcbc',ALUMINUM)
     for(const y of [.93,1.23])s.box(mid+side*.05,o.lo+y,v+.036,.022,.022,.034,'#b9bcbc',ALUMINUM)
   }
 }
 
-function opening(e:Elevation,o:Opening,detail:boolean){
-  const {s,film}=e,third=(bayWidth-1.454)/2,posts=[o.a+third,o.b-third],alcove=o.kind==='alcove'
-  if(alcove){
-    // Two lane-side bays step back above a deep shelf (laser returns 0.2 to
-    // 0.5 m behind the wall at 0.7 m, and on the paving below it).
-    reveal(s,o,alcoveDepth,false)
-    s.lid(o.a,o.b,-kneeDepth,.01,o.lo,'#a7a297')
-    s.face(o.a,o.b,o.lo,kneeTop,-kneeDepth,buff)
-    s.lid(o.a,o.b,-alcoveDepth,-kneeDepth,kneeTop,buff)
-    const glass={...o,lo:kneeTop}
-    glaze(s,film,o.a,o.b,kneeTop,o.hi,-alcoveDepth)
-    if(detail)frame(s,glass,-alcoveDepth,posts,[])
+// Block wall at the back of a low lane bay. Its bands continue the pairs of
+// the wall face (photograph) and the laser finds it 0.3 to 0.5 m back.
+function recess(e:Elevation,o:Opening,detail:boolean){
+  const {s}=e,v=-recessDepth,p=s.at
+  reveal(s,o,recessDepth,false)
+  s.lid(o.a,o.b,v,.012,o.lo,paving)
+  for(const q of courses(o.lo,o.hi,5,7))units(s,o.a,o.b,q.lo,q.hi,v,buff,q.row,q.rows,e.phase)
+  for(const k of [6,7])for(const [n,lo] of bandPair(k).entries()){
+    const hi=lo+bandHeight,front=v+bandProud
+    units(s,o.a,o.b,lo,hi,front,ochre,200+16*k+5*n+.06,.88,e.phase)
+    if(!detail)continue
+    s.g.quad(p(o.a,lo,v),p(o.b,lo,v),p(o.b,lo,front),p(o.a,lo,front),shade(ochre,.72),CURVED_BLOCK)
+    s.lid(o.a,o.b,v,front,hi,ochre)
+  }
+}
+
+// Painted steel doors flush below a fixed panel. The pair is 2.04 m wide.
+function steelDoors(s:Section,o:Opening,detail:boolean){
+  const v=-recessDepth,mid=(o.a+o.b)/2,half=(laneDoors.b-laneDoors.a)/2,head=Math.min(o.lo+leafHead-laneDoors.lo,o.hi-.1)
+  reveal(s,o,recessDepth,false)
+  s.lid(o.a,o.b,v,.012,o.lo,paving)
+  s.face(o.a,o.b,o.lo,o.hi,v,doorBlue)
+  if(!detail)return
+  const line=shade(doorBlue,.55),strip=(a:number,b:number,lo:number,hi:number,d:number,c:Tint=line)=>s.block(a,b,lo,hi,v,v+d,c)
+  strip(o.a,o.b,o.lo+.001,o.lo+.03,.05,pale)
+  const wide=o.b-o.a>2.2
+  strip(mid-half+(wide?0:.003),mid+half-(wide?0:.003),head-.006,head+.006,.003)
+  if(wide)for(const u of [mid-half,mid+half])strip(u-.006,u+.006,o.lo+.03,o.hi,.004)
+  for(const side of [-1,1])for(const y of [.2,1.05,1.9])s.box(mid+side*(half-.02),o.lo+y,v+.012,.03,.11,.024,shade(doorBlue,.8),ALUMINUM)
+  if(wide){
+    strip(mid-.005,mid+.005,o.lo+.03,head-.006,.0035)
     return
   }
+  // Light bar over the meeting stiles, with a head above the leaves.
+  strip(mid-.035,mid+.035,o.lo+.03,2.03,.05,pale)
+  strip(mid-.065,mid+.065,2.03,2.1,.07,pale)
+  strip(mid-.56,mid-.42,1.08,1.18,.006,'#e6e6e0')
+  s.box(mid+.1,o.lo+1.02,v+.05,.045,.2,.02,'#b9bcbc',ALUMINUM)
+}
+
+// Round wall lantern, notice plate and the yellow fire service riser.
+function laneFittings(e:Elevation){
+  const {s}=e,u=laneLight.u-west,y=laneLight.y,p=s.at,n=16,d=.11
+  const at=(i:number,r:number,v:number)=>p(u+r*Math.cos(i/n*2*Math.PI),y+r*Math.sin(i/n*2*Math.PI),v)
+  for(let i=0;i<n;i++){
+    s.g.quad(at(i,laneLight.r,0),at(i+1,laneLight.r,0),at(i+1,laneLight.r,d),at(i,laneLight.r,d),'#7d8085',ALUMINUM)
+    s.g.quad(at(i,.145,d),at(i,laneLight.r,d),at(i+1,laneLight.r,d),at(i+1,.145,d),'#8f9296',ALUMINUM)
+    s.g.tri(p(u,y,d-.01),at(i,.15,d-.01),at(i+1,.15,d-.01),'#dfe0da')
+  }
+  s.block(u-.1,u+.08,1.17,1.3,0,.008,'#e6e6e0')
+  const x=standpipe.u-west,v=standpipe.v-south,foot=-.42,yellow='#d9a422'
+  s.post(x,foot,v,.055,standpipe.top-foot,yellow,12)
+  s.post(x,standpipe.top,v,.06,.13,'#2c3a5a',12,.045)
+  s.box(x,.74,v+.02,.2,.24,.17,yellow)
+  for(const h of [.25,1.1])s.pipe([x,h,v],[x,h,-recessDepth],.02,'#8a8d90',6)
+}
+
+function opening(e:Elevation,o:Opening,detail:boolean){
+  if(o.kind==='recess')return recess(e,o,detail)
+  if(o.kind==='steel')return steelDoors(e.s,o,detail)
+  const {s,film}=e,third=(bayWidth-1.454)/2,posts=[o.a+third,o.b-third]
   const door=o.kind==='doors',foot=door||o.kind==='front'
   reveal(s,o,glassDepth,!foot)
-  if(foot)s.lid(o.a,o.b,-paneBack,.012,o.lo,'#a7a297')
+  if(foot)s.lid(o.a,o.b,-paneBack,.012,o.lo,paving)
   glaze(s,film,o.a,o.b,o.lo,o.hi,-glassDepth)
   if(!detail)return
-  if(!foot)s.block(o.a+.002,o.b-.002,o.lo,o.lo+.012,-glassDepth+.03,.018,flashing,ALUMINUM)
+  if(!foot)s.block(o.a+.002,o.b-.002,o.lo,o.lo+.012,-glassDepth+.03,.018,blue,ALUMINUM)
   if(door){
     const mid=(o.a+o.b)/2
     frame(s,o,-glassDepth,[mid-.945,mid+.945],[o.lo+2.17])
@@ -185,11 +238,13 @@ function opening(e:Elevation,o:Opening,detail:boolean){
 }
 
 export function gillespieWalls(s:Section,film:Section|undefined,detail:boolean){
-  for(const e of elevations(s,film)){
+  const all=elevations(s,film)
+  for(const e of all){
     masonry(e)
     bands(e,detail)
     for(const o of e.openings)opening(e,o,detail)
   }
+  if(detail)laneFittings(all[0])
   // Exposed end of the high block above the low roof.
   const end=s.turn(step,south,-Math.PI/2)
   for(const q of courses(5.9,copingHigh-copingFace+.03,0,1))units(end,0,south-north,q.lo,q.hi,0,buff,q.row,q.rows,block/2)

@@ -1,8 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,CONCRETE,MEMBRANE,WALL,shade} from './mesh'
-import {cant,copingFace,copingFall,copingHigh,copingLip,copingLow,copingWidth,crossWalls,east,highRoof,lowRoof,north,northShades,platform,
-  shadeDepth,south,southShades,step,stepCap,west} from './gillespiePlan'
-import {kneeDepth,steel} from './gillespieWall'
+import {bandProud,cant,copingFace,copingFall,copingHigh,copingLip,copingLow,copingWidth,crossWalls,east,highRoof,lowRoof,north,platform,
+  recessDepth,south,step,stepCap,west} from './gillespiePlan'
 
 export const coping='#8797b1'
 const copingHem=.07
@@ -113,24 +112,6 @@ function fittings(s:Section){
   for(const u of [-12.34,-11.73,-2.63])s.post(u,highRoof(-6.3),-6.3,.055,.24,galvanised,8)
 }
 
-// Blades of the open shades over the heads of the openings.
-function shades(s:Section,detail:boolean){
-  const put=(t:Section,a:number,b:number,y:number)=>{
-    const d=shadeDepth
-    t.block(a,b,y-.09,y,d-.035,d,steel,ALUMINUM)
-    if(!detail)return
-    for(const v of [.09,.18,.27])t.block(a+.02,b-.02,y-.045,y-.02,v-.022,v+.022,steel,ALUMINUM)
-    const n=Math.max(1,Math.round((b-a)/2.2352))
-    for(let i=0;i<=n;i++){
-      const u=a+.02+(b-a-.04)*i/n
-      t.block(u-.018,u+.018,y-.09,y-.008,0,d-.035,steel,ALUMINUM)
-    }
-  }
-  const lane=s.turn(west,south),walk=s.turn(east,north,Math.PI)
-  for(const q of southShades)put(lane,q.a-west,q.b-west,q.y)
-  for(const q of northShades)put(walk,east-q.b,east-q.a,q.y)
-}
-
 export function gillespieRoof(s:Section,detail:boolean){
   const inner:[number,number]=[north+copingWidth-copingLip,south-copingWidth+copingLip]
   for(const q of roofPanels){
@@ -139,8 +120,7 @@ export function gillespieRoof(s:Section,detail:boolean){
   }
   copings(s,detail)
   hatch(s)
-  shades(s,detail)
   // The platform also fills the foot of the recess behind it.
-  s.block(platform.a,platform.b,-1.2,platform.top,south-kneeDepth,platform.front,'#aaa598',CONCRETE)
+  s.block(platform.a,platform.b,-1.2,platform.top,south-recessDepth+bandProud,platform.front,'#aaa598',CONCRETE)
   if(detail)fittings(s)
 }
