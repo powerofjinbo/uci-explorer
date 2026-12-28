@@ -27,8 +27,9 @@ export function merageTwoRooms(s:Section){
       s.box((lines[0]+end)/2,(y+top)/2,k*corridor,end-lines[0],top-y,.12,wall,SANDED)
       for(const u of lines.slice(1,7))s.box(u,(y+top)/2,(v0+v1)/2,.12,top-y,v1-v0-.13,wall,SANDED)
     }
-    // Full-width rooms at each gable let the corner lights see through.
-    const south0=i===1?corridor:reach
+    // Full-width rooms at each gable let the corner lights see through. The
+    // lower ones stop in front of the terrace lobbies, which reach v = 3.85.
+    const south0=i===1?3.7:reach
     for(const [a,b] of [[l,lines[0]],[end,r]]){
       room(s,a,b,-reach,south0,y,top)
       const u=a===l?b:a
