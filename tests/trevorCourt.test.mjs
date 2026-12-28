@@ -149,3 +149,89 @@ test('the batch is finite, with upward paving and utility roofs in the three mea
     close(hit(u,v,8.5),y)
   assert.ok(court.geometry.index.count/3<51000)
 })
+
+const artXY=(u,v)=>sites.plan(sites.contemporaryGrid,u,v)
+const gallery=(u,v,...rest)=>level(...artXY(u,v),...rest)
+const artObstacle=(u,v,y)=>obstacle(...artXY(u,v),y,.21)
+
+test('the canopy court, theatre and lower garden have a single connected edge at each return',()=>{
+  const theatre=field.faces.map(({a,b,c,det})=>{
+    const pos=([u,y,v])=>{
+      const [x,z]=p.gardenUV(u,v)
+      return [x,y,z]
+    }
+    return {a:pos(a),b:pos(b),c:pos(c),det}
+  })
+  areaAndSeparation({faces:[...theatre,...site.gardenGrade.faces]},4426.5274284)
+  for(const [v,y] of p.studioSeam){
+    const [x,z]=p.studioPoint(v)
+    if(z<east.exitBack[1])close(height(x-.00001,z),y,.00001)
+  }
+  for(const u of [-27,-26,-23,-21,-19,-17,-15,-12,-10,-8]){
+    const z=lane.gardenJoin
+    close(height(u,z-.0001),height(u,z+.0001),.013)
+  }
+})
+
+test('garden triangles sit above their terrain supports with no buried strip or remote cut',()=>{
+  for(const {a,b,c} of site.gardenGrade.faces){
+    const [u,y,v]=a.map((x,i)=>(x+b[i]+c[i])/3)
+    close(site.gardenGrade.level(u,v),y,.00001)
+    const [x,z]=artXY(u,v)
+    const i=Math.floor(x),j=Math.floor(z),dx=x-i,dz=z-j
+    const right=cut(i+1,j,12),below=cut(i,j+1,12)
+    const t=dx+dz<=1?cut(i,j,12)*(1-dx-dz)+right*dx+below*dz:
+      cut(i+1,j+1,12)*(dx+dz-1)+right*(1-dz)+below*(1-dx)
+    assert.ok(t<y-.027&&t>-5.12,'terrain interpolation at '+[u,v,t,y])
+    const ux=b[0]-a[0],vx=c[0]-a[0],uz=b[2]-a[2],vz=c[2]-a[2]
+    const dy=b[1]-a[1],dh=c[1]-a[1]
+    const slope=Math.hypot(dy*vz-dh*uz,dh*ux-dy*vx)/Math.abs(ux*vz-vx*uz)
+    assert.ok(slope<.32,'oversteep ground at '+[u,v,slope])
+  }
+})
+
+test('two entrances below the tower share a plan position but not a floor',()=>{
+  for(const [u,v] of [[-16.04,10],[-17.99,12],[-14.61,12.14]]){
+    close(gallery(u,v),-4.42)
+    close(gallery(u,v,-4.36),-4.42)
+    close(gallery(u,v,-.52),-.5)
+    close(gallery(u,v,-.52,-.81),-4.42)
+  }
+  assert.ok(artObstacle(-15.4,13.43,-.5))
+  assert.ok(!artObstacle(-15.4,13.43,-4.43))
+  close(gallery(-22.25,-7.14),-.5,.011)
+  assert.ok(artObstacle(-28.67,-19.97,-.5))
+  close(hit(...p.arts(-28.67,-19.97),1),gallery(-28.67,-19.97)+.452)
+})
+
+test('paths reach the terrace, garden, theatre and exit landings on every visible flight',()=>{
+  function walk(points,h,expected){
+    for(let j=1;j<points.length;j++){
+      const a=points[j-1],b=points[j],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.084)
+      for(let i=0;i<=n;i++){
+        const [x,z]=p.between(a,b,i/n)
+        const next=gallery(x,z,h,h+.23)
+        assert.ok(Number.isFinite(next)&&Math.abs(next-h)<.193,'jump at '+[x,z,h,next])
+        assert.ok(!artObstacle(x,z,next),'blocked at '+[x,z,next])
+        h=next
+      }
+    }
+    close(h,expected,.033)
+  }
+  const main=[[-22.34,11.35],[-2.99,11.35]]
+  walk(main,-.50,-4.42)
+  walk(main.reverse(),-4.42,-.50)
+  const side=[[21.11,10.44],[27.23,10.44]]
+  walk(side,-4.22,-1.26)
+  walk(side.reverse(),-1.26,-4.20)
+  const deck=[[28.56,-1.72],[28.56,12.14]]
+  walk(deck,-.49,4.41)
+  walk(deck.reverse(),4.41,-.5)
+  const exit=[[6.14,-15.64],[6.14,-20.31],[4.85,-20.31],[4.85,-15.64],[6.14,-15.64]]
+  for(const [bottom,top] of [[-.5,4.41],[4.41,8.37],[8.37,12.33]]){
+    walk(exit,bottom,top)
+    walk(exit.slice().reverse(),top,bottom)
+  }
+  close(gallery(24.3,10.6,-4.15),-4.14,.027)
+  close(gallery(24.3,10.6,-2.56),-4.2+2.94*11/18)
+})

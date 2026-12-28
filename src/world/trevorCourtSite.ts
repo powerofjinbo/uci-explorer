@@ -1,18 +1,28 @@
 import {CourtGrade,courtSurface} from './highBayGrade'
-import {metric} from './surveySites'
+import {contemporaryGrid,metric} from './surveySites'
 import {bridge,floorY,house,southBlock,stairWell} from './trevorTheatrePlan'
-import {grid,mix,type Bed} from './trevorCourtPlan'
+import {forecourtBeds,galleryEntry} from './trevorCourtEntry'
+import {galleryLevel,galleryObstacle} from './trevorCourtClimbs'
+import {galleryLawn,lawnBeds} from './trevorCourtLawn'
+import {arts,grid,mix,type Bed} from './trevorCourtPlan'
 import {crossing,backBeds} from './trevorCourtLane'
 import {alleyBeds,equipment,theatreEntry} from './trevorCourtEast'
 import {theatreSouth,southBeds} from './trevorCourtSouth'
 
-export const trevorCourtBeds:Bed[]=[...backBeds,...alleyBeds,...southBeds]
+export const galleryBeds:Bed[]=[...forecourtBeds,...lawnBeds]
+export const trevorCourtBeds:Bed[]=[...backBeds,...alleyBeds,...southBeds,
+  ...galleryBeds.map(b=>({...b,ring:b.ring.map(([u,v])=>arts(u,v))}))]
+export const gardenGrade=new CourtGrade()
+galleryEntry(gardenGrade)
+galleryLawn(gardenGrade)
+const gallerySurface=courtSurface(gardenGrade,contemporaryGrid,115)
 export const theatreField=new CourtGrade()
 crossing(theatreField)
 theatreEntry(theatreField)
 theatreSouth(theatreField)
 const pavement=courtSurface(theatreField,grid,120)
-export const underTrevorCourt=pavement.under
+export const underTrevorCourt=(x:number,z:number,raw:number)=>
+  gallerySurface.under(x,z,pavement.under(x,z,raw))
 const near=(x:number,z:number)=>Math.abs(x-grid.x)<120&&Math.abs(z-grid.z)<120
 
 // Map the short exposed stair to the upper grate. With no previous
@@ -32,11 +42,14 @@ export function trevorCourtLevel(x:number,z:number,previous?:number,ceiling=Infi
     const y=mix(-1.09,2.45,(1+Math.floor((u-24.75)/.29))/21)
     if(y<=ceiling)return y
   }
-  return theatreField.level(u,v)
+  const [a,b]=metric(contemporaryGrid,x,z)
+  const l=Math.round(a*1e9)/1e9,h=Math.round(b*1e9)/1e9
+  return galleryLevel(l,h,previous,ceiling)??theatreField.level(u,v)??gardenGrade.level(l,h)
 }
 
 export function trevorCourtObstacle(x:number,z:number,y:number,r=.24){
   if(!near(x,z))return false
+  if(galleryObstacle(...metric(contemporaryGrid,x,z),y,r))return true
   const [u,v]=metric(grid,x,z)
   const box=(a:number,b:number,c:number,d:number)=>u>a-r&&u<b+r&&v>c-r&&v<d+r
   if(box(equipment.w,equipment.e,equipment.n,equipment.s)||
