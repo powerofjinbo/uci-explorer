@@ -28,23 +28,23 @@ export const tower={west:-30.833,east:-24.785,north:3.3,south:9.19,under:20.8,to
 export const slot={west:tower.east,east:-21.76,eastBlock:-21.84,head:5,back:3.55,soffit:15.35}
 // Two stair and lift housings step out at the east end.
 export const housings={
-  a:{west:24.47,east:29.174,north:.511,south:4.5,roof:16.58,under:19.24,top:19.39},
-  b:{west:20.13,east:27.91,north:4.275,south:7.548,roof:18.84,under:19.18,top:19.33},
+  a:{west:24.47,east:29.174,north:.511,south:4.5,roof:16.58,under:19.24,top:19.39,inset:.49},
+  b:{west:20.13,east:27.91,north:4.275,south:7.548,roof:18.84,under:19.18,top:19.33,inset:.38},
 }
-export const lowRoof={under:6.17,top:6.32,strip:6.15}
+export const lowRoof={under:6.17,top:6.32,strip:6.15,inset:.35}
 
 // Upper storeys of the south wall. Tall windows start at the floor.
-export const tallWidth=1.56,tallHeight=3.42
-export const tallWindows=[-17.8,-.28,4.292,8.864,13.436,18.008]
+export const tallWidth=1.57,tallHeight=3.44
+export const tallWindows=[-17.82,...[0,1,2,3,4].map(k=>-.5+bay*k)]
 export const tallRails=[1.09,2.62]
 const square=.375
-export const squareColumns=[-13.5,-12.68,-11.01,-10.19]
-export const squareRows=[[1.19,1.6],[2,2.41]] as const
-export const southLoggia={a:-5.97,b:-3.16,rise:4.37,back:7.05}
-export const westLoggia={a:1.35,b:3.08,rise:4.41,back:-28.7}
-export const westWindow={a:-3.6,b:-2.22,sill:1.4,head:3.18}
-export const towerColumns=[-28.365,-27.535],towerWest=[5.9,6.72]
-export const towerRows=[[1.62,2.64],[3.02,3.44]] as const
+export const squareColumns=[-13.565,-12.76,-11.1,-10.295]
+export const squareRows=[[1.22,1.625],[2.035,2.44]] as const
+export const southLoggia={a:-6.12,b:-3.35,rise:4.41,back:7.05}
+export const westLoggia={a:1.33,b:3.06,rise:4.41,back:-28.7}
+export const westWindow={a:-3.5,b:-2.17,sill:1.38,head:3.165}
+export const towerColumns=[-28.335,-27.505],towerWest=[5.93,6.75]
+export const towerRows=[[1.65,2.67],[3.07,3.485]] as const
 // North light: pairs in every bay. The wall is not visible in a photograph.
 // Laser returns fold onto this rhythm (4.572 m beats 4.27 m by 117 nats).
 export const northWidth=1.2,northSill=[8.86,13.66],northRise=1.5,northHood={rise:.27,out:.13}
@@ -65,25 +65,25 @@ const lights=(list:number[])=>northSill.flatMap(y=>list.map(c=>span(c,northWidth
 export const northHoles=lights(northMain),stepHoles=lights(northStep)
 
 // Vertical reveals of the stucco, seen on the south wall.
-export const southJoints=[-11.77,southLoggia.a,southLoggia.b,6.58,15.72]
-export const jointLevels=[6.13,9.55,11,14.42]
+export const southJoints=[-11.85,southLoggia.a,southLoggia.b,6.46,15.5]
+export const jointLevels=[6.13,9.57,11,14.44]
 
 // Ground floor in ground-face block with pairs of ochre courses.
 export const bandLevels=[.2032,.4064,1.3208,1.524,2.4384,2.6416,3.556,3.7592,4.6736]
 export const bandHeight=.1016
-export const louvers:Hole[]=[{a:-19.31,b:-16.28,lo:3.21,hi:4.3},{a:-13.36,b:-12.75,lo:3.41,hi:4.1}]
-export const washroom={a:-19.34,b:-16.28,hi:2.05,back:7.65,floor:-.78,door:[7.79,8.86] as P}
-export const arcade={head:3.21,back:8.04,pier:.4,
-  bays:[[-6,-3.2],[-2.1,1.41],[2.47,5.98],[7.05,10.55],[11.62,15.12],[16.19,19.69]] as P[],
+export const louvers:Hole[]=[{a:-19.35,b:-16.36,lo:3.22,hi:4.32},{a:-13.47,b:-12.87,lo:3.41,hi:4.1}]
+export const washroom={a:-19.36,b:-16.34,hi:2.06,back:7.65,floor:-.78,door:[7.79,8.86] as P}
+export const arcade={head:3.18,back:8.04,pier:.4,
+  bays:[[-6.14,-3.35],...[0,1,2,3,4].map(k=>[-2.27+bay*k,1.23+bay*k])] as P[],
   floor:[-.88,-.92,-1.01,-1.11,-1.12,-1.14]}
 export const northDoor={a:-6.1,b:-3.2,hi:2.05,back:-5.6,floor:-.87}
 export const westDoor={a:1.36,b:tower.north,hi:2.42,back:-29.2,floor:-.46}
-export const towerDoor={a:-28.35,b:-27.36,hi:2,floor:-.61}
+export const towerDoor={a:-28.32,b:-27.33,hi:2.02,floor:-.6}
 
 // Steel canopies hung from rods, and the stair with its two landings.
-export const westCanopy={out:-32.85,a:-.75,b:3.85,top:2.71,deep:.3,rods:[-.71,3.12]}
-export const towerCanopy={out:11.2,a:-29.08,b:-26.6,top:2.71,deep:.31,rods:[-28.75,-26.9]}
-export const landings=[3.74,8.58],landing={west:slot.west+.02,east:-21.95,back:8.7,front:10.28,deep:.27}
+export const westCanopy={out:-32.85,a:-.68,b:3.81,top:2.71,deep:.3,rods:[-.3,3.2]}
+export const towerCanopy={out:11.2,a:-29.03,b:-26.79,top:2.74,deep:.33,rods:[-28.7,-26.85]}
+export const landings=[3.74,8.58],landing={west:slot.west+.02,east:-22,back:8.7,front:10.28,deep:.27}
 export const stairRoof={high:15.83,low:13.46,knee:8.75,flat:13.41,front:10.3,deep:.24}
 export const flightRun=.28,flightHead=5.06
 

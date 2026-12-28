@@ -67,7 +67,7 @@ export function artTechnologyWalls(s:Section,detail:boolean){
   side('E',planes.stepWest).sheet(planes.north,planes.step,lowRoof.strip-.25,hi,0,cream)
   W.wall(planes.north,tower.north,lo,hi,[...westHoles,...westLoggias],cream)
   side('E',planes.east).sheet(planes.step,a.north,5.8,hi,0,cream)
-  side('E',planes.southEast).sheet(b.south,planes.south,yardLow-.1,hi,0,cream)
+  side('E',planes.southEast).sheet(b.south,planes.south,ledge.under+.02,hi,0,cream)
   // Stair and lift housings rise through the main roof.
   const roof=15.8
   side('N',a.north).sheet(a.west,planes.east,roof,a.under,0,cream)
@@ -131,10 +131,10 @@ export function artTechnologyWalls(s:Section,detail:boolean){
   flash([[planes.southEast,planes.southBlock],[slot.eastBlock,planes.southBlock],[slot.eastBlock,slot.back]])
   flash([[planes.westBlock,tower.north],[planes.westBlock,planes.northBlock],[planes.lowEastBlock,planes.northBlock],[planes.lowEastBlock,planes.lowSouth]])
   for(const path of highRims)coping(s,path,rim.under,rim.top,rim.inset,15.86)
-  coping(s,lowRim,lowRoof.under,lowRoof.top,.3,5.9)
+  coping(s,lowRim,lowRoof.under,lowRoof.top,lowRoof.inset,5.9)
   coping(s,ring(tower),tower.under,tower.top,tower.inset,16.1,true)
-  coping(s,ring(a),a.under,a.top,.22,a.roof-.02,true)
-  coping(s,ring(b),b.under,b.top,.22,b.roof-.02,true)
+  coping(s,ring(a),a.under,a.top,a.inset,a.roof-.02,true)
+  coping(s,ring(b),b.under,b.top,b.inset,b.roof-.02,true)
 
   if(!detail)return
   // Reveals of the stucco. A vertical one stops wherever an opening or a

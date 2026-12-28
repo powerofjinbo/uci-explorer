@@ -23,9 +23,9 @@ export const mainLevel=(u:number,v:number)=>deckLevel(mainDeck,u,v)
 
 function membranes(s:Section){
   const {a,b}=housings,m=mainDeck
-  deck(s,between([...m.u,planes.stepWest,slot.west,slot.east,a.west,b.west],planes.west,planes.east),
+  deck(s,between([...m.u,planes.stepWest,slot.west,slot.east,a.west,b.west,planes.southEast],planes.west,planes.east),
     between([...m.v,planes.step,slot.head,a.north,a.south,b.north,b.south,tower.north],planes.north,planes.south),mainLevel,(u,v)=>
-      !(u>planes.stepWest&&v<planes.step)&&!(u<slot.east&&v>slot.head)&&!(u<slot.west&&v>tower.north)&&!inside(a,u,v)&&!inside(b,u,v))
+      !(u>planes.stepWest&&v<planes.step)&&!(u<slot.east&&v>slot.head)&&!(u<slot.west&&v>tower.north)&&!(u>planes.southEast&&v>b.south)&&!inside(a,u,v)&&!inside(b,u,v))
   s.lid(tower.west,tower.east,tower.north,tower.south,16.16,membrane,MEMBRANE)
   s.lid(a.west,a.east,a.north,a.south,a.roof,membrane,MEMBRANE)
   s.lid(b.west,b.east,b.north,b.south,b.roof,membrane,MEMBRANE)
@@ -64,7 +64,8 @@ export const plant={
   handler:{at:[2.1,6,.3,3.85] as Box,top:18.48},
   duct:{at:[5.95,10.4,1,2.9] as Box,top:18.12},
   elbow:{at:[10.65,12.55,1.05,4.4] as Box,top:18.12},
-  tower:{at:[-29.15,-27.5,4.3,8.2] as Box,top:18.25},
+  tower:{at:[-29.15,-27.5,4.3,5.68] as Box,top:18.2},
+  towerTall:{at:[-28.9,-27.42,5.7,8.3] as Box,top:18.43},
   cabinet:{at:[-30.2,-29.25,6.3,7.2] as Box,top:17.3},
   hatch:{at:[-8.35,-7.75,4.8,5.8] as Box,top:16.52},
   housing:{at:[27.2,28.1,1.5,2.4] as Box,top:17.1},
@@ -73,7 +74,9 @@ function fixtures(s:Section,detail:boolean){
   const q=plant
   unit(s,q.west.at,16,q.west.top,detail,white,5)
   unit(s,q.handler.at,15.95,q.handler.top,detail,white,6)
-  unit(s,q.tower.at,16.16,q.tower.top,detail,white,3)
+  unit(s,q.tower.at,16.16,q.tower.top,detail,white,2)
+  unit(s,q.towerTall.at,16.16,q.towerTall.top,detail,white,2)
+  s.post(-28.44,q.towerTall.top,6.9,.36,.44,grey,detail?16:8,.3,ALUMINUM)
   unit(s,q.cabinet.at,16.16,q.cabinet.top,detail,'#8f9596',1)
   unit(s,q.housing.at,housings.a.roof,q.housing.top,detail,'#b5703f',1)
   // Ducts clear the roof on short frames.

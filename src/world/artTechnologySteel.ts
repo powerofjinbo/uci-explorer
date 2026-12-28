@@ -13,37 +13,47 @@ function web(s:Section,a:XYZ,b:XYZ,h:number,c:Tint,m=ALUMINUM){
   s.g.quad(q,r,t,p,c,m,l,h)
 }
 
-// Canopy of channels and ribbed decking on two tie rods. The deck stops
-// short of the front channel, which throws the dashed line of sunlight seen
-// above the tower door.
+// Canopy framed by channels with their flanges outwards, hung from two tie
+// rods. Short slots in the metal deck behind the front channel throw the
+// dashed line of sunlight seen above the tower door.
 type Canopy={a:number,b:number,top:number,deep:number,rods:number[]}
+export const canopySlot={back:.33,front:.26,pitch:.19,web:.05}
 function canopy(e:Side,q:Canopy,out:number,plateY:number){
-  const {a,b,top,deep}=q,lo=top-deep,slit=.075
-  e.bar(a,b,lo,top,out-.05,out,steel)
-  for(const x of [a,b-.05])e.bar(x,x+.05,lo,top,0,out-.05,steel)
-  // Flanges of the channels.
-  for(const y of [lo,top-.022])e.bar(a-.012,b+.012,y,y+.022,out-.09,out+.012,shade(steel,1.06))
-  e.shelf(a+.05,b-.05,0,out-.05-slit,top-.05,steel,ALUMINUM)
-  e.shelf(a+.05,b-.05,0,out-.05-slit,lo+.12,deckBlue,ALUMINUM,false)
-  e.sheet(a+.05,b-.05,lo+.12,top-.05,out-.05-slit,steelDark,ALUMINUM)
-  const n=Math.round((b-a)/.3)
+  const {a,b,top,deep}=q,lo=top-deep,lip=.075,face=out-lip,plate='#5c84ad'
+  e.bar(a,b,lo+.005,top-.005,face-.02,face,steel)
+  for(const [x,y] of [[a,a+.02],[b-.02,b]])e.bar(x,y,lo+.005,top-.005,0,face-.02,steel)
+  for(const y of [lo,top-.022]){
+    e.bar(a-lip,b+lip,y,y+.022,face-.02,out,shade(steel,1.06))
+    for(const [x,z] of [[a-lip,a+.015],[b-.015,b+lip]])e.bar(x,z,y,y+.022,0,face-.02,shade(steel,1.06))
+  }
+  // Thin deck, cut into strips round the slots.
+  const deck=(x:number,y:number,from:number,to:number)=>{
+    e.shelf(x,y,from,to,top-.05,steel,ALUMINUM)
+    e.shelf(x,y,from,to,top-.07,deckBlue,ALUMINUM,false)
+  }
+  const {back,front,pitch,web:rib}=canopySlot,n=Math.round((b-a-.04)/pitch),w=(b-a-.04)/n
+  deck(a+.02,b-.02,0,out-back)
+  deck(a+.02,b-.02,out-front,face-.02)
+  for(let i=0;i<=n;i++){
+    const x=a+.02+w*i
+    deck(Math.max(a+.02,x-rib/2),Math.min(b-.02,x+rib/2),out-back,out-front)
+  }
   if(e.detail){
-    for(let i=1;i<n;i++)e.box(a+(b-a)*i/n,top-.09,out-.05-slit/2,.05,.07,slit+.01,steelDark,ALUMINUM)
-    for(let i=1;i<2*n;i++)e.bar(a+(b-a)*i/(2*n)-.022,a+(b-a)*i/(2*n)+.022,lo+.085,lo+.12,.02,out-.14,shade(deckBlue,1.12),ALUMINUM)
-    for(const y of [.62,1.3])if(y<out-.3)e.bar(a+.05,b-.05,lo+.02,lo+.12,y,y+.05,steelDark,ALUMINUM,false)
+    // Ribs of the deck and the two angles that carry it.
+    for(let i=1;i<n;i++)e.bar(a+.02+w*i-.02,a+.02+w*i+.02,top-.115,top-.07,.02,out-back-.02,shade(deckBlue,1.12))
+    for(const y of [.5,1.15])e.bar(a+.02,b-.02,lo+.03,top-.115,y,y+.05,steelDark,ALUMINUM,false)
   }
   for(const x of q.rods){
-    // Triangular plate, a pin and the rod down to the front channel.
-    const p=(dx:number,y:number,off:number)=>e.at(x+dx,y,off),w=.012,g=e.s.g,lo=plateY-.2,hi=plateY+.2
-    const l=[p(-w*e.k,lo,0),p(-w*e.k,hi,0),p(-w*e.k,hi,.27)],r=[p(w*e.k,lo,0),p(w*e.k,hi,0),p(w*e.k,hi,.27)]
-    g.tri(l[0],l[2],l[1],'#2d5f9b',ALUMINUM)
-    g.tri(r[0],r[1],r[2],'#2d5f9b',ALUMINUM)
-    g.quad(l[0],r[0],r[2],l[2],'#2d5f9b',ALUMINUM)
-    g.quad(l[1],l[2],r[2],r[1],'#2d5f9b',ALUMINUM)
-    const near=Math.max(a+.06,Math.min(b-.06,x))
-    e.rod([x,hi-.1,.17],[near,top+.07,out-.16],.014,'#c3cbd2',e.detail?8:4)
-    e.box(near,top+.04,out-.16,.06,.09,.12,'#c3cbd2',ALUMINUM)
-    if(e.detail)e.bar(x-.09,x+.09,lo-.03,hi+.03,0,.014,'#2d5f9b')
+    // Wall plate, a tapered lug, the pin and the rod to the front channel.
+    const p=(dx:number,y:number,off:number)=>e.at(x+dx*e.k,y,off),t=.012,g=e.s.g,l=plateY-.13,h=plateY+.13,z=.16
+    e.bar(x-.09,x+.09,plateY-.2,plateY+.2,0,.014,plate)
+    const L=[p(-t,l,.014),p(-t,h,.014),p(-t,h,z)],R=[p(t,l,.014),p(t,h,.014),p(t,h,z)]
+    g.tri(L[0],L[2],L[1],plate,ALUMINUM)
+    g.tri(R[0],R[1],R[2],plate,ALUMINUM)
+    g.quad(L[0],R[0],R[2],L[2],plate,ALUMINUM)
+    g.quad(L[1],L[2],R[2],R[1],plate,ALUMINUM)
+    e.rod([x,h-.05,z-.05],[x,top+.05,out-.13],.012,'#c3cbd2',e.detail?8:4)
+    e.box(x,top+.03,out-.13,.05,.07,.1,'#c3cbd2',ALUMINUM)
   }
 }
 
@@ -84,7 +94,7 @@ function stairwell(s:Section,detail:boolean){
   // Rear landings in the covered part of the well.
   for(const y of [half,floors[1],floors[2]]){
     s.lid(w,e,slot.back,rear,y,'#918d86',CONCRETE)
-    s.block(w+.005,e-.005,y-.24,y-.004,rear-.05,rear,steelDark,ALUMINUM)
+    s.block(w+.005,e-.005,y-.24,y-.004,rear-.06,rear-.01,steelDark,ALUMINUM)
     const p=s.at
     s.g.quad(p(w,y-.16,slot.back),p(e,y-.16,slot.back),p(e,y-.16,rear),p(w,y-.16,rear),deckBlue,ALUMINUM)
   }
@@ -94,7 +104,7 @@ function stairwell(s:Section,detail:boolean){
   for(const y of landings)frontLanding(s,y,detail)
   roof(s,detail)
   // Braces from the long wall to the underside of each projecting plate.
-  for(const [y,top] of [[2.42,first-landing.deep],[7.22,second-landing.deep],[12.02,stairRoof.flat-stairRoof.deep]])
+  for(const [y,top] of [[2.46,first-landing.deep],[7.28,second-landing.deep],[12.06,stairRoof.flat-stairRoof.deep]])
     artTechnologyBeam(s,[slot.east+.01,y+.12,9],[-23.6,top+.02,9],.1,.23,steel)
 }
 
@@ -119,11 +129,12 @@ function frontLanding(s:Section,y:number,detail:boolean){
   s.lid(w,e,back,front,y,'#918d86',CONCRETE)
   s.g.quad(p(w,y-.14,back),p(e,y-.14,back),p(e,y-.14,front),p(w,y-.14,front),deckBlue,ALUMINUM)
   // Channel fascia, turned round the free sides.
-  s.block(w,e,y-deep,y+.02,front-.06,front,steel,ALUMINUM)
-  s.block(w,w+.05,y-deep,y+.02,back,front-.06,steel,ALUMINUM)
-  s.block(e-.05,e,y-deep,y+.02,back,front-.06,steel,ALUMINUM)
+  const lower=y-deep+.005,upper=y+.015
+  s.block(w,e,lower,upper,front-.06,front,steel,ALUMINUM)
+  s.block(w,w+.05,lower,upper,back,front-.06,steel,ALUMINUM)
+  s.block(e-.05,e,lower,upper,back,front-.06,steel,ALUMINUM)
   s.block(w+.05,e-.05,y-deep,y-.01,back,back+.06,steelDark,ALUMINUM)
-  if(detail)for(const h of [y-deep,y-.002])s.block(w-.004,e+.012,h,h+.022,front-.09,front+.012,shade(steel,1.07),ALUMINUM)
+  lips(s,w,e,back,front,[y-deep,y-.002],.035)
   const z=front-.035,x0=w+.03,x1=e-.03,mid=-23.4,inner=planes.south+.12
   const posts:[number,number][]=[[x0,z],[mid,z],[x1,z],[x0,inner+.12],[x1,inner]]
   for(const [u,v] of posts)s.box(u,y+.55,v,.055,1.06,.055,steel,ALUMINUM)
@@ -135,19 +146,27 @@ function frontLanding(s:Section,y:number,detail:boolean){
   panel(s,[x0,y,inner+.12],[x0,y,z],detail)
   panel(s,[x1,y,inner],[x1,y,z],detail)
 }
+// Flanges of the channels that frame a plate, along its three free sides.
+function lips(s:Section,w:number,e:number,back:number,front:number,levels:number[],out:number){
+  const c=shade(steel,1.07)
+  for(const y of levels){
+    s.block(w-.004,e+out,y,y+.022,front-.05,front+out,c,ALUMINUM)
+    s.block(e-.05,e+out,y,y+.022,Math.max(back,planes.south+.01),front-.05,c,ALUMINUM)
+  }
+}
 // Flat metal awning, folded up under the parapet over the inner flights.
 function roof(s:Section,detail:boolean){
-  const w=slot.west+.01,e=-21.88,q=stairRoof,p=s.at,g=s.g,inner=slot.east-.01
+  const w=slot.west+.01,e=-21.93,q=stairRoof,p=s.at,g=s.g,inner=slot.east-.01
   const line:[number,number][]=[[slot.head,q.high],[q.knee,q.low],[q.front,q.flat]]
   for(let i=1;i<line.length;i++){
     const [v0,y0]=line[i-1],[v1,y1]=line[i],x=i===1?inner:e
     g.quad(p(w,y0,v0),p(w,y1,v1),p(x,y1,v1),p(x,y0,v0),'#8c96a8',ALUMINUM)
     g.quad(p(x,y0-.16,v0),p(x,y1-.16,v1),p(w,y1-.16,v1),p(w,y0-.16,v0),deckBlue,ALUMINUM)
   }
-  s.block(w,e,q.flat-q.deep,q.flat+.02,q.front-.06,q.front,steel,ALUMINUM)
-  for(const u of [w,e-.05])s.block(u,u+.05,q.flat-q.deep,q.flat+.02,q.knee,q.front-.06,steel,ALUMINUM)
+  s.block(w,e,q.flat-q.deep+.005,q.flat+.015,q.front-.06,q.front,steel,ALUMINUM)
+  for(const u of [w,e-.05])s.block(u,u+.05,q.flat-q.deep+.005,q.flat+.015,q.knee,q.front-.06,steel,ALUMINUM)
+  lips(s,w,e,q.knee,q.front,[q.flat-q.deep,q.flat-.002],.065)
   if(!detail)return
-  for(const y of [q.flat-q.deep,q.flat-.002])s.block(w-.004,e+.012,y,y+.022,q.front-.09,q.front+.012,shade(steel,1.07),ALUMINUM)
   // Ribs of the decking.
   const n=16
   for(let i=1;i<n;i++){
@@ -194,7 +213,6 @@ function serviceYard(s:Section,detail:boolean){
   s.block(eb-q.thick-.02,eb+.02,top,q.top,north,sb-q.thick-.02,'#c9c0ae',CONCRETE)
   s.lid(b.east,eb-q.thick,a.south,sb-q.thick,yard.pad,concrete,CONCRETE)
   s.lid(a.east,eb-q.thick,north,a.south,yard.pad,concrete,CONCRETE)
-  s.face(b.east,q.a+.01,foot,yard.pad,sb-q.thick,concrete,CONCRETE)
   side('W',b.east).sheet(b.south,sb-q.thick,foot,yard.pad,0,concrete,CONCRETE)
   if(!detail)return
   s.box(31.4,yard.pad+.09,3.2,2.1,.18,1.5,'#a9a294',CONCRETE)
@@ -202,7 +220,7 @@ function serviceYard(s:Section,detail:boolean){
 
 export function artTechnologySteel(s:Section,detail:boolean){
   stairwell(s,detail)
-  canopy(new ArtTechnologySide(s,'S',tower.south,detail),towerCanopy,towerCanopy.out-tower.south,4.41)
+  canopy(new ArtTechnologySide(s,'S',tower.south,detail),towerCanopy,towerCanopy.out-tower.south,4.42)
   canopy(new ArtTechnologySide(s,'W',planes.westBlock,detail),westCanopy,planes.westBlock-westCanopy.out,4.45)
   serviceYard(s,detail)
 }

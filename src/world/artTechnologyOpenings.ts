@@ -70,7 +70,7 @@ function glazedPair(e:Side,film:Section|undefined,h:Hole,deep:number){
 // Round bulkhead lamp with a frosted lens.
 export function artTechnologyLamp(e:Side,x:number,y:number,r:number,off=0){
   const n=e.detail?14:6,at=(i:number,q:number,d:number)=>e.at(x+q*r*Math.cos(i*2*Math.PI/n),y+q*r*Math.sin(i*2*Math.PI/n),off+d)
-  const g=e.s.g,flip=e.k>0
+  const g=e.s.g,flip=e.k>0,lens='#c2bdae'
   const band=(q0:number,d0:number,q1:number,d1:number,c:Tint,m:number)=>{
     for(let i=0;i<n;i++){
       const a=at(i,q0,d0),b=at(i,q1,d1),d=at(i+1,q1,d1),f=at(i+1,q0,d0)
@@ -80,11 +80,11 @@ export function artTechnologyLamp(e:Side,x:number,y:number,r:number,off=0){
   }
   band(1,0,1,.07,steelDark,ALUMINUM)
   band(1,.07,.86,.075,steelDark,ALUMINUM)
-  band(.86,.075,.62,.135,'#e3ded0',LIGHT)
+  band(.86,.075,.62,.135,lens,LIGHT)
   for(let i=0;i<n;i++){
     const a=at(i,.62,.135),b=at(i+1,.62,.135),c=e.at(x,y,off+.15)
-    if(flip)g.tri(a,b,c,'#e3ded0',LIGHT)
-    else g.tri(b,a,c,'#e3ded0',LIGHT)
+    if(flip)g.tri(a,b,c,lens,LIGHT)
+    else g.tri(b,a,c,lens,LIGHT)
   }
 }
 
@@ -244,10 +244,10 @@ function lower(s:Section,film:Section|undefined,detail:boolean){
   }
   // Lamps: two beside the tower door, one above each landing and a row on
   // the north wall, all measured in the photograph or in the laser returns.
-  for(const x of [-28.97,-26.68])artTechnologyLamp(T,x,2.04,.19)
+  for(const x of [-28.95,-26.67])artTechnologyLamp(T,x,2.05,.195)
   const Q1=side('W',slot.east),Q0=side('W',slot.eastBlock)
-  for(const y of [11.3,6.55])artTechnologyLamp(Q1,8.63,y,.18)
-  artTechnologyLamp(Q0,8.63,2.1,.18)
+  for(const y of [11.33,6.57])artTechnologyLamp(Q1,8.56,y,.18)
+  artTechnologyLamp(Q0,8.56,2.13,.18)
   for(let k=0;k<13;k++)artTechnologyLamp(side('N',planes.northBlock),-25.4+bay*k,4.35,.15)
   if(!detail)return
   J.box(8.33,washroom.floor+1.62,.05,.26,.24,.012,doorBlue,ALUMINUM)
@@ -256,8 +256,8 @@ function lower(s:Section,film:Section|undefined,detail:boolean){
   s.g.tri(p,q,r,'#a9bed0',ALUMINUM)
   J.box(8.33,washroom.floor+1.38,.045,.2,.1,.012,'#c7ced2',ALUMINUM)
   J.box(8.32,washroom.hi-.13,.1,.4,.17,.16,'#c2a36c',SANDED)
-  S.box(-20.235,1.24,.03,.21,.16,.06,'#b22a22',ALUMINUM)
-  T.box(-27.15,.92,.008,.13,.13,.016,'#d5d8d8',ALUMINUM)
+  S.box(-20.27,1.26,.03,.21,.16,.06,'#b22a22',ALUMINUM)
+  T.box(-27.13,.93,.008,.13,.13,.016,'#d5d8d8',ALUMINUM)
   // Square light boxes below the arcade soffit.
   for(const [a,b] of arcade.bays){
     S.box((a+b)/2,arcade.head-.1,-.34,.42,.2,.36,'#c4a772',SANDED)

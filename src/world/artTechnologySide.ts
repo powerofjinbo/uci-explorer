@@ -3,8 +3,8 @@ import {ALUMINUM,GLASS,PLINTH_BLOCK,SANDED,shade,type Tint,type XYZ} from './mes
 import type {ArtTechnologyHole} from './artTechnologyPlan'
 
 type Hole=ArtTechnologyHole
-export const cream='#e7cf9e',block='#cfbf9f',ochre='#c58a50',seam='#a8905f'
-export const trim='#7f88b6',steel='#8ca0bf',steelDark='#5b7093',sash='#3d84a3',doorBlue='#21598c'
+export const cream='#e7cf9e',block='#c5b28f',ochre='#b97f48',seam='#a8905f'
+export const trim='#7f88b6',steel='#8299b0',steelDark='#566b88',sash='#3d84a3',doorBlue='#1a5080'
 export const membrane='#61484a',plaster='#d9d3c5',concrete='#b9b1a2'
 
 // One flat elevation. Extents along the wall are given in the coordinates of
@@ -20,8 +20,9 @@ export class ArtTechnologySide {
   span(a:number,b:number):[number,number]{return this.k>0?[a,b]:[-b,-a]}
   sheet(a:number,b:number,lo:number,hi:number,off:number,c:Tint,m=SANDED){
     if(b-a<.002||hi-lo<.002)return
-    const [l,r]=this.span(a,b)
-    this.t.face(l,r,lo,hi,off,c,m)
+    // Even tone: a wall split round its openings must not show the pieces.
+    const [l,r]=this.span(a,b),p=this.t.at
+    this.s.g.quad(p(r,lo,off),p(r,hi,off),p(l,hi,off),p(l,lo,off),c,m)
   }
   // A sheet with rectangular openings cut out of it.
   wall(a:number,b:number,lo:number,hi:number,holes:Hole[],c:Tint,m=SANDED,off=0){
