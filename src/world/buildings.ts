@@ -15,6 +15,7 @@ import {rockwellCenter} from './rockwell'
 import {recId} from './rockwellPlan'
 import {engineeringGateway} from './engineeringGateway'
 import {engineeringLab} from './engineeringLab'
+import {brenEvents} from './brenEvents'
 import {bioThree} from './bioThree'
 import {qureshey} from './qureshey'
 import {mcgaugh} from './mcgaugh'
@@ -357,6 +358,7 @@ const models:Partial<Record<string,Builder>>={
   '501':schneiderman,'502':steinhaus,'503':mcgaugh,'506':qureshey,'512':bonney,'517':naturalOne,'519':bioThree,'520':scienceLibrary,
   '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
   '610':instructional,'157979896':instructionalNorth,
+  '901':brenEvents,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()

@@ -38,6 +38,7 @@ import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEast
 import {naturalOutline,naturalWalls} from './naturalPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
+import {brenEventsAngle,brenEventsGroundWalls,brenEventsLevels,brenEventsOrigin,brenEventsOutline} from './brenEventsPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -146,6 +147,7 @@ export const instructionalGrid=axis(-95.28,-274.93,.07698922182612744)
 export const icsTwoGrid=axis(...icsTwoOrigin,icsTwoAngle)
 export const gatewayHumanitiesGrid=axis(-170.31,-249.09,1.1014306)
 export const humanitiesHallGrid=axis(-70.314,-187.726,1.1021)
+export const brenEventsGrid=axis(...brenEventsOrigin,brenEventsAngle)
 export const auditoriumGrid=axis(184.974,218.292,.99742)
 export const rockwellGrid=axis(206.384,224.635,.90766)
 export const engineeringLabGrid=axis(287.913,238.311,-.66176)
@@ -267,6 +269,10 @@ export const surveys:Record<string,Survey>={
   '601':{
     axis:humanitiesHallGrid,base:humanitiesFloor,roof:10.915,top:12.44,levels:3,label:[9.172,56.044],
     outline:humanitiesOutline,groundWalls:humanitiesWalls,
+  },
+  '901':{
+    axis:brenEventsGrid,base:brenEventsLevels.yard,roof:12.28,top:13.2,levels:3,label:[-9,-2.5],
+    outline:brenEventsOutline,groundWalls:brenEventsGroundWalls,
   },
   [audId]:{
     axis:auditoriumGrid,base:audFloor,roof:audRidge(audFront),top:audTop,levels:1,
