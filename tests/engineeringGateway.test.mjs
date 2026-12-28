@@ -53,7 +53,7 @@ test('the opposed roof planes, service garage, solar rows and stack rims retain 
   for(const m of [near,far]){
     for(const x of [-122,-112,-61,-48])close(down(x,5,m),(x<-100?roof.westShed:roof.eastShed)(x,5))
     close(down(-38,62,m),21.681,.03)
-    close(down(-96.012,29.028,m),31.301,.024)
+    close(down(-96.012,29.002,m),31.389,.024)
     close(down(-54.682,38.802,m),30.924,.025)
     for(const [x,z] of roof.vents)close(down(x,z,m),33.937,.1)
   }

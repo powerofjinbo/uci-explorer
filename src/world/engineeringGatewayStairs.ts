@@ -5,6 +5,21 @@ import {stairSize,towers} from './engineeringGatewayPlan'
 const rail='#c5c4bc',side='#cfcbc0',tile='#b8b1a6',rim='#eee9db',steel='#978e80'
 const r=stairSize/2,end=1.092,outer=2.698
 
+// Stainless wire infill follows the sloping top rail. Keep the openings
+// through the grille clear so the stair flights cast separate shadows.
+function gauze(t:Section,a:number,b:number,y:number,h:number,z:number){
+  const n=Math.round((b-a)/.085)
+  const at=(u:number,d:number,v=z)=>t.at(u,y+(h-y)*(u-a)/(b-a)+d,v)
+  for(let j=1;j<n;j++){
+    const x=a+(b-a)*j/n
+    t.g.quad(at(x-.004,.157),at(x-.004,1.043),at(x+.004,1.043),at(x+.004,.157),rail,ALUMINUM)
+  }
+  for(let j=1;j<11;j++){
+    const f=.147+.081*j
+    t.g.quad(at(a,f-.004,z-.004),at(a,f+.004,z-.004),at(b,f+.004,z-.004),at(b,f-.004,z-.004),rail,ALUMINUM)
+  }
+}
+
 function flight(t:Section,bottom:number,top:number,near:boolean){
   const p=t.at,x=-end,b=end,n=Math.round((top-bottom)/.163),run=(b-x)/n
   const z=-outer,d=-end,rise=(top-bottom)/n
@@ -26,6 +41,9 @@ function flight(t:Section,bottom:number,top:number,near:boolean){
   }
   t.block(b,outer,top-.194,top,z,d,side)
   if(near){
+    gauze(t,x,b,bottom,top,z+.036)
+    gauze(t,b,outer-.036,top,top,z+.036)
+    gauze(t.turn(outer-.036,z,Math.PI/2),.036,d-z,top,top,0)
     t.pipe([b,top+1.052,z+.036],[outer-.036,top+1.052,z+.036],.028,rail)
     t.pipe([outer-.036,top+1.052,z+.036],[outer-.036,top+1.052,d],.028,rail)
     t.box(outer-.036,top+.51,z+.036,.042,1.028,.042,rail)

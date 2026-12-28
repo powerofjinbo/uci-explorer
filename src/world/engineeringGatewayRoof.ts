@@ -1,5 +1,5 @@
 import type {Section} from './construction'
-import {ALUMINUM,MEMBRANE,SOLAR,LOUVER,type XYZ} from './mesh'
+import {ALUMINUM,MEMBRANE,SOLAR,LOUVER,STANDING_SEAM,type XYZ} from './mesh'
 import {courtWest,courtEast,front,rear,bridgeCoping,labDeck,east,horiba,towers,stairSize} from './engineeringGatewayPlan'
 
 const metal='#b4b5b2',zinc='#aaa9a4',offWhite='#dfded4',roof='#d7d5cc'
@@ -15,11 +15,19 @@ const panelWing:Plane=(x,z)=>30.129-.00598*(x+55)-.00152*(z-51)
 function prism(s:Section,x:number,a:number,z:number,b:number,y:number,h:Plane,
                walls=offWhite,membrane=roof,mat=0,cap=MEMBRANE){
   const at=s.at,t=(x:number,z:number)=>at(x,h(x,z),z)
-  const uv=[t(x,z),t(x,b),t(a,b),t(a,z)]
-  s.g.quad(...uv as [XYZ,XYZ,XYZ,XYZ],membrane,cap,b-z,a-x)
+  const uv:[XYZ,XYZ,XYZ,XYZ]=[t(x,z),t(x,b),t(a,b),t(a,z)]
+  s.g.quad(...uv,membrane,cap,b-z,a-x)
   for(let i=0;i<4;i++){
     const p=uv[i],q=uv[(i+1)%4],w=i%2?a-x:b-z
+    const folded=mat===STANDING_SEAM
     s.g.quad([p[0],y,p[2]],[q[0],y,q[2]],q,p,walls,mat,w,(p[1]+q[1])/2-y,.86)
+    if(folded){
+      // On upright sheet metal the rib coordinate follows the length
+      // of the elevation, independent of the height at either end.
+      const u=Math.round(w/.139)*.465
+      s.g.mapUV(0,0,u,0,u,q[1]-y,0,p[1]-y)
+      s.g.rod([p[0],p[1]-.058,p[2]],[q[0],q[1]-.058,q[2]],.048,metal,5)
+    }
   }
 }
 
@@ -48,40 +56,45 @@ function photovoltaic(s:Section,near:boolean){
   // Four parallel banks over the bridge and the stepped array around
   // the equipment court. The latter steps back a second time at the toe.
   function bank(x:number,end:number,z:number,y:number,slope:number,base:Plane){
-    const depth=.779,modules=Math.round((end-x)/.86),a=z-depth,b=z+depth
-    const high=y+slope*depth,low=y-slope*depth
-    s.g.quad(s.at(x,high,a),s.at(x,low,b),s.at(end,low,b),s.at(end,high,a),
-      '#35414c',SOLAR,1,modules)
+    const depth=.728,modules=Math.round((end-x)/.86),a=z-depth,b=z+depth
+    const h=(u:number,v:number)=>y-slope*(v-z)-(x<-65?.00791*(u+84.6):.00319*(u+56))
+    const point=(u:number,v:number,offset=0)=>s.at(u,h(u,v)+offset,v)
+    s.g.quad(point(x,a),point(x,b),point(end,b),point(end,a),'#35414c',SOLAR,1,modules)
     if(!near)return
-    for(const [v,h] of [[a,high],[b,low]])s.block(x-.028,end+.028,h-.074,h+.008,v-.029,v+.029,metal,ALUMINUM)
+    for(const v of [a,b]){
+      s.pipe([x,h(x,v)-.026,v],[end,h(end,v)-.026,v],.034,metal,5)
+    }
     for(let j=0;j<=modules;j++){
       const u=x+(end-x)*j/modules
       if(j===0||j===modules||j%3===0){
-        s.block(u-.034,u+.034,base(u,a)-.012,high-.028,a-.035,a+.035,zinc,ALUMINUM)
-        s.block(u-.034,u+.034,base(u,b)-.014,low-.026,b-.035,b+.035,zinc,ALUMINUM)
+        for(const v of [a,b])s.block(u-.034,u+.034,base(u,v)-.012,h(u,v)-.026,v-.035,v+.035,zinc,ALUMINUM)
       }
       const k=j%4===0?.024:.011
-      s.g.quad(s.at(u-k,high+.01,a),s.at(u-k,low+.01,b),s.at(u+k,low+.01,b),s.at(u+k,high+.01,a),metal,ALUMINUM)
+      s.g.quad(point(u-k,a,.009),point(u-k,b,.009),point(u+k,b,.009),point(u+k,a,.009),metal,ALUMINUM)
     }
   }
-  for(const z of [26.665,29.028,31.767,34.145])bank(-101.765,-68.403,z,31.301,.36,cross)
+  for(const z of [26.62,29.002,31.768,34.143])bank(-101.765,-68.403,z,31.299,.348,cross)
   for(let i=0;i<13;i++){
     const z=34.016+2.393*i
     bank(i===12?-52.524:-59.31,i===0?-55.071:i<5?-52.363:i===12?-49.08:-48.561,
-      z,i<5?30.924:30.884,.375,panelWing)
+      z,30.944-.00574*i,.357,panelWing)
   }
 }
 
-function services(s:Section){
+function services(s:Section,near:boolean){
   // The pipe racks dogleg behind the arrays. Supports descend to the
   // individual membrane elevations on opposite ends of the link.
   function rack(points:[number,number][],y:number,count:number,pitch:number){
     for(let i=1;i<points.length;i++){
       const [x,z]=points[i-1],[a,b]=points[i],width=Math.hypot(a-x,b-z)
       const angle=Math.atan2(b-z,a-x),r=s.turn(x,z,angle),span=Math.ceil(width/3.05)
+      if(!near){
+        r.box(width/2,y,0,width+.19,pitch*.87,count*pitch-.073,metal,ALUMINUM)
+        continue
+      }
       for(let j=0;j<count;j++){
         const v=(j-(count-1)/2)*pitch
-        r.pipe([-.15,y,v],[width+.15,y,v],pitch*.32,j%2?metal:'#c1bfb7',8)
+        r.pipe([-.15,y,v],[width+.15,y,v],pitch*.469,j%2?metal:'#c1bfb7',8)
       }
       for(let k=0;k<span;k++){
         const u=width*(k+.1)/span,offset=x+(a-x)*u/width
@@ -91,10 +104,16 @@ function services(s:Section){
       }
     }
   }
-  rack([[-112.33,22.91],[-112.33,32.84],[-102.74,32.84],[-102.74,24.07],[-57.14,24.07]],31.097,3,.399)
-  rack([[-111.2,23.01],[-111.2,30.97],[-104.41,30.97],[-104.41,23.25],[-62.59,23.25]],30.991,2,.306)
-  rack([[-62.04,23.07],[-62.04,25.36],[-50.69,25.36],[-50.69,30.65],[-49.22,32.12],[-45.25,32.12]],31.065,3,.38)
-  rack([[-69.37,23.05],[-59.98,32.15],[-50.03,32.15]],31.124,2,.411)
+  rack([[-111.856,23.17],[-111.856,29.923]],31.121,4,.425)
+  for(const z of [30.273,31.954,33.406])rack([[-112.311,z],[-105.672,z]],31.168,2,.4)
+  rack([[-106.367,29.924],[-106.367,33.846]],31.16,3,.383)
+  rack([[-103.091,33.507],[-103.091,24.11],[-101.56,24.11]],30.83,2,.316)
+  rack([[-101.757,24.145],[-67.447,24.145]],31.117,4,.376)
+  rack([[-67.447,24.393],[-51.569,24.393],[-51.569,30.399],
+        [-49.886,32.082],[-45.272,32.082]],31.214,4,.362)
+  rack([[-67.129,23.957],[-59.142,31.943],[-50.211,31.943]],31.122,2,.397)
+  rack([[-56.689,23.079],[-56.689,25.977],[-52.03,25.977]],31.16,2,.344)
+  if(!near)return
   for(const [x,z,r,h] of [[-61.24,32.63,.64,.78],[-50.17,34.62,.391,.52],[-60.79,34.08,.211,.41]]){
     s.post(x,30.099,z,r,h,zinc,12,r,ALUMINUM)
     s.post(x,30.099+h,z,r*.731,.02,'#5b5c54')
@@ -107,19 +126,21 @@ function services(s:Section){
 }
 
 export function gatewayRoof(s:Section,near:boolean){
-  const [, ,sw,se]=towers,returnX=sw.x+stairSize
-  prism(s,-125.223,-109.423,-16.796,23.087,labDeck-.23,westShed)
-  prism(s,-125.223,returnX,23.087,27.105,labDeck-.24,westShed)
-  prism(s,-62.46,-46.695,-10.426,23.09,labDeck-.23,eastShed)
+  const [,,sw,se]=towers,returnX=sw.x+stairSize
+  prism(s,-125.223,-109.379,-16.865,23.087,labDeck-.23,westShed,'#a3afb3',roof,STANDING_SEAM)
+  prism(s,-125.223,returnX,23.087,27.105,labDeck-.24,westShed,'#a3afb3',roof,STANDING_SEAM)
+  prism(s,-62.452,-46.621,-10.467,23.09,labDeck-.23,eastShed,'#a3afb3',roof,STANDING_SEAM)
   prism(s,returnX,courtWest,23.087,35.419,26.306,terrace)
-  prism(s,courtWest,courtEast,front,rear,29.07,cross)
-  prism(s,courtEast,-46.688,23.09,36.467,26.307,(x,z)=>30.013+.013*(z-23)-.005*(x+56))
-  prism(s,-62.927,-45.01,36.467,se.z,26.307,panelWing)
+  prism(s,courtWest,-83.5,front+.111,rear-.111,29.07,cross)
+  prism(s,-83.5,courtEast,front+.111,rear-.111,29.07,cross)
+  prism(s,courtEast,-62.452,23.09,rear,26.307,()=>30.153)
+  prism(s,-62.452,-46.621,23.09,36.467,26.307,(_,z)=>29.992+.013*(z-23))
+  prism(s,-62.987,-45.01,36.467,se.z,26.307,panelWing)
   prism(s,se.x+stairSize,-45.01,se.z,71.003,26.297,(x,z)=>30.153-.0051*(x+51)+.01161*(z-67))
-  prism(s,east,horiba.edge,horiba.north,horiba.south,21.175,(_,z)=>20.413+.02046*z)
+  prism(s,east,horiba.edge-.061,horiba.north+.061,horiba.south-.061,21.175,(_,z)=>20.413+.02046*z)
   s.curb(east,horiba.edge,horiba.north,horiba.south,21.54,22.027,offWhite,zinc,.228)
-  s.curb(courtWest,courtEast,front,rear,30.09,bridgeCoping-.054,offWhite,'#888b8b',.262)
+  s.curb(courtWest,courtEast,front+.094,rear-.094,30.09,bridgeCoping-.054,offWhite,'#888b8b',.262)
   exhaust(s,near)
   photovoltaic(s,near)
-  if(near)services(s)
+  services(s,near)
 }

@@ -91,11 +91,15 @@ function loading(s:Section,near:boolean){
   const {edge,north,south}=utility,w=edge-east,d=south-north
   // The terminal portal belongs to 323. This wall ends at its west jamb.
   const a=s.turn(edge,north,Math.PI)
-  panels(a,w,10.86,15.659,[{base:11.995,top:14.793,lights:[{x:2.676,w:3.411,kind:'louvre'}]}],near)
-  s.turn(east,south).face(0,w,11.084,15.661,0,limestone)
-  s.turn(edge,south,-Math.PI/2).face(0,d,10.86,15.661,0,limestone)
+  // The campus map view from ELF shows a blind scored wall between
+  // the projecting steel gate jambs and the bicycle stand.
+  a.face(0,w,10.86,15.586,0,'#dfd5bd')
+  for(const y of [13.964,15.126])a.face(0,w,y-.026,y+.026,.012,'#a89e84')
+  for(const x of [2.408,4.815])a.face(x-.013,x+.013,11.8,15.585,.009,'#b6a88f')
+  s.turn(east,south).face(0,w,11.084,15.586,0,limestone)
+  s.turn(edge,south,-Math.PI/2).face(0,d,10.86,15.586,0,limestone)
   s.lid(east,edge,north,south,15.602,'#bdbbb1',MEMBRANE)
-  s.curb(east,edge,north,south,15.553,16.072,limestone,'#b6b3aa',.161)
+  s.curb(east,edge,north,south,15.586,16.072,'#dfd5bd','#b6b3aa',.161)
   const canopy=s.turn(east,8.027,-Math.PI/2)
   canopy.block(0,12.719,16.037,16.224,0,2.39,'#bcbbb6',ALUMINUM)
   if(near){
@@ -104,7 +108,6 @@ function loading(s:Section,near:boolean){
       canopy.pipe([x,15.159,.039],[x,15.959,1.832],.046,aluminium)
     }
     doorway(canopy,4.753,8.062,12.613,15.471,.052,true)
-    for(let i=0;i<11;i++)a.face(1.011,4.331,12.078+.232*i,12.105+.232*i,-.077,aluminium)
     s.turn(east,south).face(1.54,3.937,13.022,15.16,.016,'#898f8d',LOUVER)
   }
 }

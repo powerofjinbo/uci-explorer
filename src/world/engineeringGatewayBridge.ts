@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {ALUMINUM,GLASS,LIGHT,GLAZED_TILE} from './mesh'
 import {band,rib,panels,type Course,type Light} from './engineeringGatewayPanels'
 import {courtWest,courtEast,arch,left,right,front,rear,northHead,southHead,bridgeCoping,
-  passageCeiling,terraceY,courtY} from './engineeringGatewayPlan'
+  passageCeiling,courtY} from './engineeringGatewayPlan'
 
 const pitch=3.3528,grid=(courtWest+courtEast)/2
 const shade='#9f9e97',cap='#dbd5ca',beam='#c6c4bd',silver='#aeadab'
@@ -19,13 +19,13 @@ function offices(s:Section,a:number,b:number,north:boolean,near:boolean){
   }
   centers.sort((x,y)=>x-y)
   const lights:Light[]=centers.map(x=>({x,w:1.682}))
-  const base=mid?(north?northHead:southHead):10.517
+  const base=mid?(north?northHead:southHead):north&&a===right?12.998:15.674
+  if(!mid)t.face(0,width,10.517,base,0,'#bf9d7d')
   const c:Course[]=[]
   const short=a===right
   if(!mid){
     if(short){
-      const doorX=north?width*.37:width*.603,entry=north?courtY:terraceY
-      const x=north?width-2.522:2.522
+      const doorX=north?width*.37:width*.603,entry=north?courtY:16.562
       if(north){
         c.push({base:entry,top:entry+2.7,lights:[{x:doorX,w:3.924,kind:'door'}]})
         c.push({base:17.277,top:19.971,lights:[{x:width/2,w:width-1.349,kind:'ribbon'}]})
@@ -38,7 +38,6 @@ function offices(s:Section,a:number,b:number,north:boolean,near:boolean){
         for(let j=0;j<6;j++)t.face(.85,1.554,18.342-.128*j,18.374-.128*j,.032,'#c4a975')
       }
       band(t,.131,width-.131,20.462,near,true)
-      if(north)rib(t,x-1.534,15.991,17.181,near,true)
     }else{
       const running=centers.map(x=>({x,w:1.61}))
       if(north)c.push({base:16.006,top:19.709,lights:[
@@ -76,6 +75,11 @@ function offices(s:Section,a:number,b:number,north:boolean,near:boolean){
       const d=x+pitch/2
       if(d<width-.03)t.face(d-.057,d+.057,Math.max(base,20.56),bridgeCoping-.087,.004,'#e5d9c3')
     }
+  }
+  if(short&&north&&near){
+    t.face(width-1.661,width-.521,13.918,16.031,.021,'#353f42')
+    for(let i=0;i<8;i++)
+      t.face(width-1.558,width-1.138+i%4*.093,15.705-i*.127,15.736-i*.127,.032,'#c6ccc9')
   }
   if(!mid&&!short&&north&&near){
     t.box(3.696,19.826,.411,4.638,.105,.981,'#b4b9b6',ALUMINUM)
@@ -136,10 +140,10 @@ function returns(s:Section,near:boolean){
     const t=s.turn(west?left:right,west?rear:front,west?-Math.PI/2:Math.PI/2)
     const x=west?d-2.227:d-2.274
     const levels:Course[]=[{base:17.154,top:19.963,lights:[{x,w:3.721,kind:'ribbon'}]}]
-    panels(t,d,10.517,29.239,levels,false,true)
+    t.face(0,d,10.517,12.986,0,'#bd9a7c')
+    panels(t,d,12.986,29.239,levels,near,true)
     if(near){
       const a=x-1.863,b=x+1.863
-      t.ribbon(a,b,17.154,19.963,.019,3,'#475f62','#7a807c',.061)
       for(const u of [a,b])t.box(u,18.55,.059,.079,2.836,.113,silver)
       for(const h of [16.479,20.462,23.335,25.41,27.751])band(t,0,d,h,near,true)
       for(let i=1;i<5;i++)rib(t,d*i/5,20.563,29.113,near,true)

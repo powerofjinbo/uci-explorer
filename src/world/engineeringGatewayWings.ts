@@ -42,7 +42,7 @@ function elevation(s:Section,w:number,near:boolean,center:number[],first:Course[
       for(const u of [x-1.194,x+1.194])if(u>.04&&u<w-.04)
         s.face(u-.012,u+.012,16.82,height-.809,.003,'#c5bbae')
     }
-    for(const y of [13.202,17.103,21.724,25.956])s.face(0,w,y-.016,y+.016,.003,'#bfb6a7')
+    for(const y of [17.103,21.724,25.956])s.face(0,w,y-.016,y+.016,.003,'#bfb6a7')
     for(const x of [.122,w-.122])s.face(x-.012,x+.012,10.49,height-.8,.019,shadow)
   }
   s.block(0,w,height-.791,height-.071,-.241,0,limestone)
@@ -120,7 +120,7 @@ export function laboratoryWings(s:Section,near:boolean){
   // The south end over HIMaC² has a deep, double-width open loggia in
   // place of the usual pair of upper windows.
   elevation(end,east-endX,near,[2.106,6.592,9.945],
-    [{base:14.758,top:16.322,lights:lights([7.015,10.384])}],
+    [{base:14.786,top:16.289,lights:[{x:4.836,w:1.531,kind:'louvre'}]}],
     [{x:2.106,w:1.612},{x:8.317,w:5.103,kind:'loggia'}])
   if(near){
     for(const [t,x] of [[frontEast,9.563],[frontWest,3.481],[end,3.83]] as const){
