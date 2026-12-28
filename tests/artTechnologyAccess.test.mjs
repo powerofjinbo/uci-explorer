@@ -150,5 +150,11 @@ test('the service yard is roofed but open above its low screen',()=>{
     assert.ok(ray([32.3,6,2],[0,0,1],m).point.y>4.2)
     // Wide entrance from the court beside the arcade.
     assert.ok(20-ray([24,20,1],[0,-1,0],m).distance<art.housings.b.south+.01)
+    // The slab falls to that entrance and shows its edge to the west.
+    close(ray([28.4,8.5,1],[0,0,-1],m).point.y,steel.yardPad(8.5),.004)
+    const kerb=ray([25,8.3,-1.4],[1,0,0],m),edge=ray([40,5,steel.yardLevel(5)-.1],[-1,0,0],m),east=h=>h.face.normal.x*grid.c+h.face.normal.z*grid.s
+    close(kerb.distance,art.housings.b.east-25,.004)
+    close(40-edge.distance,art.yard.east+.01,.004)
+    assert.ok(east(kerb)<-.99&&east(edge)>.99,'yard edges face outwards')
   }
 })

@@ -181,6 +181,8 @@ function roof(s:Section,detail:boolean){
 // Low roof over the service yard, falling to the court. Its supports and
 // what stands below it are not visible in any source.
 export const yardLevel=(v:number)=>yard.roof[0]+(yard.roof[1]-yard.roof[0])*(v-planes.lowSouth)/(yard.south-planes.lowSouth)
+// The slab is level beside the housings and falls to the court.
+export const yardPad=(v:number)=>yard.pad[0]+(yard.pad[1]-yard.pad[0])*Math.max(0,(v-housings.a.south)/(planes.southBlock-yard.screen.thick-housings.a.south))
 function serviceYard(s:Section,detail:boolean){
   const {a,b}=housings,p=s.at,g=s.g,c='#cfc6b2',t=yard.deep
   for(const [u0,u1,v0] of [[a.east,yard.east,planes.lowSouth],[b.east,a.east,a.south],[yard.west,b.east,b.south]]){
@@ -199,10 +201,10 @@ function serviceYard(s:Section,detail:boolean){
   const lip=yardLevel(yard.south)
   s.block(yard.west,yard.east+.03,lip-t-.02,lip+.03,yard.south-.02,yard.south+.03,trim,ALUMINUM)
   const north=planes.lowSouth,E=yard.east
-  g.quad(p(E+.01,yardLevel(yard.south)-t,yard.south),p(E+.01,lip+.02,yard.south),p(E+.01,yardLevel(north)+.02,north),p(E+.01,yardLevel(north)-t,north),trim,ALUMINUM)
+  g.quad(p(E+.01,yardLevel(north)-t,north),p(E+.01,yardLevel(north)+.02,north),p(E+.01,lip+.02,yard.south),p(E+.01,lip-t,yard.south),trim,ALUMINUM)
   for(const [u,v] of yard.columns){
     s.box(u,(foot+yardLevel(v)-t)/2,v,.2,yardLevel(v)-t-foot,.2,'#8a8f90',ALUMINUM)
-    if(detail)s.box(u,yard.pad+.05,v,.34,.1,.34,'#8a8f90',ALUMINUM)
+    if(detail)s.box(u,yardPad(v)+.05,v,.34,.1,.34,'#8a8f90',ALUMINUM)
   }
   // Screen wall with a cast coping.
   const q=yard.screen,sb=planes.southBlock,eb=planes.lowEastBlock,top=q.top-.08
@@ -214,11 +216,12 @@ function serviceYard(s:Section,detail:boolean){
   side('W',q.a).sheet(sb-q.thick,sb,foot,top,0,'#cfbf9f',PLINTH_BLOCK)
   s.block(q.a-.02,eb+.02,top,q.top,sb-q.thick-.02,sb+.02,'#c9c0ae',CONCRETE)
   s.block(eb-q.thick-.02,eb+.02,top,q.top,north,sb-q.thick-.02,'#c9c0ae',CONCRETE)
-  s.lid(b.east,eb-q.thick,a.south,sb-q.thick,yard.pad,concrete,CONCRETE)
-  s.lid(a.east,eb-q.thick,north,a.south,yard.pad,concrete,CONCRETE)
-  side('W',b.east).sheet(b.south,sb-q.thick,foot,yard.pad,0,concrete,CONCRETE)
+  const w=b.east,e=eb-q.thick,end=sb-q.thick,[level,low]=yard.pad
+  g.quad(p(w,level,a.south),p(w,low,end),p(e,low,end),p(e,level,a.south),concrete,CONCRETE)
+  s.lid(a.east,e,north,a.south,level,concrete,CONCRETE)
+  g.quad(p(w,foot,end),p(w,low,end),p(w,yardPad(b.south),b.south),p(w,foot,b.south),concrete,CONCRETE)
   if(!detail)return
-  s.box(31.4,yard.pad+.09,3.2,2.1,.18,1.5,'#a9a294',CONCRETE)
+  s.box(31.4,level+.09,3.2,2.1,.18,1.5,'#a9a294',CONCRETE)
 }
 
 export function artTechnologySteel(s:Section,detail:boolean){

@@ -40,7 +40,7 @@ test('the wall foot is buried and every entrance is within one step of the terra
   // No terrain shows through the paving of the arcade and the recesses.
   const g=new mesh.Batch()
   artTechnology(g)
-  const model=g.mesh(new MeshBasicMaterial()),spots=[[-29.9,2.3],[-17.8,8.4],[-4.6,-6.4],[-22.4,6.5],[-23.3,8.4],[-24.1,8.2],[-22.4,4.2]]
+  const model=g.mesh(new MeshBasicMaterial()),spots=[[-29.9,2.3],[-17.8,8.4],[-4.6,-6.4],[-22.4,6.5],[-23.3,8.4],[-24.1,8.2],[-22.4,4.2],[28.1,5],[28.3,8.3],[29.5,2],[33.5,8.3],[33.5,1.5]]
   for(let u=-5.9;u<20.3;u+=.55)for(const v of [8.12,8.5,8.9])spots.push([u,v])
   for(const [u,v] of spots){
     const [x,z]=sites.plan(sites.artTechnologyGrid,u,v)

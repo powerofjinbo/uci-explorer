@@ -94,7 +94,7 @@ export const halfLanding=1.3,risers=[11,14,14,14,14]
 // Covered service yard in the south-east corner.
 export const yard={
   roof:[4.98,4.74] as const,deep:.3,west:planes.southEast,east:34.25,south:9.07,
-  screen:{top:1.4,a:27.9,thick:.24},pad:-.93,columns:[[21.1,8.86],[27.98,8.86],[31.1,8.86],[34.02,8.86],[34.02,4.7]] as P[],
+  screen:{top:1.4,a:27.9,thick:.24},pad:[-1,-1.18] as const,columns:[[21.1,8.86],[27.98,8.86],[31.1,8.86],[34.02,8.86],[34.02,4.7]] as P[],
 }
 
 // Drained roof membranes: heights fitted at the nodes of a coarse grid.
