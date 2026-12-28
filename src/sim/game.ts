@@ -336,7 +336,7 @@ export class Game {
       priorSeat = this.seat
     const station = this.shuttle.nearest(m).place
     if (m.mode === 'walk' && !m.seated && distance(m, station.entry) < 7) this.stop = station
-    this.near = !m.flying ? this.guide.nearest(m, 25) : undefined
+    this.near = !m.flying ? this.guide.nearbyInfo(m) : undefined
     this.seat = undefined
     if(m.mode==='walk'&&!m.seated){
       let best=2.7

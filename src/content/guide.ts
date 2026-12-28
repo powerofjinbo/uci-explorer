@@ -434,6 +434,12 @@ export class Guide {
     }
     return found
   }
+  nearbyInfo(pos: Point) {
+    // A named storefront can be closer than the academic stop opposite it.
+    // Keep the tour and its stamps independent of the local information card.
+    const here = this.nearest(pos, 8.5, true)
+    return here?.building && here.en && here.zh ? here : this.nearest(pos, 25)
+  }
   pin(p: Point): Place {
     const x = clamp(p.x, LIMIT.west, LIMIT.east),
       z = clamp(p.z, LIMIT.north, LIMIT.south)

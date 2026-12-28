@@ -231,7 +231,7 @@ export class Panels {
     const url = p.source
       ? link(
           p.source,
-          (p.featured ? t('查看资料', 'Source') : t('地图数据', 'Map data')) + icon('ExternalLink'),
+          (p.featured || (p.building && desc) ? t('查看资料', 'Source') : t('地图数据', 'Map data')) + icon('ExternalLink'),
           'source'
         )
       : ''
@@ -382,7 +382,7 @@ export class Panels {
                   ? 'Sunrise'
                   : 'Sun'
         const time = timeStr(v.time)
-        const title = esc(vistaName(v, t))
+        const title = vistaName(v, t)
         const current = focus?.id === v.id
         const here = current ? t('当前位置', 'Here') : ''
         return button(
@@ -391,7 +391,7 @@ export class Panels {
         <img src="${campusImage('view-' + v.id + '.webp')}" width="512" height="288" alt="">
         <span>${icon(light)}${time}</span>
         ${current ? ' <em>' + icon('LocateFixed') + here + '</em>' : ''}
-        <b>${title}${icon('ArrowUpRight')}</b>`,
+        <b>${esc(title)}${icon('ArrowUpRight')}</b>`,
           [title, time, here].filter(Boolean).join(' · '),
           'vista',
           `data-collection="${collectionOf(v.id)}" ${current ? 'aria-current="location"' : ''}`

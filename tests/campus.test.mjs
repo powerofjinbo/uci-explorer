@@ -131,6 +131,9 @@ test('the kiosk on the Bio Sci patio and the other Starbucks have separate searc
   }
   assert.ok(guide.query('Starbucks').some(p => p.id === 'b-281447999'))
   assert.ok(distance(kiosk, kiosk.entry) < 8)
+  assert.equal(guide.nearbyInfo(vistas.find(v => v.id === 'bio-cafe')), kiosk)
+  assert.equal(guide.nearbyInfo(guide.get('bio3').entry), guide.get('bio3'))
+  assert.equal(guide.stops.includes(kiosk), false)
   assert.equal(guide.get('bio3').no, '519')
 })
 

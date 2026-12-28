@@ -40,6 +40,15 @@ test('opening on foot, ground picking, lighting, the gallery, and a 4K PNG', asy
     .sort()
   const cards = page.locator('.vista')
   expect(await cards.evaluateAll(items => items.map(i => i.getAttribute('data-action')).sort())).toEqual(previews)
+  // BC's Cavern and Brandywine & Middle Earth must read the same in the
+  // thumbnail, tooltip and screen reader, in either language.
+  expect(
+    await cards.evaluateAll(items => items.every(card => {
+      const title = card.querySelector('b')?.textContent
+      const label = card.getAttribute('aria-label')
+      return title && label?.startsWith(title + ' · ') && label === card.getAttribute('title')
+    }))
+  ).toBe(true)
   await act('view-group:life').click()
   const life = page.locator('.vista[data-collection="life"]')
   await expect(page.locator('.vista:visible')).toHaveCount(await life.count())
@@ -92,5 +101,7 @@ test('opening on foot, ground picking, lighting, the gallery, and a 4K PNG', asy
   await expect(act('uhd')).toHaveAttribute('aria-pressed', 'false', { timeout: 42000 })
   await act('home').click()
   await expect(act('mode:fly')).toHaveAttribute('aria-pressed', 'true')
+  await page.evaluate(() => { location.hash = 'view/bio-cafe' })
+  await expect(act('place:b-1051403930')).toContainText('Starbucks')
   expect(errors).toEqual([])
 })
