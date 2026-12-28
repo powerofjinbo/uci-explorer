@@ -45,13 +45,13 @@ function outer(t:Section,detail:boolean,text?:Inscriptions){
   atriumEnvelope(t,detail)
 }
 
-export function studentCenter(g:Batch,text?:Inscriptions){
+export function studentCenter(g:Batch,text?:Inscriptions,film?:Batch){
   const detail=!!text
   const t=new Section(g,studentMainGrid),s=new Section(g,studentGrid)
   outer(t,detail,text)
   westCourt(t,s,detail)
   mainRoof(t,detail)
-  studentPortal(s,detail,text)
+  studentPortal(s,detail,text,film)
   studentPub(s,detail,text)
   studentFood(s,detail,text)
   studentHill(t,s,detail,text)

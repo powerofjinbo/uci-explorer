@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {jaoGrasses} from './jaoPlanting'
 import {plazaGrasses} from './humanitiesGarden'
 import {mstbGrasses} from './mstbGarden'
 import {northGrasses} from './northGrasses'
@@ -13,7 +14,7 @@ import {bank} from './pavilionSite'
 import {byCroulPads,walkAxis,porchEdge,southGrade} from './isebSite'
 import type {SkyUniforms} from './materials'
 
-type Clump={center:T.Vector3,matrix:T.Matrix4,tint:T.Color,fountain?:boolean}
+type Clump={center:T.Vector3,matrix:T.Matrix4,tint:T.Color,fountain?:boolean,detailRadius?:number}
 
 // Arching blades and wiry flowering culms. As the clump gets smaller
 // on screen, retain its longest leaves and broaden the remaining blades.
@@ -179,6 +180,12 @@ function scatter(world:Campus){
     place(grid,u,v,size,base,width)
     list[list.length-1].tint.multiply(summer)
   }
+  for(const {x,z,width,height,angle,tint} of jaoGrasses()){
+    const center=new T.Vector3(x,world.ground(x,z)+.025,z)
+    const matrix=new T.Matrix4().makeRotationY(angle).scale(new T.Vector3(width,height,width)).setPosition(center)
+    // These low sedges only need individual leaf ridges at walking distance.
+    list.push({center,matrix,tint:new T.Color(...tint),detailRadius:3.8})
+  }
   return list
 }
 
@@ -238,7 +245,7 @@ export class BunchGrass {
     for(const c of this.clumps){
       const d=position.distanceToSquared(c.center)
       if(d>[27,47,78,111,149][tier]**2)continue
-      const index=d<[0,0,5,9,16][tier]**2?2:d<[0,7,14,23,39][tier]**2?1:0
+      const index=d<Math.min(c.detailRadius??16,[0,0,5,9,16][tier])**2?2:d<[0,7,14,23,39][tier]**2?1:0
       const m=this.lod[index]
       m.setMatrixAt(m.count,c.matrix)
       m.setColorAt(m.count++,c.tint)

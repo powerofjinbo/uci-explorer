@@ -1,17 +1,17 @@
 import type {Section} from './construction'
-import {ALUMINUM,FORMED,LOUVER,PLINTH_BLOCK,ROOF} from './mesh'
+import {ALUMINUM,FORMED,GLASS,GRANITE,LOUVER,PLINTH_BLOCK,ROOF} from './mesh'
 import {outlineAt,type XY} from './surveySites'
-import {annexU,annexV,arc,bearing,coping,court,drumWest,east,footing,ground,joint,labBays,labCap,labEast,labRoof,
-  levels,linkCorner,linkFace,lobbyWalls,labWalls,north,northEast,notchU,notchV,officeCap,officeRoof,officeWest,
+import {annexU,annexV,arc,bearing,coping,court,drumWest,east,footing,ground,hub,joint,labBays,labCap,labEast,labRoof,
+  levels,linkCorner,linkFace,lobbyWalls,labWalls,north,northEast,notchU,notchV,officeCap,officeRoof,officeWest,plinth,
   onDrum,polar,serviceBay,serviceDepth,south,southEast,southFace,storefront,terrace,west} from './naturalPlan'
-import {bronze,concrete,elevation,ledge,parapet,run,sash,slate,upper,type Bay,type Elevation,type Punch} from './naturalFacade'
+import {bronze,concrete,elevation,granite,ledge,pane,parapet,pierced,run,sash,slate,steel,upper,type Bay,type Elevation,type Punch} from './naturalFacade'
 
 export const membrane='#a8908f',pads='#9b5651'
 // The western stub of the upper storey stands on the laboratory roof.
 export const upperWest=3.92,stubWest=-2.62,stubNorth=1.08,upperNorth=-15.1,shoulder=20.5
 export const arcTop=onDrum(storefront,.14295,-7.47)
 export const storeStart=bearing(arcTop,northEast(arcTop))
-export const storeEnd=bearing(shoulder,-4.847-Math.sqrt(storefront**2-(shoulder-19.378)**2))
+export const storeEnd=bearing(shoulder,hub[1]-Math.sqrt(storefront**2-(shoulder-hub[0])**2))
 export const upperWalls:XY[]=[
   [upperWest,upperNorth],[shoulder,upperNorth],...arc(storefront,storeEnd,storeStart,16),
   [notchU,northEast(notchU)],[notchU,notchV],[east,notchV],southEast,
@@ -33,7 +33,7 @@ const neRate=Math.hypot(1,.14295),seRate=Math.hypot(1,.29205),linkRate=Math.hypo
 const cornerNE=1/Math.tan((Math.PI/2+Math.atan(.14295))/2),cornerSE=1/Math.tan((Math.PI/2+Math.atan(.29205))/2)
 
 function laboratory(s:Section,detail:boolean) {
-  const bays=(f:(u:number)=>number)=>labBays.map(u=>bay(f,u-.96,u+.96,[1,1]))
+  const bays=(f:(u:number)=>number)=>labBays.map(u=>({...bay(f,u-.96,u+.96,[1]),lab:true}))
   const joints=(f:(u:number)=>number)=>labBays.slice(1).filter((_,i)=>i%2===1).map(u=>f(u-1.6765))
   const long=(f:(u:number)=>number):Elevation=>({bays:bays(f),joints:joints(f),top:labCap})
   run(s,[west,south],[labEast,south],(t,d)=>{
@@ -60,7 +60,7 @@ function laboratory(s:Section,detail:boolean) {
     for(let i=0;i<4;i++){
       const y=i?levels[i]-.12:ground+.35,top=i===3?lintel:levels[i+1]-.42
       t.face(0,d,y,top,-.05,'#85847d',LOUVER,6,5)
-      t.face(0,d,top,i===3?lintel:levels[i+1]-.12,0,concrete,FORMED,-1,-1)
+      if(i<3)t.face(0,d,top,levels[i+1]-.12,0,concrete,FORMED,-1,-1)
     }
   })
   run(s,[west,n],[west,f],(t,d)=>{
@@ -73,6 +73,35 @@ function laboratory(s:Section,detail:boolean) {
   plain([labEast,linkFace(labEast)],[labEast,north],[])
   s.g.cap(outlineAt(s.grid,labWalls),[],labRoof,membrane,ROOF)
 }
+// The enclosed end of each south-west stair landing faces the office.
+// The threshold follows the slab. The single-leaf width is inferred.
+function egress(s:Section,detail:boolean) {
+  const t=s.turn(officeWest,annexV),p=t.at,d=annexU-officeWest
+  const a=2.552,b=a+1.287,c=(a+b)/2,recess=-.191
+  for(const [i,y] of levels.entries()){
+    const h=y+2.326,k=i===0?-.085:0
+    if(i===0){
+      pierced(t,d,footing,plinth,[[a,b,y,h]],granite,GRANITE,k)
+      t.face(0,d,plinth,levels[i+1],0,concrete,FORMED,-1,-1)
+      t.g.quad(p(d,plinth,k),p(d,plinth,0),p(0,plinth,0),p(0,plinth,k),concrete)
+    }else if(i===4){
+      pierced(t,d,y,officeCap,[[a,b,y,h]],slate,PLINTH_BLOCK)
+      parapet(t,d,officeRoof,officeCap-.02,slate,PLINTH_BLOCK,'#716762')
+    }else pierced(t,d,y,levels[i+1],[[a,b,y,h]],concrete,FORMED)
+    t.g.quad(p(a,y,recess),p(a,h,recess),p(a,h,k),p(a,y,k),concrete)
+    t.g.quad(p(b,y,k),p(b,h,k),p(b,h,recess),p(b,y,recess),concrete)
+    t.g.quad(p(b,h,recess),p(b,h,k),p(a,h,k),p(a,h,recess),concrete)
+    t.face(a,b,y,h,recess,bronze,ALUMINUM)
+    t.lid(a,b,recess,.025,y+.009,steel,ALUMINUM)
+    if(!detail)continue
+    t.block(a+.079,b-.079,y+.023,h-.106,recess,recess+.042,'#646761',ALUMINUM)
+    t.face(a+.079,b-.079,y+.023,y+.267,recess+.053,steel,ALUMINUM)
+    t.face(a+.178,a+.48,y+.91,h-.29,recess+.053,pane,GLASS)
+    t.box(b-.18,y+1.078,recess+.104,.052,.371,.074,steel,ALUMINUM)
+    t.box(c,h-.081,recess+.05,b-a,.084,.127,bronze,ALUMINUM)
+  }
+}
+
 function office(s:Section,detail:boolean) {
   const coped=(t:Section,d:number)=>parapet(t,d,terrace,coping,concrete,FORMED)
   const se=southEast[1]
@@ -129,7 +158,7 @@ function office(s:Section,detail:boolean) {
     elevation(t,d,{top:coping,bays:[],joints:[]},detail)
     coped(t,d)
   })
-  run(s,[officeWest,annexV],[annexU,annexV],(t,d)=>elevation(t,d,{top:coping,bays:[]},detail))
+  egress(s,detail)
   run(s,[annexU,annexV],[annexU,southFace(annexU)],(t,d)=>elevation(t,d,{top:coping,bays:[]},detail))
   s.g.cap(outlineAt(s.grid,lobbyWalls),[],terrace,'#a9a297',ROOF)
 }
@@ -162,11 +191,28 @@ function crown(s:Section,detail:boolean) {
   wall([upperWest,upperNorth],[upperWest,stubNorth],labRoof)
   wall([shoulder,upperNorth],[upperWest,upperNorth],terrace,[4.4,8.7,13].flatMap(x=>pair(u=>u,x)))
   wall(polar(storefront,storeEnd),[shoulder,upperNorth],terrace)
-  wall([officeWest,annexV],[annexU,annexV],coping)
   wall([annexU,annexV],[annexU,southFace(annexU)],coping)
   s.g.cap(outlineAt(s.grid,upperWalls),[],officeRoof,membrane,ROOF)
 }
+// At the four re-entrant corners, the 85 mm stone setback leaves two
+// open edges. A mitre joins the stone panels below the concrete soffit.
+function stoneMitres(s:Section) {
+  const join=(a:XY,b:XY,c:XY)=>{
+    const inset=(p:XY,q:XY):XY=>{
+      const x=q[0]-p[0],z=q[1]-p[1],l=.085/Math.hypot(x,z)
+      return [b[0]+l*z,b[1]-l*x]
+    }
+    const one=inset(a,b),two=inset(b,c),cap=([x,z]:XY)=>s.at(x,plinth,z)
+    run(s,one,two,(t,d)=>t.face(0,d,footing,plinth,0,granite,GRANITE))
+    s.g.tri(cap(b),cap(one),cap(two),concrete)
+  }
+  join([labEast,south],[labEast,court],[officeWest,court])
+  join([labEast,court],[officeWest,court],[officeWest,annexV])
+  join([officeWest,annexV],[annexU,annexV],[annexU,southFace(annexU)])
+  join(linkCorner,[labEast,linkFace(labEast)],[labEast,north])
+}
 export function wings(s:Section,detail:boolean) {
+  stoneMitres(s)
   laboratory(s,detail)
   office(s,detail)
   crown(s,detail)

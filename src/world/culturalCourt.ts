@@ -5,12 +5,13 @@ import {channelLetters} from './studentLetters'
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {type XYZ,MOWN,ALUMINUM,SANDED,CONCRETE,EXPOSED,PERFORATED_STEEL,TERRACE_PAVING,shade} from './mesh'
-import {blue,lime,nickel,rail,tar} from './culturalMaterials'
+import {lime,nickel,rail} from './culturalMaterials'
+import {culturalFurniture} from './culturalFurniture'
 import {crossWall,westWall} from './culturalPlan'
 import {
   alongCourt,approachY,courtEdge,crosswalk,inner,landingY,lawnEdge,pathEdge,pathStart,
-  patioEnd,patioKnee,patioX,patioY,rearEnd,rearGrade,rearRight,rearSeam,seats,
-  sideLanding,signTop,signW,signX,signZ,terraceZ,
+  patioEnd,patioKnee,patioX,patioY,rearEnd,rearGrade,rearRight,rearSeam,
+  eastPad,eastPadY,sideLanding,signTop,signW,signX,signZ,terraceZ,
 } from './culturalSite'
 
 function flag(t:Section,x:number,u:number,z:number,v:number,start:number,end:number,c:string){
@@ -37,28 +38,20 @@ function terrace(p:Section){
     p.run(x,e,u,v,(a+b)/2-.087,.154,.189,lime,CONCRETE)
     if(i===2)p.box(x,1.892,(e+.231)/2,.111,.444,e-.231,lime,CONCRETE)
   }
-  for(const [a,b,c,d] of seats){
-    p.block(a,b,1.73,2.501,c,d,'#cbb792',EXPOSED)
-    p.block(a-.009,b+.009,2.501,2.543,c-.009,d+.009,lime,CONCRETE)
-  }
 }
 
-function outdoorTable(p:Section,x:number,z:number,angle:number){
-  const y=patioY(x)
-  const t=p.turn(x,z,angle)
-  t.box(0,y+.736,0,1.14,.062,.861,blue,PERFORATED_STEEL)
-  t.box(0,y+.697,0,1.121,.039,.849,rail,ALUMINUM)
-  for(const s of [-1,1]){
-    const a=.627*s
-    t.box(0,y+.417,a,1.093,.07,.258,blue,PERFORATED_STEEL)
-    for(const u of [-.37,.37]){
-      t.pipe([u,y+.704,.224*s],[u,y+.083,.224*s],.031,tar)
-      t.pipe([u,y+.102,.224*s],[u,y+.026,.304*s],.032,tar)
-      t.pipe([u,y+.026,.304*s],[u,y+.026,.556*s],.032,tar)
-      t.pipe([u,y+.026,.556*s],[u,y+.098,a],.032,tar)
-      t.pipe([u,y+.098,a],[u,y+.403,a],.032,tar)
-    }
+function terminal(p:Section,detail:boolean){
+  const {start,end,front,back}=eastPad
+  flag(p,start,end,front,back,eastPadY(start),eastPadY(end),'#d4a687')
+  // A low return on each side of the central path, below the short
+  // canopy. The lawn beyond the northeast corner belongs to Ring Road.
+  for(const [lo,hi] of [[-6.892,-4.87],[-2.977,-.371]]){
+    const s=lo< -4?-.083:.115
+    p.block(21.508+s,21.955+s,1.817,2.548,lo,hi,'#d0b79c',EXPOSED)
   }
+  if(!detail)return
+  for(const x of [19.947,21.461])pavingJoint(p,[x,front],[x,back],eastPadY)
+  for(const z of [-6.132,-4.071,-2.044])pavingJoint(p,[start,z],[end,z],eastPadY)
 }
 
 function approach(t:Section,detail:boolean){
@@ -125,13 +118,20 @@ function turf(s:Section){
 
 export function culturalCourt(s:Section,p:Section,text?:Inscriptions){
   terrace(p)
+  terminal(p,!!text)
   approach(p,!!text)
-  monument(p,text)
   if(text){
-    outdoorTable(p,-1.811,-6.145,0)
-    outdoorTable(p,-1.453,-1.949,.024)
-    outdoorTable(p,.174,1.32,-.021)
+    for(const x of [-5.23,patioX,-1.036,1.562,patioKnee]){
+      const porch=x>=patioX
+      pavingJoint(p,[x,porch?-7.948:-5.51],[x,porch?terraceZ(x): -2.442],patioY)
+    }
+    for(const z of [-6.088,-4.022,-1.939,.231,2.301]){
+      const xs=[patioX,patioKnee,patioEnd]
+      for(let j=1;j<xs.length;j++)pavingJoint(p,[xs[j-1],z],[xs[j],z],patioY)
+    }
   }
+  monument(p,text)
+  culturalFurniture(p,text)
   turf(s)
   for(const [a,b] of [[bankEnd,crossWall],[crossWall,rearSeam]]){
     const y=alongCourt(a),h=alongCourt(b)

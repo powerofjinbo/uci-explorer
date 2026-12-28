@@ -13,6 +13,7 @@ import { arrival } from './arrival'
 import { lanterns as centreLanterns } from './centreSite'
 import { Neighbours } from './lampPosts'
 import { infinityFountain } from './infinity'
+import { Inscriptions } from './craft'
 import { plazas } from './plazas'
 import { parkFurniture } from './parkFurniture'
 import { parkLamps } from './parkSurvey'
@@ -280,7 +281,7 @@ function signs(world: Campus, guide: Guide, parent: T.Group) {
   }
   const frame = new Batch()
   for (const p of entries) {
-    if (['400', '401', '111', '1', '308', '311', '323', '519', '520', '605', '103'].includes(p.no ?? '') || ['park', 'ring', 'utc'].includes(p.id)) continue
+    if (['400', '401', '111', '1', '308', '311', '323', '519', '520', '600', '605', '103'].includes(p.no ?? '') || ['park', 'ring', 'utc', 'jao', 'brandywine'].includes(p.id)) continue
     const yaw = bearing(p.entry, p)
     const theta = -yaw
     const offset = local(p.entry.x, p.entry.z, theta)
@@ -426,7 +427,6 @@ function studentLife(world: Campus, g: Batch) {
   for (const [px, pz, theta] of [
     [58, -253, 0.115],
     [91, -240, 0.34],
-    [-37, -248, -0.135],
     [206, -147, 0.892],
     [124, 225, 2.71],
   ]) {
@@ -495,14 +495,6 @@ function studentLife(world: Campus, g: Batch) {
       b(0, 0.4, 0.35, 0.048, 1, 0.05, metal)
       b(0, 0.89, 0, 0.048, 0.05, 0.76, metal)
     }
-  }
-  for (let i = 0; i < 6; i++) {
-    const x = -16 - i * 3.15,
-      z = -186 + i * 0.44
-    const y = world.ground(x, z)
-    g.box(x, y + 0.26, z, 0.81, 0.7, 0.81, '#9b927f')
-    g.cylinder(x, y + 0.6, z, 0.44, 1.46, '#e4ddca', 8, 0.26)
-    g.cylinder(x, y + 2.04, z, 0.19, 0.36, '#eae5d7', 7, 0.23)
   }
 }
 
@@ -595,7 +587,9 @@ export function streets(world: Campus, material: T.Material, guide: Guide) {
   const seats = benches(world, street)
   const permanent = new Batch()
   const film = new Batch()
-  plazas(world, permanent, seats, film)
+  const tablets = new Inscriptions()
+  plazas(world, permanent, seats, film, tablets)
+  group.add(tablets.mesh())
   chunks(permanent, material, group, true, 'Plaza', 42)
   const lamps = lighting(world, street)
   studentLife(world, street)

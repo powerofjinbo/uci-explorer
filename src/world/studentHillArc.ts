@@ -22,9 +22,11 @@ function display(t:Section,a:number,b:number,detail:boolean){
   e.face(0,w,sill,head,-.207,'#263e4f',DISPLAY_GLASS)
   if(!detail)return
   reveal(e,0,w,sill,head,.217)
-  for(let j=0;j<=4;j++){
-    const post=j===0||j===4?.071:.052
-    e.box(j*w/4,(head+sill)/2,-.139,post,head-sill,.143,frame,ALUMINUM)
+  // Narrow sidelights flank a single wide centre pane. The two
+  // intermediate mullions are visible against the blue shade sails.
+  for(const r of [0,.277,.723,1]){
+    const post=r===0||r===1?.071:.059
+    e.box(w*r,(head+sill)/2,-.139,post,head-sill,.143,frame,ALUMINUM)
   }
   for(const y of [sill+.032,1.776,head-.041])
     e.box(w/2,y,-.138,w,.069,.144,frame,ALUMINUM)
@@ -54,7 +56,10 @@ function arc(t:Section,detail:boolean){
     e.box(w*.5,coping-.038,-.103,w+.011,.077,.334,'#b39169',SANDED)
     if(detail){
       e.box(w*.5,sill-.046,.005,w,.049,.045,capstone,SANDED)
-      if(x===37.773)sconce(e,w*.5,2.481)
+      if(x===37.773){
+        sconce(e,w*.5,2.598)
+        e.box(w*.5,.401,.036,.076,.123,.072,alum,ALUMINUM)
+      }
     }
   }
   for(const [a,b] of hillWindows)display(t,a,b,detail)

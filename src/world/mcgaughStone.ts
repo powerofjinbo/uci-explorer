@@ -140,6 +140,11 @@ function slot(s:Section,north:boolean,detail:boolean,film?:Batch){
     f.face(0,w,ground,slotRoof,-slotRoom,'#c3bbae')
     f.lid(0,w,-slotRoom,.02,ground+.01,'#aaa49b')
   }
+  // The drum on the right stops short of this end of the lobby.
+  // Return the stone into the recess so the jamb meets the door and
+  // the glazed storeys look into the lobby instead of through the bar.
+  const jamb=f.turn(w,0,Math.PI/2)
+  ashlar(jamb,detail?-slotRoom:-.92,0,ground,slotRoof,0,detail)
   // The lower door is set back below a small soffit.
   const p=f.at
   f.g.quad(p(w,foot,-.92),p(w,foot,.02),p(0,foot,.02),p(0,foot,-.92),'#8e9292',ALUMINUM)

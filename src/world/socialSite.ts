@@ -1,6 +1,6 @@
 import type {Tree} from './campus'
 import {metric,plan,socialGrid,type XY} from './surveySites'
-import {floor,hallV,pavement} from './socialPlan'
+import {floor,hallV,labLevelObstacle,onLabLanding,pavement} from './socialPlan'
 
 // The promenades do not coincide with the bare-earth surface. In the
 // middle of the block two public levels occupy the same plan coordinates.
@@ -72,6 +72,7 @@ export const accessHeight=(u:number)=>run(east,accessEnd,floor,accessFoot,0,u)
 const within=(a:readonly number[],x:number,z:number,p=0)=>
   x>=a[0]-p&&x<=a[1]+p&&z>=a[2]-p&&z<=a[3]+p
 export function bottom(u:number,v:number){
+  if(onLabLanding(u,v))return pavement
   if(within(field,u,v)){
     const z=Math.abs(v-hallV)
     if(z<=trench&&z>=trenchInner)return trenchHeight(u)
@@ -111,6 +112,7 @@ export function socialLevel(x:number,z:number,previous?:number,ceiling?:number){
 export function socialGround(x:number,z:number,raw:number){
   const [u,v]=metric(socialGrid,x,z)
   // Leave the planted slopes visible below the north and east parapets.
+  if(onLabLanding(u,v,1.34))return Math.min(raw,pavement-.273)
   if(within(field,u,v,.781)){
     const q=Math.abs(v-hallV)
     if(q>trenchInner-1.4&&q<trench+1.4&&u>2.33&&u<24.984)
@@ -157,6 +159,7 @@ export function socialObstacle(x:number,z:number,y:number,r:number){
     return Math.min(Math.abs(v-underpass[2]),Math.abs(v-underpass[3]))<r+.134||
            Math.abs(v-hallV)<r+.053&&u>=33.781-r&&u<43.791+r
   }
+  if(labLevelObstacle(u,v,y,r))return true
   if(y>=foot-.336){
     for(const [a,b,c,d] of guards){
       const du=Math.max(Math.min(a,c)-u,0,u-Math.max(a,c))

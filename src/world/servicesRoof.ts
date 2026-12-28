@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,COATED_GLASS,MEMBRANE,SANDED} from './mesh'
 import type {XY} from './surveySites'
-import {rect} from './surveySites'
+import {metric,plan,rect} from './surveySites'
 import {
   blockRoof,courtRoof,eastRim,eastRoof,hallRoof,northRoof,officeRim,
   officeTurn,titleRoof,westRoof,whiteTop,
@@ -29,9 +29,33 @@ function shortRoof(s:Section,ring:XY[],h:number,color:string){
   membrane(s,net,ring,color)
 }
 
-function rim(s:Section,path:XY[],edges:number[],h:number,lo:number,out:number,wall:string){
+// The membrane projects 22–24 cm beyond the recessed fascia at each
+// splayed window band. Return it underneath so no raw roof triangle
+// is exposed when looking up from the shaded pavement.
+function flashing(s:Section,t:Section,w:number,d:number,net:typeof offices){
+  const n=Math.ceil(w/.62)
+  const edge=(i:number)=>{
+    const x=i*w/n,h=membraneY(net,...metric(s.grid,...plan(t.grid,x,0)))
+    return [t.at(x,h+.002,0),t.at(x,h-.075,0),t.at(x,h-.075,d-.012)]
+  }
+  let [a,b,c]=edge(0)
+  t.g.tri(a,c,b,offwhite,ALUMINUM)
+  for(let i=1;i<=n;i++){
+    const [p,q,r]=edge(i)
+    t.g.quad(b,q,p,a,offwhite,ALUMINUM)
+    t.g.quad(c,r,q,b,stone,SANDED)
+    a=p
+    b=q
+    c=r
+  }
+  t.g.tri(a,b,c,offwhite,ALUMINUM)
+}
+
+function rim(s:Section,path:XY[],edges:number[],h:number,lo:number,out:number,wall:string,
+    net?:typeof offices){
   s.edges(path,(t,k,w)=>{
     if(!edges.includes(k))return
+    if(net)flashing(s,t,w,out,net)
     t.block(-.031,w+.031,lo,h-.054,out-.202,out,wall,SANDED)
     t.block(-.037,w+.037,h-.054,h,out-.228,out+.032,offwhite,ALUMINUM)
   })
@@ -92,9 +116,9 @@ export function servicesRoof(s:Section,detail:boolean){
   membrane(s,offices,northRoof,'#d1c7b5')
   membrane(s,terracotta,eastRoof,red)
   rim(s,northRoof,[0,3,4,5,6,9],officeRim,7.43,-.012,plaster)
-  rim(s,northRoof,[1,2],officeRim,7.497,-.24,plaster)
+  rim(s,northRoof,[1,2],officeRim,7.497,-.24,plaster,offices)
   rim(s,westRoof,[0,3,4,5,6,7],whiteTop,7.658,-.021,plaster)
-  rim(s,eastRoof,[0,2,4,6,8,9,10],eastRim,7.682,-.216,bone)
+  rim(s,eastRoof,[0,2,4,6,8,9,10],eastRim,7.682,-.216,bone,terracotta)
   rim(s,eastRoof,[1,3,5,7,11],eastRim,7.665,-.012,bone)
   shortRoof(s,blockRoof,4316,'#a06055')
   shortRoof(s,titleRoof,3322,'#7e776d')

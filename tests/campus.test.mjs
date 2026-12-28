@@ -6,6 +6,7 @@ import { modules, createCampus } from './load.mjs'
 const [
   geo,
   { Guide, tours },
+  { vistas },
   { Pathfinder, line },
   { courseLayout, passed },
   { arc, basketMade },
@@ -14,6 +15,7 @@ const [
 ] = await modules(
   'world/campus',
   'content/guide',
+  'content/vistas',
   'sim/pathfinder',
   'play/course',
   'play/shoot',
@@ -118,6 +120,46 @@ test('directory search prioritizes exact campus codes over incidental substrings
   assert.equal(guide.query('医学院')[0]?.no, '836')
   assert.equal(guide.query('no such hall x42').length, 0)
   assert.equal(guide.query('', 'seen', new Set(['park'])).length, 1)
+})
+
+test('the kiosk on the Bio Sci patio and the other Starbucks have separate search results', () => {
+  const kiosk = guide.get('b-1051403930')
+  assert.equal(kiosk.kind, 'life')
+  assert.equal(kiosk.short, 'Starbucks')
+  for (const name of ['518', '星巴克', 'Starbucks', 'Bio Sci Starbucks']) {
+    assert.equal(guide.query(name)[0], kiosk)
+  }
+  assert.ok(guide.query('Starbucks').some(p => p.id === 'b-281447999'))
+  assert.ok(distance(kiosk, kiosk.entry) < 8)
+  assert.equal(guide.get('bio3').no, '519')
+})
+
+test('routes past the Bio Sci kiosk and across the split-level plazas clear the walls and furniture', () => {
+  const here = id => guide.get(id)?.entry ?? vistas.find(v => v.id === id)
+  for (const [a, b] of [
+    ['bio3', 'b-1051403930'],
+    ['bio-north', 'bio-steps'],
+    ['middle-earth', 'brandywine'],
+  ]) {
+    for (const [from, to] of [[a, b], [b, a]]) {
+      const path = finder.find(here(from), here(to))
+      const key = from + ' to ' + to
+      assert.ok(path?.length >= 2, key)
+      let y = world.deck(path[0].x, path[0].z)
+      for (let j = 1; j < path.length; j++) {
+        const start = path[j - 1], end = path[j]
+        const steps = Math.ceil(distance(start, end) / .1)
+        for (let i = 1; i <= steps; i++) {
+          const x = start.x + (end.x - start.x) * i / steps
+          const z = start.z + (end.z - start.z) * i / steps
+          const h = world.deck(x, z, y)
+          assert.ok(Math.abs(h - y) < .34 && world.free(x, z, .31) && !world.blockedAt(x, z, h, .28),
+            key + ' at ' + x + ',' + z)
+          y = h
+        }
+      }
+    }
+  }
 })
 
 test('all five tours and every destination are reachable without crossing a building or pond', () => {

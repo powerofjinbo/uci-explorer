@@ -1,7 +1,7 @@
 import {bankEnd,bankLevel,reconcileLane} from './culturalBank'
 import type {Path,Tree} from './campus'
 import {
-  entryAngle,entryOrigin,entryFloor,entranceFace,entryReturn,entryPoint,toEntrance,
+  entryAngle,entryOrigin,entryFloor,entranceFace,exitFace,entryReturn,entryPoint,toEntrance,
   westWall,crossWall,lowFloor,studioZ,rearZ,
 } from './culturalPlan'
 import {cultureGrid,metric,pivot,plan,type XY} from './surveySites'
@@ -14,10 +14,6 @@ export const lowerPatio=.302
 export const pathEdge=-7.921,inner=-6.89,lawnEdge=-5.484
 export const crosswalk=[-13.691,-11.775] as const
 export const pathStart=-16.794
-export const seats:[number,number,number,number][]=[
-  [-3.263,.23,-7.639,-7.106],[-3.288,-2.767,-7.106,-5.502],
-  [-3.263,.23,-.973,-.454],[-3.288,-2.767,-2.478,-.973],
-]
 export const patioEnd=entranceFace+.036,patioKnee=3.437
 export const terraceZ=(x:number)=>3.141+(porchZ-.107-3.141)*Math.min(1,(x-patioX)/(1.562-patioX))
 export function patioY(x:number){
@@ -87,7 +83,17 @@ export function reconcilePorch(paths:Path[]){
   a.p=[...a.p.slice(0,2),...mid.flatMap(p=>plan(porchGrid,...p)),...a.p.slice(-2)]
 }
 
+// The opposite end of the room opens onto a second level recess.
+// Three low strips bound its walk. Keep the centre clear to the footpath.
+export const eastPad={start:exitFace-.042,end:22.185,front:-7.94,back:-.082}
+export const eastPadY=(u:number)=>entryFloor-.0107*(u-exitFace)
+export function eastPadLevel(u:number,v:number,tol=0){
+  if(u<eastPad.start-tol||u>eastPad.end+tol)return
+  if(v>=eastPad.front-tol&&v<=eastPad.back+tol)return eastPadY(u)
+}
+
 export function portalSurface(u:number,v:number,tol=0){
+  if(u>15)return eastPadLevel(u,v,tol)
   if(u>=patioX-tol&&u<=patioEnd+tol&&v>=-7.956-tol&&v<=terraceZ(u)+tol)
     return patioY(u)
   if(u>=-6.89-tol&&u<=patioX+tol&&v>=-5.512-tol&&v<=-2.44+tol)return patioY(u)

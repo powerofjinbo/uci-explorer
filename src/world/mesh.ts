@@ -94,7 +94,9 @@ export const WALL = 0,
   FORK_PAVING = 69,
   LAB_PAVING = 70,
   ARTS_PAVING = 71,
-  GLASS_BLOCK = 72
+  GLASS_BLOCK = 72,
+  CYCLE_PATH = 73,
+  GROUND_COVER = 74
 // Build directly in single-precision pages. A large plaza can contain over
 // half a million vertices. Growing twelve arrays of JS numbers in parallel
 // would keep old allocations alive at the same time as the WebGL buffers.
@@ -217,6 +219,21 @@ export class Batch {
     block.uv[2 * i + 1] = v
     block.surface[i] = m
     this.size++
+  }
+  // Shared vertices along closed cross sections. A dense relief with
+  // continuous normals needs only one attribute sample per ring point.
+  rings(rows:{p:XYZ;n:XYZ;k:number}[][],tint:Tint,finish:number) {
+    const base=this.size,col=color(tint),width=rows[0].length
+    for(let i=0;i<rows.length;i++){
+      for(let j=0;j<width;j++){
+        const {p,n,k}=rows[i][j]
+        this.vertex(p,normal.set(...n),col,p[0]+p[2]*.373,p[1]+p[2]*.288,finish,k)
+        if(i===0)continue
+        const a=base+(i-1)*width,b=a+(j+1)%width
+        this.pushFace(a+j,b,b+width)
+        this.pushFace(a+j,b+width,a+j+width)
+      }
+    }
   }
   // Smooth cast surfaces keep a distinct tangent normal at each
   // corner. Their face indexing matches the architectural light baker.

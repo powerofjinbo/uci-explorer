@@ -1,4 +1,5 @@
 import { drawSocial } from './socialGarden'
+import {drawJaoMap,supersededJaoArea} from './jaoMap'
 import { drawPark } from './parkSite'
 import {drawOval} from './studentOval'
 import {driveMap} from './studentPereiraSite'
@@ -293,6 +294,7 @@ export function drawSurface(c: Paint, world: Campus, chart: boolean, soil = fals
   ]
   const areas = [...data.areas].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k))
   for (const a of areas) {
+    if(supersededJaoArea(a))continue
     trace(c, a.p, true)
     if (!chart && a.k === 'pool') stroke(c, '#d4c7a5', 7)
     if (!chart && a.k === 'lawn') fill(c, pick(rng, ['#8bb454', '#91b752', '#91b157', '#8fb15a']))
@@ -337,6 +339,7 @@ export function drawSurface(c: Paint, world: Campus, chart: boolean, soil = fals
     }
     if (!chart) sport(c, a)
   }
+  drawJaoMap(c,chart,soil)
   if (!chart) {
     for (const b of data.buildings) {
       trace(c, b.p, true)

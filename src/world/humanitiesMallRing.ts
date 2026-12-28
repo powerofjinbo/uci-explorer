@@ -1,3 +1,6 @@
+import {metric,plan} from './surveySites'
+import {mallGrid} from './humanitiesMallPlan'
+import {jaoGrid,mallWest,mallRow} from './jaoBridgePlan'
 import {profile} from './highBayGrade'
 import {arc,portico} from './instructionalPlan'
 import {arcadeLevel,streetFloor} from './instructionalPlan'
@@ -64,6 +67,9 @@ function verge(f:MallGrade){
   const far=(s:number)=>[...table(s),walk(s,30.74,streetRoad(s))]
   f.rows([34.35,37.57,39.75,portico.end].map(far),'walk')
 }
+// End the HIB paving on the first transverse joint of the bridge.
+const bridgeSeam=mallRow(mallWest).map(([u,y,v]):Station=>
+  knot(metric(mallGrid,...plan(jaoGrid,u,v)),y))
 export const ringRail:Station[]=[]
 export const ringWall:Station[]=[]
 export const gardenEnd:Station[]=[]
@@ -87,8 +93,7 @@ function porticoWalk(f:MallGrade){
   gardenEnd.push(walk(44.6,24,-2.008),walk(44.96,27.3,-1.566),walk(44.36,30.74,-1.34))
   const foot=walk(44.3,30.74,-1.039)
   ringWall.push(foot)
-  for(const [s,z] of [[47.39,30.97],[50.48,31.3],[53.56,31.68],[56.62,32.25],[59.64,32.84],[62.65,33.57]])
-    ringWall.push(walk(s,z,streetRoad(s)))
+  ringWall.push(bridgeSeam[0])
 }
 
 export function ringGrade(f:MallGrade){
@@ -102,12 +107,7 @@ export function ringGrade(f:MallGrade){
   const middle=[20.75,tableBed[0],23.8,26.9,30,32.4,34.35].map(s=>road(s,30.74,38.72))
   f.rows(middle,'stall')
   f.rows([34.35,36.44,39.75,portico.end,44.3].map(s=>road(s,30.74,s<36.44?38.72:edge(s))),'stall')
-  f.rows([44.3,47.39,50.48,53.56,56.62,59.64,62.65].map((s,i)=>{
-    const z=[30.74,30.97,31.3,31.68,32.25,32.84,33.57][i]
-    const row=road(s,z,edge(s))
-    row[0]=ringWall[i]
-    return row
-  }),'stall')
+  f.rows([road(44.3,30.74,edge(44.3)),bridgeSeam],'stall')
   // The southern pocket has a return beside the walk to Krieger Hall.
   const a=[20.75,24,28,32,34.35]
   f.rows(a.map(s=>[walk(s,38.72,-.71),walk(s,42.74,-.682)]),'earth')

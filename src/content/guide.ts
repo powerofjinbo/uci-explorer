@@ -1,3 +1,4 @@
+import { bioCafeId } from '../world/bioCafePlan'
 import { stopsById, parking, busMap } from './transit'
 import { codes, chinese, extraTerms, nick, additionalPlaces } from './directory'
 import { roomFor, roomTitle } from './rooms'
@@ -254,6 +255,24 @@ export class Guide {
         )
       if (dup) {
         this.indexed.set(b.id, dup)
+        continue
+      }
+      // The nearest campus path faces the screened plant, behind the kiosk.
+      // The number is on the wall at the end of the serving windows.
+      if (b.id === bioCafeId) {
+        const name = 'Starbucks at Biological Sciences'
+        const cn = '生科广场星巴克'
+        const no = '518'
+        this.add({
+          id: 'b-' + b.id, name, short: 'Starbucks', cn, no,
+          x: b.x, z: b.z, y: b.base + b.h + 2, building: b,
+          kind: 'life', priority: 55, featured: false,
+          entry: world.landing(-266.95, 100.51, 1.3),
+          en: 'The walk-up coffee counter faces the curved bench across from Biological Sciences III.',
+          zh: '点餐窗口朝向弧形长凳，在生物科学三号楼对面。',
+          source: 'https://www.sternarchitects.com/uci.html',
+          search: searchable([name, cn, no, 'Bio Sci BioSci coffee kiosk 咖啡 生物科学'].join(' ')),
+        })
         continue
       }
       // For general directory entries, aim for the facade nearest a mapped walkway.

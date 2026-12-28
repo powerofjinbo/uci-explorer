@@ -18,6 +18,9 @@ const beds=[
 export function engineeringCourtTrees(trees:Tree[]){
   for(let i=trees.length-1;i>=0;i--){
     const t=trees[i],[x,z]=t
+    // The strongest return here was the head of the Engineering Hall
+    // fire stair. The oak beside it crests at about 21 m on the plaza.
+    if(x===104&&z===273){setTrunk(t,103.73,277.94);t[2]=8.8}
     // The only crown south of the pergola is over the patch of soil
     // in the lawn. Preserve its inventory height (17.78 minus 11.4).
     if(x===256.49&&z===214.06)setTrunk(t,...plan(annex,22.6,38.85))

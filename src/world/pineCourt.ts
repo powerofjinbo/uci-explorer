@@ -9,6 +9,7 @@ export function pineLevel(u:number,v:number){
   if(u<175.8||u>241.47||z<7.96||z>17.701)return undefined
   if(u<180.38)return 1.76
   for(const b of beds){
+    if(v<0&&b===beds[1])continue
     if(z<b.v0-.028||z>b.v1+.11||u<b.u[0])continue
     for(let i=1;i<b.u.length;i++){
       if(u>b.u[i])continue

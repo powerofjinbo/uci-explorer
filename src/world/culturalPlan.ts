@@ -15,7 +15,13 @@ export function toEntrance(x:number,z:number):XY{
 }
 export const entryFloor=2.206,lowFloor=.233
 export const screenTop=10.934
+// The terminal overhang repeats the entrance pergola at a shallower
+// depth. The rounded noses of the bearing walls project past its beams.
 export const portalStart=.196,entranceFace=3.892,portalEnd=20.024
+export const finNose=-.168,exitFace=18.437
+export const mainGlass=[-6.259,-2.565] as const
+export const sideGlass=[.314,4.098] as const
+export const studioNose=15.087,highNose=17.514
 export const finWidth=.297,frontFin=-8.067,backFin=.032
 export const portalNear=frontFin+finWidth/2,portalFar=backFin-finWidth/2
 export const entryNorth=frontFin-finWidth/2,entrySouth=backFin+finWidth/2
@@ -56,11 +62,15 @@ export const culturalOutline:XY[]=[
   porchSkin,entryPoint(portalStart,entrySouth),
 ]
 export const culturalWalls:XY[][]=[
-  [entryPoint(entranceFace,entryNorth),entryPoint(portalEnd,entryNorth),
-    entryPoint(portalEnd,entrySouth),entryPoint(entranceFace,entrySouth)],
+  [entryPoint(entranceFace,entryNorth),entryPoint(exitFace,entryNorth),
+    entryPoint(exitFace,entrySouth),entryPoint(entranceFace,entrySouth)],
   hingeRoof,lowRoof,tallWalls,
+  [[studioNose-.156,studioZ-.164],[bentWest,studioZ-.164],
+    [bentWest,studioZ+.164],[studioNose-.156,studioZ+.164]],
+  [[highNose-.146,crossWall-.146],[westWall(crossWall),crossWall-.146],
+    [westWall(crossWall),crossWall+.146],[highNose-.146,crossWall+.146]],
   ...[frontFin,backFin].map(v=>[
-    entryPoint(portalStart,v-finWidth/2),entryPoint(entranceFace,v-finWidth/2),
-    entryPoint(entranceFace,v+finWidth/2),entryPoint(portalStart,v+finWidth/2)
+    entryPoint(finNose-finWidth/2,v-finWidth/2),entryPoint(portalEnd,v-finWidth/2),
+    entryPoint(portalEnd,v+finWidth/2),entryPoint(finNose-finWidth/2,v+finWidth/2)
   ]),
 ]

@@ -14,6 +14,7 @@ import {
 import { type Place } from '../content/guide'
 import { Batch, type XYZ } from '../world/mesh'
 import type { Input, Motion } from './motion'
+import { nearJaoBridge } from '../world/jaoBridgeSite'
 import { nearWatson } from '../world/watsonSite'
 import type { Footpoint } from './watsonPath'
 import { Pathfinder, line } from './pathfinder'
@@ -23,7 +24,8 @@ export class Navigation {
   path: number[] = []
   private elevations: number[] = []
   private locate(m: Motion) {
-    const multi = !m.flying && nearWatson(m.x, m.z) && this.elevations.length > 1
+    const multi =
+      !m.flying && this.elevations.length > 1 && (nearWatson(m.x, m.z) || nearJaoBridge(m.x, m.z))
     return nearestOnLine(m.x, m.z, this.path, false, multi ? this.elevations : undefined, m.y)
   }
   left = 0
@@ -75,7 +77,8 @@ export class Navigation {
     this.target = to
     this.root.visible = true
     const { x, z } = to.entry
-    this.marker.position.set(x, this.world.deck(x, z), z)
+    const y = nearJaoBridge(x, z) ? (to.entry as Footpoint).y : undefined
+    this.marker.position.set(x, this.world.deck(x, z, y), z)
     this.plan(from)
   }
   private plan(from: Point) {
@@ -236,8 +239,13 @@ export class Navigation {
     const end = this.target.entry
     const near = this.locate(m)
     const direct = distance(m, end)
-    if (direct < 6.2 && (!m.flying || m.altitude < 19 || (this.following && direct < 3.7 && m.altitude < 50)))
-      return this.target
+    if (direct < 6.2) {
+      // The lower path passes directly beneath Ring Mall. A marker can
+      // be within a few steps in plan and still be a full deck away.
+      const otherDeck = !m.flying && nearJaoBridge(end.x, end.z) && Math.abs(m.y - this.marker.position.y) > 2.7
+      if (!otherDeck && (!m.flying || m.altitude < 19 || (this.following && direct < 3.7 && m.altitude < 50)))
+        return this.target
+    }
     if (m.flying || this.direct) {
       this.left = direct
       this.direction = bearing(m, end)

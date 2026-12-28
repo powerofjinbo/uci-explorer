@@ -1,3 +1,5 @@
+import {brandywinePlants} from './brandywinePlants'
+import {bioStairPlants} from './bioStairBeds'
 import {merageCampusPlants} from './merageCampusGarden'
 import {musicMediaPlants} from './musicMediaGarden'
 import {trevorCourtPlants} from './trevorCourtPlants'
@@ -138,6 +140,8 @@ function layout(){
   artsServiceGarden(plant)
   trevorCourtPlants(plant)
   merageCampusPlants(plant)
+  bioStairPlants(plant)
+  brandywinePlants(plant)
   return plant
 }
 export const bankPlants=layout()

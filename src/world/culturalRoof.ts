@@ -3,8 +3,8 @@ import {ALUMINUM,COATED_GLASS,LOUVER,SANDED} from './mesh'
 import {type XY} from './surveySites'
 import {crossFalls} from './culturalFalls'
 import {
-  crossWall,eastWall,entranceFace,highZ,hingeRoof,lowRoof,portalEnd,
-  portalFar,portalNear,rearZ,screenTop,tallRoof,yardX,yardZ,
+  branchZ,crossWall,eastWall,entranceFace,highNose,highZ,hingeRoof,hingeX,lowRoof,
+  portalEnd,portalFar,portalNear,rearZ,screenTop,studioNose,studioZ,tallRoof,yardX,yardZ,
 } from './culturalPlan'
 import {cap,clay,fascia,film,lead,nickel,red,sand,slate,teak} from './culturalMaterials'
 import {culturalPlant} from './culturalPlant'
@@ -51,9 +51,21 @@ function middle(s:Section,p:Section,detail:boolean){
   for(const x of [6.045,13.391])
     screen(p,x,portalNear,x,portalFar,6.187,7.694,.194,clay)
   screen(p,entranceFace,portalNear,entranceFace,portalFar,5.94,6.632,.147,sand)
-  screen(p,portalEnd-.107,portalNear,portalEnd-.107,portalFar,5.791,6.411,.199,clay)
+  screen(p,18.428,portalNear,18.428,portalFar,5.601,6.379,.164,clay)
+  p.block(18.465,portalEnd,5.816,5.82,portalNear,portalFar,teak,ALUMINUM)
+  // Median points on the two short transverse blades are just below
+  // 6.9 m. They project above the low office roof and the hinge.
+  for(const [x,u,z,w,h] of [[studioNose,hingeX+.143,studioZ,.333,6.809],
+      [hingeX-.124,eastWall+.906,branchZ,.321,6.791]]){
+    screen(s,x,z,u,z,5.618,h+.084,w,clay)
+    if(detail)for(let a=x+2.691;a<u-.3;a+=2.691){
+      s.box(a,h-.347,z,.011,.694,w+.007,teak)
+    }
+  }
+  s.post(eastWall+.907,5.621,branchZ,.161,1.17,clay,16,.161,SANDED)
+  s.post(eastWall+.907,6.791,branchZ,.179,.084,cap,16,.179,ALUMINUM)
   const plant:XY[]=[[19.822,-14.143],[29.168,-14.143],[29.168,-2.384],[21.751,-2.384]]
-  for(let i=0;i<plant.length;i++)
+  for(let i=1;i<plant.length;i++)
     screen(s,...plant[i],...plant[(i+1)%plant.length],5.283,6.827,.191,clay)
   roofLight(p,detail)
 }
@@ -61,9 +73,32 @@ function middle(s:Section,p:Section,detail:boolean){
 function rear(s:Section,detail:boolean){
   membrane(s,crossFalls.rear,tallRoof,red)
   // Projecting bearing blades continue beyond the glazing at each end.
-  for(const [x,v,z] of [[17.685,35.991,highZ],[18.49,36.242,crossWall],[20.443,36.036,rearZ-.248]]){
+  for(const [x,v,z] of [[19.097,35.991,highZ],[highNose,36.242,crossWall],[20.443,36.036,rearZ-.248]]){
     const t=z<1?9.834:10.347
     screen(s,x,z,v,z,z<1?9.18:8.782,t,z>14?.472:.288,clay)
+  }
+  s.box(18.423,6.79,highZ,1.508,.087,.306,cap,ALUMINUM)
+  s.post(17.685,6.746,highZ,.156,.088,cap,16,.156,ALUMINUM)
+  // Close the gap where the falling roof runs past the level window
+  // heads of the upper storey. The flashing follows the measured fall.
+  if(detail)for(const stations of [
+    [[19.085,highZ,9.675],[20.021,crossWall,9.51],[20.961,11.582,9.31],[22.012,rearZ,9.087]],
+    [[eastWall,highZ,9.727],[eastWall,crossWall,9.483],[eastWall,11.582,9.271],[eastWall,rearZ,9.08]],
+  ]){
+    for(let j=1;j<stations.length;j++){
+      const [x,z,y]=stations[j-1],[u,v,h]=stations[j]
+      const t=s.turn(x,z,Math.atan2(v-z,u-x)),l=Math.hypot(v-z,u-x),d=x<22?1:-1
+      const a=t.at(0,y+.043,.019*d),b=t.at(l,h+.043,.019*d)
+      const A=t.at(0,8.961,.019*d),B=t.at(l,8.961,.019*d)
+      const c=t.at(0,y+.043,-.168*d),e=t.at(l,h+.043,-.168*d)
+      if(d===1){
+        s.g.quad(A,B,b,a,cap,ALUMINUM)
+        s.g.quad(a,b,e,c,cap,ALUMINUM)
+      }else{
+        s.g.quad(B,A,a,b,cap,ALUMINUM)
+        s.g.quad(b,a,c,e,cap,ALUMINUM)
+      }
+    }
   }
   const left=24.621,right=yardX-.026
   for(const x of [left,right])

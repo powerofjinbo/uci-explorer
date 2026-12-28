@@ -1,3 +1,4 @@
+import {planterBreaks,planterY} from './engineeringHallSite'
 import { type Tree } from './campus'
 import { type BankPlant } from './flowerBanks'
 import { calGrid,calWing,northEnd,northFace,ehGrid, brenGrid, engineeringGrid, icsGrid, plan, type Axis } from './surveySites'
@@ -31,13 +32,15 @@ export function engineeringBeds(plant:BankPlant[],rand:()=>number) {
       bed(ehGrid,-17.036+r*Math.cos(t),25.575+r*Math.sin(t),2.323,2.112,.41+rand()*.467,0,14.158)
     }
   }
+  // The narrow rising walk lies against the laboratories. Its outer
+  // wall carries the low hedges and the light-canopied street trees.
   for(let j=0;j<18;j++) {
-    const z=.826+j*1.639
-    const h=11.963+Math.floor((z-.126)/9.82)*.763
-    for(const u of [30.646,32.441])bed(ehGrid,u,z,2.387,2.706,.741+rand()*.549,0,h)
-    bed(ehGrid,31.98,z,1.94+rand()*.694,2.824,1.234+rand()*.669,0,15.81)
+    const i=Math.floor(j/6),a=planterBreaks[i],b=planterBreaks[i+1]
+    const v=a+(b-a)*((j%6+.5)/6)
+    for(const u of [35.13,35.84])bed(ehGrid,u,v,.965,1.795,.358+rand()*.447,0,planterY[i])
+    bed(ehGrid,32.716,1.4+1.298*j,.704+rand()*.248,1.549,.631+rand()*.519,0,15.343)
   }
-  for(let j=0;j<7;j++)bed(ehGrid,32.101,1.4+3.18*j,1.429,1.379,3.87,0,12.661+.059*j)
+  for(let j=0;j<7;j++)bed(ehGrid,32.686,2.37+3.18*j,.529,1.067,1.917,0,13.684+.031*j)
   for(let j=0;j<15;j++){
     const u=-35.338+1.688*j
     bed(ehGrid,u,7.644-.0062*(u+23.1)**2,2.239,1.447,.668+rand()*.448)
@@ -123,7 +126,7 @@ export const engineeringTrees:Tree[]=[
 ].map(([u,v,h,w,d,f,diam]):Tree=>[...plan(engineeringGrid,u,v),h,f===2?'gum':f===9?'pine':f===13?'bloom':'oak',w,d,u*.704,f,diam])
 for(const [u,v,h,w] of [[-5.969,57.192,4.057,3.576],[-4.67,58.17,3.467,3.435],[-3.11,57.501,4.776,3.415],[-4.225,57.141,4.213,3.164]])
   engineeringTrees.push([...plan(engineeringGrid,u,v),h,'palm',w,w*.911,u*.981,7,38])
-for(const [u,v,y,w]of [[32.63,4.524,5.361,4.887],[32.614,10.627,5.838,5.532],
-  [32.805,15.179,5.096,4.921],[32.669,21.156,5.86,4.521],[32.857,26.059,5.906,4.733]]){
+for(const [u,v,y,w]of [[35.769,3.976,4.535,4.185],[35.32,10.938,4.061,4.09],
+  [35.263,17.866,3.172,3.13],[35.27,23.463,4.449,4.153],[35.648,27.44,5.296,4.446]]){
   engineeringTrees.push([...plan(ehGrid,u,v),y,'oak',w,w*.856,u*.962+v,0,19])
 }

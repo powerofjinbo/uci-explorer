@@ -1,6 +1,14 @@
+import {bioCafePatio} from './bioCafePatio'
+import {jaoFigures} from './jaoFigures'
+import type {Inscriptions} from './craft'
+import {jaoGarden} from './jaoGarden'
+import {bioStairs} from './bioStairs'
+import {brandywineCourt} from './brandywineCourt'
+import {jaoBridge} from './jaoBridge'
 import {parkviewCourt} from './parkviewCourt'
 import {steinhausCourt} from './steinhausCourt'
 import {bonneyCourt} from './bonneyCourt'
+import {naturalTwoCourt} from './naturalTwoCourt'
 import {naturalOneCourt} from './naturalOneCourt'
 import {mstbCourt} from './mstbCourt'
 import {kriegerCourt} from './kriegerCourt'
@@ -40,6 +48,10 @@ import { engineeringCourt } from './ehCourt'
 import { brenPlaza } from './brenPlaza'
 import { engineeringPlaza } from './engineeringPlaza'
 import { beds,carobBenches } from './pineCourt'
+import {gatewayRamp} from './gatewayRamp'
+import {libraryCartPath} from './libraryCart'
+import {carts,lane} from './libraryCartPlan'
+import {edge as apronEdge,lower as apronStart,lowDeck,stairSide,gatewayPaving} from './gatewayRampPlan'
 import { parkEntrance } from './parkEntrance'
 import { theatreCourt } from './theatreCourt'
 import { forecourt } from './forecourt'
@@ -52,10 +64,8 @@ import { Batch, AGGREGATE, MULCH, CONCRETE, TILES, LIGHT, type XYZ } from './mes
 import {
   gateway,
   physical,
-  entries,
   heightAt,
   heightOn,
-  approachGrade,
   onAxis,
   rowlandStairs,
   type Grade,
@@ -167,6 +177,16 @@ function surface(g: Batch, t: Terrace) {
     const [a, b, h0, h1, count, extent] = grade
     const shoulder=isGateway&&((a>=175.8&&a<185.7)||(a>=227.5&&a<234.5))
     const half=shoulder?8.01:extent
+    if(isGateway&&a===apronStart){
+      // The study hall side is a sloping court with a ramp and a bank.
+      deck(g,f,a,apronEdge,stairSide,-stairSide,h0,lowDeck(apronEdge),'#cabaa7',AGGREGATE,3.5)
+      deck(g,f,apronEdge,b,-half,half,lowDeck(apronEdge),h1,'#cabaa7',AGGREGATE,3.5)
+      continue
+    }
+    if(isGateway&&a===185.7){
+      deck(g,f,a,b,-half,lane.near,h0,h1,'#cabaa7',AGGREGATE,3.5)
+      continue
+    }
     if (count) {
       const w = isGateway ? (a > 265 ? 15.24 : 7.66) : 5.73
       const rails = isGateway ? (a > 265 ? [-10.7, 10.7] : [-4.55, 4.55]) : [-2.6, 2.6]
@@ -200,6 +220,8 @@ function surface(g: Batch, t: Terrace) {
 function gatewayPlaza(g: Batch, seats: Seat[]) {
   const t = gateway,
     { theta, f } = surface(g, t)
+  gatewayRamp(g)
+  libraryCartPath(g)
   const floor = (u: number) => heightAt(t, u)
   const slab = (u: number, v: number, w: number, d: number, color: string, m = AGGREGATE, dy = 0.011) => {
     const a = u - w * 0.5,
@@ -225,8 +247,9 @@ function gatewayPlaza(g: Batch, seats: Seat[]) {
     // The terrace continues on either side of the first eight steps.
     const side=(u0:number,u1:number,a:number,b:number,y:number,h:number,c:string,m=AGGREGATE,d=0)=>
        deck(g,f,u0,u1,sign===1?a:-b,sign===1?b:-a,y,h,c,m,d)
-    side(175.8,180.389,7.973,16.81,1.76,1.76,salmon,AGGREGATE,2.054)
+    side(175.8,180.389,7.973,sign<0?16.81:lane.near,1.76,1.76,salmon,AGGREGATE,2.054)
     for(const [k,b]of beds.entries()){
+      if(k===1)continue
       const wall=k?'#b6af9c':'#b5a995'
       for(let i=1;i<b.u.length;i++){
         const u=b.u[i-1],w=b.u[i],low=b.h[i-1],high=b.h[i]
@@ -251,11 +274,6 @@ function gatewayPlaza(g: Batch, seats: Seat[]) {
   }
   bikeBank(g,f(169.55,1.76,15.79),theta,9)
   bikeBank(g,f(176.13,1.76,15.73),theta,5)
-  for (const e of entries) {
-    const [x, z] = onAxis(t, e.u, 0)
-    const stair = placement(x, 0, z, theta + Math.PI * 0.5 * e.sign)
-    flight(g, stair, approachGrade(e), e.width * 0.5, [-e.width * 0.5 + 0.18, e.width * 0.5 - 0.18], true)
-  }
   for (let i = 0; i < 7; i++) {
     const act = 188.98 + i * 5.52
     for (const v of [-9.05, 0, 9.05]) slab(act, v, 4.78, v === 0 ? 7.12 : 5.5, i % 2 ? '#a69886' : '#9c9285')
@@ -273,13 +291,14 @@ function gatewayPlaza(g: Batch, seats: Seat[]) {
   }
   bikeBank(g,f(205.373,4.341,-13.749),theta,16)
   bikeBank(g,f(218.618,4.315,14.006),theta,12)
-  bikeBank(g,f(187.99,4.358,13.437),theta-Math.PI*.5,5)
+  bikeBank(g,f(186.871,4.358,13.437),theta-Math.PI*.5,5)
   bins(g,f(197.139,4.342,14.89),theta+.14)
   bins(g,f(187.633,4.337,-11.665),theta-.06)
   for (const u of [249, 267]) {
     for (const v of [-18, -6.5, 8, 20.5]) {
-      frame(u, floor(u) + 0.018, v, 4.06, 0.086, 4.06, '#a69c82', AGGREGATE)
-      frame(u, floor(u) + 0.049, v, 3.866, 0.068, 3.866, '#667943', AGGREGATE)
+      const pad=gatewayPaving.level(u,v)??carts.level(u,v)??floor(u)
+      frame(u, pad + 0.018, v, 4.06, 0.086, 4.06, '#a69c82', AGGREGATE)
+      frame(u, pad + 0.049, v, 3.866, 0.068, 3.866, '#667943', AGGREGATE)
     }
   }
   for (let i = 0; i < 8; i++) {
@@ -287,7 +306,9 @@ function gatewayPlaza(g: Batch, seats: Seat[]) {
     slab(258.3, v, 7.46, 4.95, '#a18f7d')
   }
   for (const u of [240.09, 245.2, 253.4, 263.1, 271.22]) {
-    slab(u, 0, 0.45, 48.72, '#bf896d')
+    const start=u<=apronEdge?stairSide:-24.36
+    const end=u<=apronEdge?-stairSide:24.36
+    slab(u, (start+end)*.5, 0.45, end-start, '#bf896d')
   }
   for (const sign of [-1, 1]) {
     // Rose-tinted strip against the planters, with an uncoloured curb.
@@ -351,7 +372,7 @@ function physicsPlaza(g: Batch, seats: Seat[]) {
 }
 // Keep the opaque geometry identical for the renderer and the offline
 // bake. Only the renderer keeps the separate clear balustrade film.
-export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch()) {
+export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch(), tablets?:Inscriptions) {
   engineeringPlaza(g,flight)
   brenPlaza(g,flight)
   engineeringCourt(g,flight)
@@ -372,6 +393,9 @@ export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch(
   athleticsGardenCourt(g)
   humanitiesMallCourt(g)
   artStudioCourt(g,seats)
+  bioCafePatio(g)
+  bioStairs(g,film)
+  brandywineCourt(g,film)
   trevorCourt(g,film)
   athleticsCourt(g)
   cohenTheatreCourt(g)
@@ -388,6 +412,7 @@ export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch(
   kriegerCourt(g)
   mstbCourt(g)
   naturalOneCourt(g)
+  naturalTwoCourt(g)
   bonneyCourt(g)
   steinhausCourt(g)
   parkviewCourt(g)
@@ -398,6 +423,9 @@ export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch(
   roseCourt(g, world)
   watsonBridge(world, g)
   artsBridge(g)
+  jaoBridge(g,world)
+  jaoGarden(g,tablets,world)
+  jaoFigures(g)
   mesaBridge(world,g)
   forecourt(world, g, seats)
   theatreCourt(world, g)

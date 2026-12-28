@@ -2,7 +2,7 @@
 
 [回到项目](../README.md) · [地图制作与资料](data.md) · [校方地图](https://map.uci.edu/)
 
-本版有 300 个可搜索地点，包含校园周边的建筑和交通站点。按 `M` 后输入中文、英文、简称或楼号。也可以把下表中的 `#` 片段加到游戏地址末尾，直接前往。已有片段时，请先替换原片段。
+本版有 303 个可搜索地点，包含校园周边的建筑和交通站点。按 `M` 后输入中文、英文、简称或楼号。也可以把下表中的 `#` 片段加到游戏地址末尾，直接前往。已有片段时，请先替换原片段。
 
 例如 `#bren-hall` 到达 Donald Bren Hall 门口，`#inside/bren-hall` 进入示意教室。中文名用于游戏检索，查实地位置请以学校地图为准。
 
@@ -68,7 +68,7 @@ Social Sciences Plaza → Education Building → Law Building → Verano Place �
 | 520 | SLIB | [Science Library](https://www.lib.uci.edu/sites/all/docs/floorplans/SL_4th_July2021.pdf) | 科学图书馆 | 教学 | 阅览室 | `#science-library` |
 | 605 | ALP | [Anteater Learning Pavilion](https://www.designandconstruction.uci.edu/projects/anteater-learning-pavilion/index.php) | 食蚁兽学习中心 | 教学 | 阶梯教室 | `#alp` |
 | 600 | KH | [Murray Krieger Hall](https://exhibits.lib.uci.edu/sites/exhibits/files/docs/exhibit-item-list/Under_Construction_Indefinitely-exhibit-list.pdf) | 克里格楼 | 教学 | — | `#krieger` |
-| — | — | [Jao Family Sculpture Garden](https://www.admissions.uci.edu/discover/visit/aldrich-park.php) | 饶氏雕塑园 | 艺术 | — | `#jao` |
+| — | — | [Jao Family Sculpture Garden](https://newuniversity.org/2025/05/02/frozen-in-time-taking-a-tour-of-the-statues-at-uci/) | 饶氏雕塑园 | 艺术 | — | `#jao` |
 | — | — | [Arts Plaza](https://www.arts.uci.edu/spaces/arts-plaza) | 艺术广场 | 艺术 | — | `#arts-plaza` |
 | 710 | WSH | [Winifred Smith Hall](https://www.arts.uci.edu/spaces/winifred-smith-hall) | 温妮弗雷德·史密斯音乐厅 | 艺术 | — | `#smith` |
 | 711 | CTT | [Claire Trevor Theatre](https://www.arts.uci.edu/spaces/claire-trevor-theatre) | 克莱尔·特雷弗剧院 | 艺术 | — | `#trevor` |
@@ -173,6 +173,7 @@ Social Sciences Plaza → Education Building → Law Building → Verano Place �
 | 512 | BRL | Bonney Research Laboratory | 邦尼研究实验室 | `#b-158053271` |
 | 514 | — | Greenhouse | 温室 | `#b-158056897` |
 | 517 | NS1 | Natural Sciences I | 自然科学一号楼 | `#b-158053296` |
+| 518 | — | Starbucks at Biological Sciences | 生科广场星巴克 | `#b-1051403930` |
 | 521 | — | KUCI Radio Station | 校园广播电台 | `#b-158053285` |
 | 522 | ARAN | Arts Annex | 艺术附楼 | `#b-158053305` |
 | 533 | — | Infant/Toddler Center 1 | 婴幼儿中心一号楼 | `#b-964615366` |
@@ -185,8 +186,10 @@ Social Sciences Plaza → Education Building → Law Building → Verano Place �
 | 653 | AIRB | Anteater Instruction & Research Building | 食蚁兽教学研究楼 | `#b-184993826` |
 | 682 | — | Court Building | 球场楼 | `#b-184960301` |
 | 684 | — | Field Building | 运动场楼 | `#b-849908682` |
-| 712 | — | Beall Center for Art + Technology | 比尔艺术与科技中心 | `#b-157979899` |
+| 712 | UAG | Beall Center for Art + Technology | 比尔艺术与科技中心 | `#b-157979899` |
 | 713 | DS | Robert Cohen Theatre & Dance Studios | 科恩剧场与舞蹈室 | `#b-158053307` |
+| 714 | AITR | Arts Instruction and Technology Resource Center | 艺术教学与技术资源中心 | `#arts-media` |
+| 720 | SCS | Sculpture and Ceramic Studios / Nixon Theatre | 尼克松剧场与雕塑陶艺工作室 | `#b-171550895` |
 | 722 | ART | Art Studio | 美术工作室 | `#b-168468700` |
 | 723 | — | Production Studio | 影视制作室 | `#b-158053289` |
 | 725 | STU4 | Studio Four | 四号工作室 | `#b-168468697` |
@@ -238,6 +241,7 @@ Social Sciences Plaza → Education Building → Law Building → Verano Place �
 | Ambrose Leasing Office | — | `#b-952799589` |
 | Anteater Parking Structure | 食蚁兽停车楼 | `#b-171169299` |
 | Arroyo Hall | — | `#b-952535912` |
+| Arts Pedestrian Bridge | 艺术步行桥 | `#arts-bridge` |
 | Bahia Hall | — | `#b-952535895` |
 | Barranca | — | `#b-952535911` |
 | Bio Sci Admin | — | `#b-365429816` |
@@ -328,7 +332,6 @@ Social Sciences Plaza → Education Building → Law Building → Verano Place �
 | Skyworks Solutions, Inc. | — | `#b-91105923` |
 | Social Science Parking Structure | 社会科学停车楼 | `#b-171194279` |
 | South Cape | — | `#b-624107481` |
-| Starbucks | — | `#b-1051403930` |
 | Starbucks | — | `#b-281447999` |
 | Student Center Parking Structure (SCPS) | 学生中心停车楼 | `#b-171169300` |
 | Sweetgreen | — | `#b-171550870` |

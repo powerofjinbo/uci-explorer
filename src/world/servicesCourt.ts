@@ -2,14 +2,15 @@ import {flax} from './arrival'
 import type {Section} from './construction'
 import {CONCRETE,EXPOSED,MULCH,TERRACE_PAVING} from './mesh'
 import {bikeBank,bins,parkedBike} from './fixtures'
-import {courtyardTable,umbrella} from './terraceFurniture'
+import {careerSettings} from './servicesFurniture'
 import {paving,pavingJoint} from './slopingPaving'
-import {careerPath,counselPath,type Row} from './servicesPaths'
+import {careerPath,cornerWalk,counselPath,type Row} from './servicesPaths'
 import {officeTurn,wing} from './servicesPlan'
+import {careerMulch,careerSeats,mulchY} from './servicesSeats'
 import {
   bedLip,bedSoil,bedTop,counselY,courtY,eastBed,eastSoil,porchGrades,westY,
 } from './servicesSite'
-import {cream,plaster,stone} from './servicesFabric'
+import {cream,plaster} from './servicesFabric'
 import type {XY} from './surveySites'
 
 function westGarden(s:Section,detail:boolean){
@@ -46,28 +47,18 @@ function westGarden(s:Section,detail:boolean){
 }
 
 function careerTerrace(s:Section,detail:boolean){
+  paving(s,careerMulch,()=>mulchY,'#655342',MULCH,.404)
+  for(const {path,front,back,top} of careerSeats){
+    paving(s,path,()=>top,cream,CONCRETE,.545)
+    if(detail)for(const i of [5,11])
+      pavingJoint(s,front[i],back[i],()=>top,.007,'#968b78')
+  }
   if(!detail)return
   for(const x of [-10.936,-8.681,-6.446,-4.228,-1.994,.249,2.494]){
     pavingJoint(s,[x,-3.512],[x,2.744],courtY,.016)
   }
   for(const z of [-2.512,-.791,1.008])pavingJoint(s,[-12.614,z],[z< -1?2.805:4.181,z],courtY,.016)
-  for(const [x,z,theta,shade] of [
-    [-6.623,-1.314,-.151,1],[-8.804,-2.705,.117,1],[-11.269,-2.023,-.192,0],
-    [-1.402,-.737,.321,0],
-  ]){
-    const y=courtY(x,z)
-    courtyardTable(s,x,y,z,theta,courtY)
-    if(shade)umbrella(s,x,y,z,1.233,theta,'#c05441',0,false,2.874)
-  }
-  // Cast seat blocks on the edges of the path to the drive.
-  const seat=(x:number,z:number,w:number,angle:number)=>{
-    const t=s.turn(x,z,angle)
-    const y=courtY(x,z)
-    t.box(0,y+.179,0,w-.227,.417,.473,stone,EXPOSED)
-    t.box(0,y+.413,0,w,.112,.603,cream,CONCRETE)
-  }
-  seat(-5.79,-5.632,2.101,1.552)
-  seat(-2.579,-5.549,2.106,1.583)
+  careerSettings(s)
 }
 
 function eastLanding(s:Section,detail:boolean){
@@ -110,6 +101,10 @@ function pathJoints(s:Section,rows:Row[],retaining:boolean){
 function roadside(s:Section){
   pathJoints(s,careerPath,false)
   pathJoints(s,counselPath,true)
+  for(const field of [cornerWalk[1],cornerWalk[3]]){
+    const [a,,b]=field.path
+    pavingJoint(s,a,b,field.level,.01,'#afa18f')
+  }
   // Trace the painted curb along the inside of the turn in the drive.
   // Each of the two openings is flush across the full width of its ramp.
   const p=(x:number,z:number,h:number):Point=>[...wing(x,z),h]

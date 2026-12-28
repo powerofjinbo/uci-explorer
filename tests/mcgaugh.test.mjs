@@ -217,6 +217,20 @@ function scan(m,axis,sign){
     return [any,facing]
   }
 }
+test('both recessed lobby doors meet the round end of the shorter bar',()=>{
+  for(const [u,v,d] of [[barFace(westBar,1),hall.slotNorth,1],[barFace(eastBar,-1),hall.slotSouth,-1]]){
+    for(const model of [outside,outsideFar])for(const inset of [.15,.48,.78]){
+      const edge=ray(u+d*.5,v+d*inset,10.87,[-d,0,0],model)
+      close(edge?.distance,.5,.002,'stone return at door')
+      assert.equal(finish(edge),mesh.SANDSTONE)
+    }
+    for(const y of [13.6,18,24.78,29]){
+      const edge=ray(u+d*.5,v+d*2.7,y,[-d,0,0],outside)
+      close(edge?.distance,.5,.002,'stone return behind clear glass')
+    }
+  }
+})
+
 test('the clear slot, the footprint and the triangle budget stay bounded',()=>{
   const c=(barFace(westBar,1)+barFace(eastBar,-1))/2
   assert.ok(ray(c+.3,-45,16.4,[0,0,1],glazing))

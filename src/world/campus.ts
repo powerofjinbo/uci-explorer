@@ -1,17 +1,28 @@
+import {brandywineStems} from './brandywineStems'
+import {bioCafeObstacle} from './bioCafeSite'
+import {bioStairObstacle} from './bioStairPlan'
+import {brandywineLevel,brandywineObstacle} from './brandywineSite'
 import {musicMediaLevel} from './musicMediaSite'
+import {reconcileJaoPaths} from './jaoCycleway'
+import {jaoObstacles} from './jaoPlan'
 import {beallObstacle} from './beallSite'
 import {rockwellLevel,rockwellObstacle} from './rockwellSite'
 import {biologyTrees} from './bioThreeGarden'
+import {engineeringExitLevel} from './engineeringHallSite'
 import {engineeringCourtTrees} from './engineeringTrees'
 import {humanitiesTrees} from './humanitiesGarden'
 import {mstbTrees} from './mstbGarden'
 import {memoryTrees} from './memoryTrees'
+import {naturalTwoLevel,naturalTwoObstacle} from './naturalTwoSite'
+import {jaoBridgeLevel,jaoBridgeObstacle} from './jaoBridgeSite'
+import {gatewayRampObstacle} from './gatewayRampPlan'
+import {cartObstacle,cartLevel} from './libraryCartPlan'
 import {naturalOneTrees} from './naturalOneSite'
 import {humanitiesHallUpper,humanitiesHallObstacle} from './humanitiesHallSite'
 import {humanitiesMallLevel} from './humanitiesMallSite'
 import {kriegerLevel} from './kriegerSite'
 import {steinhausLevel} from './steinhausSite'
-import {parkviewTrees,steinhausTrees} from './scienceTrees'
+import {cafeStems,parkviewTrees,steinhausTrees} from './scienceTrees'
 import {rearBarriers,reinesTrees} from './reinesYard'
 import {bedLip,bedTop,serviceTrees} from './servicesSite'
 import {porchTrees,reconcilePorch} from './culturalSite'
@@ -46,12 +57,12 @@ import {plazaWater,lectureBeds,lectureBenches,basin,nearPlaza,plazaSurface} from
 import { nearSocial,socialObstacle,socialLevel,socialTrees } from './socialSite'
 import { pavilionTrees } from './pavilionSite'
 import { onRotundaSeat, scienceTrees } from './scienceSite'
-import { isebTrees } from './isebSite'
+import { isebTrees, isebExtraLevel, isebObstacle } from './isebSite'
 import { calitTrees } from './calitSite'
 import { registerBuilding, outlineAt, servicesGrid, reinesGrid, pslhGrid, athleticsGrid, cohenTheatreGrid, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
 import { decodeContours } from './contours'
 import { approaches,edgeSite,smoothApproach } from './parkApproach'
-import { libraryLimits } from './libraryPlan'
+import { libraryFootprint, libraryLevel } from './libraryPlan'
 import { round, spans, onWatson, nearWatson, watsonLevel, onStructure } from './watsonSite'
 import { roseU, roseV, plantings } from './roseLayout'
 import { gateway,toAxis,barVia, barBorders, offsite, paved, underDeck, via, physical, onAxis, heightAt } from './terraces'
@@ -187,6 +198,7 @@ export class Campus {
     if (relief.length !== (this.width / this.spacing + 1) * (this.depth / this.spacing + 1))
       throw new Error('Invalid elevation grid')
     if(this.width>1400){
+      reconcileJaoPaths(data.paths)
       if(data.buildings.some(b=>b.c==='105'))serviceTrees(data.trees)
       if(data.buildings.some(b=>b.c==='103')){
         reconcilePorch(data.paths)
@@ -194,6 +206,8 @@ export class Campus {
       }
       if(data.buildings.some(b=>b.c==='325'))calitTrees(data.trees)
       if(data.buildings.some(b=>b.c==='419'))isebTrees(data.trees)
+      if(data.buildings.some(b=>b.id===781126068))brandywineStems(data.trees)
+      if(data.buildings.some(b=>b.id===1051403930))cafeStems(data.trees)
       if(data.buildings.some(b=>b.c==='520'))scienceTrees(data.trees)
       if(data.buildings.some(b=>b.c==='605'))pavilionTrees(data.trees)
       if(data.buildings.some(b=>b.c==='201'))socialTrees(data.trees)
@@ -255,8 +269,7 @@ export class Campus {
       // The original footprints include the open balconies. Keep the passage
       // between the door and parapet accessible to a first-person visitor.
       if (b.c === '102' || b.c === '101') {
-        const [u0, u1, v0, v1] = libraryLimits(b.c === '102')
-        footprint = [...via(u0, v0), ...via(u1, v0), ...via(u1, v1), ...via(u0, v1)]
+        footprint = libraryFootprint(b.c === '102').flatMap(([u,v])=>via(u,v))
       }
       if (b.c === '1') {
         // The shallow lobbies occupy the two chamfered street faces.
@@ -388,6 +401,7 @@ export class Campus {
       if (['water', 'pool', 'fountain'].includes(a.k))
         this.block({ p: a.p, holes: [], top: this.ground(a.p[0], a.p[1]) + 0.45 })
     }
+    for(const o of jaoObstacles())this.block(o)
     this.bridges.push(...spans)
     for (const path of data.paths.filter((v) => v.bridge && !onWatson(v.id))) {
       if(path.id===artsBridgeID){
@@ -517,9 +531,21 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
-    return artsServiceObstacle(x,z,y,r) || athleticsGardenObstacle(x,z,y,r) || artsBridgeObstacle(x,z,y,r) || studioFourObstacle(x,z,y,r) || artStudioObstacle(x,z,y,r) || trevorCourtObstacle(x,z,y,r) || athleticsObstacle(x,z,y,r) || beallObstacle(x,z,y,r) || rockwellObstacle(x,z,y,r) || humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
+    if(brandywineObstacle(x,z,y,r))return true
+    if(bioCafeObstacle(x,z,r))return true
+    if(bioStairObstacle(x,z,r))return true
+    if(jaoBridgeObstacle(x,z,y,r))return true
+    return isebObstacle(x,z,y,r) || gatewayRampObstacle(x,z,r) || cartObstacle(x,z,y,r) || naturalTwoObstacle(x,z,y,r) || artsServiceObstacle(x,z,y,r) || athleticsGardenObstacle(x,z,y,r) || artsBridgeObstacle(x,z,y,r) || studioFourObstacle(x,z,y,r) || artStudioObstacle(x,z,y,r) || trevorCourtObstacle(x,z,y,r) || athleticsObstacle(x,z,y,r) || beallObstacle(x,z,y,r) || rockwellObstacle(x,z,y,r) || humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
+    const escapeStair=engineeringExitLevel(x,z,previous,ceiling)
+    if(escapeStair!==undefined)return escapeStair
+    const brandywine=brandywineLevel(x,z,previous,ceiling)
+    if(brandywine!==undefined)return brandywine
+    const jao=jaoBridgeLevel(x,z,previous,ceiling)
+    if(jao!==undefined)return jao
+    const gallery=isebExtraLevel(x,z,previous,ceiling)
+    if(gallery!==undefined)return gallery
     const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
     if(eco!==undefined)return eco
     if(nearPlaza(x,z)){
@@ -533,6 +559,13 @@ export class Campus {
     if(balcony!==undefined)return balcony
     const hall=humanitiesHallUpper(x,z,previous,ceiling)
     if(hall!==undefined)return hall
+    if (x>55 && x<206 && z>-216 && z< -86) {
+      const [u,v]=toAxis(gateway,x,z)
+      const library=libraryLevel(u,v,previous,ceiling)
+      if(library!==undefined)return library
+      const path=cartLevel(x,z,previous)
+      if(path!==undefined)return path
+    }
     const arts=artsBridgeLevel(x,z,previous,ceiling)
     if(arts!==undefined)return arts
     if(nearAthletics(x,z)){
@@ -548,6 +581,8 @@ export class Campus {
     }
     const trevorCourt=trevorCourtLevel(x,z,previous,ceiling)
     if(trevorCourt!==undefined)return trevorCourt
+    const drum=naturalTwoLevel(x,z,previous,ceiling)
+    if(drum!==undefined)return drum
     const service=artsServiceLevel(x,z,previous,ceiling)
     if(service!==undefined)return service
     const artStudio=artStudioLevel(x,z,previous,ceiling)

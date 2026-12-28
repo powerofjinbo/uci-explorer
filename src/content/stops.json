@@ -367,8 +367,8 @@
     "no": "308",
     "ref": "308",
     "entry": [
-      187.0,
-      257.0
+      155.98,
+      223.09
     ],
     "alias": "Engineering Hall (EH)",
     "en": "The split-level plaza beside Engineering Hall links it to Engineering Gateway and the McDonnell Douglas Engineering Auditorium.",
@@ -597,8 +597,8 @@
     "no": "600",
     "ref": "600",
     "entry": [
-      -20.0,
-      -181.0
+      -84.47,
+      -194.23
     ],
     "alias": "Murray Krieger Hall (KH)",
     "en": "William Pereira designed this building for the campus opening in 1965, when it was known as Humanities/Social Sciences.",
@@ -616,13 +616,13 @@
       -191.0
     ],
     "entry": [
-      -15.0,
-      -174.0
+      -17.15,
+      -199.16
     ],
-    "alias": "Jao Family Sculpture Garden Jao sculpture",
-    "en": "The sculptures just below Humanities Plaza honor Chinese philosophers.",
-    "zh": "从人文广场向公园走，路旁的雕塑纪念了多位中国古代思想家。",
-    "source": "https://www.admissions.uci.edu/discover/visit/aldrich-park.php"
+    "alias": "Jao Family Sculpture Garden Jao sculpture Li Bai Qu Yuan Magu Ma Gu Laozi Lao Zi Lao Tzu 李白 屈原 麻姑 老子",
+    "en": "Follow the path below Humanities Plaza to see the poets Li Bai and Qu Yuan, the immortal Magu and the philosopher Laozi.",
+    "zh": "从人文广场沿小径下行，可以看到诗人李白、屈原，女仙麻姑和思想家老子的雕像。",
+    "source": "https://newuniversity.org/2025/05/02/frozen-in-time-taking-a-tour-of-the-statues-at-uci/"
   },
   {
     "id": "arts-plaza",
@@ -885,12 +885,12 @@
     "kind": "life",
     "no": "",
     "ref": [
-      310.0,
-      72.0
+      311.73,
+      71.98
     ],
     "entry": [
-      294.0,
-      80.0
+      309.33,
+      75.79
     ],
     "alias": "Brandywine ME Dining 食堂",
     "en": "This all-you-care-to-eat dining hall sits beneath the towers in Middle Earth. Mesa Court has a counterpart across campus.",

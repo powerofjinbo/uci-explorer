@@ -1,17 +1,17 @@
 import {Section} from './construction'
-import {type Batch,type XYZ,CONCRETE,WOOD,AGGREGATE,ALUMINUM,MULCH,LIGHT,BRICK,TILES} from './mesh'
+import {type Batch,type XYZ,CONCRETE,WOOD,AGGREGATE,ALUMINUM,MULCH,LIGHT,BRICK} from './mesh'
 import {ehGrid} from './surveySites'
 import {arcBand,tensionShade,polar,radial} from './arcs'
 import {opening,bowlFloor as deck,arcX,arcZ,arcLow,arcHigh,startArc,endArc,
-  arcSteps,arcLevel,a0,a1,eastRise,ehWalk,plazaY,entrance,eastWalk,westFlight,westCenter,apron,
+  arcSteps,arcLevel,a0,a1,westFlight,westCenter,apron,
   bowlRise,bowlSteps,pavingRadius,northWall,northGrade} from './ehSite'
 import {type flight} from './plazas'
-import {bins} from './fixtures'
+import {hallForecourt} from './engineeringHallEntry'
 import {TAU} from './campus'
 import {cafe} from './terraceFurniture'
 
 const cream='#ded6c4',cement='#bcb6ab',sand='#c8b9a5',stone='#bca389',metal='#767873',gold='#b38341'
-const body='#bc7958',earth='#55442b'
+const earth='#55442b'
 
 // The plaza around the sails rises towards the south-west. The study
 // floor stays level. Break the concentric seat walls at the side entries.
@@ -129,7 +129,7 @@ function apronWalk(a:Section,stairs:typeof flight){
 
 function risingWalk(s:Section){
   // Connect the landing to the walk below the north laboratory windows.
-  const ramp=[-24.048,-19.91,-15.72,-11.52,-7.355,-4.251,-1.5,1.125]
+  const ramp=[-14.213,-11.52,-7.355,-4.251,-1.5,1.125]
   const road=(u:number,f:number,h=0)=>s.at(u,northGrade(u)+h,1.562+f*(northWall(u)-1.562))
   for(let i=1;i<ramp.length;i++){
     const x=ramp[i-1],end=ramp[i]
@@ -162,57 +162,9 @@ function risingWalk(s:Section){
   }
 }
 
-function front(a:Section,stairs:typeof flight){
-  const {g}=a,y=plazaY
-  a.block(17.932,40.32,9.518,y,-22.634,.127,'#b68d77',TILES)
-  a.lid(17.934,40.32,-22.624,.11,y+.009,'#a57a65',TILES)
-  for(const z of [-21.451,-18.388,-15.297,-12.173,-9.133,-6.041,-2.948]){
-    a.lid(19.471,40.311,z-.043,z+.043,y+.016,sand,AGGREGATE)
-  }
-  for(const x of [19.848,23.668,26.851,30.034,33.217,36.4,39.583])
-    a.lid(x-.053,x+.053,-22.641,.102,y+.023,cream,AGGREGATE)
-  const p=(x:number,v:number,h=0)=>a.at(x,entrance(x)+h,v)
-  for(const [f,r] of [[1.12,2.9],[2.9,17.941]]){
-    g.quad(p(f,-9.952),p(f,6.883),p(r,6.883),p(r,-9.952),'#bfa694',AGGREGATE)
-    g.quad(p(f,6.883),p(f,6.883,-.796),p(r,6.883,-.796),p(r,6.883),cement)
-    for(const z of [-6.673,-3.446,-.241,2.982,6.126])
-      g.quad(p(f,z,.005),p(f,z+.099,.005),p(r,z+.099,.005),p(r,z,.005),cream)
-  }
-  a.block(1.174,11.13,9.987,10.496,-3.081,4.776,sand)
-  a.block(17.928,24.161,9.887,10.389,-6.997,3.354,sand)
-  a.block(17.83,27.914,9.869,10.382,-3.576,.733,sand)
-  const slope=a.turn(ehWalk,0,Math.PI*.5)
-  const walk=(start:number,end:number)=>{
-    const h=eastWalk(start),top=eastWalk(end)
-    const p=(x:number,v:number)=>slope.at(x,x===start?h:top,v)
-    g.quad(p(start,-3.316),p(start,3.316),p(end,3.316),p(end,-3.316),cream,AGGREGATE)
-    for(const sign of [-3.314,3.314]){
-      const l=p(start,sign),r=p(end,sign)
-      g.quad(l,[l[0],h-.374,l[2]],[r[0],top-.374,r[2]],r,sand)
-    }
-  }
-  let at=.126
-  for(const grade of eastRise){
-    walk(at,grade[0])
-    stairs(g,slope.at,grade,grade[5],[-3.071,3.071],false,'#8d8f88')
-    at=grade[1]
-  }
-  walk(at,34.196)
-  for(let j=0;j<3;j++){
-    const lo=.126+j*9.82,hi=lo+9.82,h=11.963+j*.763
-    a.block(29.691,33.514,9.795,h,lo,hi,cement,AGGREGATE)
-    a.lid(29.774,33.263,lo+.221,hi-.218,h+.006,earth,MULCH)
-    a.box(33.39,h+.053,(lo+hi)*.5,.323,.123,hi-lo+.107,cream)
-    const z=lo+7.027
-    a.post(33.17,h-.331,z,.061,3.929,metal,8)
-    a.post(33.17,h+3.499,z,.232,.241,'#534e45',10)
-    a.post(33.17,h+3.483,z,.176,.021,'#f7e4cb',10,.179,LIGHT)
-  }
-  bins(g,a.at(30.384,y,-8.703),a.grid.angle)
-}
 export function engineeringCourt(g:Batch,stairs:typeof flight){
   const s=new Section(g,ehGrid)
-  front(s,stairs)
+  hallForecourt(s)
   pavilion(s)
   apronWalk(s,stairs)
   risingWalk(s)
@@ -227,7 +179,6 @@ export function engineeringCourt(g:Batch,stairs:typeof flight){
     s.post(x,y+3.537,z,.233,.263,'#514738',12)
     s.post(x,y+3.52,z,.194,.021,'#fff5d3',10,.194,LIGHT)
   }
-  s.block(-23.608,-14.213,11.182,12.51,1.579,3.442,body,BRICK)
   for(const x of [-22.927,-14.846])s.box(x,14.315,5.872,.125,3.561,.136,gold)
 }
 

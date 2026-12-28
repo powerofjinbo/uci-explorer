@@ -1,10 +1,14 @@
 import {Section} from './construction'
-import {COATED_GLASS,GLASS,ALUMINUM,SANDSTONE,FORMED,LIGHT,TERRAZZO,WOOD,CONCRETE,LOUVER} from './mesh'
+import {GLASS,RAIL_GLASS,ALUMINUM,FORMED,LIGHT,TERRAZZO,WOOD,CONCRETE,LOUVER} from './mesh'
 import type {Inscriptions} from './craft'
-import {levels,slab,links,north,annexFace,steel,stone,bone,terrace,cement,dark,zinc,light,glass,border} from './isebPlan'
+import {levels,slab,links,eastExit,north,annexFace,steel,stone,bone,terrace,cement,dark,zinc,light} from './isebPlan'
 import {curtain,groundGlass} from './isebGlass'
-import {switchback} from './metalwork'
+import {staircase} from './isebFlights'
+import {emergencyPhone,samueli} from './isebLetters'
 import {lounge} from './terraceFurniture'
+import {pane} from './isebPanes'
+import {entryGallery} from './isebEntry'
+import {eastStair} from './isebEast'
 
 const half=Math.PI/2
 const span=north-annexFace
@@ -15,7 +19,7 @@ function rail(a:Section,f:Section|undefined,w:number,y:number){
   a.box(w*.5,y+1.112,0,w,.052,.043,zinc,ALUMINUM)
   const count=Math.ceil(w/1.527)
   if(!f)return
-  f.face(0,w,y+.096,y+1.095,0,glass,GLASS,count)
+  pane(a,f,0,w,y+.096,y+1.095,0,'#94b3b2',RAIL_GLASS,count)
   for(let i=0;i<=count;i++){
     a.box(w*i/count,y+.55,-.018,.021,1.091,.041,steel)
     a.box(w*i/count,y+.178,.031,.068,.184,.139,steel)
@@ -28,14 +32,14 @@ function link(s:Section,film:Section|undefined,start:number,end:number,entry:boo
   const face=s.turn(x,v,t),clear=film?.turn(x,v,t)
   const back=s.turn(entry?end:start,entry?north:annexFace,-t)
   const rear=film?.turn(entry?end:start,entry?north:annexFace,-t)
-  const outer=entry?1.676:1.296
+  const outer=entry?1.676:.269
   // Glazed foyer at grade, open balconies, and enclosed upper laboratories.
-  const lower=entry?-2.548:0
-  const lobby=face.turn(0,lower),door=clear?.turn(0,lower)
-  groundGlass(lobby,door,span,7,3)
+  if(!entry)groundGlass(face,clear,span,7,3)
   curtain(face.turn(0,-1.782),clear?.turn(0,-1.782),span,7,1,3,'link')
   curtain(face,clear,span,6,4,6,'link')
-  curtain(back,rear,span,6,3,6,'link')
+  // On level four both links are open from the terrace through
+  // to their outer railings. Levels five and six are glazed.
+  curtain(back,rear,span,6,4,6,'link')
   if(film)for(const y of levels.slice(4,6)){
     const drops=Math.round(w/.195)
     for(let i=0;i<drops;i++){
@@ -52,15 +56,19 @@ function link(s:Section,film:Section|undefined,start:number,end:number,entry:boo
     face.block(u-.196,u+.196,slab-.443,40.094,-w+.053,.189,cement,FORMED)
     if(film)face.box(u,29.244,-w*.5,.529,21.842,.683,cement,FORMED)
   }
-  for(let j=1;j<=4;j++){
+  for(let j=entry?2:1;j<=4;j++){
     const y=levels[j],v=j===2?outer:j===1?1.869:j===3?.253:.138
     face.block(-.126,span+.067,y-.438,y,-w-.14,v,cement,FORMED)
     face.box(span*.5,y-.211,v+.038,span+.131,.424,.194,'#c2bfb4',ALUMINUM)
+    if(j<4){
+      const part=(lo:number,hi:number)=>rail(face.turn(lo,v-.042),clear?.turn(lo,v-.042),hi-lo,y)
+      if(j===1&&!entry){
+        part(.071,north-eastExit.inner)
+      }else part(.071,span-.05)
+    }
     if(!film)continue
     if(j<4){
-      const begin=j===1&&entry?3.453:.071
-      rail(face.turn(begin,v-.042),clear?.turn(begin,v-.042),span-begin-.05,y)
-      face.lid(-.043,span+.041,-w,v-.071,y+.016,'#c3bba6',TERRAZZO)
+      face.lid(-.043,span+.041,-w,v-.071,y+.003,'#c3bba6',TERRAZZO)
     }
     const n=j===4?9:6
     for(let i=0;i<n;i++){
@@ -69,21 +77,47 @@ function link(s:Section,film:Section|undefined,start:number,end:number,entry:boo
       face.box(u,y-.496,v-1.283,.076,.048,2.153,light,LIGHT)
     }
   }
-  const width=entry?w+lower:w
-  face.block(0,span,slab-.517,slab-.013,-w,lower,stone,CONCRETE)
-  face.box(span*.5,16.443,-w+.1,span,4.281,.194,'#aebebd',GLASS,5,2)
-  if(!film)return
-  for(const u of [1.782,span-1.803]){
-    face.box(u,15.361,-w+.215,1.658,1.986,.166,'#777d80',LOUVER)
-    face.box(u,15.441,-w+.307,.033,2.077,.095,steel)
-    face.box(u,18.12,lower-width*.5,.078,.091,width*.794,light,LIGHT)
+  if(!entry){
+    face.block(0,span,slab-.517,slab-.013,-w,0,stone,CONCRETE)
+    face.box(span*.5,16.443,-w+.1,span,4.281,.194,'#aebebd',GLASS,5,2)
+    if(film){
+      for(const u of [1.782,span-1.803]){
+        face.box(u,15.361,-w+.215,1.658,1.986,.166,'#777d80',LOUVER)
+        face.box(u,15.441,-w+.307,.033,2.077,.095,steel)
+        face.box(u,18.12,-w*.5,.078,.091,w*.794,light,LIGHT)
+      }
+      face.box(span*.5,16.204,-w+.247,1.37,3.661,.137,bone)
+    }
   }
-  face.box(span*.5,16.204,-w+.247,1.37,3.661,.137,bone)
+  if(!film)return
+  // Paired aluminum doors at the head of the gallery, with an
+  // independently glazed transom, threshold, push and pull fittings.
+  for(const j of [1,2]){
+    const base=levels[j],a=face.turn(span*.5,-1.741)
+    a.box(0,base+2.708,.019,2.146,.084,.104,zinc,ALUMINUM)
+    for(const u of [-1.037,0,1.037])a.box(u,base+1.354,.019,.074,2.708,.108,zinc,ALUMINUM)
+    for(const sign of [-1,1]){
+      a.box(.516*sign,base+.129,.027,1.02,.258,.079,steel,ALUMINUM)
+      a.box(.516*sign,base+1.02,-.125,1.011,.067,.047,zinc,ALUMINUM)
+      a.post(sign*.132,base+.804,.146,.019,.841,zinc,6)
+      for(const dh of [.921,1.493])a.box(sign*.132,base+dh,.079,.034,.028,.14,steel)
+    }
+  }
+  for(const i of [0,1]){
+    const h=levels[4],x=i===0?1.72:span-1.72
+    face.box(x,h+.813,-.572,1.972,.079,.566,'#b49268',WOOD)
+    for(const sign of [-1,1]){
+      const p=x+sign*.496
+      face.post(p,h+.103,-1.282,.062,.403,steel,6)
+      face.box(p,h+.48,-1.282,.497,.114,.482,i?'#5d8a82':'#536983')
+      face.box(p,h+.723,-1.498,.481,.482,.091,i?'#53857a':'#465c76')
+    }
+  }
   for(const j of [1,2]){
     const h=levels[j]
-    face.box(span*.5,h+.683,-2.683,3.243,.108,.852,'#c5996c',WOOD)
-    for(let k=0;k<3;k++){
-      face.box(2.96+k*1.16,h+.437,-3.273,.453,.88,.512,k%2?'#aeaf67':'#485b67')
+    face.box(1.516,h+.683,-2.92,2.074,.108,.852,'#c5996c',WOOD)
+    for(let k=0;k<2;k++){
+      face.box(1.126+k*.933,h+.437,-3.623,.453,.88,.512,k%2?'#aeaf67':'#485b67')
     }
   }
 }
@@ -96,10 +130,10 @@ function innerCourt(s:Section,detailed:boolean){
   s.box(17.29,22.787,-13.915,10.788,.278,span,cement,FORMED)
   if(!detailed)return
   // Large outdoor porcelain pavers on the Level 4 roof garden.
-  for(let i=0;i<8;i++)for(let j=0;j<6;j++) {
-    const u=lo+(hi-lo)*i/8,v=annexFace+span*j/6
-    const tile=['#b8afa1','#a9a094','#ddd2bf','#aea8a1','#d7cbb7'][(i*37+j*29+i*j*7)%5]
-    s.lid(u+.009,u+(hi-lo)/8-.009,v+.009,v+span/6-.009,y+.027,tile)
+  for(let i=0;i<16;i++)for(let j=0;j<12;j++) {
+    const u=lo+(hi-lo)*i/16,v=annexFace+span*j/12
+    const tile=['#ba9e88','#988e84','#c5ae99','#9d908a','#b7a391'][(i*37+j*29+i*j*7)%5]
+    s.lid(u+.006,u+(hi-lo)/16-.006,v+.006,v+span/12-.006,y+.027,tile)
   }
   for(const side of [-1,1]){
     const z=-13.716+side*2.338
@@ -132,60 +166,29 @@ function innerCourt(s:Section,detailed:boolean){
 // Stacked escape stairs project to both sides of the office wing. The
 // topmost exposed landing is below the crown of the bridge itself.
 function escape(s:Section,film:Section|undefined,x:number,z:number,sign:number){
-  const a=s.turn(x,z,sign<0?0:Math.PI),f=film?.turn(x,z,sign<0?0:Math.PI)
+  const t=sign<0?0:Math.PI
   const w=6.994,d=3.472
-  a.block(-w/2,w/2,38.994,39.237,-d/2-.212,d/2+.169,cement,FORMED)
-  a.block(-w/2,w/2,slab-.569,18.553,-d/2-.043,d/2,stone,SANDSTONE)
-  a.box(0,29.064,-d/2+.024,w,20.181,.187,cement,FORMED)
-  if(!f){
-    a.face(-w/2,w/2,18.639,38.994,d/2,glass,GLASS,6,5)
-    const side=a.turn(-w/2,-d/2,half)
-    side.face(0,d,18.591,38.995,0,glass,GLASS,2,5)
-    return
-  }
-  switchback(a,w-.224,d-.1,levels.slice(1,6),false,true)
-  for(const u of [-1,1]){
-    for(const v of [-1,1])a.box(u*(w/2-.077),28.796,v*(d/2-.09),.161,20.649,.179,border,ALUMINUM)
-  }
-  const side=a.turn(-w/2,-d/2,half),clear=f.turn(-w/2,-d/2,half)
-  for(let j=1;j<6;j++){
-    const y=levels[j]
-    a.box(-2.508,y-.139,0,1.915,.294,d,cement,FORMED)
-    a.box(-2.614,y-.316,0,.084,.084,2.369,light,LIGHT)
-    for(const x of [-1.52,0,1.52]){
-      const b=y+Math.min(2.088,(x+1.52)*.675)
-      a.box(x,b+.661,d/2,.039,1.237,.051,steel)
-    }
-    if(j===1){
-      rail(side,clear,d,y)
-      rail(a.turn(-w/2,d/2),f.turn(-w/2,d/2),w,y)
-      continue
-    }
-    clear.face(0,d,y,y+2.861,.038,glass,COATED_GLASS,2)
-    side.box(d/2,y+1.431,.061,.062,2.866,.064,steel,ALUMINUM)
-    side.box(d/2,y+2.871,.053,d,.078,.094,steel,ALUMINUM)
-    for(let k=0;k<6;k++){
-      const u=-w/2+w*k/6
-      const h=y+Math.min(4,k)*.434,top=Math.min(39,h+2.686)
-      if(h>top)continue
-      f.face(u,u+w/6,h,top,d/2,glass,COATED_GLASS)
-      a.box(u,(h+top)/2,d/2+.037,.057,top-h,.094,steel)
-      a.box(u+w/12,top,d/2+.023,w/6,.079,.109,steel)
-    }
-  }
+  const a=s.turn(x,z,t).turn(-w/2,d/2),f=film?.turn(x,z,t).turn(-w/2,d/2)
+  // Both office stairs are backed by the same south wall of the
+  // office wing. The east stair ascends in the opposite direction.
+  const rear=sign<0?-d:0
+  const wall=(x:number,y:number,h:number)=>a.block(x,w,y,h,rear-.085,rear+.067,cement,FORMED)
+  wall(1.81,18.573,37.012)
+  wall(2.938,37.01,37.64)
+  wall(w-1.818,37.614,39.126)
+  staircase(a,f,w,d,true,sign>0)
 }
 
 export function linksAndCourt(s:Section,film?:Section,text?:Inscriptions){
+  entryGallery(s,film)
+  eastStair(s,!!film)
   link(s,film,links[0],links[1],true)
   link(s,film,links[2],links[3],false)
   innerCourt(s,!!film)
   escape(s,film,3.423,-19.905,-1)
   escape(s,film,30.023,-16.744,1)
   if(!text)return
-  const front=s.turn(5.153,annexFace,half)
-  text.put(front.at(span/2,22.685,.113),front.grid.angle,'SUSAN & HENRY SAMUELI',7.678,.469,'#f7eedb')
-  const plate=s.turn(-.073,-20.95,half)
-  plate.box(0,16.38,.06,.612,4.01,.134,'#21457a')
-  text.put(plate.at(0,17.631,.136),plate.grid.angle,'UCI',.506,.237,'#faf4dc')
-  text.put(plate.at(0,16.042,.139),plate.grid.angle,'ISEB',1.568,.273,'#faf8ee',0,-half)
+  const front=s.turn(5.096,annexFace,half)
+  samueli(front,text,span/2,22.879,7.856)
+  emergencyPhone(s.turn(-.073,-20.95,half),text)
 }

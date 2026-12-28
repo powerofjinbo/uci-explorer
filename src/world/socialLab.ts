@@ -1,111 +1,147 @@
 import {Section} from './construction'
-import {ALUMINUM, FORMED, GLASS, LIGHT, LOUVER, SANDSTONE,type Batch} from './mesh'
 import type {Inscriptions} from './craft'
+import {ALUMINUM,CONCRETE,FORMED,LOUVER,SANDSTONE,type Batch} from './mesh'
 import {labGrid} from './surveySites'
 import {labCrown} from './socialRoofs'
-import {bronze,chalk,cream,floor,fog,glass,grey,grout,labEnd,labFloors,labRoof,labSide,
-  light,ninety,pavement,plusMinus,shade,white,zinc} from './socialPlan'
+import {downlight,lowerDoor,roomDoor,upperFoyer} from './socialLabDoors'
+import {chalk,cream,floor,fog,grey,grout,labBase,labCheek,labEnd,labFloors,labJamb,
+  labEntryEdge,labLowerDoor,labRoof,labSide,labU,labV,labWalkEdge,labWall,labZ,ninety,pavement,plusMinus,shade,white} from './socialPlan'
 
-// The east and west arcades are recessed nearly three metres. Repeated
-// circular downlights run below each balcony. Above the third band the
-// outer wall continues up to the mechanical level.
-function balcony(s:Section,detail:boolean){
-  const w=12.206,d=labSide,wall=12.187
-  s.block(-w,w,pavement-2.183,labRoof-.014,10.176,wall,cream,SANDSTONE)
-  s.block(-w,w,labFloors[3]-.141,labRoof,wall-.007,d-.224,white,SANDSTONE)
-  for(let level=0;level<3;level++){
-    const y=labFloors[level],h=labFloors[level+1]
-    const outer=d+.051
-    s.block(-w,w,h-.527,h,wall-.072,outer-.029,'#cfc7b7',FORMED)
-    s.block(-w,w,h-.041,h+.864,outer-.255,outer,white,SANDSTONE)
-    s.box(0,h-.142,outer-.008,w*2,.308,.137,cream,SANDSTONE)
-    s.box(0,h-.297,outer+.014,w*2,.062,.043,grout)
-    s.box(0,h+1.094,outer-.077,2*w,.149,.214,chalk,ALUMINUM)
-    if(!detail)continue
-    for(let j=-8;j<=8;j++){
-      const x=1.524*j
-      s.box(x,h+.949,outer-.081,.169,.179,.151,chalk)
-      if(j%2===0)s.box(x,h+.277,outer+.007,.015,1.046,.011,'#b2ab9e')
-      if(j===8)continue
-      const a=x+.762,trim=j%2===0
-      s.post(a,h-.565,13.67,trim?.178:.093,.054,trim?grey:fog,10)
-      s.post(a,h-.583,13.67,trim?.137:.063,.026,light,10,trim?.137:.063,LIGHT)
-    }
-    for(const side of plusMinus){
-      const x=9.958*side
-      s.ribbon(x-1.856,x+1.856,y+.044,h-.551,wall+.049,4,glass,bronze,.061,y+2.392)
-      s.box(x,y+1.182,wall+.178,.133,2.197,.039,bronze)
-      s.box(x-1.361*side,y+1.526,wall+.142,.224,.341,.083,shade)
-    }
-    // Relief joints on the smooth infill and small weep holes under the rail.
-    for(const k of [-2,-1,0,1,2]){
-      s.face(3.048*k-.008,3.048*k+.008,y,h-.645,wall+.007,'#bdb4a4')
-      s.face(3.048*k-.043,3.048*k+.043,h+.034,h+.086,outer+.011,grey)
-    }
+const deckSoffit=floor-.362,coreBottom=pavement-2.12
+const panel='#dedbcc',joint='#aba594',cast='#d4cdbc'
+
+// The slab stops short of the rail. A continuous dark channel under the
+// parapet separates each projecting white band from the light soffit.
+function gallery(s:Section,h:number,detail:boolean){
+  const w=12.217,d=labSide,low=h-.542
+  s.block(-w,w,low,h,labWall-.107,d-.068,cast,FORMED)
+  s.block(-w,w,h-.219,h+.863,d-.234,d,white,SANDSTONE)
+  s.block(-w,w,h-.321,h-.219,d-.139,d-.036,grout)
+  s.block(-w,w,low,h-.321,d-.149,d-.012,panel,SANDSTONE)
+  s.box(0,h+1.031,d-.087,w*2,.124,.19,chalk,ALUMINUM)
+  for(let j=-8;j<=8;j++){
+    const x=1.524*j
+    if(detail||j%2===0)s.box(x,h+.924,d-.101,.181,.152,.134,chalk)
+    if(!detail||Math.abs(j)===8)continue
+    if(j%2===0)s.face(x-.007,x+.007,h-.219,h+.857,d+.003,'#c6beaf')
+    if(j%4===0)s.face(x-.066,x+.066,h+.558,h+.609,d+.005,'#877f6f')
   }
-  if(detail){
-    s.ribbon(-10.891,10.891,pavement+.336,floor-.644,wall+.028,19,glass,grey,.051,9.372)
-    for(let j=-4;j<=4;j++)s.box(j*2.443,8.178,wall+.249,.284,3.922,.473,white,SANDSTONE)
-  }
+  if(!detail)return
+  for(let k=-3;k<=3;k++)downlight(s,k*3.048,13.619,low,k%2!==0)
+  for(const k of plusMinus)downlight(s,k*11.594,13.611,low,false)
 }
 
-// The broad end walls are almost blind. Only a single ribbon in the deep
-// porch between cores opens onto the elevated deck at each end.
-function laboratoryDoor(s:Section,text?:Inscriptions){
-  const v=labEnd,d=v-2.746,w=12.247
-  s.block(-w,w,pavement-1.868,labRoof,10.091,d-.101,cream,SANDSTONE)
-  s.block(-w,w,14.692,labRoof,d-.143,v,white,SANDSTONE)
-  s.box(0,14.626,v-.179,2*w,.146,.347,'#ccbfab')
-  s.box(0,14.538,v-.299,2*w,.047,.163,shade)
-  s.box(0,14.448,v-1.502,2*w,.216,2.334,'#d3c8b6',FORMED)
-  for(const side of plusMinus){
-    s.box(side*11.044,10.36,v-1.381,2.565,8.5,2.764,white,SANDSTONE)
-    s.box(side*9.809,12.586,v-.156,.223,3.723,.375,cream)
+// The arcades are open at their ends. Upper rooms have individual
+// flush access doors. The first floor extends under the promenade.
+function side(s:Section,east:boolean,text?:Inscriptions){
+  const w=12.217
+  s.block(-w,w,deckSoffit-.035,labFloors[3]-.371,11.673,labWall,panel,SANDSTONE)
+  s.block(-w,w,labFloors[3]-.376,24.712,11.649,14.314,cast,SANDSTONE)
+  for(let k=0;k<3;k++){
+    const y=labFloors[k],h=labFloors[k+1]
+    gallery(s,h,!!text)
+    if(!text)continue
+    const positions=east?[2.028,-7.153]:[-2.028,7.472]
+    const numbers=east?['248','270']:['228','206']
+    for(const [i,x] of positions.entries()){
+      const door=k===0?x:k===1?[-6.328,4.36][i]:[-5.628,9.161][i]
+      roomDoor(s,door,y,labWall,false,text,k===0?numbers[i]:'')
+    }
+    s.box(0,y+.089,labWall+.012,2*w,.162,.028,'#c1b8a8')
+    for(const j of [-3,-2,-1,0,1,2,3]){
+      const x=3.048*j
+      if(k===2&&j===3)continue
+      s.face(x-.006,x+.006,y+.188,h-.584,labWall+.005,'#c6bfaf')
+    }
+    const x=k===1?-.684:1.064
+    s.box(x,h-.972,labWall+.051,.136,.157,.104,'#974433')
+    s.box(x,h-.966,labWall+.109,.096,.062,.031,'#c98c6e')
   }
-  s.face(-10,10,pavement-.194,14.588,d-.038,glass,GLASS,16,2)
+  s.block(-w,w,coreBottom,deckSoffit,11.648,labBase,cast,SANDSTONE)
   if(!text)return
-  for(const y of [pavement,floor]){
-    const top=y>8?14.415:10.187
-    s.ribbon(-9.872,9.872,y+.052,top,d,16,'#374346',bronze,.078,y+2.518)
-    for(let j=-4;j<=4;j++){
-      const u=2.466*j
-      s.box(u,(y+top)*.5,d+.163,.121,top-y,.249,grey,ALUMINUM)
-      if(j===-4||j===4)continue
-      s.post(u,top-.106,v-1.361,.153,.12,grey,12)
-      s.post(u,top-.127,v-1.361,.121,.024,light,12,.121,LIGHT)
-    }
-    for(const side of plusMinus){
-      s.box(side*.14,y+1.115,d+.232,.035,.551,.044,zinc,ALUMINUM)
-      s.box(side*1.229,y+1.242,d+.176,.088,2.478,.062,grey)
-    }
+  // At park level the pillars hide a narrow vertical casting joint.
+  for(let k=-3;k<=3;k++){
+    const x=k*3.048
+    s.face(x-.012,x+.012,pavement+.064,deckSoffit-.015,labBase+.006,joint)
   }
-  for(const side of plusMinus){
-    s.box(10.937*side,12.381,v+.041,.357,.475,.061,grey)
-    text.put(s.at(10.937*side,12.392,v+.081),s.grid.angle,'202',.268,.157,'#f0eee5')
+  s.box(0,pavement+.093,labBase+.019,2*w,.201,.046,shade)
+}
+
+function end(s:Section,north:boolean,text?:Inscriptions,film?:Batch){
+  const w=12.218,d=labEnd,h=14.402
+  s.block(-w,w,h+.309,24.717,11.652,d,white,SANDSTONE)
+  s.block(-w,w,h,h+.309,12.088,d-.233,cast,FORMED)
+  s.block(-w,w,h+.204,h+.309,d-.245,d-.112,shade)
+  s.box(0,h+.269,d-.087,2*w,.079,.026,'#a29a8d')
+  for(const sign of plusMinus){
+    const x=(w+labJamb)*.5*sign
+    s.box(x,(h+deckSoffit)/2,15.258,w-labJamb,h-deckSoffit,6.215,panel,SANDSTONE)
+    s.box(x,h+.146,d-.154,w-labJamb,.317,.332,white,SANDSTONE)
+    s.box(sign*(labJamb-.082),12.676,d-.147,.164,3.82,.154,cream,SANDSTONE)
+    if(!text)continue
+    s.face(x-.008,x+.008,15.095,24.656,d+.003,'#c9c3b7')
+    s.face(sign*labJamb-.011,sign*labJamb+.011,h+.283,15.066,d+.004,joint)
+  }
+  upperFoyer(s,north,text,film)
+  if(!north){
+    s.block(-w,w,coreBottom,deckSoffit,11.957,labZ,cast,SANDSTONE)
+    return
+  }
+  s.block(-labCheek,labCheek,coreBottom,deckSoffit,11.961,labZ,panel,SANDSTONE)
+  for(const sign of plusMinus){
+    const x=(labCheek+w)*.5*sign
+    const l=sign<0?-w:labCheek,r=sign<0?-labCheek:labU-labWalkEdge
+    const edge=labV-labEntryEdge
+    s.lid(l,r,labLowerDoor,edge,pavement,'#bdb4a2',CONCRETE)
+    s.g.mapUV(labU-l,labV-labLowerDoor,labU-l,labEntryEdge,
+      labU-r,labEntryEdge,labU-r,labV-labLowerDoor)
+    lowerDoor(s.turn(x),pavement,labLowerDoor,(w-labCheek)*.5,text,film)
+    if(!text)continue
+    for(const a of [3.048,6.096])s.face(sign*a-.009,sign*a+.009,pavement,deckSoffit,labZ+.006,joint)
+    s.box(x+sign*1.319,7.634,labLowerDoor+.021,.139,.237,.086,grey)
   }
 }
 
-export function socialLab(g:Batch,text?:Inscriptions){
-  const s=new Section(g,labGrid)
-  s.block(-10.568,10.568,pavement-1.841,labRoof-.153,-10.551,10.551,shade,LOUVER)
-  for(const sign of plusMinus){
-    laboratoryDoor(s.turn(0,0,sign>0?0:Math.PI),text)
-    balcony(s.turn(0,0,-sign*ninety),!!text)
-    for(const end of plusMinus){
-      const t=s.turn(sign*15.282,end*15.277)
-      const top=sign===1&&end===-1?27.663:labRoof+.043
-      t.block(-3.067,3.067,pavement-2.143,top,-3.06,3.06,white,SANDSTONE)
-      if(!text)continue
-      for(const r of [t.turn(0,0,-sign*ninety),t.turn(0,0,end>0?0:Math.PI)]){
-        for(const y of [floor,15.043,19.313,23.586]){
-          r.face(-3.056,3.056,y-.009,y+.009,3.071,'#bbb6a7')
-        }
-        for(const q of plusMinus){
-          r.box(q*2.944,16.843,3.069,.137,20.633,.078,cream,SANDSTONE)
-          r.box(q*2.852,16.829,3.065,.022,20.605,.016,'#9c9688')
-        }
-      }
+// Each core continues through the setback between the two public
+// levels. The short inner face carries a pair of doors to the gallery.
+function shaft(s:Section,u:number,v:number,text?:Inscriptions){
+  const x=15.282*u,z=15.277*v,t=s.turn(x,z)
+  const high=u===1&&v===-1?27.653:labRoof-.026
+  t.block(-3.064,3.064,coreBottom,high,-3.06,3.06,white,SANDSTONE)
+  for(const y of labFloors.slice(0,3)){
+    const entrance=s.turn(u*13.843,v*12.217,v<0?0:Math.PI)
+    roomDoor(entrance,0,y,0,v<0||u<0,text)
+    if(text){
+      entrance.box(0,y+2.541,.08,2.854,.169,.219,cast,FORMED)
+      entrance.box(0,y+2.432,.037,1.892,.042,.078,shade)
     }
+  }
+  if(!text)return
+  for(const face of [t.turn(0,0,-u*ninety),t.turn(0,0,v>0?0:Math.PI)]){
+    // The outer edges are boxed out. A second, narrow return makes
+    // the recess in the corner leg visible against the long blind wall.
+    for(const y of [floor,15.034,19.303,23.569])
+      face.face(-2.956,2.956,y-.006,y+.006,3.067,'#ccc6bb')
+    for(const sign of plusMinus){
+      face.box(sign*2.979,16.934,3.092,.147,21.597,.089,panel,SANDSTONE)
+      face.box(sign*2.888,16.97,3.072,.026,21.554,.018,'#a19c91')
+    }
+  }
+  if(v===-1){
+    const r=s.turn(18.346*u,-18.337,-u*Math.PI*.75)
+    r.box(0,27.452,.051,.181,.201,.247,'#dbcfc0')
+    r.box(0,27.408,.178,.137,.116,.085,'#776f64')
+    r.post(0,27.303,.191,.073,.098,'#45433f')
+  }
+}
+
+export function socialLab(g:Batch,text?:Inscriptions,film?:Batch){
+  const s=new Section(g,labGrid)
+  s.block(-11.724,11.724,coreBottom,24.703,-12.172,12.172,fog,LOUVER)
+  for(const sign of plusMinus){
+    end(s.turn(0,0,sign>0?0:Math.PI),sign<0,text,film)
+    side(s.turn(0,0,-sign*ninety),sign>0,text)
+    for(const v of plusMinus)shaft(s,sign,v,text)
   }
   labCrown(s,!!text)
 }

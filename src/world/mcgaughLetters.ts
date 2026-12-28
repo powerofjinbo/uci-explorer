@@ -42,7 +42,9 @@ const glyphs=Object.fromEntries(Object.entries(outlines).map(([key,paths])=>{
 }))
 export type Place=(t:number)=>{s:Section,x:number}
 // A lower-case c in the title denotes the small capital of "Mc".
-export function letters(title:string,width:number,y:number,height:number,place:Place,depth=.035){
+// Keep the cast faces inside the 27 mm origin bias of the diffuse-sky
+// rays. A ray starting inside the bronze blackens a whole stone panel.
+export function letters(title:string,width:number,y:number,height:number,place:Place,depth=.019){
   const sizes=Array.from(title,k=>k===' '?.3*height:glyphs[k.toUpperCase()].width*.01*height*(k==='c'?.7:1))
   const gap=(width-sizes.reduce((a,b)=>a+b,0))/(title.length-1)
   let cursor=-width/2

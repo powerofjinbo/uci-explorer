@@ -97,6 +97,15 @@ export const vistas: Vista[] = [
   vista('calit2', 'Calit2 atrium', 'Calit2 拱顶', [165.993, 313.626], -1.9853, -0.431, 643),
   vista('bren', 'Donald Bren Hall', '布伦楼', [81.331, 241.509], -2.832, -0.342, 651),
   vista('grove', 'Aldrich Park canopy', '奥德里奇公园林下', [87, 23], -1.3308, -0.0636, 1087),
+  vista('gateway-ramp', 'Gateway Plaza ramp', 'Gateway 广场坡道', [107.4214, -211.1454], 2.21006, -0.04422, 548),
+  vista('jao-bridge', 'Ring Mall underpass', '环路桥下通道', [-20.88, -230.3], -0.03236, 0.02915, 772),
+  vista('jao', 'Jao Family Sculpture Garden', '饶氏雕塑园', [-14.255, -182.14], -1.26827, 0.1332, 718),
+  vista('bio-steps', 'McGaugh Hall steps', '麦高楼前广场阶梯', [-219, 12.39], 2.46547, -0.14917, 660),
+  vista('bio-north', 'BC\'s Cavern terrace', 'BC\'s Cavern 露台阶梯', [-170.5, 15.38], 1.56756, 0.44815, 740),
+  vista('bio-cafe', 'Starbucks at Biological Sciences', '生科广场星巴克', [-266.68, 101.09], 2.63074, -0.0102, 816),
+  vista('brandywine', 'Brandywine & Middle Earth Towers', 'Brandywine 与中土双塔', [288, 87], 0.97238, -0.309, 949),
+  vista('brandywine-hall', 'Brandywine entrance', 'Brandywine 餐厅入口', [298.18, 78.43], 0.90466, -0.17716, 957),
+  vista('engineering-entry', 'Engineering Hall entrance', '工程楼金色雨棚', [159.96, 221.08], -1.97976, -0.11683, 692),
 ]
 export const collections = [
   { id: 'all', cn: '全部', name: 'All', tiny: 'All', compact: '全部' },
@@ -106,8 +115,8 @@ export const collections = [
   { id: 'light', cn: '光影与天气', name: 'Light & weather', tiny: 'Light', compact: '光影' },
 ] as const
 export function collectionOf(id: string) {
-  if (['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'grove', 'canopies', 'mesa-bridge', 'ma-garden'].includes(id)) return 'gardens'
-  if (['robots', 'watson', 'spiral', 'utc', 'west-court', 'doheny', 'terrace-stage', 'cafe'].includes(id)) return 'life'
+  if (['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'gateway-ramp', 'jao-bridge', 'jao', 'grove', 'canopies', 'mesa-bridge', 'ma-garden'].includes(id)) return 'gardens'
+  if (['robots', 'watson', 'spiral', 'utc', 'west-court', 'doheny', 'terrace-stage', 'cafe', 'bio-cafe', 'bio-north', 'brandywine-hall'].includes(id)) return 'life'
   if (['barclay', 'rain', 'sunset', 'twilight', 'lamps', 'science-dusk', 'alp-dusk'].includes(id)) return 'light'
   return 'landmarks'
 }

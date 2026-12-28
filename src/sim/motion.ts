@@ -1,3 +1,4 @@
+import {jaoBridgeLevel,jaoBridgeCameraHit} from '../world/jaoBridgeSite'
 import * as T from 'three'
 import {
   Campus,
@@ -139,7 +140,8 @@ export class Motion implements Pose {
     const pos = this.flying ? p : this.world.landing(p.x, p.z, this.mode === 'walk' ? 0.53 : 1.1)
     this.x = clamp(pos.x, LIMIT.west, LIMIT.east)
     this.z = clamp(pos.z, LIMIT.north, LIMIT.south)
-    const ground = this.world.deck(this.x, this.z)
+    const inside = this.flying ? undefined : jaoBridgeLevel(this.x, this.z, p.y)
+    const ground = inside ?? this.world.deck(this.x, this.z)
     this.y = this.flying
       ? clamp(
           Math.max(ground + 4, (this.world.obstacle(this.x, this.z, 1)?.top ?? -Infinity) + 2, p.y),
@@ -168,7 +170,8 @@ export class Motion implements Pose {
       const p = this.world.landing(this.x, this.z, this.vehicle ? 1.26 : 0.96)
       this.x = p.x
       this.z = p.z
-      this.y = this.world.deck(p.x, p.z)
+      const inside = old === 'fly' ? undefined : jaoBridgeLevel(p.x, p.z, this.y)
+      this.y = inside ?? this.world.deck(p.x, p.z)
       this.pitch = mode === 'walk' ? 0.06 : 0.124
     } else if (old !== mode) {
       this.y = Math.max(this.y + 13, (this.world.obstacle(this.x, this.z, 1)?.top ?? 0) + 3)
@@ -203,7 +206,7 @@ export class Motion implements Pose {
     const p = this.world.landing(this.x + 1.63 * side.x, this.z + 1.63 * side.z)
     this.x = p.x
     this.z = p.z
-    this.y = this.world.deck(p.x, p.z)
+    this.y = jaoBridgeLevel(p.x, p.z, this.y) ?? this.world.deck(p.x, p.z)
     this.mode = 'walk'
     this.reset()
   }
@@ -404,7 +407,7 @@ export class Motion implements Pose {
             x = this.x - dir.x * r,
             z = this.z - dir.z * r
           const height = anchor + j * Math.sin(p)
-          if (this.world.obstacle(x, z, 0.26, height - 0.12)) break
+          if (this.world.obstacle(x, z, 0.26, height - 0.12) || jaoBridgeCameraHit(x, z, height)) break
           l = r
           y = Math.max(height, this.world.deck(x, z, this.y) + 0.36)
         }

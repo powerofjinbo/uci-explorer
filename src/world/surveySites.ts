@@ -1,6 +1,9 @@
+import {bioCafeId,cafeOutline,cafeWalls,louverTop,towerTop} from './bioCafePlan'
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
 // Elevations throughout the architectural models use the terrain datum.
+import {hallOutline as engineeringHallOutline,hallGroundWalls} from './engineeringHallBounds'
+import {crown as hallCrown} from './engineeringHallPlan'
 import {quresheyOutline,quresheyWalls,basement as quresheyBase,eave as quresheyEave} from './quresheyPlan'
 import {mcgaughOutline,mcgaughWalls} from './mcgaughPlan'
 import {bonneyOutline,bonneyWalls,floor as bonneyFloor,flat as bonneyRoof} from './bonneyPlan'
@@ -54,6 +57,7 @@ import {naturalOutline,naturalWalls} from './naturalPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
 import type { Building } from './campus'
+import {brandywineOutline,brandywineWalls} from './brandywinePlan'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
 export type Axis = { x:number; z:number; angle:number; c:number; s:number }
@@ -118,13 +122,8 @@ export const engineeringGrid = axis(151.14,135.18,-.66118)
 export const ehGrid=axis(143.54,250.5,-.66193)
 // The two concrete bars of Engineering Hall meet over a tall portal.
 // The glass tower to the north-east projects past both wall planes.
-export const ehShell:XY[]=[
-  [8.72,-20.063],[-45.341,-20.063],[-45.341,-10.204],[-39.829,-10.204],
-  [-39.829,1.668],[2.89,1.668],[2.89,35.473],[23.973,35.473],
-  [23.973,26.878],[29.704,26.878],[29.704,-7.895],[15.772,-7.895],
-  [15.772,-10.663],[8.72,-10.663],
-]
-export const glassBox:XY[]=[[8.72,-21.448],[19.517,-21.448],[19.517,-10.663],[8.72,-10.663]]
+export {hallShell as ehShell} from './engineeringHallPlan'
+export {glassBox} from './engineeringHallBounds'
 export const brenGrid=axis(75.08,296.18,-.21942)
 export const brenOutline:XY[]=[
   [5.871,-4.748],[5.871,-29.061],[-24.108,-29.061],[-24.108,2.689],
@@ -135,8 +134,8 @@ export const icsGrid=pivot(engineeringGrid,-77.11,.086)
 export const rect=(x0:number,v0:number,x1:number,v1:number):XY[]=>[[x0,v0],[x1,v0],[x1,v1],[x0,v1]]
 export const icsPassage=3.107
 export const icsWalls:XY[][]=[-1,1].map(s=>[
-  [-20.985,s*16.012],[20.985,s*16.012],[20.985,s*icsPassage],[12.164,s*icsPassage],
-  [12.164,s*9.469],[-12.164,s*9.469],[-12.164,s*icsPassage],[-20.985,s*icsPassage],
+  [-18.288,s*13.716],[18.288,s*13.716],[18.288,s*icsPassage],[12.164,s*icsPassage],
+  [12.164,s*9.469],[-12.164,s*9.469],[-12.164,s*icsPassage],[-18.288,s*icsPassage],
 ])
 
 function cruciform(du:number,dv:number,half:number,corner:number) {
@@ -152,6 +151,8 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 }
 
 export const scienceGrid=axis(-352.53,7.589,-.01446)
+export const bioCafeGrid=axis(-262.4,106.89,-.4397)
+export const brandywineGrid=axis(335.18,44.62,0)
 export const isebGrid=axis(-105.98,330.49,.47801)
 // The axis passes through the centre of the Reines rotunda, parallel to the main wing.
 export const reinesGrid=axis(-60.707,201.053,-1.0622)
@@ -228,7 +229,7 @@ export const surveys:Record<string,Survey>={
     outline:southOutline,groundWalls:southWalls,label:[47.01,22],
   },
   '200':{
-    axis:socialHallGrid,base:5.014,roof:14.488,top:14.586,levels:1,
+    axis:socialHallGrid,base:5.014,roof:14.583,top:14.64,levels:1,
     outline:hallOutline,groundWalls:[hallWalls],
   },
   '201':{
@@ -431,6 +432,14 @@ export const surveys:Record<string,Survey>={
     axis:croulGrid,base:14.62,roof:26.97,top:33.4,levels:3,label:[1.7,2.65],
     outline:croulOutline,groundWalls:[croulOutline],
   },
+  [bioCafeId]:{
+    axis:bioCafeGrid,base:7.245,roof:towerTop,top:louverTop,levels:1,
+    outline:cafeOutline,groundWalls:cafeWalls,
+  },
+  '781126068':{
+    axis:brandywineGrid,base:10.108,roof:36.33,top:40.25,levels:7,
+    outline:brandywineOutline,groundWalls:brandywineWalls,
+  },
   '419':{
     axis:isebGrid,base:14.372,roof:40.314,top:46.46,levels:6,label:[-1.369,3.184],
     outline:isebOutline,holes:[innerCourt],
@@ -441,15 +450,8 @@ export const surveys:Record<string,Survey>={
     outline:calOutline,
   },
   '308':{
-    axis:ehGrid,base:10.376,roof:33.842,top:39.416,levels:5,label:[2.73,-6.102],
-    outline:[...ehShell.slice(0,13),[19.517,-10.663],[19.517,-21.448],[8.72,-21.448]],
-    groundWalls:[
-      [...ehShell.slice(0,5),[2.585,1.668],[3.45,-1.286],[8.814,-5.74],
-        [15.772,-5.74],[15.772,-10.663],[8.72,-10.663]],
-      [[2.89,6.843],...ehShell.slice(6,10),[29.704,-3.77],[23.77,-3.77],
-        [23.77,.584],[15.114,.584],[10.427,3.247],[6.89,6.843]],
-      glassBox,rect(28.224,-7.895,29.704,-6.147),
-    ],
+    axis:ehGrid,base:10.386,roof:33.842,top:hallCrown.rim,levels:5,label:[2.73,-6.102],
+    outline:engineeringHallOutline,groundWalls:hallGroundWalls,
   },
   '314':{
     axis:brenGrid,base:11.521,roof:36.535,top:41.208,levels:6,outline:brenOutline,

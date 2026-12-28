@@ -1,9 +1,17 @@
 import type {Tree} from './campus'
-import {parkviewGrid,plan} from './surveySites'
+import {bioCafeGrid,parkviewGrid,plan} from './surveySites'
 import {setTrunk} from './trunkSurvey'
 
 // Tree inventory locations at the edge of buildings are frequently a
 // crown centre or a high parapet. Check the lower returns independently.
+export function cafeStems(trees:Tree[]){
+  for(const t of trees){
+    const [x,z]=t
+    if(x===-270.81&&z===95.52)setTrunk(t,...plan(bioCafeGrid,-1.65,-13.49))
+    if(x===-270.28&&z===98.33)setTrunk(t,...plan(bioCafeGrid,-2.68,-10.7))
+  }
+}
+
 export function parkviewTrees(trees:Tree[]){
   for(let i=trees.length-1;i>=0;i--){
     const t=trees[i],[x,z]=t

@@ -1,7 +1,10 @@
 import type {Section} from './construction'
-import {GLASS,COATED_GLASS,SANDSTONE,FORMED,LIGHT,ALUMINUM,WOOD,LOUVER,shade} from './mesh'
-import {levels,west,east,north,south,annexLeft,annexRight,annexBack,annexFace,returnGlass,foldStart,
-  steel,light,stone,cement,bone,dark,glass,border,visor,zinc,slab} from './isebPlan'
+import {sunWall} from './isebSouth'
+import {pane} from './isebPanes'
+import {officeArcade} from './isebEast'
+import {GLASS,COATED_GLASS,ALLOY_SCREEN,SANDSTONE,FORMED,LIGHT,ALUMINUM,WOOD,LOUVER,shade} from './mesh'
+import {levels,west,east,north,south,annexLeft,annexRight,annexBack,annexFace,links,returnGlass,foldStart,
+  steel,light,stone,cement,dark,glass,border,visor,zinc,slab} from './isebPlan'
 
 const black='#394451'
 const desk='#bebfaf'
@@ -16,6 +19,7 @@ export function curtain(s:Section,film:Section|undefined,w:number,bays:number,fi
   const lobby=variant==='entry', bridge=variant==='link'
   const l=variant==='labs',fin=variant==='fin'
   const detail=!!film
+  const doorPair=bridge&&first===1
   if(!detail){
     s.face(0,w,y,top,0,colour,GLASS,bays,last-first)
     for(let j=first;j<last;j++)s.face(0,w,levels[j],levels[j]+.33,.047,border)
@@ -30,7 +34,13 @@ export function curtain(s:Section,film:Section|undefined,w:number,bays:number,fi
       box(w/2,h-.536,-.29,w,.472,.418,black)
     }
     s.face(0,w,head,h,-.018,visor,GLASS,bays)
-    film.face(0,w,sill,head,-.027,colour,lobby?GLASS:COATED_GLASS,bays)
+    pane(s,film,0,w,sill,head,-.027,colour,lobby?GLASS:COATED_GLASS,bays)
+    if(bridge)for(const h of [base+.675,head-.767]){
+      if(doorPair&&h<base+2.7){
+        const length=w/2-1.037
+        for(const u of [length/2,w-length/2])box(u,h,.012,length,.063,.104,dark,ALUMINUM)
+      }else box(w*.5,h,.012,w,.063,.104,dark,ALUMINUM)
+    }
     if(!bridge&&!lobby){
       const d=l?4.283:3.663
       s.face(.006,w-.006,base,h,-d,partitions[(j+Math.floor(w))%4])
@@ -72,17 +82,28 @@ export function curtain(s:Section,film:Section|undefined,w:number,bays:number,fi
   const h=top-y
   for(let k=0;k<=bays;k++){
     const x=k*step
+    if(doorPair&&Math.abs(x-w/2)<1.037)continue
     if(film){
       const m=k===0||k===bays
       box(x,(top+y)/2,-.053,m?.084:.053,h,m?.335:.184,m?steel:dark)
       box(x,(top+y)/2,.044,m?.061:.029,h,.052,black,ALUMINUM)
     }
-    if(fin&&k!==0&&k!==bays){
-      const depth=k%2?.304:.144
+    if(fin&&k>1&&k!==bays){
+      // The seven west-facing office fins, and corresponding rows
+      // on the east, project on separate brackets at every floor.
+      const depth=bays===9?.579:.524
       for(let i=first;i<last;i++){
-        const lo=levels[i]+.487,hi=levels[i+1]-.446
-        box(x,(hi+lo)*.5,depth*.45,.084,hi-lo,depth+.114,k%2?zinc:steel,ALUMINUM)
-        if(detail&&k%2)box(x-.024,(hi+lo)*.5,depth,.139,hi-lo,.037,bone,ALUMINUM)
+        const lo=levels[i]+.528,hi=levels[i+1]-.627
+        if(!film){
+          box(x,(hi+lo)*.5,depth*.5,.054,hi-lo,depth,'#5c6569',ALUMINUM)
+          continue
+        }
+        const fin=s.turn(x,0,Math.PI/2),clear=film.turn(x,0,Math.PI/2)
+        pane(fin,clear,.101,depth-.021,lo+.033,hi-.032,0,'#829197',ALLOY_SCREEN,depth-.12,hi-lo)
+        box(x,(hi+lo)/2,depth,.047,hi-lo+.035,.049,black,ALUMINUM)
+        box(x,(hi+lo)/2,.103,.043,hi-lo+.036,.046,dark,ALUMINUM)
+        for(const h of [lo,hi])box(x,h,depth*.543,.061,.044,depth-.021,black,ALUMINUM)
+        for(const h of [lo+.111,hi-.113])box(x,h,.084,.093,.077,.192,steel,ALUMINUM)
       }
     }
   }
@@ -91,7 +112,7 @@ export function curtain(s:Section,film:Section|undefined,w:number,bays:number,fi
 export function groundGlass(s:Section,f:Section|undefined,w:number,bays:number,door:number){
   const p=w/bays
   if(!f){s.face(0,w,slab,18.432,0,glass,GLASS,bays);return}
-  f.face(0,w,slab,18.423,-.05,glass,GLASS,bays,2)
+  pane(s,f,0,w,slab,18.423,-.05,glass,GLASS,bays,2)
   for(let i=0;i<=bays;i++){
     const x=i*p
     s.box(x,16.386,-.019,.087,4.109,.172,border,ALUMINUM)
@@ -109,60 +130,11 @@ export function groundGlass(s:Section,f:Section|undefined,w:number,bays:number,d
   for(const y of [14.394,17.25,18.378])s.box(w*.5,y,-.014,w,.079,.179,dark)
 }
 
-// A cast outer frame and a narrow cantilevered light shelf on every
-// opening. Leave out two bays at the plant riser on the south elevation.
-export function sunWall(s:Section,detailed:boolean){
-  const a=s.turn(west,south),w=east-west,p=w/24
-  const {box}=a
-  a.block(0,w,13.015,17.234,-.794,-.409,stone,SANDSTONE)
-  a.face(0,w,17.227,18.664,-.427,glass,GLASS,48)
-  a.face(0,w,18.661,35.529,-.256,'#5a8591',GLASS,48,4)
-  a.face(0,w,35.525,40.261,-.466,'#487181',GLASS,48)
-  for(let i=0;i<24;i++){
-    const u=i*p
-    if(i===14||i===15){
-      if(i===14){
-        a.block(u,u+2*p,12.86,39.912,-.32,.037,cement,FORMED)
-        a.block(u+.554,u+2*p-.583,17.948,39.943,.019,.267,stone,SANDSTONE)
-        box(u+p,15.953,.078,3.357,3.124,.169,steel,LOUVER,2)
-        box(u+p,15.954,.17,.087,3.188,.096,dark)
-        box(u+p,17.646,.238,4.156,.194,.528,cement)
-      }
-      continue
-    }
-    const left=u+.094,right=u+1.261
-    const tint=shade(bone,.972+(i%5)*.009)
-    a.block(right,u+p+.112,18.654,35.521,-.249,.297,tint,SANDSTONE)
-    a.block(right+.017,right+.164,18.681,35.517,.296,.552,tint,SANDSTONE)
-    box(u+.074,27.096,.038,.193,16.951,.712,dark,ALUMINUM)
-    a.block(u+.062,u+1.307,34.501,35.563,-.238,.076,black,ALUMINUM)
-    if(i%2===0)box(u+.083,16.145,-.219,.451,4.898,.69,cement,FORMED)
-    if(!detailed)continue
-    for(let j=0;j<4;j++){
-      const y=18.604+j*4.267
-      box((left+right)*.5,y+.503,-.115,right-left,.985,.261,visor,ALUMINUM)
-      box((left+right)*.5,y+3.214,.238,right-left+.035,.089,.978,'#676f73',ALUMINUM)
-      for(const delta of [1.017,3.109])
-        box((left+right)*.5,y+delta,-.167,right-left,.074,.176,border)
-      box((left+right)*.5,y+3.161,.725,right-left+.035,.084,.045,steel)
-      box(right+.401,y+2.123,.303,.019,4.252,.027,'#8c8170')
-    }
-    for(const h of [27.164,35.434])box(right+(p-1.187)*.5,h,.302,p-1.16,.026,.023,'#817565')
-    for(const x of [u+.089,u+.5*p]){
-      box(x,17.842,-.304,.067,1.543,.238,dark)
-      box(x,37.589,-.377,.078,4.606,.232,border,ALUMINUM)
-    }
-    if(i%3===0)box(u+.116,37.68,-.093,.411,4.532,.936,cement,FORMED)
-  }
-  box(w/2,39.946,-.363,w+.984,.576,1.693,cement,FORMED)
-  box(w/2,18.592,-.29,w,.155,1.037,border,ALUMINUM)
-}
-
 export function laboratoryWalls(s:Section,f?:Section){
   const w=east-west,d=south-north
   curtain(s.turn(east,north,Math.PI),f?.turn(east,north,Math.PI),w,48,1,6,'labs')
   curtain(s.turn(east,south,-Math.PI/2),f?.turn(east,south,-Math.PI/2),d,18,1,6,'fin')
-  sunWall(s,!!f)
+  sunWall(s,f)
   const court=s.turn(west,returnGlass)
   const first=12.327
   groundGlass(court.turn(first,0,Math.PI),f?.turn(west+first,returnGlass,Math.PI),first,9,4)
@@ -203,16 +175,10 @@ export function laboratoryWalls(s:Section,f?:Section){
 }
 
 export function officeWalls(s:Section,f?:Section){
-  const w=annexRight-annexLeft,d=annexFace-annexBack
-  curtain(s.turn(annexLeft,annexBack,Math.PI/2),f?.turn(annexLeft,annexBack,Math.PI/2),d,9,1,6,'fin')
+  const w=annexRight-annexLeft
+  curtain(s.turn(annexLeft,annexBack,Math.PI/2),f?.turn(annexLeft,annexBack,Math.PI/2),-21.641-annexBack,9,1,6,'fin')
   curtain(s.turn(annexRight,annexBack,Math.PI),f?.turn(annexRight,annexBack,Math.PI),w,17,1,6,'office')
-  curtain(s.turn(annexRight,annexFace,-Math.PI/2),f?.turn(annexRight,annexFace,-Math.PI/2),d,10,1,6,'fin')
-  curtain(s.turn(annexLeft,annexFace),f?.turn(annexLeft,annexFace),w,16,1,6,'office')
-  s.block(annexLeft+.067,annexRight-.462,11.116,18.611,annexBack+.127,annexFace,stone,SANDSTONE)
-  const w1=s.turn(annexLeft,annexBack,Math.PI/2)
-  w1.face(0,8.921,14.371,18.542,.062,glass,GLASS,6)
-  w1.block(8.921,d,14.367,18.568,-.449,.082,stone,SANDSTONE)
-  w1.box(d*.5,18.487,.094,d+.052,.283,.714,cement,FORMED)
-  s.box((annexLeft+annexRight)*.5,18.409,annexBack,w+.095,.532,.969,cement,FORMED)
-  s.box(annexRight,18.476,(annexFace+annexBack)*.5,.712,.346,d+.363,cement,FORMED)
+  curtain(s.turn(annexRight,-18.586,-Math.PI/2),f?.turn(annexRight,-18.586,-Math.PI/2),-18.586-annexBack,11,1,6,'fin')
+  curtain(s.turn(links[0],annexFace),f?.turn(links[0],annexFace),links[3]-links[0],13,1,6,'office')
+  officeArcade(s,!!f)
 }

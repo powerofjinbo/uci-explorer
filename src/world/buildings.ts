@@ -1,3 +1,6 @@
+import {bioCafe} from './bioCafe'
+import {bioCafeId} from './bioCafePlan'
+import {middleTower} from './middleTower'
 import {studentServices} from './studentServices'
 import {culturalCenter} from './culturalCenter'
 import {studentCenter} from './studentCenter'
@@ -54,6 +57,7 @@ import {socialLab} from './socialLab'
 import {socialHall} from './socialHall'
 import { pavilion } from './pavilion'
 import { scienceLibrary } from './scienceLibrary'
+import {brandywine} from './brandywine'
 import { iseb } from './iseb'
 import {naturalSciences} from './naturalSciences'
 import { calit } from './calit'
@@ -359,6 +363,11 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 // branch used to replace a detailed roof with a generic extrusion.
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
+  [bioCafeId]:bioCafe,
+  '781126068':(g,text,film)=>{
+    brandywine(g,text,film)
+    middleTower(g,text,film)
+  },
   [audId]:rockwellAuditorium,[recId]:rockwellCenter,
   '321':engineeringGateway,'323':engineeringLab,
   '221':merageTwo,
@@ -438,7 +447,7 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
         authored(g, text, film)
         continue
       }
-      if (b.c === '101' || b.c === '102') library(g, b.c === '102', text)
+      if (b.c === '101' || b.c === '102') library(g, b.c === '102', text, film)
       else if (b.c === '111') administration(g, text)
       else if (b.c === '400') rowland(g, text)
       else if (b.id === towerID) universityTower(g, b, text)
@@ -451,7 +460,7 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
     const m = g.mesh(material)
     m.name = 'Buildings'
     m.userData.precise =
-      buildings.length === 1 && (!!buildings[0].c || buildings[0].id === towerID || shop(buildings[0].id))
+      buildings.length === 1 && (!!buildings[0].c || buildings[0].id === bioCafeId || buildings[0].id === 781126068 || buildings[0].id === towerID || shop(buildings[0].id))
     const far = new Batch()
     for (const b of buildings) {
       const authored=(models[b.id]??models[b.c])
@@ -465,6 +474,10 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
       }
       if (shop(b.id)) {
         shops(far, b)
+        continue
+      }
+      if (b.c === '101' || b.c === '102') {
+        library(far, b.c === '102')
         continue
       }
       if (b.c === '111') {

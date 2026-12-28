@@ -47,7 +47,10 @@ test('the two gateway staircases carry four stone pines above grade',()=>{
    if(t[7]!==Habit.StonePine)continue
    const y=treeGround(t,world)
    if(u>181&&u<232&&Math.abs(v)<13){
-     assert.ok(u<200?y>3.34&&y<3.42:y>4.37&&y<4.413)
+     // The two upper pines stand on different banks. A side ramp and
+     // the Langson cart walk replaced the old mirrored planting boxes.
+     const top=u<200?(v<0?3.373:3.398):(v<0?4.519:4.494)
+     assert.ok(Math.abs(y-top)<.012,'tree base at '+[u,v,y])
      stairs[+(u>200)]++
    }else if(y!==4.393)others++
  }

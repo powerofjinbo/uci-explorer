@@ -1,5 +1,5 @@
 import type {Section} from './construction'
-import {ALUMINUM,GLASS,SANDED} from './mesh'
+import {ALUMINUM,GLASS,LIGHT,SANDED} from './mesh'
 import type {XY} from './surveySites'
 
 export const plaster='#ded8cd',cream='#eee5d4',stone='#cdc2b4',bone='#e4ddcf'
@@ -35,7 +35,7 @@ export type Bay=[start:number,end:number,sill:number,head:number,lights?:number]
 // The wall returns perpendicular to both jambs. Isolate the sill flashings,
 // including the folded drip across each outside reveal.
 export function openings(t:Section,a:number,b:number,base:number,top:number,bays:Bay[],
-                         detail:boolean,color=plaster,finish=SANDED,d=.262){
+                         detail:boolean,color=plaster,finish=SANDED,d=.262,glass=tint){
   let prev=a
   const fill=(x:number,u:number,y:number,h:number)=>{
     skin(t,x,u,y,h,d,color,finish)
@@ -48,7 +48,7 @@ export function openings(t:Section,a:number,b:number,base:number,top:number,bays
     fill(u,end,h,top)
     const v=-Math.min(d-.054,.163)
     const m=(u+end)/2
-    t.face(u,end,y,h,v,tint,GLASS,n)
+    t.face(u,end,y,h,v,glass,GLASS,n)
     t.box(m,y,-.078,end-u+.049,.039,.222,silver,ALUMINUM)
     if(detail){
       t.box(m,y-.023,.028,end-u+.043,.034,.022,cream,ALUMINUM)
@@ -68,4 +68,12 @@ export function scores(t:Section,start:number,end:number,heights:number[]){
     t.box((start+end)/2,h,.002,end-start,.014,.009,'#7d746c')
     t.box((start+end)/2,h-.011,.005,end-start,.009,.008,offwhite)
   }
+}
+
+// Ordinary boxed trim has an unlit underside. These diffusers emit from
+// the lower face as well as the exposed edges of the fixture.
+export function lens(t:Section,u:number,h:number,v:number,w:number,rise:number,d:number,color:string){
+  t.g.box(...t.at(u,h,v),w,rise,d,color,t.grid.angle,LIGHT,1,1,false)
+  const y=h-rise/2,x=u-w/2,b=u+w/2,z=v-d/2,q=v+d/2
+  t.g.quad(t.at(x,y,z),t.at(b,y,z),t.at(b,y,q),t.at(x,y,q),color,LIGHT)
 }

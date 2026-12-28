@@ -2,6 +2,8 @@
 
 [Play in English](https://powerofjinbo.github.io/uci-explorer/?en) · [中文版试玩](https://powerofjinbo.github.io/uci-explorer/?zh)
 
+[环路桥下通道、饶氏雕塑园、生命科学区和 Brandywine 的实景参考与测量](docs/ring-mall.md)
+
 [人文区、艺术学院与商学院的实景参考和测量](docs/arts-and-merage.md)
 
 [工程区、科学区与人文区的实景参考及两版测量结果](docs/science-courts.md)
@@ -26,7 +28,7 @@
 
 **离线单文件**可直接在桌面浏览器里打开 `UC-Irvine-Explorer.html`。三维地图、音频、室内和游戏都包含在文件里。实拍全景和校方资料需要联网。拿到源码或静态网站压缩包时，请先解压，按下方的运行说明打开。
 
-- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 68 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
+- 点击 60 米内的可通行地面让角色走过去。途中可以拖动画面四处看，按 `Esc` 停下，或用 `WASD` 接手。按 `X` 在 77 个场景中选择另一个起点。按方向键浏览，按 `Enter` 前往。勾选「保留当前时间和天气」可以在同样的光线下比较不同地点。
 - 从旗杆广场经过玫瑰园，走上 Watson Bridge。对岸可走阶梯或沿螺旋坡道下到 University Center，在伞下坐一会儿。入夜可以回到剧院门前看灯光和玻璃里的街景。
 - 按 `Y` 查看 [UCI 实拍全景](https://tour.admissions.uci.edu/uci/home/)。从列表选一个站点，在校方播放器里拖动环顾。关闭面板后回到刚才的三维位置，继续自由行走。
 - 想先逛一圈，按 `J`，在「初访尔湾」旁点「出发」。自动步行会在每站展示一段介绍，拖动画面或移动就能自己接着走。小旗可以直接跳到下一站。
@@ -83,6 +85,12 @@
 
 | 示例 | 场景 |
 | --- | --- |
+| `#view/jao-bridge` · `#view/jao` | 环路桥洞、饶氏雕塑园 |
+| `#view/gateway-ramp` | Gateway 广场坡道 |
+| `#view/bio-steps` · `#view/bio-north` | 麦高楼前阶梯、BC's Cavern 露台 |
+| `#view/bio-cafe` | 生命科学广场的星巴克窗口 |
+| `#view/brandywine` · `#view/brandywine-hall` | 中土双塔、Brandywine 餐厅入口 |
+| `#view/engineering-entry` | 工程楼入口的金色雨棚 |
 | `#view/croul` · `#view/croul-lobby` | 克劳尔楼广场、玻璃楼梯 |
 | `#view/ccc` · `#view/ccc-studio` | 跨文化中心主入口和下层门廊 |
 | `#view/ss2` · `#view/counseling` · `#view/career` | 学生服务二号楼、心理咨询中心、职业发展中心 |

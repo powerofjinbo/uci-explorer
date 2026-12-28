@@ -22,7 +22,7 @@ function close(a, b, tolerance = .001) {
   assert.ok(Math.abs(a-b) < tolerance, a + ' differs from ' + b)
 }
 test('the rebuilt buildings share their surveyed plans with labels and map polygons', () => {
-  for (const [code, roof, floors] of [['200',14.488,1],['201',38.398,7],['202',28.115,4],
+  for (const [code, roof, floors] of [['200',14.583,1],['201',38.398,7],['202',28.115,4],
         ['210',21.112,3],['211',32.263,5],['212',13.757,1],['213',32.264,5],
         ['214',27.383,5],['215',24.121,3],
         ['302',21.966,4],['303',44.58,9],['305',17.116,1],

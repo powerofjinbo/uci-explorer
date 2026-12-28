@@ -151,6 +151,11 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           `
       #include <color_fragment>
       float mode=floor(finishType+.5);
+      // Keep the same reflection and weather response as the adjacent
+      // lawn and bitumen. These two finishes carry road-relative UVs.
+      bool cyclePath=mode==73.,groundCover=mode==74.;
+      if(cyclePath)mode=63.;
+      if(groundCover)mode=51.;
       vec2 f=fract(uvTile)-.5;
       vec2 af=abs(f);
       vec3 n=normalize(faceNormal);
@@ -635,6 +640,24 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         value*=max(.345,1.+.994*(turf-1.));
         base*=mix(vec3(.717,.813,.614),vec3(1.376,1.043,.833),dry)*value;
         vec3 slope=vec3(.711*cut.x+.436*clump.y,0.,.711*cut.y-.436*clump.x);
+        if(groundCover){
+          // The two planted banks meet the asphalt asymmetrically.
+          // A strip of mown turf runs past the lamp on the west side.
+          float verge=uvTile.x<0.?1.77:1.03;
+          float reach=smoothstep(4.6,7.,uvTile.y)*(1.-smoothstep(38.,46.9,uvTile.y));
+          float bed=1.-smoothstep(11.8,14.1,uvTile.y);
+          float row=smoothstep(verge-.15,verge+.11,abs(uvTile.x)+.22*grain.x);
+          float cover=reach*max(bed,row);
+          vec2 vine=texture(finishNormals,vec3(plane*.111,3.)).rg-.5;
+          vec2 floret=texture(finishNormals,vec3(plane.yx*.179,2.)).gr-.5;
+          float buds=dot(vine,vec2(-1.,.56))+.86*floret.y+.51*clump.x;
+          float bloom=clamp(.535+buds,.0,1.);
+          vec3 foliage=mix(vec3(.233,.38,.203),vec3(1.164,1.07,.764),bloom);
+          float east=smoothstep(1.,1.36,uvTile.x)*smoothstep(14.,20.,uvTile.y);
+          foliage*=mix(vec3(.846,1.,.87),vec3(1.37,1.24,.813),east);
+          base*=mix(vec3(1.),foliage,cover);
+          slope+=cover*vec3(vine.x+.84*floret.x,0.,vine.y+.84*floret.y);
+        }
         reliefN=normalize(n+slope-n*dot(slope,n));
       }else if(mode==48.){
         // The architectural concrete at SBSG has a pair of circular
@@ -919,7 +942,20 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         float repairs=texture2D(noiseMap,plane*.0043+grain*.0002).r;
         float mottling=.928+.119*(repairs-.5)+.102*grain.x+.067*(v-.5);
         base*=mottling*(.432+.533*macadam+.12*(macadam-1.));
-        base=servicePaint(base,uvTile-vec2(98.,52.),macadam,grain,repairs);
+        if(cyclePath){
+          float reach=smoothstep(8.,18.,uvTile.y)*(1.-smoothstep(42.8,46.99,uvTile.y));
+          float distanceToEdge=1.-abs(uvTile.x)+grain.x*.069+bump.x*.117;
+          float grit=1.-smoothstep(.01,.102,distanceToEdge);
+          float tyre=smoothstep(.102,.58,distanceToEdge);
+          float weather=texture2D(noiseMap,vec2(uvTile.x*.007,uvTile.y*.00084)).b;
+          base*=mix(vec3(1.),vec3(1.10,1.051,.967)*(.99+.253*tyre+.482*(weather-.5)),reach);
+          // Exposed grit and a few worn dashes in the park approach.
+          float dash=1.-smoothstep(.095,.147,abs(fract(uvTile.y/2.88)-.5));
+          float line=1.-smoothstep(.006,.023+fw.x,abs(uvTile.x+.014));
+          float wear=smoothstep(.225,.56,grain.x+.73*bump.y+.305*weather);
+          float edge=smoothstep(.06,.45,grain.y+.44*fine.x+.171);
+          base=mix(base,vec3(.313,.24,.105),reach*(grit*edge*.68+dash*line*wear*.54));
+        }else base=servicePaint(base,uvTile-vec2(98.,52.),macadam,grain,repairs);
         reliefN=normalize(n+vec3(bump.x,0.,bump.y)*.732+vec3(fine.x,0.,fine.y)*.128);
       }else if(mode==15.){
         vec2 st=campusPos.xz*.486;

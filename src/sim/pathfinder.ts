@@ -1,4 +1,6 @@
-import { kriegerGrid, metric, plan, scienceGrid, steinhausGrid, type Axis } from '../world/surveySites'
+import {jaoLink,jaoRoute} from '../world/jaoBridgeRoute'
+import {jaoGrid} from '../world/jaoBridgePlan'
+import { bioCafeGrid, brandywineGrid, kriegerGrid, mcgaughGrid, metric, plan, scienceGrid, steinhausGrid, type Axis } from '../world/surveySites'
 import { beds } from '../world/pineCourt'
 import {parkObstacles} from '../world/parkSite'
 import {bankLines} from '../world/flowerBanks'
@@ -17,6 +19,7 @@ const inverse = [2, 3, 0, 1, 6, 7, 4, 5]
 const col = (x: number) => clamp(Math.round((x - west) / step), 0, nx - 1)
 const row = (z: number) => clamp(Math.round((z - north) / step), 0, nz - 1)
 const coords = (i: number) => ({ x: west + (i % nx) * step, z: north + Math.floor(i / nx) * step })
+const tunnel=jaoLink(p=>row(p.z)*nx+col(p.x))
 const railsBlock = (mask: number, i: number) => (mask & (1 << i)) !== 0
 const minCosts: Record<string, number> = {
   ring: 10,
@@ -179,8 +182,16 @@ export class Pathfinder {
         if(a>=u&&a<=x&&b>=v&&b<=z)cells.add(k)
       }
     }
+    // The two wells, terrace seats and curved bench split the kiosk
+    // approach into several narrow lanes across the old path centreline.
+    court(bioCafeGrid,-14,-17,13,5)
+    // Traverse the actual stair landings at the Bio Sci terrace and the
+    // dining hall. The older map trace cuts directly across their walls.
+    court(mcgaughGrid,-56,-108,62,-31)
+    court(brandywineGrid,-54,-53,54,55)
     court(steinhausGrid,-38,-43,43,39)
     court(kriegerGrid,-54,-24,42,88)
+    court(jaoGrid,-24,-19,31,19)
     for (const k of cells) {
       const from = coords(k)
       for (const i of [1, 2, 4, 5]) {
@@ -279,7 +290,8 @@ export class Pathfinder {
   find(start: Point, end: Point, parked: readonly Point[] = []): Point[] | undefined {
     // Carts can be moved between searches. Temporarily block only the occupied
     // cells, leaving the much larger campus grid untouched after the search.
-    const solve = () => watsonRoute(start, end, (a, b) => this.search(a, b)) ?? this.search(start, end)
+    const grid = (a:Point,b:Point) => jaoRoute(a,b,(p,q)=>this.search(p,q)) ?? this.search(a,b)
+    const solve = () => watsonRoute(start, end, grid) ?? grid(start,end)
     if (!parked.length) return solve()
     const saved = new Map<number, number>()
     try {
@@ -312,8 +324,11 @@ export class Pathfinder {
     while (open.ids.length) {
       const i = open.pop()
       if (i === dst) {
-        const pts = [end]
-        for (let k = i; k !== src; k = prev[k]) pts.push(coords(k))
+        const pts: (Point & {y?:number})[] = [end]
+        for (let k = i; k !== src; k = prev[k]) {
+          pts.push(coords(k))
+          if (k===tunnel.a&&prev[k]===tunnel.b || k===tunnel.b&&prev[k]===tunnel.a) pts.push(...tunnel.trace(k))
+        }
         pts.push(start)
         const simple: Point[] = []
         for (let j = pts.length - 1; j >= 0; j--) {
@@ -325,7 +340,7 @@ export class Pathfinder {
               b = simple[n - 1]
             if (Math.abs((b.x - a.x) * (q.z - a.z) - (b.z - a.z) * (q.x - a.x)) < 1e-5) simple.pop()
           }
-          simple.push({ x: q.x, z: q.z })
+          simple.push(j>0 && j<pts.length-1 && q.y!==undefined ? q : { x:q.x, z:q.z })
         }
         if (simple.length === 1) simple.push({ ...end })
         return simple
@@ -335,6 +350,15 @@ export class Pathfinder {
       g[i] = -1
       const x = i % nx,
         z = Math.floor(i / nx)
+      if (i===tunnel.a||i===tunnel.b) {
+        const j=i===tunnel.a?tunnel.b:tunnel.a
+        const next=base+tunnel.length/step*minCosts.bike
+        if (cost[j]!==255 && next<g[j]-.001) {
+          prev[j]=i
+          g[j]=next
+          open.put(j,next+10*Math.hypot((j%nx)-tx,Math.floor(j/nx)-tz))
+        }
+      }
       for (let k = 0; k < 8; k++) {
         const j = i + offsets[k]
         if (

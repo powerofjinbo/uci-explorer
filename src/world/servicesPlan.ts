@@ -6,7 +6,7 @@ import type {XY} from './surveySites'
 export const servicesTurn=.0248,officeTurn=-Math.PI/6
 export const westGrade=-.926,upperGrade=.375
 export const westX=-44.865,redZ=4.231,redBack=12.066,redEnd=-27.376
-export const redTop=11.018,entryHead=2.874
+export const redTop=11.018,entryHead=2.837
 export const titleCorner:XY=[-46.092,10.293],titleEnd:XY=[-51.879,14.375]
 export const titleReturn:XY=[-48.817,18.96]
 export const titleRoof:XY[]=[titleCorner,titleEnd,titleReturn,[-46.092,18.96]]

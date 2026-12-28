@@ -1,7 +1,11 @@
+import {bioCafeLevel,underBioCafe} from './bioCafeSite'
+import {bioStairLevel,underBioStairs} from './bioStairPlan'
+import {brandywineLevel,underBrandywine} from './brandywineSite'
 import {icsTwoDeck,icsTwoSubstrate} from './icsTwoSite'
 import {parkviewLevel,underParkview} from './parkviewSite'
 import {steinhausLevel,underSteinhaus} from './steinhausSite'
 import {bonneyLevel,underBonney} from './bonneySite'
+import {naturalTwoLevel,underNaturalTwo} from './naturalTwoSite'
 import {naturalOneLevel,underNaturalOne} from './naturalOneSite'
 import {mstbLevel,underMstb} from './mstbSite'
 import {kriegerLevel,underKrieger} from './kriegerSite'
@@ -43,12 +47,16 @@ import { nearAlp,apDeck,apGround } from './pavilionSite'
 import { nearScience, scienceDeck, scienceGround } from './scienceSite'
 import { isebDeck,isebGround,onIseb } from './isebSite'
 import { atCalit,courtDeck,courtGround } from './calitSite'
+import { hallLevel } from './engineeringHallSite'
 import { inHall,ehTop,ehGround } from './ehSite'
 import { inBren,brenDeck,brenGround } from './brenSite'
 import { pavilionGrid,scienceGrid,isebGrid,calGrid,ehGrid,engineeringGrid,brenGrid,metric } from './surveySites'
 import { inEngineering,quadTop,quadGround } from './engineeringSite'
 import { pineLevel } from './pineCourt'
-import { atGallery, langson, studyHall } from './libraryPlan'
+import {cartLevel,cartUnder} from './libraryCartPlan'
+import {jaoBridgeLevel,underJaoBridge} from './jaoBridgeSite'
+import {gatewayAngle as angle,gatewayRampLevel,underGatewayRamp} from './gatewayRampPlan'
+import { libraryEntries, galleryY } from './libraryPlan'
 import { roseHeight, roseMargin, roseU, roseV } from './roseLayout'
 // Shared walking grades and geometry. The bare-earth grid underneath the
 // pedestrian decks cannot resolve these stair treads or elevated landings.
@@ -61,7 +69,6 @@ export type Grade = [
   halfWidth: number,
 ]
 export type Terrace = { x: number; z: number; c: number; s: number; segments: Grade[] }
-const angle = Math.atan2(-0.8009, 0.5988)
 export const gateway: Terrace = {
   x: -Math.sin(angle) * 1.5,
   z: Math.cos(angle) * 1.5,
@@ -203,16 +210,12 @@ export function heightAt(t: Terrace, u: number) {
   return t.segments[t.segments.length - 1][3]
 }
 
-export const entries = [
-  { u: 192, sign: 1, width: 5.14, start: 13.56, end: langson.v - langson.bd * 0.5 + 0.015 },
-  { u: 206, sign: 1, width: 5.72, start: 13.56, end: langson.v - langson.bd * 0.5 + 0.015 },
-  { u: 193, sign: -1, width: 6.48, start: 11.84, end: -studyHall.v - studyHall.bd * 0.5 + 0.015 },
-]
+export const entries = libraryEntries
 export const flagSites = [
   [180.29, -227.98, 'union'],
   [167.7, -237.2, 'bear'],
 ] as const
-export const balcony = 5.86
+export const balcony = galleryY
 export const approachGrade = (entry: (typeof entries)[number]): Grade => [
   entry.start,
   entry.end,
@@ -227,11 +230,19 @@ function site(x: number, z: number) {
   if (x > -136 && x < -43 && z > 115 && z < 235) return physical
 }
 export function paved(x: number, z: number) {
-  const student=artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
+  // The last metre of the two terrace stairs rises over the 321 crossing.
+  if(inHall(x,z)){
+    const [u,v]=metric(ehGrid,x,z)
+    if(v>=36.74&&v<38.24&&u>13&&u<32){
+      const platform=hallLevel(u,v)
+      if(platform!==undefined)return platform
+    }
+  }
+  const student=bioCafeLevel(x,z)??bioStairLevel(x,z)??jaoBridgeLevel(x,z)??gatewayRampLevel(x,z)??cartLevel(x,z)??artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
-  const hall=croulLevel(x,z)??lectureLevel(x,z)??yardLevel(x,z)??highBayLevel(x,z)??parkviewLevel(x,z)??steinhausLevel(x,z)??bonneyLevel(x,z)??herklotzLevel(x,z)??naturalOneLevel(x,z)??bioThreeLevel(x,z)??mstbLevel(x,z)??icsTwoDeck(x,z)??humanitiesMallLevel(x,z)??kriegerLevel(x,z)??rockwellLevel(x,z)??engineeringLabLevel(x,z)??athleticsLevel(x,z)??athleticsGardenLevel(x,z)??musicMediaLevel(x,z)??engineeringGatewayLevel(x,z)??beallLevel(x,z)??artStudioLevel(x,z)??artsServiceLevel(x,z)??studioFourDeck(x,z)??trevorCourtLevel(x,z)??cohenTheatreLevel(x,z)??engineeringAnnexLevel(x,z)??merageCampusLevel(x,z)??merageOneLevel(x,z)??humanitiesHallLevel(x,z)
+  const hall=brandywineLevel(x,z)??croulLevel(x,z)??lectureLevel(x,z)??yardLevel(x,z)??highBayLevel(x,z)??parkviewLevel(x,z)??steinhausLevel(x,z)??bonneyLevel(x,z)??herklotzLevel(x,z)??naturalOneLevel(x,z)??naturalTwoLevel(x,z)??bioThreeLevel(x,z)??mstbLevel(x,z)??icsTwoDeck(x,z)??humanitiesMallLevel(x,z)??kriegerLevel(x,z)??rockwellLevel(x,z)??engineeringLabLevel(x,z)??athleticsLevel(x,z)??athleticsGardenLevel(x,z)??musicMediaLevel(x,z)??engineeringGatewayLevel(x,z)??beallLevel(x,z)??artStudioLevel(x,z)??artsServiceLevel(x,z)??studioFourDeck(x,z)??trevorCourtLevel(x,z)??cohenTheatreLevel(x,z)??engineeringAnnexLevel(x,z)??merageCampusLevel(x,z)??merageOneLevel(x,z)??humanitiesHallLevel(x,z)
   if(hall!==undefined)return hall
   if(nearPlaza(x,z)){
     const h=plazaSurface(x,z)
@@ -298,12 +309,11 @@ export function paved(x: number, z: number) {
     if (onReinesPlaza(u,v)) return 14.65
   }
   if (t === gateway) {
-    if (atGallery(u, v)) return balcony
     const bank=pineLevel(u,v)
     if(bank!=null)return bank
     for (const e of entries) {
       const a = e.sign * v
-      if (Math.abs(u - e.u) < e.width * 0.5 + 0.2 && a >= e.start && a < e.end)
+      if (Math.abs(u - e.u) < e.width * 0.5 + 0.2 && a >= e.start && a < e.landing)
         return heightOn(approachGrade(e), a)
     }
   }
@@ -316,6 +326,11 @@ export function paved(x: number, z: number) {
 // diagonal of a terrain triangle cannot break through the tread.
 export function underDeck(x: number, z: number, raw: number) {
   raw=serviceSubstrate(x,z,culturalSubstrate(x,z,raw))
+  raw=underJaoBridge(x,z,raw)
+  raw=underBrandywine(x,z,raw)
+  raw=underBioCafe(x,z,raw)
+  raw=underBioStairs(x,z,raw)
+  raw=cartUnder(x,z,underGatewayRamp(x,z,raw))
   raw=underArtsLanding(x,z,raw)
   raw=mesaTerrain(x,z,studentSubstrate(x,z,belowStreet(x,z,raw)))
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
@@ -343,6 +358,7 @@ export function underDeck(x: number, z: number, raw: number) {
   raw=underHerklotz(x,z,raw)
   raw=underKrieger(x,z,raw)
   raw=underMstb(x,z,raw)
+  raw=underNaturalTwo(x,z,raw)
   raw=underNaturalOne(x,z,raw)
   raw=underBonney(x,z,raw)
   raw=underSteinhaus(x,z,raw)
