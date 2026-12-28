@@ -5,7 +5,7 @@ import type {Ground} from './studentGradeField'
 import type {XY} from './surveySites'
 import {
   eastCut,eastLobby,eastPassage,eastPorch,gardenEnd,gardenY,lobbyJoint,northFace,
-  northWest,shopTurn,sideStair,southCorner,southNotch,southStep,stairToe,terrace,
+  northWest,oval,shopTurn,sideStair,southCorner,southNotch,southStep,stairToe,terrace,
 } from './brandywinePlan'
 
 const north=eastCut[1],south=eastPorch[1]
@@ -46,9 +46,22 @@ const eastY:Ground=(a,b)=>{
   return northY(b)+vary*spread
 }
 
-function surface(field:CourtGrade,path:XY[],h:Ground,kind:'walk'|'earth'='walk') {
+// Elliptical beds along the east entry follow the crown and curb
+// returns. The elongated one sits alongside the grated utility vault.
+export const eastBeds:XY[][]=[
+  oval(38.578,11.502,1.454,1.132,.217,14),
+  oval(38.606,17.771,1.437,1.537,.71,14),
+  oval(39.786,22.618,1.338,1.421,-.403,14),
+  [[33.891,20.584],[35.619,20.584],[36.052,20.766],[36.391,21.161],[37.51,23.731],
+    [37.569,24.398],[37.32,24.855],[36.808,25.154],[34.641,25.461],[33.847,24.801]],
+  oval(35.584,-11.978,1.628,1.062,-.094,16),
+  oval(41.204,-9.868,.683,.706,0,14),
+]
+function surface(field:CourtGrade,path:XY[],h:Ground,kind:'walk'|'earth'='walk',beds:XY[][]=[]) {
   const boundary=stations(path)
-  triangulate(field,boundary,[],h,kind)
+  const rings=beds.map(stations)
+  triangulate(field,boundary,rings,h,kind)
+  for(const ring of rings)triangulate(field,ring,[],h,'earth')
   field.skirt([...boundary,boundary[0]],h,.895)
 }
 export function towerAprons(field:CourtGrade) {
@@ -62,13 +75,14 @@ export function towerAprons(field:CourtGrade) {
   const stop=(b:number)=>second(b)+commonsStairs[1].width
   const cuts=axisCuts(commonsStairs[0])
   field.run(cuts,()=>22.71,second,()=>14.816,'walk',true,1.744)
-  field.run(cuts,stop,()=>42.038,eastY,'walk',true,.829)
+  field.run(cuts,stop,()=>39.417,eastY,'walk',true,.829)
+  surface(field,[[39.417,north],[42.038,north],[42.038,south],[39.417,south]],eastY,'walk',[eastBeds[5]])
 
   // North cheek of the stairs. The long diagonal connects to the
   // landing, leaving the two accessible paths at the lower elevation.
   const northWalk:XY[]=[northFace[4],northFace[5],northFace[6],northFace[7],northFace[8],
     [stop(north),north],[42.038,north],[42.247,-29.151],[38.297,-35.951],[32.919,-37.664]]
-  surface(field,northWalk,eastY)
+  surface(field,northWalk,eastY,'walk',[eastBeds[4]])
   surface(field,[northFace[8],northFace[9],northFace[10],eastCut,[stop(north),north]],(a,b)=>{
     if(b<=northFace[8][1]+.001)return northY(b)
     const run=Math.min(1,Math.max(0,(a-24.113)/6.18))
@@ -78,5 +92,5 @@ export function towerAprons(field:CourtGrade) {
     [sideStair.end,sideStair.north],stairToe,[32.733,gardenExit.start],[32.733,gardenExit.end],gardenEnd,
     [32.733,36.679],[36.513,35.725],[42.538,31.254],
     [42.038,24.01],[42.038,south],[stop(south),south]]
-  surface(field,low,eastY)
+  surface(field,low,eastY,'walk',eastBeds.slice(0,4))
 }

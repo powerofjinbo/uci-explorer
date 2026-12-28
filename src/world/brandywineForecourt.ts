@@ -3,7 +3,7 @@ import {stations,triangulate} from './bonneyGrade'
 import {CourtGrade,profile} from './highBayGrade'
 import type {Ground} from './studentGradeField'
 import type {XY} from './surveySites'
-import {cheek,flights,front,frontage,gardenFront,hallPoint,stairLeft,stairRight,westLanding,westNook,northWest} from './brandywinePlan'
+import {cheek,flights,front,frontage,gardenFront,hallPoint,oval,stairLeft,stairRight,westLanding,westNook,northWest} from './brandywinePlan'
 
 export const lowerGrade=new CourtGrade()
 const field=lowerGrade
@@ -11,13 +11,6 @@ export const shortFlight={left:-33.802,right:-30.209,run:1.087,lo:10.159,hi:10.5
 export const stepLine=(a:number)=>42.536+.092*(a+32.01)
 export const entryStep=(i:number)=>shortFlight.lo+(shortFlight.hi-shortFlight.lo)*i/3
 
-export function oval(a:number,b:number,w:number,d:number,turn=0,n=18) {
-  const c=Math.cos(turn),s=Math.sin(turn)
-  return Array.from({length:n},(_,i):XY=>{
-    const u=w*Math.cos(i*2*Math.PI/n),v=d*Math.sin(i*2*Math.PI/n)
-    return [a+c*u-s*v,b+s*u+c*v]
-  })
-}
 // Tree wells in the sunken patio and in the mouth of the south approach
 // follow the existing campus tree survey. Keep the southernmost apron
 // clear for the two pairs of doors and the accessible approach from east.
@@ -42,15 +35,16 @@ export const apronY:Ground=(a,b)=>{
   const base=shopSide(b)+clamp((a+34.488)/3.714)*.033*clamp((34.311-b)/3.536)
   return base+(southRun(a)-base)*clamp((b-32.172)/3.471)
 }
+const westSide:XY[]=[[shortFlight.left,stepLine(shortFlight.left)],[-34.851,41.927],[-36.558,41.139],
+  [-39.603,41.018],[-41.287,41.488],[-43.103,42.317]]
+const eastSide:XY[]=[[-16.716,42.273],[-23.473,41.964],[-29.482,41.897],[shortFlight.right,stepLine(shortFlight.right)]]
 const forecourt:XY[]=[
   [-38.982,7.043],[-37.142,4.842],[-35.778,cheek],...frontage,
-  [-6.215,front],[-6.215,36.568],[-6.215,41.304],[-6.215,42.389],[-10.17,42.246],[-16.716,42.273],[-23.473,41.964],
-  [-29.482,41.897],[shortFlight.right,stepLine(shortFlight.right)],[shortFlight.left,stepLine(shortFlight.left)],
-  [-34.851,41.927],[-36.558,41.139],[-39.603,41.018],[-41.287,41.488],[-43.103,42.317],[-44.304,42.152],
+  [-6.215,front],[-6.215,36.568],[-6.215,41.304],[-6.215,42.389],[-10.17,42.246],...eastSide,...westSide,[-44.304,42.152],
   ...ringEdge,[-42.169,33.576],[-40.256,34.413],[-39.023,34.563],[-35.816,34.854],
   [-34.024,34.906],[-34.012,33.339],[-34.731,32.893],[-37.179,33.012],[-38.982,31.855],
 ]
-const lipBed:XY[]=[[-38.982,7.043],[-38.982,31.855],[-37.179,33.012],[-34.731,32.893],
+export const lipBed:XY[]=[[-38.982,7.043],[-38.982,31.855],[-37.179,33.012],[-34.731,32.893],
   [-34.012,33.339],[-34.024,34.906],[-35.816,34.854],[-39.023,34.563],[-40.256,34.413],
   [-42.169,33.576],[-41.876,26.195],[-41.562,18.561],[-41.426,7.043]]
 const ringY=profile([[2,10.934],[13,10.947],[21,10.827],[27,10.796],[30,10.728],[34.4,10.608]])
@@ -95,7 +89,43 @@ for(let i=0;i<3;i++){
   const end=short*(i+1)/3,y=entryStep(i+1)
   field.run(sections,a=>stepLine(a)+short*i/3,a=>stepLine(a)+end,()=>y,'step')
 }
-field.run(sections,a=>stepLine(a)+short,()=>46.066,(a,b)=>hi+.014*(b-stepLine(a)-short),'walk',false,.741)
+const sidewalk:Ground=(a,b)=>hi+.014*(b-stepLine(a)-short)
+field.run(sections,a=>stepLine(a)+short,()=>46.066,sidewalk,'walk',false,.741)
+
+// The bottom stair is flanked by two sloped islands. Their rounded noses
+// are also the edge of the upper path, so share its exact breaklines.
+const stairWing=(west:boolean)=>{
+  const x=west?left:right,side=west?westSide:[...eastSide].reverse()
+  const nose=stepLine(x)+short
+  const edge:XY[]=west?[
+    [x,nose],[-33.803,44.146],[-33.877,44.382],[-34.091,44.695],[-34.473,44.912],[-35.02,44.963],
+    [-37.481,44.853],[-39.719,44.517],[-41.309,43.882],[-42.287,43.162],side[side.length-1],
+  ]:[
+    [x,nose],[-30.195,44.089],[-30.089,44.318],[-29.832,44.568],[-29.469,44.671],
+    [-26.819,44.706],[-20.774,44.997],[-18.19,45.035],[-17.581,44.837],[-17.155,44.358],
+    [-16.994,43.697],side[side.length-1],
+  ]
+  const roadY:Ground=(a,b)=>{
+    const h=sidewalk(x,b),flat=west?10.414:10.634
+    return h+(flat-h)*clamp(west?(-a-38.107)/4.996:(a+30.095)/8.329)
+  }
+  const curve=profile(side.slice().reverse().sort((p,q)=>p[0]-q[0]))
+  const wingY:Ground=(a,b)=>{
+    const t=clamp((b-curve(a))/(1.098+clamp((Math.abs(a-x)-.009)/.795)*.162))
+    return apronY(a,b)*(1-t)+t*roadY(a,b)
+  }
+  const bed=side.concat(edge.slice(0,-1).reverse())
+  const path=edge.concat([[edge[edge.length-1][0],46.066],[x,46.066]])
+  const rim=stations(bed),walk=stations(path)
+  triangulate(field,rim,[],wingY,'earth')
+  // Constrain the crown along a stepped profile, avoiding a single
+  // triangular fill between the low edge and the far landing.
+  const height:Ground=(a,b)=>b<45.039&&Math.abs(a-x)>.001?wingY(a,b):roadY(a,b)
+  triangulate(field,walk,[],height,'walk')
+  field.skirt([...walk,walk[0]],height,.741)
+  return bed
+}
+export const stairBeds=[stairWing(true),stairWing(false)]
 
 // Main stairs. Each tread has an independent horizontal surface. Landings
 // lengthen the last tread and reach into the seating wall on the north.
@@ -119,7 +149,7 @@ const crossing:Ground=(a,b)=>{
   return first.lo-fall+.012*clamp((-a-39.121)/4)
 }
 paving(topApron,[],crossing)
-const sideBed:XY[]=[[-41.426,7.043],[-38.982,7.043],[-37.142,4.842],[-35.778,cheek],
+export const sideBed:XY[]=[[-41.426,7.043],[-38.982,7.043],[-37.142,4.842],[-35.778,cheek],
   [-35.778,stairRight],[first.a,stairRight],[-41.426,stairRight]]
 const sideY:Ground=(a,b)=>{
   const f=clamp((a+39.453)/1.101)*clamp((b-stairRight)/1.51)

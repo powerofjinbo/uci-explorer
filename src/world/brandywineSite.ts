@@ -1,6 +1,6 @@
 import {courtSurface} from './highBayGrade'
 import {brandywineGrid,metric,pivot,type XY} from './surveySites'
-import {besideSeat,gardenExit,gardenPavers,gardenStair,railRuns} from './brandywineGardenPlan'
+import {besideSeat,gardenExit,gardenPavers,gardenStair,grating,railRuns} from './brandywineGardenPlan'
 import {commonsStairs,onEastStair} from './brandywineApproach'
 import {lowerGrade,shortFlight,southPlanter,stepLine} from './brandywineForecourt'
 import {
@@ -35,6 +35,7 @@ function stairs(a:number,b:number) {
 }
 function upper(a:number,b:number) {
   if(b>=gardenStair.start&&a<=gardenEast+.00001){
+    if(a>=grating.x&&a<=grating.end&&b>=grating.z&&b<=grating.front)return grating.h
     const walk=gardenPavers.level(a,b)
     if(walk!==undefined)return walk
   }
@@ -105,6 +106,7 @@ export function brandywineObstacle(x:number,z:number,y:number,r=.24) {
       if(b>start-.38-r&&b<last+.385+r&&(Math.abs(a-left-.086)<r+.04||Math.abs(a-right+.086)<r+.04))return true
       for(const rail of railRuns)for(let i=1;i<rail.length;i++)if(edge(a,b,rail[i-1],rail[i],r+.039))return true
       if(besideSeat(a,b,r))return true
+      if(a>=grating.x-.181-r&&a<=grating.end+r&&b>=grating.z-.186-r&&b<=grating.front+.218+r)return true
     }
     // Keep the landing and the transverse stair clear of the curb.
     const flight=a<westLanding+1.336&&b>=stairLeft&&b<=stairRight

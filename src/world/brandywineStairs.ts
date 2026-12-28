@@ -4,6 +4,7 @@ import {cement,graphite} from './brandywineDetail'
 import {atTread,axisCuts,commonsStairs,drop} from './brandywineApproach'
 import {entryStep,shortFlight,stepLine} from './brandywineForecourt'
 import {flights,stairLeft,stairRight,westLanding} from './brandywinePlan'
+import {terraces} from './brandywineCommonsPlan'
 
 const cast='#bbb1a1',lip='#d2cabe'
 export function rail(s:Section,path:XYZ[],risers:number[]) {
@@ -64,14 +65,6 @@ function principalStair(s:Section) {
 
 // The intermediate landings extend sideways into staggered concrete
 // planter trays. Low timber seats face Ring Road on those two landings.
-export const terraces=[
-  [-38.959,-37.576,-7.12,11.751],[-37.576,-36.394,-7.12,12.173],
-  [-36.394,-35.421,-7.12,12.568],[-35.421,-33.786,-8.127,12.574],
-  [-33.786,-32.562,-8.127,13.083],[-32.562,-31.553,-8.127,13.612],
-  [-31.553,-30.566,-8.127,14.081],[-30.566,-28.871,-8.127,14.081],
-  [-28.871,-27.408,-8.127,14.608],[-27.408,-26.306,-8.127,15.097],
-  [-26.306,westLanding,-8.127,15.562],
-]
 function seating(s:Section) {
   for(let i=0;i<terraces.length;i++) {
     const [a,b,left,y]=terraces[i],niche=i===3||i===7

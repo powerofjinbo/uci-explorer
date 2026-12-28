@@ -123,4 +123,11 @@ export function flightY(a:number) {
   }
   return terrace
 }
+export function oval(a:number,b:number,w:number,d:number,turn=0,n=18) {
+  const c=Math.cos(turn),s=Math.sin(turn)
+  return Array.from({length:n},(_,i):XY=>{
+    const u=w*Math.cos(i*2*Math.PI/n),v=d*Math.sin(i*2*Math.PI/n)
+    return [a+c*u-s*v,b+s*u+c*v]
+  })
+}
 export function span(p:XY,q:XY){return Math.hypot(q[1]-p[1],q[0]-p[0])}

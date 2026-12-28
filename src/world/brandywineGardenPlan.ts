@@ -22,6 +22,7 @@ const route:XY[]=[
   [28.07,27.97],[29.04,28.21],[30.66,28.07],[gardenEast,26.97],
 ]
 export const gardenPavers=new CourtGrade()
+export const grating={x:24.106,end:32.67,z:20.421,front:23.433,h:13.235}
 const pathY=(a:number)=>gardenY(a)+pathLift
 const toe=pathY(left)-.009
 const going=(last-start)/(steps-1)

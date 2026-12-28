@@ -95,10 +95,14 @@ function entryPaving(s:Section,mark:ReturnType<typeof courtPaving>) {
   }
   // The light pole at the outer end of the small flight is set on a
   // broad round concrete base. The actual campus lighting is separate.
-  const x=-34.119,v=41.794,y=height(x,v)
+  const x=-35.463,v=44.426,y=height(x,v)
   s.post(x,y-.083,v,.304,.262,'#aba18f',16,.29,FORMED)
   s.post(x,y+.177,v,.12,.093,'#565752',12,.12,ALUMINUM)
   s.post(x,y+.261,v,.083,4.187,graphite,12,.068,ALUMINUM)
+  s.box(x,y+.721,v+.076,.084,.138,.023,'#4e5053',ALUMINUM)
+  const plate=s.turn(x,v,-.151)
+  plate.box(.048,y+2.322,0,.223,.549,.114,'#c8c6b9',ALUMINUM)
+  plate.box(.048,y+2.321,.058,.202,.524,.012,'#dfdfd2',ALUMINUM)
   s.box(x+.123,y+4.324,v,.261,.097,.109,graphite,ALUMINUM)
   s.post(x+.355,y+4.132,v,.138,.471,'#535653',12,.138,ALUMINUM)
   s.post(x+.355,y+4.065,v,.13,.061,steel,12,.13,ALUMINUM)

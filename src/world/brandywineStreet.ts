@@ -4,7 +4,7 @@ import type {XY} from './surveySites'
 import {cap,ceilingLight,cement,faceOf,formed,graphite,guard,sheet,steel} from './brandywineDetail'
 import {
   cheek,eastLobby,lobbyJoint,northAndEast,northFace,northLobbyA,northLobbyB,
-  northWest,nwCanopy,nwJoin,shopGrade,stairToe,shopTurn,soffit,southNotch,southStep,span,streetEntries,terrace,westLanding,
+  northWest,nwCanopy,nwJoin,shopGrade,sideStair,stairToe,shopTurn,soffit,southNotch,southStep,span,streetEntries,terrace,westLanding,
 } from './brandywinePlan'
 
 // Two storeys of glass under the southeast and northeast stair windows,
@@ -83,6 +83,21 @@ function eastFoyer(s:Section,film:Section|undefined,detail:boolean,i:number) {
 }
 
 export function street(s:Section,film:Section|undefined,detail:boolean) {
+  // The service stair is cut into the podium. Close the reveal against
+  // the south tower, including the return at the top of the flight.
+  const stair=s.turn(sideStair.a,sideStair.north)
+  const w=sideStair.end-sideStair.a
+  formed(stair,w,11.623,terrace,2,detail,'#beab94',2)
+  const reveal=s.turn(sideStair.a,sideStair.south,-Math.PI/2)
+  formed(reveal,sideStair.south-sideStair.north,11.623,terrace,1,detail,'#a89a8b',2)
+  if(detail) {
+    stair.face(.027,w-.018,terrace-.061,terrace-.009,.004,'#907c68')
+    const wall=s.turn(34.484,17.704,-Math.PI/2)
+    for(const u of [3.789,4.741]){
+      wall.pipe([u,14.799,0],[u,14.799,.21],.142,graphite,12)
+      wall.pipe([u,14.799,.21],[u,14.799,.223],.099,'#232522',12)
+    }
+  }
   westReturn(s,film,detail)
   eastFoyer(s,film,detail,0)
   eastFoyer(s,film,detail,1)

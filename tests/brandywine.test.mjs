@@ -114,3 +114,17 @@ test('each circular opening cuts through both the roof and dining hall ceiling',
     close(vertical(farMesh,a+t,b,16.3,14),p.terrace+.259)
   }
 })
+
+test('the service stair is backed by concrete through both levels of detail',()=>{
+  const {a,end,north,south}=p.sideStair
+  for(const mesh of [closeMesh,farMesh]){
+    for(const h of [12.841,14.993,15.392]){
+      for(const x of [a+.309,end-2.181,end-.147]){
+        const side=hit(mesh,at(x,h,north+1.303),at(x,h,north-.056))
+        close(side.at(-1)?.distance,1.303)
+      }
+      const b=(north+south)*.5
+      close(hit(mesh,at(a+.356,h,b),at(a-.052,h,b)).at(-1)?.distance,.356)
+    }
+  }
+})

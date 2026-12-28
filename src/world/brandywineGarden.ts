@@ -1,7 +1,7 @@
 import type {Section} from './construction'
-import {EXPOSED,FORMED,SANDED,WOOD,type XYZ} from './mesh'
+import {ALUMINUM,EXPOSED,FORMED,SANDED,WOOD,type XYZ} from './mesh'
 import {gardenY,terrace} from './brandywinePlan'
-import {gardenPavers,gardenSeats,gardenStair,riserB,treadY,walkSections} from './brandywineGardenPlan'
+import {gardenPavers,gardenSeats,gardenStair,grating,riserB,treadY,walkSections} from './brandywineGardenPlan'
 import {rail} from './brandywineStairs'
 import {beacon,seat} from './brandywineTerrace'
 
@@ -26,6 +26,24 @@ function gardenSteps(s:Section) {
 }
 export function gardenWalk(s:Section) {
   gardenSteps(s)
+  const {x,end,z,front,h}=grating
+  s.block(x-.15,end+.029,12.43,h-.044,z-.214,front+.195,'#b6a88e',FORMED)
+  s.lid(x,end,z,front,h-.03,'#403f3d',ALUMINUM)
+  for(let i=0;i<=87;i++){
+    const a=x+(end-x)*i/87
+    s.lid(a-.019,a+.019,z,front,h,'#767878',ALUMINUM)
+  }
+  for(let i=0;i<=6;i++){
+    const b=z+(front-z)*i/6
+    s.box((x+end)/2,h-.029,b,end-x,.079,.027,'#666966',ALUMINUM)
+  }
+  for(const a of [x,end])s.box(a,h-.03,(z+front)/2,.066,.083,front-z,'#898881',ALUMINUM)
+  for(const b of [20.894,21.258]){
+    s.pipe([x+.316,h,b],[x+.316,h+.513,b],.073,'#545651',10)
+    s.pipe([x+.316,h+.513,b],[x+1.267,h+.513,b],.071,'#63635a',10)
+    s.pipe([x+1.267,h+.513,b],[x+1.267,h,b],.073,'#545651',10)
+    for(const a of [x+.533,x+1.04])s.pipe([a,h+.513,b],[a+.051,h+.513,b],.112,'#6a6c63',10)
+  }
   const p=([a,h,b]:XYZ,lift=0)=>s.at(a,h+lift,b)
   for(const {a,b,c,finish} of gardenPavers.faces) {
     if(finish==='step')continue

@@ -3,31 +3,9 @@ import type {XY} from './surveySites'
 import {ALUMINUM,GLASS,LIGHT,MULCH,POLISHED,WOOD} from './mesh'
 import {cap,graphite} from './brandywineDetail'
 import {circle,lightOpenings,soffit,span,terrace as y,wellEdge,wells} from './brandywinePlan'
-import {oval} from './brandywineForecourt'
+import {route,terraceBeds,terraceSoil} from './brandywineCommonsPlan'
 
-// Cross sections are surveyed corners, so the planks can fan around
-// the change of direction without covering a planting curb or lens.
-const route:[XY,XY][]=[
-  [[-25.769,-7.612],[-25.769,-2.223]],
-  [[-23.936,-7.612],[-21.837,-2.223]],
-  [[-20.581,-3.727],[-20.989,-1.957]],
-  [[-12.904,-1.556],[-12.562,.433]],
-  [[-3.532,-5.619],[-2.062,-4.102]],
-  [[.634,-6.457],[.548,-3.944]],
-  [[6.482,-5.231],[7.165,-3.321]],
-]
 const [first,second,third,fourth,fifth,sixth,seventh]=route
-export const terraceBeds:XY[][]=[
-  [[-21.684,-9.871],[-14.281,-9.824],[-11.418,-4.893],[1.762,-9.569],[4.851,-9.569],
-    seventh[0],sixth[0],fifth[0],fourth[0],third[0],[-21.668,-5.194]],
-  [fourth[1],[-7.636,1.941],[.472,1.918],[7.829,-1.372],seventh[1],sixth[1],fifth[1]],
-  [[-21.394,5.095],[-19.215,4.626],[-16.744,1.144],[-10.393,4.568],[-6.296,5.089]],
-  [[-32.105,2.74],[-25.541,2.74],[-27.201,6.178],[-27.862,8.728],[-31.923,10.044]],
-  [[-32.079,12.474],[-30.333,13.956],[-27.334,23.606],[-24.425,27.672],
-    [-21.186,30.901],[-17.723,32.225],[-16.217,33.873],[-21.054,33.873],[-32.079,26.794]],
-  oval(-21.38,1.632,2.184,1.142,-.421,28),
-]
-export const terraceSoil=y+.107
 const point=(p:XY,q:XY,r:number):XY=>[p[0]+(q[0]-p[0])*r,p[1]+(q[1]-p[1])*r]
 
 // The terrace-side green reflection and the broad diffuser visible below

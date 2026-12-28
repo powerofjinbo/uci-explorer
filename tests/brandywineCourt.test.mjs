@@ -177,3 +177,35 @@ test('the south cross stair has an unobstructed landing and twelve real nosings'
     close(down(x,z),garden.treadY(i+1))
   }
 })
+
+test('the curved entry beds and east tree wells receive their planting on actual grade',async()=>{
+  const [planting,approach,plaza]=await modules('world/brandywinePlants','world/brandywineApproach','world/plazaSite')
+  const plants=[]
+  planting.brandywinePlants(plants)
+  const roses=plants.filter(s=>s.flower)
+  assert.ok(roses.length>=6)
+  for(const s of plants) {
+    assert.ok(Number.isFinite(s.base+s.x+s.z+s.w+s.d+s.top))
+    assert.ok(s.top>0&&s.top<1.1)
+    const [a,b]=sites.metric(grid,s.x,s.z)
+    if(s.flower){
+      close(ground.lowerGrade.level(a,b),s.base)
+      assert.ok(ground.stairBeds.some(p=>plaza.includes(p,a,b)))
+    }
+    if(s.base>15.4)assert.ok(p.wells.every(([x,z])=>Math.hypot(x-a,z-b)>p.wellEdge+.4*s.w))
+    if(a>p.brow&&a<p.gardenEast&&b>p.gardenBack(a)&&b<p.gardenFront(a)&&s.base>12.2)
+      assert.equal(garden.gardenPavers.level(a,b),undefined)
+  }
+  for(const [i,[x,z]] of [[370.52,64.04],[369.18,70.17],[369.43,75.21],[365.06,75.32],
+    [372.69,40.78],[377.67,43.69]].entries()){
+    const [a,b]=sites.metric(grid,x,z)
+    assert.ok(plaza.includes(approach.eastBeds[i],a,b),'tree well '+i)
+    const y=ground.lowerGrade.level(a,b)
+    close(down(a,b,y+.056),y)
+  }
+  for(const a of [-40,-37,-35,-34.6,-33,-30,-28,-24,-18.4]){
+    const y=level(...pos(a,45.556))
+    assert.ok(y>10.41&&y<10.68)
+    close(down(a,45.556,y+.05),y)
+  }
+})
