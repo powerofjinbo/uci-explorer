@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,GLASS,LIGHT,SANDED,TERRAZZO,WOOD,shade} from './mesh'
-import {auditorium,cafe,court,drumArc,galleryEdge,grade,groundNorth,hallBack,hallEnd,hallLine,hallPosts,levelTwo,
-  mainStair,northDoor,onArc,shopEnd,shopLine,skew,southWall,wingCourt,woodCore,type MeragePoint as P} from './merageOnePlan'
+import {auditorium,cafe,cafeGrade,court,drumArc,galleryEdge,grade as paving,groundNorth,hallBack,hallEnd,hallGrade as grade,
+  hallLine,hallPosts,levelTwo,mainStair,northDoor,onArc,shopEnd,shopGrade,shopLine,skew,southWall,wingCourt,woodCore,type MeragePoint as P} from './merageOnePlan'
 import {barGuard,facadeRun,lens,mergePalette as c,metalDoor,perforated,plate,reveal} from './merageOneKit'
 import {clearPane,glassGuard} from './merageOneCourt'
 
@@ -12,7 +12,7 @@ const ceiling=15.42,loungeBack=-7.2,plaster='#d98a3c',timber='#c98a3e'
 export const gallerySoffit=10.52,slatPitch=.25,slatWest=-12.2
 
 function hallFloor(s:Section){
-  const y=grade+.015,tint='#a79f90',f=TERRAZZO
+  const y=grade+.004,tint='#a79f90',f=TERRAZZO
   plate(s,[[mainStair.u[0]-.4,groundNorth],[woodCore.u[0],groundNorth],[woodCore.u[0],woodCore.v[1]],
     [woodCore.u[1],woodCore.v[1]],[woodCore.u[1],hallBack],[hallEnd,hallBack],[hallEnd,court],
     [wingCourt+.05,hallLine(wingCourt+.05)],...auditorium,[mainStair.u[0]-.4,3]],y,tint,f)
@@ -180,6 +180,7 @@ function pendants(s:Section){
 function entrances(s:Section,film:Section){
   // Glazed north entrance at the end of the passage.
   const [a,b]=northDoor,t=s.turn(b,groundNorth,Math.PI),f=film.turn(b,groundNorth,Math.PI),w=b-a,y=grade,top=9.9
+  t.block(0,w,paving-.2,y+.008,-.34,.02,'#8d9294',ALUMINUM)
   for(const x of [.05,w-.05])t.box(x,(y+top)/2,-.2,.1,top-y,.14,'#6d757a',ALUMINUM)
   for(const h of [8.9,top-.05])t.box(w/2,h,-.2,w,.1,.14,'#6d757a',ALUMINUM)
   clearPane(f,.1,w-.1,8.95,top-.1,-.2,true)
@@ -187,13 +188,13 @@ function entrances(s:Section,film:Section){
     const leaf=t.turn(x,-.14,dir*1.42),pane=f.turn(x,-.14,dir*1.42),n=w/2-.12,p=(q:number)=>dir*q
     const l=Math.min(p(.09),p(n-.09)),r=Math.max(p(.09),p(n-.09))
     clearPane(pane,l,r,y+.28,8.74,0,true)
-    for(const q of [.045,n-.045])leaf.box(p(q),7.62,0,.09,2.4,.05,'#8f979b',ALUMINUM)
+    for(const q of [.045,n-.045])leaf.box(p(q),7.67,0,.09,2.3,.05,'#8f979b',ALUMINUM)
     for(const [h,k] of [[y+.15,.24],[8.8,.12],[7.4,.05]])leaf.box(p(n/2),h,0,n,k,.05,'#8f979b',ALUMINUM)
   }
 }
 
 function cafeRoom(s:Section){
-  const [a,b]=cafe.u,l=hallEnd,y=grade+.012,top=10.28,v=cafe.back,d=cafe.v
+  const [a,b]=cafe.u,l=hallEnd,y=cafeGrade,top=10.28,v=cafe.back,d=cafe.v
   s.lid(l,b,v,d,y,'#988f7f',TERRAZZO)
   plate(s,[[l,v],[b,v],[b,d],[l,d]],top,'#e3ddcc',SANDED,true)
   s.face(l,b,y,top,v,'#d59b45',SANDED)
@@ -207,7 +208,7 @@ function cafeRoom(s:Section){
 
 // Corner shop beneath the curve, glazed to the west plaza.
 function cornerShop(s:Section,film:Section|undefined){
-  const top=10.6,y=grade,door:P=[5.38,6.34]
+  const top=10.6,y=shopGrade,door:P=[5.38,6.34]
   for(let i=1;i<shopLine.length;i++){
     const [t,w]=facadeRun(s,shopLine[i],shopLine[i-1]),f=film&&facadeRun(film,shopLine[i],shopLine[i-1])[0]
     if(!f)t.face(0,w,y-.3,top,0,c.court,GLASS,1,2)
@@ -226,7 +227,7 @@ function cornerShop(s:Section,film:Section|undefined){
   // Floor, warm rear wall and service counter inside the shop.
   const inner=[.4,2.6,5,7.4,9.45].map(q=>onArc(q,49.6)),south=southWall(-22.4)-.2
   const room:P[]=[...shopLine,...inner.slice().reverse(),[-22.4,south]]
-  plate(s,room,y+.012,'#8a8172',TERRAZZO)
+  plate(s,room,y,'#8a8172',TERRAZZO)
   plate(s,room,top-.12,'#d9d2c0',SANDED,true)
   for(let i=1;i<inner.length;i++){
     const [b,n]=facadeRun(s,inner[i],inner[i-1])

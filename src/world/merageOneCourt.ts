@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,GLASS,LIGHT,RAIL_GLASS,SANDED,TERRAZZO,shade,type Batch,type XYZ} from './mesh'
 import {bridge,coping,court,deckEdge,deckLevel,deckTip,floors,fromSkew,glassEnd,grade,hallColumns,hallDoors,hallEnd,
-  hallLine,hallModule,lampHead,levelTwo,mullion,mullions,paver,skew,southWall,terrace,terraceLamps,terracePlanters,
+  hallGrade,hallLine,hallModule,lampHead,levelTwo,mullion,mullions,paver,skew,southWall,terrace,terraceLamps,terracePlanters,
   toSkew,vestibule,wingCourt,type MeragePoint as P} from './merageOnePlan'
 import {barGuard,dogleg,facadeRun,lens,mergePalette as c,metalDoor,plate,reveal,rim} from './merageOneKit'
 
@@ -260,7 +260,11 @@ function hallGlass(s:Section,film:Section|undefined){
   for(const [i,q] of rails.entries()){
     if(i===0){
       let last=0
-      for(const [l,r] of [...doors,[w,w]]){if(l-last>.1)t.box((last+l)/2,q,.01,l-last,.13,.2,c.metal,ALUMINUM);last=r}
+      for(const [l,r] of [...doors,[w,w]]){
+        if(l-last>.1)t.block(last,l,grade-.1,hallGrade+.03,-.09,.11,c.metal,ALUMINUM)
+        if(r>l)t.block(l,r,grade-.1,hallGrade+.008,-.09,.11,'#8d9294',ALUMINUM)
+        last=r
+      }
     }else if(f||i%2===1)t.box(w/2,q,.01,w,i===5?.16:.075,.19,c.metal,ALUMINUM)
   }
   const upper=[0,...grid,w],jambs=doors.flat()
@@ -279,9 +283,9 @@ function hallGlass(s:Section,film:Section|undefined){
       const leaf=t.turn(hinge,.04,dir*1.45),leafGlass=f.turn(hinge,.04,dir*1.45),n=(r-l)/2-.08
       const p=(q:number)=>dir>0?q:-q,lo=(a:number,b:number)=>[Math.min(p(a),p(b)),Math.max(p(a),p(b))]
       const [g0,g1]=lo(.09,n-.09)
-      clearPane(leafGlass,g0,g1,grade+.28,8.55,0,true)
-      for(const q of [.045,n-.045])leaf.box(p(q),7.55,0,.09,2.28,.05,'#9ea5a8',ALUMINUM)
-      for(const [y,h] of [[grade+.15,.24],[8.62,.12],[7.42,.05]])leaf.box(p(n/2),y,0,n,h,.05,'#9ea5a8',ALUMINUM)
+      clearPane(leafGlass,g0,g1,hallGrade+.27,8.55,0,true)
+      for(const q of [.045,n-.045])leaf.box(p(q),7.6,0,.09,2.16,.05,'#9ea5a8',ALUMINUM)
+      for(const [y,h] of [[hallGrade+.145,.25],[8.62,.12],[7.42,.05]])leaf.box(p(n/2),y,0,n,h,.05,'#9ea5a8',ALUMINUM)
       leaf.pipe([p(n-.16),7.1,.09],[p(n-.16),7.75,.09],.015,'#c9cdcc',6)
     }
   }

@@ -11,6 +11,9 @@ export const barWest=-2.32,barEast=42.37,notchBack=-7.4,notchWest=-10.69
 
 // Finished floors, from returns on the decks and through the glazing.
 export const grade=6.4
+// Rooms on the ground floor. The hall lies a hand's breadth above the court
+// paving, which also makes the thirty risers of its stair 170 mm each.
+export const hallGrade=6.5,cafeGrade=6.412,shopGrade=6.38
 export const floors=[grade,11.6,16.35,20.55,24.53]
 export const roof=28.6,coping=28.93
 export const levelTwo=11.6,deckLevel=16.33,eastDeck=20.62
