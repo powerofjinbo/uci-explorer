@@ -24,7 +24,7 @@ export const adminTower = {
   joints: [14.8, 18.96],
   trayHead: 22.76,
   band: 23.15,
-  crest: 23.44,
+  crest: 23.46,
   roof: 23.32,
   recess: 0.46,
 }
@@ -48,6 +48,7 @@ export const adminPodium = {
   roof: 7.7,
   crest: 7.9,
   foot: 3.45,
+  face: 7.62,
   sill: 4.12,
   glass: 6.9,
   trayHead: 7.1,
@@ -104,9 +105,9 @@ export const adminPenthouse = {
   eave: [-20.65, 24.32, -6.48, 9.23] as Rect,
   curb: [-17.5, 21.12, -3.28, 6] as Rect,
   glass: [-20.05, 23.72, -5.88, 8.63] as Rect,
-  edge: 25.41,
-  slope: 26.4,
-  crest: 26.65,
+  edge: 25.39,
+  slope: 26.38,
+  crest: 26.63,
   roof: 26.47,
   fascia: 25.03,
   column: 0.38,
@@ -121,5 +122,5 @@ export const adminClock = {
   dial: [-12.82, 28.43, 1.207],
   louvre: [-15.4, -14.23, 28.75, 29.63] as Rect,
 }
-export const adminSkylights = { u: spaced(1.84, 3.69, 10), v: [-0.34, 3.1], size: 1.25, top: 26.86 }
+export const adminSkylights = { u: spaced(1.84, 3.69, 10), v: [-0.34, 3.1], size: 1.25, top: 26.71, guard: 26.87 }
 export const adminUndercroft = { u: spaced(1.88, 7.384, 7), v: spaced(1.31, 7.384, 4), size: 0.5, foot: -3.65 }

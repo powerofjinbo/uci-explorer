@@ -20,7 +20,7 @@ const tray = (width: number, count: number): Tray => ({
   heads: [podium.glass],
   joints: [],
   trayHead: podium.trayHead,
-  top: 7.55,
+  top: podium.face,
   recess: podium.recess,
   corner: (width - count * podium.module) / 2,
   arch: 0.07,
@@ -39,22 +39,22 @@ export function adminPodiumBody(s: Section, detail: boolean) {
     } else if (i === 3) trayWall(side, width, 18, tray(width, 18), detail)
     else if (i === 6) trayWall(side, width, 36, tray(width, 36), detail)
     // The returns are blank; the ninth side is the open portico.
-    else if (i !== 9) side.face(-width / 2, width / 2, level, 7.55, 0, tint.cast, SANDED)
+    else if (i !== 9) side.face(-width / 2, width / 2, level, podium.face, 0, tint.cast, SANDED)
   })
   adminRing(
     s,
     adminOutline,
     detail
       ? [
-          [0.34, 7.55],
-          [0, 7.55],
-          [0.36, 7.87],
+          [0.34, podium.face],
+          [0, podium.face],
+          [0.34, 7.87],
           [0.42, podium.crest],
           [0.5, podium.crest],
           [1.22, podium.roof],
         ]
       : [
-          [0, 7.55],
+          [0, podium.face],
           [0.42, podium.crest],
           [1.22, podium.roof],
         ],
@@ -85,9 +85,9 @@ function throat(t: Section, m: Mouth) {
     d = -portico.depth,
     [a, b] = m.open,
     [c, e] = m.inner
-  t.face(m.outer[0], a, level, 7.55, 0, rough, EXPOSED)
-  t.face(b, m.outer[1], level, 7.55, 0, rough, EXPOSED)
-  t.face(a, b, m.lintel, 7.55, 0, rough, EXPOSED)
+  t.face(m.outer[0], a, level, podium.face, 0, rough, EXPOSED)
+  t.face(b, m.outer[1], level, podium.face, 0, rough, EXPOSED)
+  t.face(a, b, m.lintel, podium.face, 0, rough, EXPOSED)
   g.quad(p(a, level, d), p(a, m.lintel, d), p(a, m.lintel, 0), p(a, level, 0), cheek, EXPOSED)
   g.quad(p(b, level, 0), p(b, m.lintel, 0), p(b, m.lintel, d), p(b, level, d), cheek, EXPOSED)
   g.quad(p(b, m.lintel, d), p(b, m.lintel, 0), p(a, m.lintel, 0), p(a, m.lintel, d), soffit, EXPOSED)

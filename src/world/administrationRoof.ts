@@ -65,7 +65,7 @@ export function adminTowerBody(s: Section, detail: boolean) {
     [
       [0, tower.band],
       [0.03, tower.band],
-      [0.03, 23.25],
+      [0.03, 23.26],
       [0.46, tower.crest],
       [0.56, tower.crest],
       [1.1, tower.roof],
@@ -161,19 +161,39 @@ export function adminCrown(s: Section, detail: boolean) {
         detail
           ? [
               [0, house.roof],
-              [0, 26.64],
-              [0.05, 26.7],
-              [0.38, domes.top],
+              [0, 26.58],
+              [0.05, 26.63],
+              [0.36, domes.top],
             ]
           : [
               [0, house.roof],
-              [0.2, domes.top - 0.05],
+              [0.2, domes.top],
             ],
         dome
       )
-      flat(s, shrink(r, detail ? 0.38 : 0.2), domes.top - (detail ? 0 : 0.05), dome, SANDED)
+      flat(s, shrink(r, detail ? 0.36 : 0.2), domes.top, dome, SANDED)
+      if (detail) cage(s, u, v)
     }
   plant(s, detail)
+}
+// Light fall-protection frames stand over the domes. Lidar passes through
+// them to the acrylic, but they show above the curb from the flag court.
+function cage(s: Section, u: number, v: number) {
+  const r = 0.8,
+    y = domes.guard,
+    wire = '#a9aaa5'
+  const at = [
+    [-r, -r],
+    [r, -r],
+    [r, r],
+    [-r, r],
+  ].map(([a, b]) => [u + a, v + b])
+  at.forEach(([a, b], i) => {
+    const [c, d] = at[(i + 1) % 4]
+    s.pipe([a, house.roof, b], [a, y, b], 0.014, wire, 3)
+    s.pipe([a, y, b], [c, y, d], 0.014, wire, 3)
+  })
+  for (const k of [-0.27, 0.27]) s.pipe([u + k, y, v - r], [u + k, y, v + r], 0.009, wire, 3)
 }
 function penthouse(s: Section, detail: boolean) {
   const outer = shrink(house.eave, 0.1),
@@ -185,8 +205,8 @@ function penthouse(s: Section, detail: boolean) {
     [
       [depth + 0.1, house.fascia],
       [0, house.fascia],
-      [0, 25.37],
-      [-0.1, 25.375],
+      [0, 25.35],
+      [-0.1, 25.355],
       [-0.1, house.edge],
     ],
     frame
