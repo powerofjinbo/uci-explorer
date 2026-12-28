@@ -118,7 +118,21 @@ test('both terrace staircases meet the 321 crossing without walking through a br
   walk([...route].reverse(),h)
   for(const [u,v] of [[32.14,30.17],[27.54,37.635],[29.72,35.722],[31.93,35.634],[18.3,37.64]])
     assert.equal(building(u,v),'308')
-  for(const [n,y,p] of [[17,12.95,t=>[30.89,37.33-5.24*t]],[15,13.42,t=>[15.3+5.2*t,36.685]]]){
+  const {eastFlight:e,southFlight:s,terrace:t}=plan
+  assert.equal(e.from,t.edge)
+  assert.equal(s.from,t.west)
+  for(const v of [35.91,36.78,37.17]){
+    close(level(s.to-.005,v),s.low,.001)
+    close(level(s.from+.005,v),t.deck)
+  }
+  for(const u of [29.98,30.517,31.544]){
+    close(level(u,e.to+.005),e.low,.001)
+    close(level(u,e.from-.005),t.deck)
+  }
+  for(const [n,y,p] of [[17,e.low,k=>[30.89,e.to+(e.from-e.to)*k]],[15,s.low,k=>[s.to+(s.from-s.to)*k,36.685]]]){
+    surface(...p(1-.001),t.deck)
+    surface(...p(1+.001),t.deck)
+    close(level(...p(0-.001)),y,.008)
     for(let i=0;i<n;i++){
       const [u,v]=p((i+.5)/n),h=y+(15.85-y)*(i+1)/n
       close(level(u,v),h)

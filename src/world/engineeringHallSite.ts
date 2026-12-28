@@ -99,25 +99,31 @@ for(let i=0;i<3;i++)grid.pad([34.51,eastStart],[planterBreaks[i],planterBreaks[i
 const gateway=(u:number)=>36.75206942+.00017*u
 const crossing=profile([[10,13.33],[13.12,13.259],[15.3,13.216],[20.5,13.111],[27.7,12.973],
   [29.78,12.922],[31.98,12.882],[34,12.841],[37,12.784],[eastEnd,12.745]])
-const approachX=[31.98,32.2,32.35,34.51,eastStart,eastEnd]
+const approachX=[eastFlight.u1,terrace.east,32.35,34.51,eastStart,eastEnd]
 const approachY=(u:number,v:number)=>{
   const y=u<=eastStart?mix(12.777,eastWalk(30.327),(u-34.51)/1.95):eastWalk(30.327)
   const h=u<=32.35?12.858:u<=eastStart?mix(12.819,eastWalk(34.196),(u-34.51)/1.95):eastWalk(34.196)
   return v<34.196?mix(y,h,(v-30.327)/3.869):mix(h,crossing(u),(v-34.196)/(gateway(u)-34.196))
 }
-grid.pad([32.2,32.35],[26.85,30.327],(_,v)=>eastRamp(v),'walk')
-grid.pad(approachX.slice(1,-1),[30.327,32.09,34.196],approachY,'walk')
-grid.pad([31.98,32.2],[32.09,34.196],approachY,'walk')
+grid.pad([terrace.east,32.35],[notchV,30.327],(_,v)=>eastRamp(v),'walk')
+grid.pad(approachX.slice(1,-1),[30.327,terrace.edge,34.196],approachY,'walk')
+grid.pad([eastFlight.u1,terrace.east],[terrace.edge,34.196],approachY,'walk')
 grid.run(approachX,()=>34.196,gateway,approachY,'walk',false,.52)
-grid.run([10,12.1,13.12,15.3],()=>south,gateway,
-  (u,v)=>mix(crossing(u)+.061,crossing(u)+.003,(v-south)/(gateway(u)-south))+.196*Math.max(0,(u-13.12)/2.18),'walk',false,.63)
-grid.pad([13.12,15.3],[36.749,37.7,38.225],
-  (u,v)=>mix(crossing(u)+.007,13.421,(u-13.12)/2.18)-.187*Math.max(0,(v-37.7)/.525)*((u-13.12)/2.18),'walk',.36)
-
-// A short level threshold in front of the brick stair absorbs the few
-// centimetres of difference between the stair datum and the crossing.
-grid.pad([29.78,30.88,31.98],[37.33,37.52,38.061],
-  (u,v)=>mix(eastFlight.low,crossing(u)+.014,(v-37.52)/.541),'walk',.23)
+const toe=southFlight.to
+const crossY=(u:number)=>crossing(u)+.014
+const foot=(u:number)=>mix(crossY(u),southFlight.low,(u-13.12)/(toe-13.12))
+const lowSide=[10,12.1,13.12,toe]
+grid.pad(lowSide,[south,southFlight.v0],(u,v)=>
+  mix(crossing(u)+.061,foot(u),(v-south)/(southFlight.v0-south)),'walk',.63)
+grid.run(lowSide,()=>southFlight.v0,gateway,foot,'walk',false,.63)
+// Match the end of the stair exactly, then taper the short apron onto
+// the crossing beyond the pergola. Only this upper surface is walkable.
+grid.run([13.12,toe],gateway,()=>southFlight.v1,foot,'walk',false,.36)
+grid.pad([13.12,toe],[southFlight.v1,38.225],
+  (u,v)=>mix(foot(u),crossY(u),(v-southFlight.v1)/(38.225-southFlight.v1)),'walk',.36)
+const eastToe=eastFlight.to
+grid.pad([eastFlight.u0,30.88,eastFlight.u1],[eastToe,eastToe+.19,eastToe+.731],
+  (u,v)=>mix(eastFlight.low,crossY(u),(v-eastToe-.19)/.541),'walk',.23)
 
 // Ground landing of the external escape stair. Its upper returns share
 // these horizontal coordinates but must not capture a pedestrian below.
@@ -137,7 +143,7 @@ export function terraceLevel(u:number,v:number){
   if(u>=e.u0-eps&&u<=e.u1+eps&&v>=e.from-eps&&v<=e.to+eps)return solidRun((e.to-v)/(e.to-e.from),e.low)
   if(v>=s.v0-eps&&v<=s.v1+eps&&u>=s.to-eps&&u<=s.from+eps)return solidRun((u-s.to)/(s.from-s.to),s.low)
   if(u>=notchU-eps&&u<=t.east+eps&&v>=notchV-eps&&v<=t.edge+eps)return t.deck
-  if(u>=notchU-eps&&u<=e.u0-.08+eps&&v>t.edge&&v<=t.south+eps)return t.deck
+  if(u>=notchU-eps&&u<=e.u0+eps&&v>t.edge&&v<=t.south+eps)return t.deck
   if(u>=t.west-eps&&u<=notchU+eps&&v>=south-eps&&v<=t.south+eps)return t.deck
 }
 
