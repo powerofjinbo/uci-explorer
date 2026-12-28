@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus},site,plan,materials,{socialLab},{Inscriptions}]=await modules('world/campus',
-  'world/surveySites','world/socialPlan','world/mesh','world/socialLab','world/craft')
+const [{Campus},site,plan,materials,{socialLab},{Inscriptions},{Motion,still}]=await modules('world/campus',
+  'world/surveySites','world/socialPlan','world/mesh','world/socialLab','world/craft','sim/motion')
 const {labGrid:grid}=site
 const {Batch,SMOKED_GLASS,PANTILES,SANDSTONE,MEMBRANE}=materials
 const {floor,labFloors,labGlass,labLevelObstacle,labU,labV,pavement}=plan
@@ -116,5 +116,26 @@ test('the sloping roof basin, four separate wells and the clay band agree in bot
   for(const batch of [near,far,film]){
     const n=batch.normals
     for(let i=0;i<n.length;i+=3)assert.ok(Math.hypot(n[i],n[i+1],n[i+2])>.99)
+  }
+})
+
+
+test('pedestrians reach both SSL levels without snapping up to the promenade',()=>{
+  const walker=new Motion(world)
+  walker.immersive=true
+  for(const side of [-1,1]){
+    for(const [u,v,finish,h] of [[10.793*side,-24.278,-15.223,pavement],
+      [7.551*side,-20.536,-15.625,floor],[.42*side,20.536,15.625,floor]]){
+      const [x,z]=position(u,v),[tx,tz]=position(u,finish)
+      walker.lookAt({x,z},{x:tx,z:tz})
+      for(let i=0;i<Math.floor((Math.abs(v-finish)/1.68+.065)*60);i++){
+        walker.step({...still(),forward:1},1/60)
+        close(walker.y,h)
+      }
+      assert.ok(Math.hypot(walker.x-tx,walker.z-tz)<.12,'portal '+[u,v])
+      for(let i=0;i<40;i++)walker.step({...still(),forward:1},1/60)
+      const [,actual]=site.metric(grid,walker.x,walker.z)
+      assert.ok(Math.abs(actual)>=(h===floor?labGlass:plan.labLowerDoor)+.231)
+    }
   }
 })

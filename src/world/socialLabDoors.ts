@@ -62,11 +62,11 @@ function glassWall(s:Section,w:number,y:number,h:number,n:number,pairs:number[],
     const x=(j-n*.5)*step,d=Math.min(.967,step-.021)
     s.box(x,y+2.251,.044,2*d,.097,.144,metal,AGED_BRONZE)
     s.box(x,y+.11,.033,2*d,.171,.119,sill,ALUMINUM)
+    for(const side of plusMinus)s.box(x+side*d,y+1.136,.028,.075,2.218,.136,metal,AGED_BRONZE)
     if(!detail)continue
     s.box(x,y+.013,.091,2*d+.087,.026,.294,'#beb3a2',ALUMINUM)
     for(const side of plusMinus){
       const b=x+side*.128
-      s.box(x+side*d,y+1.136,.028,.075,2.218,.136,metal,AGED_BRONZE)
       s.box(x+side*d*.5,y+1.066,-.045,d-.024,.075,.086,sill,ALUMINUM)
       s.box(b,y+1.066,.147,.038,.438,.036,'#b1a58f',ALUMINUM)
       for(const k of [.928,1.208])s.box(b,y+k,.089,.037,.041,.124,'#989487',ALUMINUM)
@@ -113,7 +113,7 @@ export function lowerDoor(s:Section,y:number,d:number,w:number,text?:Inscription
   s.block(-w,w,y-.185,10.433,d-2.438,d-2.262,'#8c8475')
   s.block(-w,w,10.021,10.415,d-2.291,d+.175,cream,FORMED)
   s.block(-w,w,y-.251,y,d-2.295,d,'#a19886',TERRAZZO)
-  glassWall(s.turn(0,d),w,y,10.022,4,[2],!!text,film)
+  glassWall(s.turn(0,d),w,y,10.022,2,[1],!!text,film)
   if(!text)return
   downlight(s,0,d+1.588,10.404,true)
   roomDoor(s,0,y,d-2.262,true,text)
