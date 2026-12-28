@@ -12,7 +12,7 @@ type Piece={l:number,r:number,foot:number,window?:number}
 // The passage leaves both the street corner and the court end open
 // beneath the upper storeys.
 const openings:Partial<Record<string,[number,number]>>={
-  street:[29.51,34.75],courtEast:[0,3.75],
+  street:[29.48,34.75],courtEast:[0,3.75],
 }
 export const entry={from:17.4,to:24.1,floor:12.51,head:15.62}
 
@@ -224,7 +224,7 @@ export function hallFacade(s:Section,near:boolean){
     if(f.name==='courtNorth')courtEntry(a,near)
     if(f.name==='street'&&near)
       // Finish the exposed jamb where the masonry arc meets this wall.
-      a.block(29.46,29.51,greyWall.cap+.05,overhang,-wall,.003,buff,FORMED)
+      a.block(29.44,29.5,greyWall.cap+.05,overhang,-wall,.003,buff,FORMED)
   }
   // Corner pier with a separate brick socle and a thin precast course.
   const {u0,u1,v0,v1,cap}=pier
