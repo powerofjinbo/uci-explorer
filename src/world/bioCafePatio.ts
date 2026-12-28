@@ -1,9 +1,11 @@
 import {Section} from './construction'
+import {sweep,tube} from './cohenTheatreRoof'
 import {umbrella} from './terraceFurniture'
 import {courtPaving} from './highBayPaving'
 import {bioCafeGrid} from './surveySites'
-import {type Batch,SANDED,EXPOSED,ALUMINUM,MULCH,MOWN} from './mesh'
-import {bioCafeGrade,cafeWall,cafeWallJoint,cafeWallStations,cafeStairLow,cafeStairHigh,cafeTables,cafeBin,cafeWells} from './bioCafeSite'
+import {type Batch,SANDED,EXPOSED,ALUMINUM,MULCH,MOWN,BRICK} from './mesh'
+import {bioCafeGrade,cafeWall,cafeWallJoint,cafeWallStations,cafeStairLow,cafeStairHigh,
+  cafeTables,cafeBin,cafeWells,cafeBreak,cafeApproach,cafeWallCuts} from './bioCafeSite'
 
 const buff='#c9bca9',edge='#d6caba',metal='#b5b6b3'
 function seat(s:Section){
@@ -18,24 +20,28 @@ function seat(s:Section){
         at(u,h,v+half-.018),at(u,h-.018,v+half),at(u,7.095,v+half)]
     }
     const p=section(a),q=section(b)
+    const joint=cafeWallCuts.some(u=>u>a&&u<b)
     for(let k=0;k<5;k++){
-      const tint=k===2?edge:buff
+      const tint=joint?'#9c8f7d':k===2?edge:buff
       g.quad(p[k],p[k+1],q[k+1],q[k],tint,k===2?SANDED:EXPOSED)
     }
-    if(j===1||a===cafeWallJoint)g.quad(p[5],p[4],p[1],p[0],buff,EXPOSED)
-    if(j===stations.length-1||b===cafeWallJoint)g.quad(q[0],q[1],q[4],q[5],buff,EXPOSED)
+    if(j===1||a===cafeWallJoint){
+      g.quad(p[5],p[4],p[1],p[0],buff,EXPOSED)
+      g.quad(p[4],p[3],p[2],p[1],edge,SANDED)
+    }
+    if(j===stations.length-1){
+      g.quad(q[0],q[1],q[4],q[5],buff,EXPOSED)
+      g.quad(q[1],q[2],q[3],q[4],edge,SANDED)
+    }
   }
 }
 
 function rails(s:Section){
   const low=cafeStairLow+.887,high=cafeStairHigh+.887
   for(const v of [-3.246,-1.398]){
-    const path=[[5.744,cafeStairLow],[5.744,low-.081],[5.768,low-.024],[5.825,low],
-      [6.035,low],[7.149,high],[7.521,high],[7.578,high-.024],[7.602,high-.081],[7.602,cafeStairHigh-.039]]
-    for(let i=1;i<path.length;i++){
-      const [x,y]=path[i-1],[u,h]=path[i]
-      s.g.rod(s.at(x,y,v),s.at(u,h,v),.026,metal,9)
-    }
+    const path=sweep([[5.744,cafeStairLow,v],[5.744,low,v],[6.035,low,v],
+      [7.149,high,v],[7.602,high,v],[7.602,cafeStairHigh-.039,v]],.081,3)
+    tube(s,path,.026,metal,9)
     for(const [x,h] of [[5.744,cafeStairLow],[7.602,bioCafeGrade.level(7.602,v)!]])
       s.post(x,h-.022,v,.066,.041,metal,12,.062,ALUMINUM)
   }
@@ -43,6 +49,81 @@ function rails(s:Section){
   s.block(8.16,9.62,7.163,7.946,-.577,-.395,buff,EXPOSED)
 }
 
+// The exposed ring has saw cuts, a pale joint around its
+// buff centre and a darker band continuing towards the curved bench.
+// Set every vertex on the crossfall. A level disk would float above the downslope edge.
+function paving(s:Section,mark:ReturnType<typeof courtPaving>){
+  const {at,g}=s
+  const point=(u:number,v:number,h=.011)=>at(u,bioCafeGrade.level(u,v)!+h,v)
+  const joint=(u:number,v:number,x:number,z:number)=>mark([u,v],[x,z],.013,'#9a9083',.004)
+  for(let i=-11;i<=10;i++){
+    const u=.41+i*1.092
+    joint(u,cafeApproach(u)+.033,u,cafeBreak(u)-.082)
+    if(u>-10.481&&u<6.18)joint(u,cafeBreak(u)+.091,u,u< -7.4?2.365:-1.062)
+    if(u>8.23)joint(u,cafeBreak(u),u,-.716)
+  }
+  for(let i=0;i<8;i++){
+    const v=-6.104-i*1.175
+    joint(-13.46,v,Math.min(11.606,(v+18.44)/.44985),v)
+  }
+  for(const v of [-5.119,-4.204,-3.289,-2.374,-1.459]){
+    const w=Math.sqrt(19.044**2-(13.252-v)**2)
+    joint(Math.max(-10.45,-1.359-w),v,Math.min(6.154,w-1.359),v)
+  }
+  joint(-10.45,-.544,-7.416,-.544)
+  joint(-10.45,.371,-7.416,.371)
+  joint(-10.45,1.286,-7.416,1.286)
+  for(const v of [-5.055,-4.006,-2.957,-1.908]){
+    const start=v< -3.43?Math.sqrt(19.044**2-(13.023-v)**2)-1.359:7.161
+    joint(start,v,11.607,v)
+  }
+  const c=Math.cos(.296),t=Math.sin(.296)
+  const ov=(x:number,z:number)=>point(6.962+c*x-t*z,-9.986+c*z+t*x)
+  const rim=(theta:number,inset:number)=>ov(Math.cos(theta)*(2.524-inset),Math.sin(theta)*(3.432-inset))
+  const ring='#a79281'
+  const layers=[0,.031,.612,.635,1.08,1.528,1.978,2.345]
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24,b=(i+1)*Math.PI/24
+    const fill='#c4a783'
+    for(let j=1;j<layers.length;j++){
+      const f=layers[j-1],k=layers[j]
+      g.quad(rim(a,f),rim(a,k),rim(b,k),rim(b,f),j===1||j===3?'#d0beab':j===2?ring:fill,EXPOSED)
+    }
+    g.tri(ov(0,0),rim(b,2.345),rim(a,2.345),fill,EXPOSED)
+  }
+  for(const sign of [-1,1]){
+    const length=sign>0?.947:1.033
+    for(let j=0;j<4;j++){
+      const section=(index:number,x:number)=>{
+        const from=3.432*Math.sqrt(1-(x/2.524)**2)
+        return ov(sign*x,sign*(from+length*index/4))
+      }
+      g.quad(section(j,-.318),section(j+1,-.318),section(j+1,.318),section(j,.318),ring,EXPOSED)
+    }
+  }
+  // The oblique brick walk just clips the high end of the forecourt.
+  const border=(v:number)=>10.272-.264*v
+  const low=-5.045
+  for(let i=0;i<14;i++){
+    const a=low+i*.316,b=a+.316
+    g.quad(point(border(a),a),point(border(b),b),point(11.619,b),point(11.619,a),'#ab8167',BRICK)
+    g.quad(point(border(a)-.229,a),point(border(b)-.229,b),point(border(b),b),point(border(a),a),ring,EXPOSED)
+  }
+}
+
+// Side service landing and the planter returns at each end of the walk.
+function edges(s:Section){
+  s.block(-10.494,-10.367,6.831,7.362,-1.876,2.443,buff,SANDED)
+  s.block(-10.367,-7.352,6.831,7.374,2.31,2.443,buff,SANDED)
+  s.run(-13.502,-3.718,-10.421,-1.844,7.199,.253,.862,buff,EXPOSED)
+  s.run(-13.502,-3.718,-10.421,-1.844,7.649,.259,.042,edge,SANDED)
+  const stops=[[9.61,-.488,7.946],[9.886,-.492,8.338],[10.427,-.631,8.401],[11.62,-1.105,8.468]]
+  for(let i=1;i<stops.length;i++){
+    const [u,v,h]=stops[i-1],[x,z,k]=stops[i],a=(h+k)/2
+    s.run(u,v,x,z,a-.449,.221,.899,buff,EXPOSED)
+    s.run(u,v,x,z,a+.018,.232,.038,edge,SANDED)
+  }
+}
 
 // The wells are a joined pair. Each radiused coping terminates at its
 // common chord, so the two cuts through the concrete stay open.
@@ -128,7 +209,8 @@ function tables(s:Section){
 
 export function bioCafePatio(g:Batch){
   const s=new Section(g,bioCafeGrid)
-  courtPaving(s,bioCafeGrade)
+  paving(s,courtPaving(s,bioCafeGrade))
+  edges(s)
   seat(s)
   rails(s)
   wells(s)

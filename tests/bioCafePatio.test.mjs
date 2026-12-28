@@ -95,3 +95,18 @@ test('paving and terrain agree at the two crossfalls and the exterior stair',()=
   }
   assert.equal(site.underBioCafe(...world(18,-21),8.21),8.21)
 })
+
+test('both rounded handrails, the stone-end inlay and the service lip sit on the grade',()=>{
+  for(const v of [-3.246,-1.398]){
+    near(ray(5.902,v,9.2),site.cafeStairLow+.913,.005)
+    near(ray(7.381,v,9.2),site.cafeStairHigh+.913,.005)
+  }
+  for(const [u,v] of [[6.586,-8.72],[7.401,-9.138],[6.762,-11.278],[8.698,-8.869],[11.445,-3.012]]){
+    const floor=y(u,v)
+    near(ray(u,v,floor+.08),floor+.011,.008)
+  }
+  for(const [u,v] of [[-10.4,.58],[-8.18,2.385],[-11.856,-2.74],[11.03,-.864]]){
+    assert.ok(hit(u,v,.02))
+    assert.ok(ray(u,v,9)>y(u,v)+.106)
+  }
+})

@@ -33,7 +33,9 @@ function lower(u:number,v:number){
 }
 const field=new CourtGrade()
 export const bioCafeGrade=field
-export const cafeWallStations=divisions(cafeWallStart,cafeWallEnd,.456,[cafeWallJoint,...cafeRise,3.39,5,7.55])
+export const cafeWallCuts=[-6.965,-4.076,-.977,5.243]
+export const cafeWallStations=divisions(cafeWallStart,cafeWallEnd,.456,
+  [cafeWallJoint,...cafeWallCuts.flatMap(u=>[u-.009,u+.009]),...cafeRise,3.39,5,7.55])
 const stations=[...divisions(-13.5,cafeWallStart,.53,[-10.481]).slice(0,-1),...cafeWallStations,
   ...divisions(cafeWallEnd,11.62,.51,[8.16,9.61]).slice(1)]
 const apronEnd=(u:number)=>u< -10.481?-1.88+(u+10.481)*.606:2.43
@@ -112,6 +114,10 @@ export function bioCafeObstacle(x:number,z:number,r=.24){
   if(u>5.744-r&&u<7.602+r&&Math.min(Math.abs(v+3.246),Math.abs(v+1.398))<r+.029)return true
   if(u>7-r&&u<8.19+r&&v>cafeBack-r&&v<-.897+r)return true
   if(u>8.16-r&&u<9.61+r&&Math.abs(v+.488)<r+.082)return true
+  if(u>-10.495-r&&u< -10.366+r&&v> -1.876-r&&v<2.439+r)return true
+  if(u>-10.483-r&&u< -7.352+r&&Math.abs(v-2.378)<r+.067)return true
+  if(u< -10.421+r&&u> -13.502-r&&Math.abs(v+1.844-(u+10.421)*.608)<1.17*(r+.126))return true
+  if(u>9.61-r&&u<11.62+r&&Math.abs(v+.48+Math.max(0,u-9.9)*.354)<1.07*(r+.132))return true
   for(const [a,b,extent] of furniture)if((u-a)**2+(v-b)**2<(extent+r)**2)return true
   return false
 }
