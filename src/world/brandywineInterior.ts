@@ -1,12 +1,10 @@
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,CHECK_TILE,GLASS,GLAZED_TILE,LIGHT,POLISHED,WOOD} from './mesh'
-import type {XY} from './surveySites'
 import {cap,disc,faceOf,graphite} from './brandywineDetail'
-import {diningFloor as floor,lowerWalls,shopA,shopB,soffit} from './brandywinePlan'
+import {diningFloor as floor,lowerWalls,shopA,shopB,soffit,wells} from './brandywinePlan'
 
 const maple='#cb985f',black='#393838'
-export const wells:XY[]=[[-21.08,-5.65],[-16.147,-3.102],[-8.607,-4.761],[-2.165,-2.19],[-8.58,.074],[-17.339,3.564]]
 function pendant(s:Section,x:number,z:number,y=soffit-.713,r=.358) {
   s.post(x,y,z,r,.078,'#f5e5c7',14,r,LIGHT)
   disc(s,x,y-.002,z,r*.983,'#fff5d6',LIGHT,14)

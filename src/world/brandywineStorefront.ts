@@ -3,14 +3,13 @@ import type {Inscriptions} from './craft'
 import {ALUMINUM,GLASS,RAIL_GLASS} from './mesh'
 import type {XY} from './surveySites'
 import {charcoal,faceOf,graphite,sheet,steel} from './brandywineDetail'
-import {cheek,diningEnd,diningFloor as floor,frontage,pierEnd,shopA,shopB,soffit,span} from './brandywinePlan'
+import {cheek,diningEnd,diningFloor as floor,frontage,hallDoor,marketDoor,pierEnd,shopA,shopB,soffit,span} from './brandywinePlan'
 import {directory} from './brandywineSign'
 
 const header=floor+2.354
 const bronze='#302f2c'
 // Mark the double-leaf pairs independently of the glass grid. The market,
 // dining hall and side exits all have different module widths.
-export const marketDoor=6.023,hallDoor=2.857
 type Pair={at:number,open:boolean}
 function doubleDoor(s:Section,film:Section|undefined,x:number,open:boolean) {
   const w=.936

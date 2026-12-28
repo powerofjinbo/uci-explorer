@@ -35,7 +35,7 @@ test('Brandywine is registered by OSM ID on the unrotated tower grid',()=>{
   close(b.h+b.base,36.33)
   assert.equal(shape.groundWalls,p.brandywineWalls)
   assert.equal(sites.registerBuilding({id:781125197,c:''}),undefined)
-  const [x,y,z]=at(...[p.west,0,27.13]).toArray()
+  const [x,y,z]=at(p.west,0,27.13).toArray()
   close(x,297.552,.009)
   close(y,0)
   close(z,64.206,.009)
@@ -69,15 +69,28 @@ test('the chamfered concrete fascia stands in front of the market glazing',()=>{
 test('ten raised channel letters, including the oversailing E, survive the LOD switch',()=>{
   assert.equal(sign.brandLetters,'BRANDYWINE')
   for(const mesh of [closeMesh,farMesh]){
-    const mask=[]
-    for(let i=0;i<497;i++){
-      const x=sign.brandRight-sign.brandWidth+i*.01
-      mask.push([14.346,14.527,14.588,14.77].some(y=>face(mesh,x,y,.198,.152).length))
+    const g=mesh.geometry,finish=g.getAttribute('finish'),position=g.getAttribute('position')
+    const logo=sites.pivot(frame,...p.bevelA,p.bevelTurn)
+    const intervals=[]
+    for(let i=0;i<g.index.count;i+=3){
+      const triangle=[i,i+1,i+2].map(j=>g.index.getX(j))
+      if(finish.getX(triangle[0])!==m.LIGHT)continue
+      const projected=triangle.map(j=>sites.metric(logo,position.getX(j),position.getZ(j)))
+      if(projected.some(([,v])=>Math.abs(v-.159)>.0001))continue
+      const ts=projected.map(([t])=>t)
+      intervals.push([Math.min(...ts),Math.max(...ts)])
     }
-    let groups=0
-    for(let i=0;i<mask.length;i++)if(mask[i]&&!mask[i-1])groups++
+    intervals.sort(([a],[b])=>a-b)
+    let groups=0,end=-Infinity
+    for(const [a,b] of intervals){
+      if(a>end+.001)groups++
+      end=Math.max(end,b)
+    }
     assert.equal(groups,10)
-    assert.ok(mask[484])
+    close(end,sign.brandRight)
+    close(intervals[0][0],sign.brandRight-sign.brandWidth)
+    close(face(mesh,end-.06,14.324,.189,.151)[0],.159)
+
   }
 })
 
