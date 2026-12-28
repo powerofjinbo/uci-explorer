@@ -97,7 +97,7 @@ test('terrain excavation remains local and never lifts the raw mesh',()=>{
 })
 
 test('the upper commons connects to the east entries and the stair beside the sloping roof',()=>{
-  for(const b of [-7.81,-3.441,19.102]){
+  for(const b of [-2.641,-2.048,-1.556,19.102]){
     const back=b>0?26.6:20.23
     let last=p.terrace,steps=0
     for(let i=0;i<405;i++){
@@ -122,7 +122,7 @@ test('the upper commons connects to the east entries and the stair beside the sl
 })
 
 test('the lower terrain has exactly one horizontal face at every west and east stair centre',()=>{
-  const numbers=[[-38.757,0],[-29.77,1.237],[21.148,-5.04],[29.777,-4.05],[30.35,19.10],[32.39,19.17]]
+  const numbers=[[-38.757,0],[-29.77,1.237],[21.752,-2.04],[31.777,-2.05],[30.35,19.10],[32.39,19.17]]
   for(const [a,b] of numbers)close(down(a,b),level(...pos(a,b)),.01)
 })
 
@@ -207,5 +207,57 @@ test('the curved entry beds and east tree wells receive their planting on actual
     const y=level(...pos(a,45.556))
     assert.ok(y>10.41&&y<10.68)
     close(down(a,45.556,y+.05),y)
+  }
+})
+
+test('the narrow east stair works in both directions beside four separate filter beds',async()=>{
+  const [{filters,filterBeds,recess,stairEdge},plants,plaza]=await modules(
+    'world/brandywineCascade','world/brandywinePlants','world/plazaSite')
+  close(stairEdge,-3.147)
+  close(p.eastPorch[1]-stairEdge,2.0784,.001)
+  for(const v of [-2.684,-2.039,-1.583]){
+    let y=13.132,n=0
+    for(let i=0;i<=397;i++){
+      const u=35.902-i*.038,pt=pos(u,v)
+      const h=level(...pt,y,y+.175)
+      assert.ok(Number.isFinite(h)&&Math.abs(h-y)<.17)
+      assert.equal(blocked(...pt,h),false)
+      if(h>y+.105)n++
+      y=h
+    }
+    assert.equal(n,16)
+    close(y,p.terrace)
+  }
+  // The high centre and low apron straddle a retaining wall which
+  // was hidden by the old full-width flight.
+  for(const [a,b,y] of [[25.891,-2.038,14.794],[35.104,-2.032,13.132],[28.497,-13.991,12.762]]){
+    const grade=level(...pos(a,b))
+    close(grade,y,.102)
+    close(down(a,b,grade+.086),grade)
+  }
+  assert.equal(filterBeds.length,4)
+  const list=[]
+  plants.brandywinePlants(list)
+  for(const ring of [...filterBeds,recess]){
+    let count=0
+    for(const bush of list){
+      const [u,v]=sites.metric(grid,bush.x,bush.z)
+      if(!plaza.includes(ring,u,v))continue
+      count++
+      close(bush.base,ground.lowerGrade.level(u,v))
+      assert.ok(bush.base<15&&bush.top<1)
+    }
+    assert.ok(count>1)
+  }
+  for(const {u,v,h} of filters.slice(1,-1)){
+    for(let i=0;i<4;i++){
+      const a=(u[i]+u[i+1])/2
+      close(level(...pos(a,v)),h[i])
+      close(down(a,v,h[i]+.046),h[i])
+      assert.ok(blocked(...pos(a,v),h[i]))
+      // The wall has a physical upward-facing cap above its soil.
+      const coping=down(u[i+1],v,h[i]+.22)
+      close(coping,h[i]+.164,.012)
+    }
   }
 })

@@ -4,6 +4,7 @@ import {plan,type XY} from './surveySites'
 import {diningGrid} from './brandywineSite'
 import {includes} from './plazaSite'
 import {eastBeds} from './brandywineApproach'
+import {filterBeds,recess} from './brandywineCascade'
 import {cornerBed,lipBed,lowerGrade,outsideBed,sideBed,southPlanter,stairBeds} from './brandywineForecourt'
 import {terraceBeds,terraces,terraceSoil} from './brandywineCommonsPlan'
 import {gardenPavers,grating} from './brandywineGardenPlan'
@@ -86,4 +87,10 @@ export function brandywinePlants(list:BankPlant[]) {
       if(clear&&gardenPavers.level(x,z)===undefined)at(x,z,gardenY(x),w,.179+.431*rng())
     }
   }
+  filterBeds.forEach((ring,i)=>bed(ring,i===0?.916:.782,(x,z,w)=>{
+    // Leave the two short weirs in the narrow channel clear.
+    if(i===2&&(Math.abs(z+9.861)<.374||Math.abs(z+8.791)<.355))return
+    at(x,z,lowerGrade.level(x,z),w,.196+.28*rng())
+  }))
+  bed(recess,1.28,(x,z,w)=>at(x,z,lowerGrade.level(x,z),w,.361+.623*rng()))
 }

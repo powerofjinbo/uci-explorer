@@ -1,6 +1,7 @@
 import {courtSurface} from './highBayGrade'
 import {brandywineGrid,metric,pivot,type XY} from './surveySites'
 import {besideSeat,gardenExit,gardenPavers,gardenStair,grating,railRuns} from './brandywineGardenPlan'
+import {filterOutline,stairEdge} from './brandywineCascade'
 import {commonsStairs,onEastStair} from './brandywineApproach'
 import {lowerGrade,shortFlight,southPlanter,stepLine} from './brandywineForecourt'
 import {
@@ -85,11 +86,13 @@ export function brandywineObstacle(x:number,z:number,y:number,r=.24) {
   if(a>shortFlight.left-r&&a<shortFlight.right+r&&b>stepLine(a)-.42-r&&b<stepLine(a)+shortFlight.run+.39+r&&
     (Math.abs(a-shortFlight.left-.081)<.064+r||Math.abs(a-shortFlight.right+.081)<.064+r))return true
   for(const f of commonsStairs){
-    if(a<f.left(b)-r-.342||a>f.left(b)+f.width+r+.342)continue
+    if(a<f.a-r-.342||a>f.end+r+.342)continue
     for(const v of [f.north+.087,f.south-.087])if(Math.abs(b-v)<r+.042)return true
-    if(f!==commonsStairs[2]&&Math.abs(b+5.841)<r+.042)return true
   }
+  if(b<stairEdge+r+.084&&a>eastCut[0]-r-.09&&a<35.3+r&&b> -12.64-r&&
+     (inside(a,b,filterOutline)||fencing(a,b,r+.079,filterOutline)))return true
   if(stairs(a,b)||onEastStair(a,b))return false
+  if(a>=eastCut[0]&&a<commonsStairs[0].a&&b>stairEdge+r&&b<eastPorch[1]-r&&y>terrace-.33)return false
   const planter=southPlanter
   if(y<13.88&&a>planter.start-r&&a<planter.end+r&&b>planter.back-r&&b<planter.edge+r)return true
   // The landscaped ramp meets the exterior walk through a break in
@@ -110,7 +113,7 @@ export function brandywineObstacle(x:number,z:number,y:number,r=.24) {
     }
     // Keep the landing and the transverse stair clear of the curb.
     const flight=a<westLanding+1.336&&b>=stairLeft&&b<=stairRight
-    const passage=a>eastCut[0]-1.137&&b>eastCut[1]&&b<eastPorch[1]
+    const passage=a>eastCut[0]-1.137&&b>stairEdge&&b<eastPorch[1]
     if(!flight&&!passage&&fencing(a,b,r+.397,outerLine))return true
     return false
   }
