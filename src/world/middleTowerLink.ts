@@ -51,8 +51,8 @@ function bridge(s:Wings,f:Films){
     }
   }
 }
-function columns(s:Wings,detail:boolean){
-  for(const c of towerColumns){
+function columns(s:Wings,detail:boolean,list:readonly number[]){
+  for(const c of list.map(i=>towerColumns[i])){
     const [a,b]=towerWing('b',c.u,c.v)
     s.b.post(a,c.base,b,c.r,c.top-c.base,precast,detail?28:12,c.r,SANDED)
   }
@@ -158,9 +158,9 @@ function stairScreen(s:Wings,f:Films){
   e.block(-6,-5.96,terrace+.92,terrace+1.22,.02,.07,'#b9bab6')
 }
 
-export function middleTowerLink(s:Wings,f:Films){
+export function middleTowerLink(s:Wings,f:Films,list:readonly number[]){
   bridge(s,f)
-  columns(s,!!f)
+  columns(s,!!f,list)
   for(const p of stairs)stairBay(s,f,p)
   stairScreen(s,f)
 }

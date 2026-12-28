@@ -7,8 +7,8 @@ const [{plan},mesh,{Inscriptions},{middleTower,towerSections},tower,shell,skin,l
   'world/surveySites','world/mesh','world/craft','world/middleTower','world/middleTowerPlan',
   'world/middleTowerShell','world/middleTowerSkin','world/middleTowerLetters')
 const solid=new mesh.Batch(),film=new mesh.Batch(),distant=new mesh.Batch()
-middleTower(solid,new Inscriptions(),film)
-middleTower(distant)
+middleTower(solid,new Inscriptions(),film,{pavilions:true})
+middleTower(distant,undefined,undefined,{pavilions:true})
 const mat=new MeshBasicMaterial({side:DoubleSide})
 const near=solid.mesh(mat),far=distant.mesh(mat),glazing=film.mesh(mat)
 const OUT={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]}

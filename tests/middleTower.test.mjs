@@ -7,14 +7,15 @@ const [sites,mesh,{Inscriptions},{middleTower},tower]=await modules(
   'world/surveySites','world/mesh','world/craft','world/middleTower','world/middleTowerPlan')
 const {plan,metric}=sites
 const solid=new mesh.Batch(),film=new mesh.Batch(),distant=new mesh.Batch()
-middleTower(solid,new Inscriptions(),film)
-middleTower(distant)
+const whole={pavilions:true,columns:[0,1,2]}
+middleTower(solid,new Inscriptions(),film,whole)
+middleTower(distant,undefined,undefined,whole)
 const mat=new MeshBasicMaterial({side:DoubleSide})
 const near=solid.mesh(mat),far=distant.mesh(mat),glazing=film.mesh(mat)
-// The towers without the terrace lounges.
+// The towers alone, as they join the podium model.
 const bare=[near,far].map(m=>{
   const g=new mesh.Batch()
-  middleTower(g,...m===near?[new Inscriptions(),new mesh.Batch()]:[undefined,undefined],{pavilions:false})
+  middleTower(g,...m===near?[new Inscriptions(),new mesh.Batch()]:[])
   return g.mesh(mat)
 })
 const OUT={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]}
@@ -152,9 +153,14 @@ test('the south-east end cantilevers over the street lobby and the north-east en
     close(50-wall.distance,42.688,.002)
   }
 })
-test('the lounges can be left to the podium model without touching the towers',()=>{
+test('the lounges and the two court columns are left to the podium model by default',()=>{
   for(const [i,full] of [near,far].entries()){
     assert.ok(count(bare[i])<count(full))
+    for(const [k,c] of tower.towerColumns.entries()){
+      const hit=ray('zero',c.u-.5,c.v,17,[1,0,0],bare[i])
+      assert.equal(!!hit&&hit.distance<1,k===2,'column '+k)
+      close(up('zero',c.u,c.v,18.6,bare[i]).point.y,k===2?tower.terrace:tower.linkBeam,k===2?4:.01)
+    }
     for(const p of tower.pavilions){
       const a=p.ring.reduce((s,q)=>s+q[0],0)/4,b=p.ring.reduce((s,q)=>s+q[1],0)/4
       close(down(p.grid,a,b,full).point.y,tower.pavilionTop,.001)
