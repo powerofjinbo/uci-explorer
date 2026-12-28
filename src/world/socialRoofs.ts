@@ -75,7 +75,7 @@ const weathered='#ab8171'
 function laboratoryWell(s:Section,i:number,j:number,detail:boolean){
   const capped=i===1&&j===-1,y=capped?27.663:labRoof-.013
   s.lid(-3.046,3.046,-3.04,3.04,y,capped?weathered:'#997366',MEMBRANE)
-  s.curb(-3.064,3.064,-3.057,3.057,y-.087,27.732,white,'#ddd9cc',.576)
+  s.curb(-3.064,3.064,-3.057,3.057,y-.087,27.718,white,'#ddd9cc',.746)
   if(capped)return
   if(j===-1){
     s.box(1.438,25.087,1.385,.92,.568,.925,'#c2c0b3',LOUVER)
@@ -126,20 +126,25 @@ export function labCrown(s:Section,detail:boolean){
     for(const side of [false,true]){
       const a=s.turn(0,0,side?-i*Math.PI/2:i>0?0:Math.PI)
       const {g,at}=a
-      const rim=side?14.591:18.346,edge=side?14.013:17.48
+      const rim=side?14.566:18.152,edge=side?14.171:17.669
       const y=side?25.752:25.634
-      g.quad(at(12.242,24.753,edge),at(12.242,24.868,edge-3.731),
-        at(-12.242,24.868,edge-3.731),at(-12.242,24.753,edge),weathered,MEMBRANE,24.484,3.734)
+      const outer=side?14.761:18.346
+      const run=side?3.987:3.784
+      g.quad(at(12.242,24.735,edge),at(12.242,24.842,edge-run),
+        at(-12.242,24.842,edge-run),at(-12.242,24.735,edge),weathered,MEMBRANE,24.484,run)
       a.block(-12.233,12.233,24.682,y,edge-.032,rim,white,SANDSTONE)
       a.box(0,y+.024,(edge+rim)/2,24.492,.048,rim-edge+.085,'#e0ddd1')
+      // A lower exposed lip returns from the coping to the outer wall.
+      a.block(-12.216,12.216,24.665,25.066,rim-.015,outer,white,SANDSTONE)
+      a.box(0,25.084,(outer+rim)/2,24.458,.036,outer-rim+.043,'#e3ddd3')
       if(detail)for(const p of plusMinus){
-        a.post(11.594*p,24.773,edge-.543,.128,.087,grey)
+        a.post(11.594*p,24.721,edge-.543,.128,.133,grey)
         a.post(11.594*p,24.854,edge-.543,.067,.243,fog)
       }
     }
   }
   // Close the short stretches of the aprons behind the corner cores.
-  s.lid(-12.246,12.246,-13.946,13.946,24.749,weathered,MEMBRANE)
+  s.lid(-12.246,12.246,-13.946,13.946,24.717,weathered,MEMBRANE)
   laboratoryBasin(s,detail)
   if(!detail)return
   for(const [u,v,t] of [[-13.06,-7.65,.72],[-13.01,-6.33,.28]]){
@@ -151,7 +156,7 @@ export function labCrown(s:Section,detail:boolean){
   }
   s.box(-12.382,24.925,-7.161,.125,.161,3.211,zinc,ALUMINUM)
   for(const [u,v] of [[-12.215,-9.5],[12.42,-9.362],[.288,-16.757],[.044,16.989]]){
-    s.post(u,24.783,v,.08,.446,grey,8)
+    s.post(u,24.732,v,.08,.494,grey,8)
     s.post(u,25.219,v,.145,.099,fog,8,.114)
   }
 }
