@@ -1,78 +1,134 @@
 import {Section} from './construction'
-import {ALUMINUM, FORMED, GLASS, LOUVER, SANDSTONE,type Batch} from './mesh'
-import {pier,type Inscriptions} from './craft'
+import {AGED_BRONZE,ALUMINUM,FORMED,LOUVER,SANDSTONE,type Batch} from './mesh'
+import type {Inscriptions} from './craft'
+import {channelLetters} from './studentLetters'
 import {socialHallGrid} from './surveySites'
 import {hallCrown} from './socialRoofs'
-import {bronze,capY,chalk,cream,dark,fog,glass,grey,grout,ninety,pavement,
+import {trenchHeight} from './socialSite'
+import {capY,chalk,cream,dark,fog,grey,grout,hallU,navy,ninety,pavement,
   plusMinus,shade,white,zinc} from './socialPlan'
 
-// The lower court falls to the two transverse doors. The battered soffit
-// terminates on a pair of stepped piers at each corner of the lecture hall.
+const front=9.097,back=7.951,sill=7.91,base=4.217,brow=10.681
+const door='#51443f',jamb='#372f2c',reveal='#877e6c'
+const finish='#e3dfd4'
+
+// Two thin fins form the V-shaped recess at each corner. The aligned
+// mitres run right into the four tapered soffits above the fins.
 function frame(s:Section,detail:boolean){
   const {g,at}=s
-  const back=7.951,front=9.097,inner=8.106
-  s.block(-9.098,9.098,10.706,12.211,7.929,9.091,white,SANDSTONE)
-  s.face(-9.08,9.08,10.674,10.733,front,grout)
-  s.face(-9.08,9.08,12.203,capY,front,white,SANDSTONE)
-  s.box(0,12.867,8.859,18.249,.06,.518,chalk)
-  s.box(0,10.724,8.564,18.117,.147,1.024,shade)
-  // The two mitred faces of each corner reach the same point in plan.
-  g.quad(at(-inner,9.439,back),at(inner,9.439,back),at(front,10.681,front),at(-front,10.681,front),cream,SANDSTONE)
-  s.box(0,9.378,7.938,inner*2,.161,.184,shade)
+  s.block(-front,front,brow+.035,12.022,8.385,front,white,SANDSTONE)
+  s.block(-front,front,brow,brow+.035,8.392,front-.009,grout)
+  g.quad(at(-back,9.439,back),at(back,9.439,back),at(front,brow,front),at(-front,brow,front),
+    '#d2cbbd',FORMED,18.194,1.692,.86,back-front)
+  // There is no broad post on the diagonal. Keep the shadow pocket
+  // between the two projections open all the way to the lower stairs.
   for(const sign of plusMinus){
     const x=7.546*sign
-    pier(g,at,x,[[4.233,.642,7.395,front],[10.751,.642,7.395,front]],white)
-    s.box(x,9.467,front,.671,2.476,.041,white,SANDSTONE)
-    s.box(x+sign*.263,7.34,front+.002,.013,5.531,.029,'#d1cbbf')
+    s.box(x,(base+brow+.036)/2,(7.384+front)/2,.642,brow+.036-base,front-7.384,white,SANDSTONE)
+    s.box(x,10.696,front-.011,.642,.087,.026,white)
+    if(!detail)continue
+    s.face(x-.268,x-.258,base+.47,brow-.073,front+.003,'#cec9bd')
+    s.box(x,6.378,front-.059,.652,.093,.152,'#d4cec1')
   }
-  if(detail){
-    s.box(0,11.586,front+.061,.273,.124,.116,zinc,ALUMINUM)
-    s.box(0,11.558,front+.128,.233,.068,.028,dark)
-    for(let j=-2;j<=2;j++)s.face(j*3.06-.005,j*3.06+.005,10.784,capY,9.106,'#c8c2b5')
+  if(!detail)return
+  s.box(0,11.738,front+.023,.224,.092,.062,'#9e9589',ALUMINUM)
+  s.face(-.089,.092,11.697,11.759,front+.058,dark)
+  for(let j=-2;j<=2;j++){
+    const x=j*3.048
+    s.face(x-.005,x+.005,10.767,capY-.089,front+.003,'#cdc8ba')
   }
 }
 
-function hallEnd(s:Section,text?:Inscriptions){
-  const y=5.044
-  s.block(-7.31,7.31,4.26,8.997,6.93,7.838,cream,SANDSTONE)
-  s.face(-7.193,7.193,8.71,9.39,7.922,white)
-  s.block(-2.038,2.038,y-.337,8.891,7.721,8.493,white,SANDSTONE)
-  if(!text){
-    s.face(-6.939,6.939,y+.119,8.423,7.881,glass,GLASS,11)
-    return
+function lectureDoors(s:Section,x:number,direction:number,high:boolean,text?:Inscriptions){
+  // Each landing has three separate bronze leaves. On the east side
+  // the sloping walk meets a metal sill that tapers to the high landing.
+  const w=.937,head=high?8.506:8.236
+  const level=(a:number)=>trenchHeight(hallU+a*direction)
+  s.block(x-1.434,x+1.434,base,head+.057,7.664,sill-.084,jamb)
+  for(let k=-1;k<=1;k++){
+    const a=x+k*w,w2=w/2-.016,l=a-w2,r=a+w2
+    const left=level(l),right=level(r),y=Math.max(left,right)
+    s.block(l,r,y+.055,head-.012,sill-.111,sill-.042,door,AGED_BRONZE)
+    const {g,at}=s
+    g.quad(at(r,right+.012,sill-.038),at(r,y+.224,sill-.038),at(l,y+.224,sill-.038),
+      at(l,left+.012,sill-.038),'#675a50',AGED_BRONZE)
+    g.quad(at(l,left+.015,sill-.096),at(l,left+.015,sill+.071),
+      at(r,right+.015,sill+.071),at(r,right+.015,sill-.096),'#a59a8a',ALUMINUM)
+    if(!text)continue
+    s.box(l-.016,(y+head)*.5,sill-.013,.038,head-y,.082,jamb,AGED_BRONZE)
+    s.box(a,y+1.011,sill+.045,.742,.07,.061,'#988572',ALUMINUM)
+    for(const b of [l+.124,r-.124])s.box(b,y+1.011,sill+.003,.038,.108,.099,'#847363',ALUMINUM)
+    s.box(a,head-.141,sill-.016,.217,.086,.058,'#473c34')
+    if(k===0){
+      s.box(a,y+1.674,sill-.028,.175,.237,.037,navy)
+      text.put(s.at(a,y+1.708,sill-.003),s.grid.angle,'100',.142,.083,chalk)
+      s.face(a-.047,a+.047,y+1.603,y+1.619,sill-.005,'#c0b6a7')
+    }
   }
-  for(const i of plusMinus){
-    const a=s.turn(4.526*i,7.906)
-    a.ribbon(-2.452,2.452,y+.036,8.922,.03,5,'#3f4849',bronze,.064,y+2.44)
-    a.box(0,9.012,.085,5.051,.113,.241,grey)
-    for(const k of [-1.1,-.871,.871,1.1])a.box(k,6.185,.164,.043,.593,.032,zinc,ALUMINUM)
-    a.box(0,4.953,.184,5.168,.196,.468,fog)
+  s.box(x,head+.002,sill-.013,2.888,.078,.132,jamb,AGED_BRONZE)
+  s.block(x-1.434,x+1.434,head+.041,8.892,7.45,sill+.047,finish,SANDSTONE)
+  s.box(x,head+.116,sill+.061,2.893,.109,.141,panelTone)
+}
+const panelTone='#d0c9bc'
+function end(s:Section,sign:number,text?:Inscriptions){
+  s.block(-7.45,7.45,base,9.435,7.402,7.698,cream,SANDSTONE)
+  s.block(-2.038,2.038,base,8.873,7.666,8.493,white,SANDSTONE)
+  for(const k of plusMinus){
+    const high=k*sign===1,x=(high?5.642:5.154)*k
+    lectureDoors(s,x,sign,high,text)
+    const a=Math.abs(x)-1.437,b=Math.abs(x)+1.437
+    for(const [u,v] of [[2.038,a],[b,7.425]])
+      s.box((u+v)/2*k,(base+8.894)/2,7.775,v-u,8.894-base,.27,finish,SANDSTONE)
+    if(text)s.box(k*2.016,7.021,8.472,.035,3.583,.052,'#d9d3c6')
   }
-  s.box(0,8.937,8.105,4.168,.107,.916,white)
+  s.block(-7.382,7.382,8.891,9.44,7.596,back,cream,FORMED)
+  s.block(-2.038,2.038,8.872,9,7.908,8.496,finish)
+  const {g,at}=s
+  g.quad(at(2.038,9,8.496),at(2.038,9.439,back),
+    at(-2.038,9.439,back),at(-2.038,9,8.496),white,FORMED)
 }
 
 function service(s:Section,text?:Inscriptions){
-  s.block(-7.382,7.382,4.367,8.526,6.847,8.545,white,SANDSTONE)
-  s.face(-7.359,7.359,8.472,8.777,8.561,chalk)
-  s.g.quad(s.at(7.361,8.776,8.559),s.at(7.361,9.441,7.945),
-           s.at(-7.361,9.441,7.945),s.at(-7.361,8.776,8.559),white,FORMED)
+  const d=8.545,y=pavement,x=4.553
+  // A small opening in the low wall and a folded return below the
+  // soffit. The hall name is fixed to the wall below the building code.
+  s.block(-7.352,7.352,base,8.804,7.386,d-.127,white,SANDSTONE)
+  for(const [l,r] of [[-7.352,x-.537],[x+.537,7.352]])s.block(l,r,base,8.804,d-.137,d,finish,SANDSTONE)
+  s.block(x-.539,x+.539,y+2.179,8.804,d-.136,d,finish,SANDSTONE)
+  s.block(x-.539,x+.539,base,y,d-.136,d,cream)
+  s.block(x-.536,x+.536,y,y+2.179,d-.133,d-.078,reveal)
+  s.block(x-.501,x+.501,y+.014,y+2.142,d-.087,d-.048,'#d8d4c7',SANDSTONE)
+  s.block(-7.356,7.356,8.803,8.887,d-.333,d+.024,chalk)
+  s.g.quad(s.at(7.356,8.882,d+.023),s.at(7.356,9.439,back),
+           s.at(-7.356,9.439,back),s.at(-7.356,8.882,d+.023),white,FORMED)
+  s.block(-7.36,7.36,8.772,9.441,7.379,back,cream,SANDSTONE)
   if(!text)return
-  s.box(4.553,7.553,8.571,1.145,2.291,.052,grout)
-  s.box(4.553,7.54,8.613,1.092,2.214,.042,white)
-  s.pipe([4.857,7.446,8.666],[5.036,7.446,8.666],.021,grey)
-  s.box(-5.297,7.151,8.596,1.653,.461,.073,shade,LOUVER)
-  text.put(s.at(.832,8.113,8.577),s.grid.angle,'SOCIAL SCIENCE HALL',3.583,.249,'#393737')
-  text.put(s.at(4.53,8.877,8.493),s.grid.angle,'200',.501,.205,'#393737')
-  s.box(1.223,pavement+.09,8.754,2.978,.218,.365,cream)
+  s.box(x,y+2.2,d+.026,1.186,.062,.158,fog,ALUMINUM)
+  s.box(x,y+2.152,d+.01,.094,.054,.048,dark)
+  s.box(x+.369,y+.99,d-.009,.076,.231,.053,grey,ALUMINUM)
+  s.box(x+.314,y+1.021,d+.039,.151,.031,.049,'#847968',ALUMINUM)
+  for(const h of [.29,1.053,1.897])s.box(x-.506,y+h,d-.029,.029,.14,.041,grout)
+  s.box(x+.697,y+1.011,d+.048,.156,.177,.097,shade,ALUMINUM)
+  s.box(-5.014,7.121,d+.025,1.699,.632,.089,grey,LOUVER)
+  for(let j=0;j<6;j++){
+    const z=d+.073,h=6.843+j*.103
+    s.g.quad(s.at(-4.16,h,z+.112),s.at(-4.16,h+.081,z),s.at(-5.862,h+.081,z),
+      s.at(-5.862,h,z+.112),'#b6ad9b',ALUMINUM)
+  }
+  const ink='#3f3931',side='#56483b'
+  channelLetters(s.turn(.846),'SOCIAL SCIENCE HALL',3.518,8.047,.192,d,ink,side,dark,.032,0,false,16)
+  channelLetters(s.turn(2.986),'200',.426,8.586,.157,d,ink,side,dark,.026)
 }
 
 export function socialHall(g:Batch,text?:Inscriptions){
   const s=new Section(g,socialHallGrid)
-  s.block(-7.957,7.957,4.041,12.153,-7.892,7.892,cream,SANDSTONE)
+  s.block(-7.404,7.404,base,9.489,-7.403,7.403,cream,SANDSTONE)
+  s.block(-back,back,9.436,11.991,-back,back,cream,FORMED)
+  s.curb(-front,front,-front,front,12.019,capY-.054,white,chalk,.635)
   for(let i=0;i<4;i++){
     const t=s.turn(0,0,i*ninety)
     frame(t,!!text)
-    if(i%2===0)hallEnd(t,text)
+    if(i%2===0)end(t,i===0?1:-1,text)
     else service(t,text)
   }
   hallCrown(s,!!text)
