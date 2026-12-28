@@ -16,7 +16,8 @@ export function uciGreenhouseShade(s:Section,h:ShadeHouse,detail:boolean){
     for(let i=0;i<sheets;i++)slope(s,eave,top,a+step*i,a+step*(i+1),detail?tone(cloth,i,eave===eW?0:4):cloth,SAIL,lift)
     if(detail)for(let i=1;i<sheets;i++)bar(s,eave,top,a+step*i,.028,.012,'#8f927c',SANDED,lift)
     // Pale edge strips along the eaves and both verges, as in the aerials.
-    slope(s,along(eave,top,0,.012),along(eave,top,.035,.012),a,b,trim,ALUMINUM,lift)
+    const edge=[along(eave,top,0,-.025),along(eave,top,.035,-.025),along(eave,top,.035,.012),along(eave,top,0,.012)]
+    extrude(s,eave===eW?edge:edge.reverse(),a,b,trim,ALUMINUM,true,lift)
     for(const v of [a+.05,b-.05])bar(s,eave,top,v,.1,.03,trim,ALUMINUM,lift)
   }
   extrude(s,[[ridge-.09,-.035],[ridge+.09,-.035],[ridge+.05,.03],[ridge-.05,.03]],a,b,trim,ALUMINUM,true,lift)

@@ -117,7 +117,8 @@ function pitch(s:Section,low:Cut,high:Cut,marks:number[],rows:number,detail:bool
   const r=Math.hypot(high[0]-low[0],high[1]-low[1])
   for(let j=1;j<rows;j++)
     slope(s,along(low,high,j/rows-.009/r,.004),along(low,high,j/rows+.009/r,.004),a,b,seam,SANDED)
-  for(const v of marks)bar(s,low,high,v,.03,.024,'#aab3b5',ALUMINUM)
+  // The first and last bars stay over the sheet at the open verges.
+  for(const v of marks)bar(s,low,high,Math.min(b-.016,Math.max(a+.016,v)),.03,.024,'#aab3b5',ALUMINUM)
 }
 
 // Hinged ridge sashes on both sides. The gap under the raised north sashes
@@ -132,9 +133,8 @@ function ridgeVent(s:Section,h:GlassHouse,a:number,b:number,detail:boolean){
       const l=a+(b-a)*i/n+.03,r=a+(b-a)*(i+1)/n-.03
       slope(s,lip,crown,l,r,tone(roofPane,i,1))
       const p=s.at,out=lip[0]>h.ridge
-      const q=out?[p(seat[0],seat[1],r),p(lip[0],lip[1],r),p(lip[0],lip[1],l),p(seat[0],seat[1],l)] as const
-        :[p(seat[0],seat[1],l),p(lip[0],lip[1],l),p(lip[0],lip[1],r),p(seat[0],seat[1],r)] as const
-      s.g.quad(...q,rail,ALUMINUM)
+      const [x,z]=out?[l,r]:[r,l]
+      s.g.quad(p(seat[0],seat[1],x),p(lip[0],lip[1],x),p(lip[0],lip[1],z),p(seat[0],seat[1],z),rail,ALUMINUM)
       if(!detail)continue
       const m=Math.round((r-l)/1.13)
       for(let j=0;j<=m;j++)bar(s,lip,crown,l+.012+(r-l-.024)*j/m,.026,.02,'#aab3b5',ALUMINUM)

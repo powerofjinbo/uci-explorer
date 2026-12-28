@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,GLASS,LIGHT,LOUVER,PANTILES,SAIL,SANDED} from './mesh'
 import {gallery,hall,hoods,kiosk,landing,linkDoor,links,tanks,tileY,tiles,yard} from './uciGreenhousePlan'
-import {bar,extrude,slope,tone,type Cut} from './uciGreenhouseShape'
+import {bar,extrude,tone,type Cut} from './uciGreenhouseShape'
 
 const stucco='#c0a27a',shadow='#a98d68',band='#8d8b86',cap='#cbc8be',clay='#a9604b',ridge='#96533f'
 const white='#d3d2c8',steel='#8a8d8a',concrete='#96928a',dark='#3f4242',siding='#c4c3b7'
@@ -47,7 +47,7 @@ function rim(s:Section,detail:boolean){
     const n=Math.round(w/3.1)
     for(let j=1;j<n;j++)t.face(j*w/n-.006,j*w/n+.006,low,top-.05,.053,'#63605a')
     // Rain streaks gather below the joints of the coping.
-    for(let j=0;j<n*2;j++)t.face((j+.3)*w/n/2,(j+.62)*w/n/2,low+.03*(j%3),top-.05,.0515,tone('#7c7a75',j,i),SANDED)
+    for(let j=0;j<n*2;j++)t.face((j+.3)*w/n/2,(j+.62)*w/n/2,low+.03*(j%3),top-.05,.0515,tone('#85837e',j,i),SANDED)
   })
 }
 
@@ -88,6 +88,7 @@ function walls(s:Section,detail:boolean){
     from=-c+hoods.half
   }
   lawn.face(from,-north,foot,top,0,stucco,SANDED)
+  s.turn(west,0,Math.PI/2).face(north,south,foot,top,0,shadow,SANDED)
   for(const c of hoods.centers)windowBay(s,c,detail)
 
   // Lane doors stand below the two flat covers. They are hidden in every
@@ -167,9 +168,12 @@ function coveredYard(s:Section,detail:boolean){
   const y=roof-.05,k=detail?13:5
   for(const u of [edge+.03,(edge+inner)/2,inner-.04])s.box(u,y-.03,(mesh+south)/2,.06,.08,south-mesh,steel,ALUMINUM)
   for(const v of [mesh+.03,(mesh+south)/2,south-.03])s.box((edge+inner)/2,y-.04,v,inner-edge,.08,.06,steel,ALUMINUM)
-  for(let i=1;i<k;i++)s.box(edge+(inner-edge)*i/k,y+.012,(mesh+south)/2,detail?.17:.5,.016,south-mesh,'#73756c',SAIL)
-  // Seen between the slats, the level floor of the yard.
+  for(let i=1;i<k;i++)s.box(edge+(inner-edge)*i/k,y+.012,(mesh+south)/2,detail?.25:.66,.016,south-mesh,'#73756c',SAIL)
+  // Seen between the slats, the level floor and the inner side of the yard.
   s.lid(west,inner,mesh,south,floor,'#8a867d',EXPOSED)
+  s.turn(west+.03,0,-Math.PI/2).face(-south,-mesh,floor,roof-.1,0,'#a5a396',SANDED)
+  s.turn(0,south-.08,Math.PI).face(-inner,-west,floor,roof-.1,0,'#a5a396',SANDED)
+  s.turn(0,mesh).face(west,inner,floor,roof-.055,0,'#8f8b80',SANDED)
   s.box(edge+.01,roof-.085,(north+south)/2,.05,.13,south-north,cap,ALUMINUM)
 }
 
@@ -208,8 +212,8 @@ function westGallery(s:Section,detail:boolean){
 function outbuildings(s:Section,detail:boolean){
   const {west,east,north,south,ridge:x,eave,crest}=kiosk,low=yard.ground-.35
   extrude(s,[[west,low],[east,low],[east,eave-.04],[x,crest-.04],[west,eave-.04]],north,south,'#a5a59b',SANDED)
-  slope(s,[west-.08,eave-.03],[x,crest],north-.08,south+.08,'#93958d',SAIL)
-  slope(s,[east+.08,eave-.03],[x,crest],north-.08,south+.08,'#8d8f87',SAIL)
+  extrude(s,[[west-.08,eave-.07],[x,crest-.04],[east+.08,eave-.07],[east+.08,eave-.03],[x,crest],[west-.08,eave-.03]],
+    north-.08,south+.08,'#93958d',SAIL)
   const front=s.turn(west,0,Math.PI/2),mid=(north+south)/2
   front.block(mid-.5,mid+.5,yard.ground,.82,-.02,.012,'#7f8179',ALUMINUM)
   if(detail){

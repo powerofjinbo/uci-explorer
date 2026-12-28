@@ -35,8 +35,13 @@ export const along=(low:Cut,high:Cut,t:number,h=0):Cut=>{
 // A slender bar lying on the slope, raised above the sheet by h.
 export function bar(s:Section,low:Cut,high:Cut,v:number,w:number,h:number,tint:Tint,finish=SANDED,
   lift:(v:number)=>number=()=>0){
-  const cut=[along(low,high,0),along(low,high,1),along(low,high,1,h),along(low,high,0,h)]
-  extrude(s,high[0]>low[0]?cut:cut.reverse(),v-w/2,v+w/2,tint,finish,false,lift)
+  // The underside would coincide with the sheet, so only three faces exist.
+  const at=([u,y]:Cut,z:number):XYZ=>s.at(u,y+lift(z),z)
+  const l=along(low,high,0),r=along(low,high,1),lt=along(low,high,0,h),rt=along(low,high,1,h)
+  const a=v-w/2,b=v+w/2,[p,q,pt,qt]=high[0]>low[0]?[l,r,lt,rt]:[r,l,rt,lt]
+  slope(s,lt,rt,a,b,tint,finish,lift)
+  s.g.quad(at(p,b),at(q,b),at(qt,b),at(pt,b),tint,finish)
+  s.g.quad(at(q,a),at(p,a),at(pt,a),at(qt,a),tint,finish)
 }
 // A vertical sheet in the facade plane whose head may follow a gable.
 export function sheet(s:Section,a:number,b:number,y:number,left:number,right:number,v:number,tint:Tint,finish=SAIL){
