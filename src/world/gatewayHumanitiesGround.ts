@@ -199,6 +199,7 @@ function terrace(s:Section,film:Section|undefined,detail:boolean){
   // Seminar room: one inner wall, tables and lights.
   const k=s.turn(21.9,28,Math.PI/2)
   k.face(-3.1,2.9,.03,top,0,'#cdc0a6')
+  s.turn(21.96,28,-Math.PI/2).face(-2.9,3.1,.03,top,0,'#cdc0a6')
   k.box(0,1.55,.03,2.6,1.15,.04,'#e9ece9')
   for(const [u,v] of [[17.2,27.6],[19.6,27.6],[18.6,30.2]]){
     s.box(u,.75,v,1.5,.04,.7,'#a27a52',WOOD)

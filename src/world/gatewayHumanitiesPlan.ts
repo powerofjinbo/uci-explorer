@@ -72,11 +72,13 @@ export const north=-28.73,long=-34.61,southEnd=34.64
 export const west=-45.78,hallNorth=-9.52,notch=-19.92,arcade=-23.17
 
 const back=(s:Sweep,d:number)=>sweep(s,d).reverse()
+// The top floor on the long wall starts one bay in from the south end.
+export const longFourth=28.35
 export const mainRoof:P[]=[
-  [-20.18,-29.02],...plazaArc(31.5,-29.02,-34.82),southPoint(28.85,-34.82),
-  [33.53,24.89],[33.35,23.8],[31.8,24],[31.6,24.72],[29.3,24.76],[26.6,24.55],[24,23.95],[20.7,22.6],
-  [22.05,18],[22.85,18.1],...back(roofSweep,.2),[-19.6,-3.9],[-19.3,-4.75],
-  [-23.4,-4.75],[-23.4,-11.2],[-20.18,-11.2],
+  [notch,north],...plazaArc(plaza.r,north,long),southPoint(longFourth,long),southPoint(longFourth,-30.1),
+  southPoint(27.65,-30.1),[31.6,24.1],[31.6,24.55],[29.3,24.6],[26.6,24.39],[24,23.79],[20.95,22.5],
+  [22.05,18],[22.85,18.1],...back(roofSweep,-.05),[-19.5,-4],[-19.45,-5],
+  [arcade,-5],[arcade,-11.05],[notch,-11.05],
 ]
 export const fourthNorth:P[]=[
   [-32.75,-9.72],[-23.3,-9.72],[-23.3,-4.5],[-19.3,-4.5],[-12,-3.4],
@@ -117,7 +119,6 @@ export const longFace:P[]=[southPoint(southEnd,long),plazaSouth]
 export const slot={a:-29.54,b:-28.02,deep:.95}
 export const southBlock:P[]=[southPoint(southEnd,-18.72),southPoint(southEnd,slot.b)]
 export const southCorner:P[]=[southPoint(southEnd,slot.a),southPoint(southEnd,long)]
-export const longFourth=28.35
 
 // Glass storeys, each one line with its corners. The third floor leaves
 // its ledge behind the balcony and ends at the box. Those points were
@@ -175,9 +176,9 @@ export const plazaPiers=[12.62,15.72,25.3,28.42,31.54,34.42]
 const head:P[]=[[arcade,hallNorth],[arcade,-11.05],[notch,-11.05],[notch,north],...arcFace.slice().reverse()]
 const tail:P[]=[southPoint(southEnd,long),southPoint(southEnd,slot.a),southPoint(southEnd-slot.deep,slot.a),
   southPoint(southEnd-slot.deep,slot.b),southPoint(southEnd,slot.b),southPoint(southEnd,-18.72),[22.8,31.1],[21.35,31.1]]
-export const secondPlate:P[]=[[-38.1,hallNorth],...head,...tail,[21.3,33.95],...back(southSecond,-.1),...back(northSweep,-.15),
+export const secondPlate:P[]=[[-38.1,hallNorth],...head,...tail,[21.3,33.95],...back(southSecond,-.1),[6.35,-3.6],...back(northSweep,-.15),
   [-37.35,-4.4],[-38.1,-4.75]]
-export const thirdPlate:P[]=[[-38.1,hallNorth],...head,...tail,[21.3,33.6],...back(southThird,.05),
+export const thirdPlate:P[]=[[-38.1,hallNorth],...head,...tail,[21.3,33.6],...back(southThird,.05),[4.3,-4.85],
   ...back(northSweep,-.15).filter(([u,v])=>u<4.1&&!(u>2.4&&v>-4.9)),[-37.35,-4.4],[-38.1,-4.75]]
 export const fourthPlate:P[]=[[-32.85,hallNorth],...head,...tail,[21.3,33.6],...back(bayFourth,.1),
   ...back(roofSweep,.2).filter(([u])=>u<13.6&&u>-7.4),...back(fourthSweep,.2).filter(([u])=>u<-7.4),

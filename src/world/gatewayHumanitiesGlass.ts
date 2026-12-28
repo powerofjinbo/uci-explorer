@@ -109,6 +109,7 @@ function edges(s:Section,detail:boolean){
   for(const path of [thirdLipNorth,thirdLipSouth]){
     const e=shell(path)
     edge(e,0,e.line.length,8.45,8.06,soffits[1],-.42)
+    if(path===thirdLipNorth)upstand(e,0,e.line.length,roofs.third,8.45,-.42)
   }
   const fourth=shell(fourthLip)
   edge(fourth,0,fourth.line.length,12.08,11.7,soffits[2],-.45)
@@ -118,7 +119,6 @@ function edges(s:Section,detail:boolean){
   // Inner faces along the two third-floor roofs and the west terrace.
   upstand(fourth,0,17.2,roofs.fourth,12.08)
   upstand(fourth,near(fourth.line,[14.2,13.2]),fourth.line.length,roofs.fourth,12.08)
-  upstand(second,0,1,roofs.third,8.4)
 }
 
 // Glass guard along the balcony that opens beside the third-floor box.

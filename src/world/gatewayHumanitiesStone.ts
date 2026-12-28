@@ -100,7 +100,8 @@ function storey(e:GatewayShell,film:GatewayShell|undefined,a:number,b:number,q:S
 // Windows of the adjoining elevation, as distances from their corner.
 export type Corner={a?:number[][],b?:number[][]}
 const openings=[[.88,3.1],[4.95,6.73],[8.58,10.36],[12.27,14.03]]
-function lining(e:GatewayShell,t:number,back:number,front:number,lo:number,hi:number,side:number,holes:number[][],level:number){
+function lining(e:GatewayShell,t:number,back:number,front:number,lo:number,hi:number,side:number,holes:number[][],level:number,rear=false){
+  if(!rear)lining(e,t-side*.03,back,front,lo,hi,-side,holes,level,true)
   const [sill,head]=openings[level]
   e.cheek(t,back,front,lo,sill,side,cream)
   e.cheek(t,back,front,head,hi,side,cream)
@@ -129,6 +130,9 @@ export function rooms(e:GatewayShell,a:number,b:number,level:number,depth:number
     e.cheek(a+.05,back,front,lo,hi,1,cream)
     e.cheek(a+.01,back,front,lo,hi,-1,cream)
   }
+  // Inner face of the outer wall between the corner and its first window.
+  if(level<3)for(const [l,r] of [corner.a?[a+.27,a+1.1]:[],corner.b?[b-.8,b-.27]:[]])if(l&&r)
+    e.s.g.quad(e.at(l,lo,front),e.at(l,hi,front),e.at(r,hi,front),e.at(r,lo,front),cream)
   if(corner.b)lining(e,b-.27,back,front,lo,hi,-1,corner.b,level)
   else if(ends&2){
     e.cheek(b-.05,back,front,lo,hi,-1,cream)
@@ -247,11 +251,11 @@ function longFront(s:Section,film:Section|undefined,detail:boolean){
   storey(e,f,start,w,fourth(longWindows.fourth),67,start,w-3.8,{a:[[.77,1.65],[2.47,3.35]]})
   crowning(e,start,w)
   upstand(e,start,w,roofs.main,crown.hi)
-  const [g,h]=line(s,film,[southPoint(longFourth,-30.35),southPoint(longFourth,long)],detail)
-  storey(g,h,0,g.line.length,fourth([1.35,3.05]),71,0,0)
+  const [g,h]=line(s,film,[southPoint(longFourth,-30.1),southPoint(longFourth,long)],detail)
+  storey(g,h,0,g.line.length,fourth([1.6,3.3]),71,0,0)
   crowning(g,0,g.line.length)
   upstand(g,0,g.line.length,roofs.main,crown.hi)
-  const [k]=line(s,undefined,[[31.6,24.1],southPoint(27.65,-30.35),southPoint(longFourth,-30.35)],detail)
+  const [k]=line(s,undefined,[[31.6,24.72],[31.6,24.1],southPoint(27.65,-30.1),southPoint(longFourth,-30.1)],detail)
   k.face(0,k.line.length,roofs.fourth,crown.lo,0,white,ALUMINUM)
   k.bar(0,k.line.length,crown.lo,crown.hi,-.45,.05,cast,EXPOSED)
 }
@@ -283,11 +287,11 @@ function southFront(s:Section,film:Section|undefined,detail:boolean){
     e.face(l,r,4.1,rowOf[4],0,warm)
   }
   const [a,b]=[d,w-d]
-  for(const [lo,hi] of [[4.95,7.55],[8.55,11.6]]){
+  for(const [lo,hi] of [[4.95,7.55],[8.55,11.24]]){
     gatewayPane(e,f,a,b,lo,hi,-.03,3,false)
     if(detail)for(const t of [a+.03,b-.03])e.stud(t,.06,lo,hi,-.08,.03,frame,ALUMINUM)
   }
-  for(const [lo,hi] of [[3.95,4.95],[7.55,8.55],[11.6,12.2]])e.bar(a,b,lo,hi,-.3,.04,cast,EXPOSED,false)
+  for(const [lo,hi] of [[3.95,4.95],[7.55,8.55],[11.24,12.2]])e.bar(a,b,lo,hi,-.3,.04,cast,EXPOSED,false)
   gatewayPane(e,f,a,b,2.3,3.95,-.03,4,false)
   gatewayPane(e,f,a,b,.05,2.24,-.03,4,false)
   if(!detail)return
@@ -336,6 +340,7 @@ function hiddenFronts(s:Section,film:Section|undefined,detail:boolean){
   crowning(e,0,w)
   upstand(e,0,w,roofs.main,crown.hi)
   const [n,m]=line(s,film,notchFace,detail),l=n.line.length
+  n.face(0,l,roofs.dock-.1,belt.hi,0,warm)
   storey(n,m,0,l,second(notchWindows),101,3.8,l)
   storey(n,m,0,l,third(notchWindows),103,3.8,l)
   storey(n,m,0,l,fourth([1.6,3.11,4.62,6.13,7.64,9.15,10.66,12.17]),107,3.8,l)
@@ -343,8 +348,8 @@ function hiddenFronts(s:Section,film:Section|undefined,detail:boolean){
   upstand(n,0,l,roofs.main,crown.hi)
   // Stair tower beside the arcade, up to the main roof.
   const [t]=line(s,undefined,[[-19.92,-11.05],[arcade,-11.05],[arcade,-5],[-19.45,-5]],detail),k=t.line.length
-  t.face(0,3.25,belt.hi,crown.lo,0,warm,TIED_PANEL,.77,5)
-  t.face(3.25,4.78,belt.hi,crown.lo,0,warm,TIED_PANEL,.77,5)
+  t.face(0,3.25,roofs.dock-.1,crown.lo,0,warm,TIED_PANEL,.77,5)
+  t.face(3.25,4.78,roofs.dock-.1,crown.lo,0,warm,TIED_PANEL,.77,5)
   t.face(4.78,k,roofs.fourth,crown.lo,0,warm,TIED_PANEL,.77,2)
   crowning(t,0,k)
   upstand(t,0,k,roofs.main,crown.hi)
@@ -353,7 +358,7 @@ function hiddenFronts(s:Section,film:Section|undefined,detail:boolean){
   const edge=arcade+32.85
   storey(h,i,0,arcade+38.1,second(hallSideWindows),109)
   storey(h,i,0,edge,third(hallSideWindows),113)
-  h.face(arcade+38.1,h.line.length,belt.hi,8.4,0,warm,TIED_PANEL,.77,2)
+  h.face(arcade+38.1,h.line.length,roofs.hall-.1,8.4,0,warm,TIED_PANEL,.77,2)
   h.bar(edge,h.line.length,8.21,8.55,-.45,.03,warm)
   upstand(h,edge,h.line.length,roofs.third,8.55)
   h.bar(0,edge,rowOf[4]-.19,rowOf[4],-.45,.03,warm)
