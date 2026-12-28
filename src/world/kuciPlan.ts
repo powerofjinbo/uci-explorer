@@ -19,22 +19,28 @@ export type KuciFrame={
   id:KuciId,u:number,v:number,turn:number
   roof:XY,wall:XY,shift:number
   ends:XY,ridge:number          // south eave, north eave, crown between them
-  floor:number,grade:number,foot:number,fascia:number,modules:number
+  floor:number,grade:number,foot:number,modules:number
+  // Depth of the painted board, and of its top edge below the membrane.
+  // Two photographs of KUCI give .248 and .252, .03 to .05 below the laser
+  // surface. 306 is deeper and 278 shallower, both level with the membrane.
+  // 285 repeats the profile of KUCI: INFERRED.
+  fascia:number,drop:number
   band:XY                       // grey board over the joint below the siding
 }
 const deg=Math.PI/180
 export const kuciFrames:Record<'hall'|'west'|'trailer'|'annex',KuciFrame>={
   hall:{id:kuciHall,u:9.08,v:13.031,turn:0,roof:[10,5.68],wall:[9.144,5.486],shift:0,band:[4.21,4.41],
-    ends:[7.737,7.774],ridge:7.862,floor:4.43,grade:3.78,foot:2.35,fascia:.21,modules:3},
+    ends:[7.737,7.774],ridge:7.862,floor:4.43,grade:3.78,foot:2.35,fascia:.25,drop:.04,modules:3},
   west:{id:kuciWest,u:-.422,v:1.735,turn:0,roof:[10.06,3.85],wall:[9.144,3.658],shift:.07,band:[3.65,3.84],
-    ends:[6.843,6.859],ridge:7.055,floor:3.86,grade:3.36,foot:2.05,fascia:.21,modules:2},
+    ends:[6.843,6.859],ridge:7.055,floor:3.86,grade:3.36,foot:2.05,fascia:.25,drop:.04,modules:2},
   trailer:{id:kuciTrailer,u:-10.775,v:14.744,turn:0,roof:[9.42,3.85],wall:[8.65,3.658],shift:.275,band:[4.18,4.38],
-    ends:[7.378,7.375],ridge:7.554,floor:4.4,grade:3.65,foot:3,fascia:.21,modules:2},
+    ends:[7.378,7.375],ridge:7.554,floor:4.4,grade:3.65,foot:3,fascia:.19,drop:0,modules:2},
   annex:{id:kuciAnnex,u:3.073,v:43.243,turn:-7.98*deg,roof:[9.99,3.8],wall:[9.144,3.658],shift:0,band:[4.69,4.79],
-    ends:[8.083,8.095],ridge:8.299,floor:5.08,grade:4.23,foot:3.7,fascia:.25,modules:2},
+    ends:[8.083,8.095],ridge:8.299,floor:5.08,grade:4.23,foot:3.7,fascia:.29,drop:0,modules:2},
 }
 // The shallow crown runs across the modules at the middle of their length.
 export const kuciCrown=(f:KuciFrame,a:number)=>f.ridge-(f.ridge-f.ends[a<0?0:1])*Math.abs(a)/f.roof[0]
+export const kuciSoffit=(f:KuciFrame,a:number)=>kuciCrown(f,a)-f.drop-f.fascia
 
 // 302 is a separate gabled shed with its ridge across the row.
 export const shed={id:kuciShed,u:-13.876,v:3.054,turn:0,roof:[3,5.63] as XY,wall:[2.72,5.35] as XY,
@@ -89,7 +95,7 @@ export const hallDoors=[3.56,12.88]
 export const hallDoor={w:.914,high:6.45}
 export const hallTrim={band:[4.21,4.41] as XY,batten:[7.02,7.09] as XY}
 // One tall wall-hung heat pump serves each of the three modules.
-export const hallPumps={east:[17.27,13.68,10.05],w:1,d:.4,low:5.68,high:7.5}
+export const hallPumps={east:[17.27,13.68,10.05],w:1,d:.4,low:5.68,high:7.455}
 
 // The end wall of 522 and its regular side windows, in the frame of 306.
 export const annexDoor={x:-.69,w:.914,high:7.11}

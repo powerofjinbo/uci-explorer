@@ -82,6 +82,22 @@ test('roofs meet the fitted laser returns at both levels of detail',()=>{
   close(near[p.kuciHall].model.geometry.boundingBox?.max.y??Math.max(...near[p.kuciHall].batch.pos.filter((_,i)=>i%3===1)),10.69,.002)
 })
 
+test('the painted eaves have the depth measured in the photographs',()=>{
+  // Means of two photographs for KUCI, then the north ends of 278 and 306.
+  // The probe on 306 stands east of the white pipe that hangs below its eave.
+  const eaves=[[hall,'east',12,7.8,7.55],[hall,'east',16,7.756,7.512],[trailer,'north',-2.2,7.375,7.19],[annex,'north',3.5,8.095,7.8]]
+  for(const set of [near,far])for(const [f,side,x,top,low] of eaves){
+    const east=side==='east',edge=east?f.roof[1]:f.roof[0]
+    const spot=d=>east?[x,f.v+edge+d]:inFrame(f,edge+d,x)
+    const dir=east?[0,0,-1]:[-Math.cos(f.turn),0,-Math.sin(f.turn)]
+    const face=y=>{const [u,v]=spot(2);return 2-ray(set[f.id].model,[u,y,v],dir).distance}
+    close(face(low+.02),0,.05,'the board of '+f.id)
+    close(face(top-.02),0,.05,'the board of '+f.id)
+    assert.ok(face(low-.02)<-.1,'the wall shows below the board of '+f.id)
+    close(down(set,f.id,...spot(-.006)),top,.02,'the metal edge of '+f.id)
+  }
+})
+
 test('KUCI has the four windows and two doors photographed on its street front',()=>{
   // Look from the lower lane, inside the outer rails of the deck.
   const wall=hall.v+hall.wall[1],eye=19.6,at=(u,y)=>[u,y,eye]

@@ -31,7 +31,7 @@ function street(s:Section,detail:boolean,text?:Inscriptions){
   const [low,high]=hallTrim.batten
   t.box(f.u,(low+high)/2,.012,2*f.wall[0]-.12,high-low,.026,paint.wall)
   // Black directory plate below the edge of the roof.
-  t.box(16.26,7.33,.011,.6,.44,.022,'#22262a',ALUMINUM)
+  t.block(15.96,16.56,7.11,7.505,0,.022,'#22262a',ALUMINUM)
   kuciLetters(t.turn(11.47),'KUCI',.56,7.283,.17,0)
   kuciLetters(t.turn(17.36),'521',.34,7.21,.155,0)
   // The window unit sits in an unpainted timber frame.
@@ -58,12 +58,12 @@ function street(s:Section,detail:boolean,text?:Inscriptions){
   kuciPipe(t,[[4.355,6.08,.06],[4.355,6.53,.06]],.013,'#a7a9a3')
   t.box(4.36,6.56,.045,.12,.12,.09,'#2f3235',ALUMINUM)
   for(const e of [-1,1])kuciPipe(t,[[4.36+e*.04,6.6,.08],[4.36+e*.15,6.67,.21]],.052,'#2b2e31',9)
-  t.post(6.5,7.16,.075,.052,.06,'#dcdcd8',12,.03)
+  kuciPipe(t,[[6.5,7.22,.075],[6.5,7.16,.075]],.045,'#dcdcd8',12)
   for(const [u,y,r] of [[7.83,7.36,.05],[13.79,7.21,.036]]){
     t.box(u,y,.025,.08,.08,.05,'#cfd0cb',ALUMINUM)
     kuciPipe(t,[[u,y,.05],[u-.05,y-.03,.22]],r,'#dededa',10)
   }
-  t.post(18.03,7.41,.07,.055,.055,'#2e3033',12,.05)
+  kuciPipe(t,[[18.03,7.465,.07],[18.03,7.41,.07]],.053,'#2e3033',12)
   t.box(11.49,6.55,.03,.09,.13,.06,'#a13a33',ALUMINUM)
   kuciPipe(t,[[11.49,6.62,.025],[11.49,6.93,.025]],.012,'#9b7e78')
   // The grab rail follows the stair and returns below its lower end.
@@ -78,8 +78,12 @@ function services(s:Section,detail:boolean){
   // Two horizontal conduits run below all three disconnect switches.
   for(const y of [4.8,4.55])kuciPipe(t,[[f.v-17.7,y,.06],[f.v-7.7,y,.06]],.024,'#9fa097')
   const gutter='#d4d4cd'
-  kuciPipe(t,[[f.v-18.62,7.55,.86],[f.v-18.62,7.42,.8],[f.v-18.44,7,.075],[f.v-18.44,6.1,.075]],.038,gutter,8)
+  kuciPipe(t,[[f.v-18.62,7.5,.82],[f.v-18.62,7.4,.78],[f.v-18.44,7,.075],[f.v-18.44,6.1,.075]],.038,gutter,8)
+  // The same leader at the south-east corner runs down to the ramp.
+  const back=kuciSides(s,f.wall).south.t
+  kuciPipe(back,[[18.62-f.v,7.46,.82],[18.62-f.v,7.36,.78],[18.44-f.v,6.96,.075],[18.44-f.v,4.3,.075]],.038,gutter,8)
   if(!detail)return
+  for(const y of [4.7,5.7,6.7])back.box(18.44-f.v,y,.05,.12,.03,.1,gutter,ALUMINUM)
   for(const y of [6.25,6.85])t.box(f.v-18.44,y,.05,.12,.03,.1,gutter,ALUMINUM)
   for(const v of [17.4,14.9,12.2,9.6,7.9])t.box(f.v-v,4.675,.03,.03,.36,.06,'#8d8e87',ALUMINUM)
   kuciPipe(t,[[f.v-17.7,4.8,.06],[f.v-17.7,3.1,.06]],.024,'#9fa097')

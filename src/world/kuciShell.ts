@@ -1,7 +1,7 @@
 import {Vector3} from 'three'
 import {Section} from './construction'
 import {ALUMINUM,MEMBRANE,type Batch,type Tint,type XYZ} from './mesh'
-import {kuciCrown,type KuciFrame} from './kuciPlan'
+import {kuciCrown,kuciSoffit,type KuciFrame} from './kuciPlan'
 import {kuciBar,kuciFoot,kuciOpenings,kuciSiding,kuciStrip,type KuciOpening,type KuciPaint} from './kuciWall'
 import {kuciGrid,pivot} from './surveySites'
 
@@ -39,42 +39,46 @@ export function kuciPad(s:Section,a:number,b:number,v:number,d:number,level:(u:n
 // the bent metal edge and the painted boards all follow both falls.
 export function kuciRoof(s:Section,f:KuciFrame,skin:KuciSkin,detail:boolean){
   const [R,Q]=f.roof,level=(a:number)=>kuciCrown(f,a),{g,at}=s
-  const width=2*Q/f.modules
-  for(const [a,b] of [[-R,0],[0,R]]){
+  const width=2*Q/f.modules,inner=R-.12,q=Q-.12,rim=(a:number)=>level(a)-f.drop
+  for(const [a,b] of [[-inner,0],[0,inner]]){
+    const [l,r]=[a&&-R,b&&R]
     for(let i=0;i<f.modules;i++){
-      const v=-Q+i*width,d=v+width
-      g.quad(at(a,level(a),d),at(b,level(b),d),at(b,level(b),v),at(a,level(a),v),skin.roof,MEMBRANE,width,b-a)
+      const v=Math.max(-q,-Q+i*width),d=Math.min(q,-Q+(i+1)*width)
+      g.quad(at(a,level(a),d),at(b,level(b),d),at(b,level(b),v),at(a,level(a),v),skin.roof,MEMBRANE,d-v,b-a)
     }
+    // A folded metal strip slopes from the membrane to the fascia.
+    g.quad(at(l,rim(l),Q),at(r,rim(r),Q),at(b,level(b),q),at(a,level(a),q),skin.edge,ALUMINUM)
+    g.quad(at(a,level(a),-q),at(b,level(b),-q),at(r,rim(r),-Q),at(l,rim(l),-Q),skin.edge,ALUMINUM)
     // The soffit is a separate downward surface behind the fascia boards.
-    const low=(x:number)=>level(x)-f.fascia
-    g.quad(at(a,low(a),-Q),at(b,low(b),-Q),at(b,low(b),Q),at(a,low(a),Q),skin.paint.wall)
+    const low=(x:number)=>kuciSoffit(f,x)
+    g.quad(at(l,low(l),-Q),at(r,low(r),-Q),at(r,low(r),Q),at(l,low(l),Q),skin.paint.wall)
     for(const side of [-1,1]){
       const v=side*(Q-.024)
-      kuciBar(s,[a,level(a),v],[b,level(b),v],.048,f.fascia,skin.paint.trim)
-      kuciBar(s,[a,level(a)+.022,side*(Q-.045)],[b,level(b)+.022,side*(Q-.045)],.11,.026,skin.edge,ALUMINUM)
-      if(detail)kuciBar(s,[a,level(a)+.001,side*(Q+.006)],[b,level(b)+.001,side*(Q+.006)],.011,.045,skin.edge,ALUMINUM)
+      kuciBar(s,[l,rim(l),v],[r,rim(r),v],.048,f.fascia,skin.paint.trim)
+      if(detail)kuciBar(s,[l,rim(l)+.001,side*(Q+.006)],[r,rim(r)+.001,side*(Q+.006)],.011,.045,skin.edge,ALUMINUM)
     }
     if(detail)for(let i=1;i<f.modules;i++){
       const v=-Q+i*width
       kuciBar(s,[a,level(a)+.028,v],[b,level(b)+.028,v],.23,.034,skin.seam,MEMBRANE)
     }
   }
+  g.quad(at(inner,level(inner),q),at(R,rim(R),Q),at(R,rim(R),-Q),at(inner,level(inner),-q),skin.edge,ALUMINUM)
+  g.quad(at(-R,rim(-R),Q),at(-inner,level(-inner),q),at(-inner,level(-inner),-q),at(-R,rim(-R),-Q),skin.edge,ALUMINUM)
   for(const e of [-1,1]){
-    const y=level(e*R)
+    const y=rim(e*R)
     s.block(e*R-(e>0?.048:0),e*R+(e>0?0:.048),y-f.fascia,y,-Q+.048,Q-.048,skin.paint.trim)
-    s.block(e*R-(e>0?.1:0),e*R+(e>0?0:.1),y-.004,y+.022,-Q+.1,Q-.1,skin.edge,ALUMINUM)
     if(detail)s.block(e*R-(e>0?0:.011),e*R+(e>0?.011:0),y-.044,y+.001,-Q,Q,skin.edge,ALUMINUM)
   }
 }
 
 export function kuciShell(s:Section,f:KuciFrame,skin:KuciSkin,detail:boolean,film?:Batch){
-  const {paint}=skin,low=f.band[0],top=Math.min(...f.ends)-f.fascia
+  const {paint}=skin,low=f.band[0],top=Math.min(...f.ends)-f.drop-f.fascia
   const sides=kuciSides(s,f.wall,f.shift),clear=film&&kuciSides(new Section(film,s.grid),f.wall,f.shift)
   for(const key of ['east','north','west','south'] as const){
     const {t,half}=sides[key],long=key==='east'||key==='west'
     // Position along the wall, converted to the axis of the crowned roof.
     const along=(x:number)=>key==='east'?f.shift+x:key==='west'?f.shift-x:f.shift+(key==='north'?1:-1)*f.wall[0]
-    const head=(x:number)=>kuciCrown(f,along(x))-f.fascia
+    const head=(x:number)=>kuciSoffit(f,along(x))
     const list=skin.walls[key]??[],crown=key==='east'?-f.shift:f.shift
     kuciSiding(t,-half,half,low,top,list,paint,detail,head)
     const parts=long?[-half,crown,half]:[-half,half]
