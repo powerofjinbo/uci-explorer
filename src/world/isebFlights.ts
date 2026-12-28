@@ -73,7 +73,8 @@ export function staircase(s:Section,f:Section|undefined,w:number,d:number,office
     }
   }
   const run=(out:boolean,y:number)=>{
-    const a=out?s:s.turn(w,-d,Math.PI)
+    const offset=reversed?-d*.5:0
+    const a=out?s.turn(0,offset):s.turn(w,-d-offset,Math.PI)
     const x=out?lo:w-hi,b=out?hi:w-lo
     incline(a,x,b,y,y+halfRise,-d/2+.052,-.012,.246,cement,f?13:0)
     if(!f)return
@@ -85,8 +86,8 @@ export function staircase(s:Section,f:Section|undefined,w:number,d:number,office
     landing(!office,y)
     if(office&&j===5)break
     landing(office,y+halfRise)
-    run(office===reversed,y)
-    if(j<5)run(office!==reversed,y+halfRise)
+    run(!office,y)
+    if(j<5)run(office,y+halfRise)
   }
   // Six sheets across the front, two broad end panels and four
   // narrower ones following the rake. The gaps are open to the air.

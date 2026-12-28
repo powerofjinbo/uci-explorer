@@ -211,3 +211,56 @@ test('independent roof controls retain intake returns, cooling branches and the 
       [12.813,6.534,42.524],[-6.351,-4.684,43.545],[2.637,-4.723,43.552]])close(roof(m,u,v),h,.064)
   }
 })
+
+test('offset east stair connects the exterior route with the open segment of gallery guard',()=>{
+  const e=n.eastExit,lower=-13.91,upper=-15.69
+  let previous=n.slab
+  function walk(u,v,want,probe=true){
+    const h=level(u,v,previous)
+    close(h,want)
+    assert.ok(Math.abs(h-previous)<.174)
+    assert.equal(blocked(u,v,h),false,'unexpected barrier at '+[u,v,h])
+    assert.ok(campus.free(...plan(grid,u,v),.47),'outside landing '+[u,v])
+    if(probe)close(roof(near,u,v,h+.233),h,.012)
+    previous=h
+  }
+  walk(29.318,lower,n.slab)
+  for(let i=0;i<14;i++)walk(e.lower+.269*(i+.5),lower,n.slab+4.267*(i+1)/26)
+  for(let j=0;j<=8;j++)walk(34.651,lower+(upper-lower)*j/8,e.mid)
+  for(let i=0;i<12;i++)walk(e.hiTurn-.267*(i+.5),upper,e.mid+4.267*(i+1)/26)
+  for(const u of [30.342,29.932,29.685,29.328,28.866])walk(u,upper,18.639,u!==29.932)
+  assert.equal(ray(glazing,30.34,upper,19.42,[-1,0,0],1.326),undefined)
+  assert.equal(material(ray(glazing,30.34,-14.326,19.42,[-1,0,0],1.326)),mesh.RAIL_GLASS)
+  assert.equal(blocked(32.498,-14.841,16.243),true)
+  assert.equal(blocked(35.122,-14.37,e.mid),true)
+  for(const u of [30.926,32.387,34.632]){
+    const grade=level(u,upper,n.slab)
+    close(roof(near,u,upper,grade+.321),grade)
+    assert.ok(ray(near,u,upper,grade+.19,[0,1,0]).point.y-grade>2)
+  }
+})
+
+test('upper east fire stair lands at the same two elevations as its western counterpart',()=>{
+  for(let i=0;i<13;i++){
+    const x=28.374+3.335*(i+.5)/13
+    close(roof(near,x,-17.521,21.039),18.639+2.1335*(i+1)/13)
+    close(roof(near,x,-15.676,23.126),20.7725+2.1335*(13-i)/13)
+  }
+})
+
+test('arcade base and square piers follow the surveyed fall along both north corners',()=>{
+  for(const u of [4.548,6.846,8.912,9.732,13.52,17.128,23.132,27.752,29.282]){
+    const h=level(u,-34.637)
+    close(roof(near,u,-34.637,16.5),h)
+    close(roof(far,u,-34.637,16.5),h)
+  }
+  for(const v of [-32.882,-27.405,-25.602,-23.488,-19.973]){
+    close(roof(near,29.934,v,15.273),level(29.934,v))
+  }
+  for(const u of n.officeBase.columns){
+    assert.equal(blocked(u,-35.178,13.62),true)
+    assert.equal(blocked(u,-34.472,13.62),false)
+  }
+  close(level(3.93,-34.513),14.354)
+  close(level(30.821,-34.513),13.087)
+})

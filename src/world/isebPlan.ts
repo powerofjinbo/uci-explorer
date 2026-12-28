@@ -34,11 +34,28 @@ export const entry={
   cantilever:3.284,upper:8.703,service:6.921,door:9.469,
   doorLeft:-12.581,doorRight:-10.651,vestibule:11.786,
 }
+// The lower east fire stair projects beyond the stack above it. Its
+// intermediate landing was surveyed at 16.67 m (14 + 12 risers).
+export const eastExit={
+  north:-16.764,inner:-14.944,outer:-14.783,south:-13.126,
+  lower:30.265,loTurn:34.031,upper:30.481,hiTurn:33.685,end:35.235,
+  join:links[3]+1.869,mid:slab+14*(levels[1]-slab)/26,
+}
+export const officeBase={
+  left:4.651,right:29.32,rear:-34.062,backZ:-35.789,turn:-21.544,east:-18.495,
+  columns:[3.268,10.052,16.84,23.621,30.411],
+  // Ground falls by about 1.3 m along the north service passage.
+  back:[[3.054,14.354],[7.759,14.351],[9.293,14.027],[11.753,13.677],
+    [17.931,13.464],[22.513,13.284],[26.482,13.128],[30.834,13.087]],
+}
+
 export const groundEnvelope:XY[]=[
   [west,returnGlass],[entry.door,returnGlass],[entry.door,entry.doorRight],
   [entry.vestibule,entry.doorRight],[entry.vestibule,entry.doorLeft],
   [entry.door,entry.doorLeft],[entry.door,annexFace],[annexLeft,annexFace],
-  [annexLeft,annexBack],[30.171,annexBack],[30.171,-18.164],[links[3],-18.164],
+  [annexLeft,officeBase.turn],[officeBase.left,officeBase.turn],
+  [officeBase.left,officeBase.rear],[officeBase.right,officeBase.rear],
+  [officeBase.right,annexFace],[links[3],annexFace],
   [links[3],north],[37.783,north],[37.783,19.557],[west,19.557],
 ]
 export const steel='#898f90', zinc='#b7bdbf',dark='#363f45',light='#fff2d7',grate='#575c61'

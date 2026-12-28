@@ -1,13 +1,14 @@
 import {Section} from './construction'
 import {GLASS,RAIL_GLASS,ALUMINUM,FORMED,LIGHT,TERRAZZO,WOOD,CONCRETE,LOUVER} from './mesh'
 import type {Inscriptions} from './craft'
-import {levels,slab,links,north,annexFace,steel,stone,bone,terrace,cement,dark,zinc,light} from './isebPlan'
+import {levels,slab,links,eastExit,north,annexFace,steel,stone,bone,terrace,cement,dark,zinc,light} from './isebPlan'
 import {curtain,groundGlass} from './isebGlass'
 import {staircase} from './isebFlights'
 import {emergencyPhone,samueli} from './isebLetters'
 import {lounge} from './terraceFurniture'
 import {pane} from './isebPanes'
 import {entryGallery} from './isebEntry'
+import {eastStair} from './isebEast'
 
 const half=Math.PI/2
 const span=north-annexFace
@@ -31,7 +32,7 @@ function link(s:Section,film:Section|undefined,start:number,end:number,entry:boo
   const face=s.turn(x,v,t),clear=film?.turn(x,v,t)
   const back=s.turn(entry?end:start,entry?north:annexFace,-t)
   const rear=film?.turn(entry?end:start,entry?north:annexFace,-t)
-  const outer=entry?1.676:1.296
+  const outer=entry?1.676:.269
   // Glazed foyer at grade, open balconies, and enclosed upper laboratories.
   if(!entry)groundGlass(face,clear,span,7,3)
   curtain(face.turn(0,-1.782),clear?.turn(0,-1.782),span,7,1,3,'link')
@@ -59,10 +60,15 @@ function link(s:Section,film:Section|undefined,start:number,end:number,entry:boo
     const y=levels[j],v=j===2?outer:j===1?1.869:j===3?.253:.138
     face.block(-.126,span+.067,y-.438,y,-w-.14,v,cement,FORMED)
     face.box(span*.5,y-.211,v+.038,span+.131,.424,.194,'#c2bfb4',ALUMINUM)
-    if(j<4)rail(face.turn(.071,v-.042),clear?.turn(.071,v-.042),span-.121,y)
+    if(j<4){
+      const part=(lo:number,hi:number)=>rail(face.turn(lo,v-.042),clear?.turn(lo,v-.042),hi-lo,y)
+      if(j===1&&!entry){
+        part(.071,north-eastExit.inner)
+      }else part(.071,span-.05)
+    }
     if(!film)continue
     if(j<4){
-      face.lid(-.043,span+.041,-w,v-.071,y+.016,'#c3bba6',TERRAZZO)
+      face.lid(-.043,span+.041,-w,v-.071,y+.003,'#c3bba6',TERRAZZO)
     }
     const n=j===4?9:6
     for(let i=0;i<n;i++){
@@ -175,6 +181,7 @@ function escape(s:Section,film:Section|undefined,x:number,z:number,sign:number){
 
 export function linksAndCourt(s:Section,film?:Section,text?:Inscriptions){
   entryGallery(s,film)
+  eastStair(s,!!film)
   link(s,film,links[0],links[1],true)
   link(s,film,links[2],links[3],false)
   innerCourt(s,!!film)

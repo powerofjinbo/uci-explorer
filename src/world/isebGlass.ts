@@ -1,6 +1,7 @@
 import type {Section} from './construction'
 import {sunWall} from './isebSouth'
 import {pane} from './isebPanes'
+import {officeArcade} from './isebEast'
 import {GLASS,COATED_GLASS,ALLOY_SCREEN,SANDSTONE,FORMED,LIGHT,ALUMINUM,WOOD,LOUVER,shade} from './mesh'
 import {levels,west,east,north,south,annexLeft,annexRight,annexBack,annexFace,links,returnGlass,foldStart,
   steel,light,stone,cement,dark,glass,border,visor,zinc,slab} from './isebPlan'
@@ -174,16 +175,10 @@ export function laboratoryWalls(s:Section,f?:Section){
 }
 
 export function officeWalls(s:Section,f?:Section){
-  const w=annexRight-annexLeft,d=annexFace-annexBack
+  const w=annexRight-annexLeft
   curtain(s.turn(annexLeft,annexBack,Math.PI/2),f?.turn(annexLeft,annexBack,Math.PI/2),-21.641-annexBack,9,1,6,'fin')
   curtain(s.turn(annexRight,annexBack,Math.PI),f?.turn(annexRight,annexBack,Math.PI),w,17,1,6,'office')
   curtain(s.turn(annexRight,-18.586,-Math.PI/2),f?.turn(annexRight,-18.586,-Math.PI/2),-18.586-annexBack,11,1,6,'fin')
   curtain(s.turn(links[0],annexFace),f?.turn(links[0],annexFace),links[3]-links[0],13,1,6,'office')
-  s.block(annexLeft+.067,annexRight-.462,11.116,18.611,annexBack+.127,annexFace,stone,SANDSTONE)
-  const w1=s.turn(annexLeft,annexBack,Math.PI/2)
-  w1.face(0,8.921,14.371,18.542,.062,glass,GLASS,6)
-  w1.block(8.921,d,14.367,18.568,-.449,.082,stone,SANDSTONE)
-  w1.box(d*.5,18.487,.094,d+.052,.283,.714,cement,FORMED)
-  s.box((annexLeft+annexRight)*.5,18.409,annexBack,w+.095,.532,.969,cement,FORMED)
-  s.box(annexRight,18.476,(annexFace+annexBack)*.5,.712,.346,d+.363,cement,FORMED)
+  officeArcade(s,!!f)
 }

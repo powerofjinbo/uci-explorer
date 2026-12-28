@@ -1,7 +1,7 @@
 import type {Tree} from './campus'
 import {mall,mallEdge,walkGrade} from './croulMall'
 import {metric,isebGrid,croulGrid,plan} from './surveySites'
-import {slab,levels,annexFace,north,entry} from './isebPlan'
+import {slab,levels,annexFace,north,entry,officeBase,links,eastExit} from './isebPlan'
 
 // ISEB is not quite square to the Croul Hall mall. Intersect each
 // side of a crosswalk separately so the concrete shares one edge.
@@ -65,12 +65,61 @@ function entrySteps(u:number,v:number){
   if(v<=entry.high&&u<entry.service)return tread(u,long)
 }
 
+export function northPassage(u:number){
+  const profile=officeBase.back
+  for(let i=1;i<profile.length;i++){
+    const [a,y]=profile[i-1],[b,h]=profile[i]
+    if(u<=b)return y+(h-y)*Math.max(0,(u-a)/(b-a))
+  }
+  return profile.at(-1)![1]
+}
+function atOffice(u:number,v:number){
+  const b=officeBase
+  if(v<b.backZ||v>b.east||u<3.054||u>30.834)return
+  if(v<=b.rear)return northPassage(u)
+  if(u<=b.left&&v<=b.turn)return 14.354
+  if(u>=b.right){
+    const grade=Math.max(0,Math.min(1,(v+29.346)/7.973))
+    return 13.087+1.277*grade
+  }
+}
+
+// Upper and lower flights overlap in plan with the route to the
+// service wing. Resolve the gallery independently of the plaza.
+export const eastApron=(u:number)=>slab-.063*Math.max(0,u-eastExit.lower)
+const eastBox=(x:number,z:number)=>x> -76&&x< -65&&z>327&&z<341
+function eastSteps(u:number,v:number,previous?:number,limit=Infinity){
+  const e=eastExit
+  if(v<e.north||v>e.south||u<links[3]||u>e.end)return
+  const upper=v<=e.inner,lower=v>=e.outer
+  if(upper){
+    if(previous!==undefined&&(previous<15.6||limit<e.mid))return eastApron(u)
+    return tread(u,[e.upper,e.hiTurn,levels[1],e.mid,12])
+  }
+  if(lower)return tread(u,[e.lower,e.loTurn,slab,e.mid,14])
+  if(u>=e.hiTurn)return e.mid
+  return eastApron(u)
+}
+
+function eastObstacle(u:number,v:number,y:number,r:number){
+  const e=eastExit
+  if(v<e.north-r||v>e.south+r||u<links[3]||u>e.end+r)return false
+  if(y<slab+.41&&v<=e.inner)return false
+  if(u>e.end-.058-r)return true
+  if(u>=e.join-r&&v<e.north+.093+r)return true
+  if(u>e.lower-.233-r&&v>e.south-.073-r)return true
+  if(u<e.loTurn+r&&v>e.inner-.041-r&&v<e.outer+.042+r)return true
+  return false
+}
+
 // The unqualified grade query retains the historic stair profile.
 // A walker approaching underneath stays at plaza level. At the top
 // the floor continues sideways to the glazed upper vestibule.
 const atEntry=(x:number,z:number)=>x> -108&&x< -83&&z>304&&z<329
 export function isebExtraLevel(x:number,z:number,previous?:number,ceiling=Infinity){
-  if(previous===undefined||!atEntry(x,z))return
+  if(previous===undefined)return
+  if(eastBox(x,z))return eastSteps(...metric(isebGrid,x,z),previous,ceiling)
+  if(!atEntry(x,z))return
   const [u,v]=metric(isebGrid,x,z)
   if(u<hallSteps[1][0]||u>entry.door||v<annexFace||v>north)return
   const match=(h:number)=>h<=ceiling&&Math.abs(h-previous)<.558
@@ -82,6 +131,13 @@ export function isebExtraLevel(x:number,z:number,previous?:number,ceiling=Infini
 }
 
 export function isebObstacle(x:number,z:number,y:number,r=.24){
+  if(eastBox(x,z))return eastObstacle(...metric(isebGrid,x,z),y,r)
+  if(x> -99&&x< -60&&z>298&&z<331){
+    const [u,v]=metric(isebGrid,x,z)
+    const onPier=(a:number,b:number)=>Math.abs(u-a)<r+.244&&Math.abs(v-b)<r+.244
+    if(officeBase.columns.some(a=>onPier(a,-35.178)))return true
+    if(onPier(3.268,-28.382)||onPier(30.411,-28.382)||onPier(30.411,-21.556))return true
+  }
   if(!atEntry(x,z))return false
   const [u,v]=metric(isebGrid,x,z)
   if(u< -7||u>12.4||v< -22||v> -8.34)return false
@@ -120,6 +176,8 @@ export function isebDeck(u:number,v:number){
   if(u< -85.68)return
   if(u>=-49.72&&u< -41.272&&v>=19.843&&v<21.791)return southGrade(u)
   if(v>31.56)return
+  const office=atOffice(u,v)??eastSteps(u,v)
+  if(office!==undefined)return office
   const entrance=entrySteps(u,v)
   if(entrance!==undefined)return entrance
   if(v>=entry.doorLeft&&v<=entry.doorRight&&u>=entry.door&&u<=entry.vestibule)return slab
@@ -154,6 +212,7 @@ export function isebGround(x:number,z:number,y:number){
   if(u> -50.369&&u< -41.026&&v>19.552&&v<22.593)return Math.min(y,southGrade(u)-.193)
   if(u> -40.971&&u< -12.794&&v> -22.627&&v< -17.905)return Math.min(y,14.29)
   if(u>=-100.296&&u<lotEdge+.32&&v>(u< -84.32?-6.233:-3.88)&&v<36.37)return Math.min(y,lotLevel(u,v)-.14)
+  if(u>27.88&&u<35.42&&v> -16.836&&v< -12.817)return Math.min(y,eastApron(u)-.161)
   const deck=isebDeck(u,v)
   if(deck!==undefined){
     const h=u> -7&&u<9&&v>=-18.228&&v<=-13.882?forecourt:deck
