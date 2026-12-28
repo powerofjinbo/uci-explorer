@@ -66,12 +66,14 @@ function walls(s:Section){
   // A short low parapet backs the stage door. Two taller L-shaped
   // retaining walls step up towards the upper landing.
   function face(x:number,u:number,z:number,lo:number,h:number){
-    s.block(x,u,lo,h,z-.231,z,ash,EXPOSED)
-    s.block(x-.014,u+.011,h-.027,h+.039,z-.25,z+.016,trim,EXPOSED)
+    // Project the exposed face past the grade skirt to avoid sharing
+    // its plane at the foot of a raised bed.
+    s.block(x,u,lo,h,z-.231,z+.012,ash,EXPOSED)
+    s.block(x-.014,u+.011,h-.027,h+.039,z-.25,z+.028,trim,EXPOSED)
     const bays=Math.ceil((u-x)/2.387)
     for(let j=1;j<bays;j++){
       const at=x+(u-x)*j/bays
-      s.face(at-.008,at+.008,lo,h-.031,z+.004,'#877d70')
+      s.face(at-.008,at+.008,lo,h-.031,z+.017,'#877d70')
     }
   }
   function end(x:number,z:number,lo:number,h:number){

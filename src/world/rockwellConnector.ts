@@ -84,12 +84,17 @@ function lowerWall(s:Section,detail:boolean){
       s.g.rod(q(x,v),q(z,v),.016,shadow,4)
     }
   }
+  // The visible downstand covers the thickness of the metal roofing
+  // where the cut returns around the lobby and the small lower canopy.
+  const span=towerEnd-lobby
+  const underEave=(d:number)=>p(faceW,gable(faceW)-.023+.204*d,-d)
+  s.g.quad(underEave(span),underEave(0),q(faceW,0),q(faceW,span),flank,ALUMINUM)
   // The narrow folded strip closes the cut between the end of the
   // slats and the shaft. Its toe meets the small roof above the window.
-  const bridge=(x:number)=>p(faceW,gable(faceW)+.046+.204*x,-x)
+  const bridge=(x:number)=>q(faceW,x)
   const join=(x:number)=>p(.938,21.008+.098*(1-x),-x)
   s.g.quad(bridge(1.086),join(1.086),join(4.75),bridge(4.75),flank,ALUMINUM)
-  s.g.quad(bridge(1.086),p(3.274,19.788,-1.086),p(3.274,22.027,-1.086),join(1.086),light,ALUMINUM)
+  s.g.quad(bridge(1.086),q(3.274,1.086),p(3.274,22.027,-1.086),join(1.086),light,ALUMINUM)
   // The lower folded jamb projects in front of the glass.
   const front=s.turn(16.966,0,-Math.PI/2),low=.281
   const top=(x:number)=>15.126+.665*(x-low)
@@ -97,6 +102,9 @@ function lowerWall(s:Section,detail:boolean){
   panels(s.turn(0,-low),lobby,16.966,11.721,x=>15.126+(16.966-x)*.179,detail,shadow)
   const corner=(x:number,z:number)=>front.at(x,top(x)+.027+.179*z,-z)
   s.g.quad(corner(low,0),corner(faceW,0),corner(faceW,4.857),corner(low,4.857),sheet,ALUMINUM)
+  const lip=(u:number,d:number)=>front.at(u,top(u)-.027+.179*d,-d)
+  s.g.quad(lip(low,0),lip(faceW,0),corner(faceW,0),corner(low,0),flank,ALUMINUM)
+  s.g.quad(lip(low,4.857),lip(low,0),corner(low,0),corner(low,4.857),flank,ALUMINUM)
   if(detail){
     for(const z of [1.157,2.33,3.532]){
       const x=corner(low,z),v=corner(faceW,z)

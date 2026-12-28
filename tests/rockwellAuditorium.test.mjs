@@ -106,3 +106,28 @@ test('the glass entrance, bronze lettering, narrow tower window and brick sides 
   }
   assert.ok(letters>1000)
 })
+
+test('the deep outside slats have end plates below the name arch on both approaches',()=>{
+  for(const {cast} of [near,far])for(const k of [-1,1]){
+    // The marked ray at the underside of the bow is below the transverse
+    // rib but still inside the depth of the slat, beside the open slots.
+    const hit=cast([23.591,19.061,k*7.193],[20.387,20.02,k*6.612])
+    assert.ok(hit)
+    assert.equal(hit.finish,m.ALUMINUM)
+    close(hit.u,22.382,.01)
+  }
+})
+
+test('metal threshold returns bridge the entrance and stage door recesses',()=>{
+  for(const {cast} of [near,far]){
+    for(const w of [1.584,3.419]){
+      const hit=cast([12.072,12.912,w],[12.072,11.96,w])
+      close(hit.y,p.audFloor)
+      assert.equal(hit.finish,m.ALUMINUM)
+    }
+    const w=p.brickWidth(-8.152)-.042
+    const hit=cast([-8.152,10.921,w],[-8.152,10.12,w])
+    close(hit.y,p.stageFloor)
+    assert.equal(hit.finish,m.ALUMINUM)
+  }
+})

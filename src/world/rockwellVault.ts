@@ -52,18 +52,25 @@ function arch(s:Section,x:number,end:number,thickness:number,sections:number,ski
 function slat(s:Section,x:number,end:number,index:number){
   const edge=Math.abs(index)===5
   const p=(t:number,k:number,d:number)=>{
-    const half=vaultWidth(t),pitch=half/5.76
-    const slide=edge?0:0.008*index
-    const w=edge?Math.sign(index)*(k===Math.sign(index)?half:4.796*pitch)
-      :index*pitch+k*.327+d*slide
-    return s.at(t,barrel(t,w)-d,w)
+    const half=vaultWidth(t),pitch=half/5.832
+    const w=edge?Math.sign(index)*(k===Math.sign(index)?half:4.842*pitch)
+      :index*pitch+k*.319
+    // Under the bow the webs lean towards the centre. The increasing
+    // inward cant gives the narrow strips of sky in the oblique view.
+    const radial=Math.abs(index)*.145
+    const z=w*(1-d*radial/radius)
+    return s.at(t,barrel(t,w)-d*Math.sqrt(1-(w*radial/radius)**2),z)
   }
   const h=edge?.899:.705
+  // The two outer members are deeper than the transverse ribs. Their
+  // lower flanges and web continue below the rib at either end.
+  s.g.quad(p(end,-1,0),p(end,1,0),p(end,1,h),p(end,-1,h),rib,ALUMINUM)
+  s.g.quad(p(x,-1,h),p(x,1,h),p(x,1,0),p(x,-1,0),rib,ALUMINUM)
   s.g.quad(p(x,-1,0),p(x,1,0),p(end,1,0),p(end,-1,0),'#988b80',ALUMINUM)
   s.g.quad(p(x,1,h),p(x,-1,h),p(end,-1,h),p(end,1,h),soffit,ALUMINUM)
   for(const k of [-1,1]){
     const [a,b]=k>0?[x,end]:[end,x]
-    s.g.quad(p(a,k,h),p(b,k,h),p(b,k,0),p(a,k,0),k>0?brown:rib,ALUMINUM)
+    s.g.quad(p(a,k,h),p(b,k,h),p(b,k,0),p(a,k,0),edge&&k===Math.sign(index)?brown:'#a19a91',ALUMINUM)
   }
 }
 
@@ -93,6 +100,9 @@ const lap=(n:number)=>[lacquer,'#845144','#825044','#8b5446','#855044'][n%5]
 function brace(s:Section,a:XYZ,b:XYZ,width:number,height:number){
   const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)
   const t=s.turn(a[0],a[2],Math.atan2(dz,dx)),p=t.at
+  for(const [x,h,w] of [[0,a[1],-width/2],[l,b[1],width/2]]){
+    t.g.quad(p(x,h+height/2,-w),p(x,h+height/2,w),p(x,h-height/2,w),p(x,h-height/2,-w),brown,ALUMINUM)
+  }
   for(const k of [-1,1]){
     const z=k*width/2,u=k>0?0:l,v=k>0?l:0
     const h=k>0?a[1]:b[1],y=k>0?b[1]:a[1]

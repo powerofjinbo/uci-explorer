@@ -34,10 +34,12 @@ function brickSide(s:Section,k:number,detail:boolean){
   const on=(u:number)=>s.turn(u,line(u),t)
   const f=on((a+b)/2),d=on((x+z)/2)
   f.face(-.507,.507,sill,stageFloor,.003,matte,BOND)
+  f.lid(-.505,.505,-.064,.004,stageFloor,frame,ALUMINUM)
   f.face(-.505,.505,stageFloor,stageFloor+2.121,-.062,soot,ALUMINUM)
   for(const sign of [-1,1])f.box(sign*.49,stageFloor+1.035,-.027,.036,2.124,.124,'#504740',ALUMINUM)
   f.box(0,stageFloor+2.106,-.029,1.022,.047,.105,'#4b413b',ALUMINUM)
   d.face(-.697,.697,sill,12.458,.003,clay,BOND)
+  d.lid(-.692,.692,-.421,.004,12.458,matte,BOND)
   d.face(-.692,.692,12.457,16.304,-.417,'#51483d',ALUMINUM)
   for(const sign of [-1,1])d.box(sign*.617,14.371,-.221,.153,3.829,.445,matte,BOND)
   d.box(0,16.257,-.223,1.372,.113,.454,matte,BOND)
@@ -88,6 +90,7 @@ export function auditoriumGlass(s:Section,detail:boolean){
   const p=(x:number,h:number,z=0):XYZ=>t.at(x,h,z)
   t.face(-width,edge,sill,q(edge),0,clay,BOND)
   t.face(edge,faceW,sill,audFloor,0,matte,BOND)
+  t.lid(edge,faceW,d-.014,.003,audFloor,frame,ALUMINUM)
   const lines=[edge,left,left+doorModule,right,right+doorModule,faceW]
   for(let i=1;i<lines.length;i++){
     const a=lines[i-1],b=lines[i]

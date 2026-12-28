@@ -119,5 +119,9 @@ test('the parapet surrounds the sloping membrane and two offset higher roofs at 
     close(down(7.851,1.264).y,28.047)
     close(down(2.681,5.487).y,parapet)
     close(down(-18.816,1.393).y,21.073)
+    // Samples at the long courtyard duct and opposite return.
+    for(const [u,v] of [[7.668,3.794],[4.65,5.135],[12.978,4.611]])
+      close(down(u,v).y,27.069,.031)
+    close(down(-7.972,-.138).y,27.121,.031)
   }
 })
