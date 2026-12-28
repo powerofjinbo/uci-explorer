@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readDaylight } from '../scripts/daylight.mjs'
+import { fileURLToPath } from 'node:url'
 import { inflateSync } from 'node:zlib'
 import { Group, MeshBasicMaterial, PerspectiveCamera, RGFormat, RGBAFormat, Vector3, Vector4 } from 'three'
 import { modules, createCampus } from './load.mjs'
@@ -82,7 +83,7 @@ test('rounded members preserve positions, glass divisions and metre-scaled pavin
 })
 
 test('the daylight bake matches all static architecture and plaza positions', () => {
-  const raw = inflateSync(readFileSync(new URL('../public/data/skylight.bin', import.meta.url)))
+  const raw = inflateSync(readDaylight(fileURLToPath(new URL('../public/data/', import.meta.url))).bytes)
   const data = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength)
   const group = createBuildings(world, mat, false),
     b = new Batch()

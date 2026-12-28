@@ -3,10 +3,12 @@ import { chromium } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { inflateSync } from 'node:zlib'
+import { readDaylight } from '../scripts/daylight.mjs'
+import { fileURLToPath } from 'node:url'
 import { preview } from 'vite'
 
 const path = new URL('../dist/data/', import.meta.url)
-const source = await readFile(new URL('../public/data/skylight.bin', import.meta.url))
+const source = readDaylight(fileURLToPath(new URL('../public/data/', import.meta.url))).bytes
 const files = (await readdir(path)).filter((name) => name.startsWith('skylight'))
 files.sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
 assert.ok(files.length > 0)

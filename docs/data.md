@@ -15,7 +15,7 @@
 | `public/data/aerial.webp` | 4096 × 3072 航摄颜色网格，间隔 0.75 米，与高程数据同向 |
 | `public/data/meadow.webp` | 树下地表与草坪的明暗变化，上半张覆盖公园中心的 384 米见方区域，下半张覆盖 1,920 米见方区域 |
 | `public/data/basepaths.webp` · `subsoil.webp` | 远景路面与近景地块。近景底图的透明度通道记录草地覆盖比例，绘制前分别还原混凝土与草地的底色。更改地块、遮阴或草地编码后，运行 `node scripts/bake.mjs` 同步更新两张图。 |
-| `public/data/skylight.bin` | 4096 × 4096 天空可见度、2048 × 2048 的可见天空方向系数与两次漫反射数据、八个太阳方向的反射系数、分块索引和表面采样坐标 |
+| `public/data/skylight-*.bin` | 4096 × 4096 天空可见度、2048 × 2048 的可见天空方向系数与两次漫反射数据、八个太阳方向的反射系数、分块索引和表面采样坐标 |
 | `public/data/union.webp` · `bear.webp` | 室外两面旗帜使用的图案 |
 | `public/data/portraits.bin` · `portraits.webp` | 六种行人头部的压缩几何和纹理 |
 | `src/content/stops.json` | 61 个打卡点的中英文说明、入口位置、出处和检索别名 |
@@ -115,7 +115,7 @@ node scripts/directory.mjs
 npm test
 ```
 
-烘焙结果保留在 `public/data/skylight.bin`。网页构建时，Vite 将这个压缩文件按顺序切成每段不超过 16 MiB 的文件，名称包含同一份烘焙的内容摘要。浏览器并行读取各段，按原顺序交给同一个解压器。离线 HTML 内嵌相同的各段。可在构建后执行 `node tests/daylightBuild.mjs`，逐字节比较构建产物和原文件，并检查实景加载的光照批次数。
+烘焙脚本将同一条压缩流分成不超过 16 MiB 的文件，保存在 `public/data/skylight-<摘要>-<序号>.bin`。开发服务器和网页构建会校验完整数据的摘要及顺序。浏览器并行读取各段，按原顺序交给同一个解压器。离线 HTML 内嵌相同的各段。可在构建后执行 `node tests/daylightBuild.mjs`，逐字节比较构建产物和原文件，并检查实景加载的光照批次数。
 
 运行 `node` 命令前先执行 `npm ci`。`bake.mjs` 和预览图脚本调用 ImageMagick 的 `convert`，需要 WebP 编码支持。修改街道、树木、地块或 `src/world/paint.ts` 后运行 `node scripts/bake.mjs`。修改固定建筑或广场网格后重新运行 `node scripts/skylight.mjs`。默认每个采样点使用 64 条天空可见度射线和 96 条间接光射线，每个太阳方向使用 48 个反射样本，第二次漫反射另取最多 72 条射线。发布版使用 144 条天空可见度射线、192 条间接光射线，每个太阳方向上抽取 72 个反射样本，并用另 72 条射线计算第二次漫反射。通过 `SKY_JOBS` 限制进程数，用 `SKY_CACHE` 指定可恢复的计算缓存目录。原始数据以及预览图可放到 `UCI_DATA_CACHE`。建筑坐标、精度对照和复核方法见[建筑校核记录](architecture.md)。`node scripts/flags.mjs <加州旗.svg>` 生成旗帜纹理。修改近景外观后可运行 `node scripts/views.mjs` 重拍所有起点，或用 `node scripts/views.mjs langson infinity` 指定场景。树皮和树叶素材用 `python scripts/nursery.py` 下载和处理，随后执行 `node scripts/foliage.mjs` 生成树叶图集。可选的 `python scripts/portraits.py` 从 CC0 素材重建行人头像。这些资源都已随源码提供。
 

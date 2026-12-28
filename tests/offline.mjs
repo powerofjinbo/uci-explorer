@@ -2,6 +2,8 @@
 import { chromium, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { inflateSync } from 'node:zlib'
+import { readDaylight } from '../scripts/daylight.mjs'
+import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 
 const path = new URL('../release/UC-Irvine-Explorer.html', import.meta.url)
@@ -33,7 +35,7 @@ try {
   }
   await page.goto(path.href)
   await ready()
-  const bake = await readFile(new URL('../public/data/skylight.bin', import.meta.url))
+  const bake = readDaylight(fileURLToPath(new URL('../public/data/', import.meta.url))).bytes
   const expected = inflateSync(bake).readUInt32LE(12)
   assert.ok(expected > 0)
   assert.equal(await page.locator('#scene').getAttribute('data-daylight-batches'), String(expected))

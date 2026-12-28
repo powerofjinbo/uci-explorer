@@ -3,7 +3,8 @@
 // Python environment with numpy and embreex. The shipped app needs neither.
 import { modules, createCampus } from '../tests/load.mjs'
 import { MeshBasicMaterial } from 'three'
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { writeDaylight } from './daylight.mjs'
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -117,10 +118,11 @@ try {
   writeFileSync(join(dir,'crowns.bin'),Buffer.from(new Float32Array(crowns).buffer))
   writeFileSync(join(dir, 'ground.bin'), Buffer.from(field.buffer))
   writeFileSync(join(dir, 'substrate.bin'), Buffer.from(substrate.buffer))
-  if (process.env.EXPORT_SCENE !== '1' || !process.env.BAKE_DIR)
-    execFileSync(process.env.PYTHON || 'python3', ['scripts/skylight.py', dir, 'public/data/skylight.bin'], {
-    stdio: 'inherit',
-  })
+  if (process.env.EXPORT_SCENE !== '1' || !process.env.BAKE_DIR) {
+    const stream = join(dir, 'skylight.bin')
+    execFileSync(process.env.PYTHON || 'python3', ['scripts/skylight.py', dir, stream], { stdio: 'inherit' })
+    writeDaylight('public/data', readFileSync(stream))
+  }
 } finally {
   if (!process.env.BAKE_DIR) rmSync(dir, { recursive: true, force: true })
 }
