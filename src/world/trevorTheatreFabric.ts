@@ -1,5 +1,5 @@
 import type {Section} from './construction'
-import {ALUMINUM,GLASS,MEMBRANE,SANDED,type XYZ} from './mesh'
+import {ALUMINUM,GLASS,MEMBRANE,SANDED,type Tint,type XYZ} from './mesh'
 import type {P,Plane} from './trevorTheatrePlan'
 
 // Colours are balanced between the evening view, the shaded end wall and
@@ -81,7 +81,7 @@ export function drape(s:Section,area:P[],planes:Plane[],tint:string,lift=0,finis
   })
 }
 
-export function under(s:Section,u:number,end:number,v:number,front:number,y:number,tint:string,finish=SANDED){
+export function under(s:Section,u:number,end:number,v:number,front:number,y:number,tint:Tint,finish=SANDED){
   const p=s.at
   s.g.quad(p(u,y,front),p(u,y,v),p(end,y,v),p(end,y,front),tint,finish,front-v,end-u)
 }

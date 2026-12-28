@@ -52,7 +52,7 @@ export const westLines=[screen.west+.06,26.02,screen.s]
 // hidden in every photograph and continue the measured 9.4 m rhythm.
 export const slab={e:10.72,s:26.45,w:-2.15,soffit:6.3,curb:7.15}
 export const floorY=-1.12
-export const columns:P[]=[[9,24.7],[9,15.3],[9,5.95],[-.45,24.7],[9,-3.45],[8.2,-12],[-.45,-12]]
+export const columns:P[]=[[9,24.7],[9,15.3],[9,5.95],[-.45,24.7],[9,-3.43],[9,-11.87],[-.45,-11.87]]
 export const shaft=.74,capital=1.42,flareY=3.9
 export const vitrine={u:4.95,s:13.45,wall:10.9,n:4.7,plinth:-.72,top:1.95}
 
