@@ -109,9 +109,9 @@ function link(s:Section,film:Section|undefined,start:number,end:number,entry:boo
   }
   for(const j of [1,2]){
     const h=levels[j]
-    face.box(span*.5,h+.683,-2.683,3.243,.108,.852,'#c5996c',WOOD)
-    for(let k=0;k<3;k++){
-      face.box(2.96+k*1.16,h+.437,-3.273,.453,.88,.512,k%2?'#aeaf67':'#485b67')
+    face.box(1.516,h+.683,-2.92,2.074,.108,.852,'#c5996c',WOOD)
+    for(let k=0;k<2;k++){
+      face.box(1.126+k*.933,h+.437,-3.623,.453,.88,.512,k%2?'#aeaf67':'#485b67')
     }
   }
 }

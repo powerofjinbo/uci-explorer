@@ -61,11 +61,43 @@ function chamber(s:Section,x:number,z:number,w:number,d:number,y:number,detail:b
   }
   for(let i=1;i<9;i++)g.box(0,y+.023,d*(i/9-.5),w+.047,.081,.047,steel,ALUMINUM)
 }
+// The north weather hoods drop away from the two air handlers. Their
+// lips and intake faces read separately from the flat equipment roofs.
+function intake(s:Section,x:number,z:number,y:number,detail:boolean){
+  const a=s.turn(x,z,Math.PI)
+  const {at,g}=a,w=2.478,d=1.176
+  const p=at(-w,y,0),q=at(w,y,0),r=at(w,y-1.28,d),t=at(-w,y-1.28,d)
+  const l=at(-w,y-2.556,0),b=at(w,y-2.556,0),c=at(w,y-2.556,d),e=at(-w,y-2.556,d)
+  g.quad(p,t,r,q,'#b1b4ae',ALUMINUM)
+  g.quad(l,e,t,p,steel,ALUMINUM)
+  g.quad(b,q,r,c,steel,ALUMINUM)
+  g.quad(e,c,r,t,'#5c666c',LOUVER)
+  g.quad(l,b,c,e,steel)
+  if(!detail)return
+  a.box(0,y-1.299,d,2*w+.046,.09,.133,zinc,ALUMINUM)
+  for(let i=-2;i<=2;i++){
+    const u=i*(w-.019)/2
+    a.pipe([u,y+.028,0],[u,y-1.251,d],.029,zinc,5)
+    a.box(u,y-1.927,d+.059,.053,1.237,.054,steel,ALUMINUM)
+  }
+}
+
 function airPlant(s:Section,detail:boolean){
   for(const [x,z,w,d,y] of [
     [-6.849,-.193,6.121,7.993,44.304],[1.926,-.233,6.064,8.007,44.316],
     [16.44,-.377,6.174,7.963,44.554],[17.198,-23.681,8.917,4.096,43.797],
   ])chamber(s,x,z,w,d,y,detail)
+  intake(s,-6.849,-4.139,44.138,detail)
+  intake(s,1.926,-4.168,44.156,detail)
+  // Offset access cabinets and short branches immediately alongside
+  // the three main chambers, measured independently of their roofs.
+  for(const [x,v] of [[-10.48,1.76],[5.564,1.869],[20.084,.862]]){
+    s.block(x-.625,x+.625,40.18,43.89,v-1.016,v+1.016,'#aeb0a9',ALUMINUM)
+    if(detail){
+      s.box(x,43.897,v,1.329,.047,2.087,zinc,ALUMINUM)
+      s.box(x,42.125,v+1.058,.982,1.77,.083,dark,LOUVER)
+    }
+  }
   s.block(6.079,10.256,40.069,45.101,-3.813,-.112,'#c3c4be')
   s.box(8.163,45.111,-1.942,4.253,.119,3.83,'#dedace',MEMBRANE)
   // Four distinct circular outlets above the western manifold.
@@ -102,14 +134,24 @@ function airPlant(s:Section,detail:boolean){
     }
   }
   const runs:Run[]=[
-    [-31.987,8.23,-8.162,8.23,2.778,43.624],[-8.504,8.251,2.857,8.251,2.695,43.494],
+    [-32.472,8.237,-8.162,8.237,2.659,43.624],[-8.504,8.251,2.857,8.251,2.695,43.494],
     [2.05,8.983,2.05,3.017,2.287,43.83],[-6.622,9.078,-6.622,2.247,2.177,43.491],
-    [-7.38,8.33,-4.366,11.63,2.309,43.341],[-4.966,11.617,20.527,11.617,2.375,43.177],
-    [20.011,11.849,24.817,7.868,2.239,43.202],[24.175,8.202,33.061,8.202,2.162,43.224],
-    [12.806,9.249,12.806,3.849,1.907,42.507],[11.864,3.914,11.864,-4.871,1.884,42.491],
-    [15.889,-5.834,11.713,-5.834,2.216,43.662],[11.934,-5.944,11.934,-3.616,1.732,43.63],
+    [-7.38,8.33,-4.366,11.63,2.309,43.341],[-4.966,11.533,20.527,11.533,2.318,43.177],
+    [20.011,11.849,24.817,7.868,2.239,43.202],[24.175,8.116,32.468,8.116,2.131,43.224],
+    [12.683,9.273,12.683,4.869,1.831,42.524],[11.864,5.076,11.864,-1.195,1.801,42.451],
+    [15.897,-5.671,11.701,-5.671,1.947,43.662],[11.822,-5.799,11.822,-1.134,2.111,43.644],
+    [6.294,-4.184,10.591,-4.184,1.012,43.117],[16.426,3.109,16.426,6.385,2.557,43.347],
   ]
   for(const a of runs)run(a)
+  s.block(15.237,17.582,40.124,42.125,5.184,6.381,'#a1a8a6',ALUMINUM)
+  s.block(15.83,18.841,40.228,43.89,-5.262,-4.186,'#a7a9a7',ALUMINUM)
+  if(detail){
+    for(const x of [15.223,17.628]){
+      s.box(x,42.146,6.361,.073,2.427,.089,steel,ALUMINUM)
+    }
+    s.box(16.426,42.151,6.408,2.273,1.851,.091,'#7a8381',LOUVER)
+    s.box(17.356,42.442,-5.279,2.667,1.987,.086,'#7a8381',LOUVER)
+  }
   for(const u of [14.174,20.685])roofUnit(s,u,-26.938,40.103,2.874,3.762,2.789,1)
   s.block(4.046,7.121,40.21,40.782,15.862,19.653,roof,MEMBRANE)
   if(!detail)return

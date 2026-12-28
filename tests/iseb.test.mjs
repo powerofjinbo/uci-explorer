@@ -163,3 +163,51 @@ test('the fourth-storey cross terrace is open and the upper bridges are glazed o
     assert.equal(material(back),mesh.COATED_GLASS)
   }
 })
+
+test('all 22 south window stacks have transparent recessed lights and four projecting shelves',()=>{
+  const pitch=(n.east-n.west)/24
+  for(let k=0;k<24;k++){
+    const u=n.west+(k+.821)*pitch
+    if(k===14||k===15){
+      assert.equal(ray(glazing,u,n.south+1,20.233,[0,0,-1],1.56),undefined)
+      continue
+    }
+    const hit=ray(glazing,u,n.south+1,20.233,[0,0,-1],1.6)
+    close(hit.distance,1.286)
+    for(const y of n.levels.slice(1,5)){
+      // Highest course of trays was picked repeatedly at 34.45 m.
+      for(const m of [near,far])close(roof(m,u,n.south+.394,y+3.423),y+3.01)
+    }
+  }
+})
+
+test('the south panel texture and fold pitch change at the central joint',()=>{
+  for(const y of [19.84,34.32]){
+    const panel=(u)=>ray(near,n.west+u,n.south+1,y,[0,0,-1],1.562)
+    assert.equal(material(panel(.267)),mesh.PERFORATED_STEEL)
+    assert.equal(material(panel(2.031)),mesh.SANDSTONE)
+  }
+  const lower=ray(near,n.west+.283,n.south+1,19.43,[0,0,-1],1.562)
+  const upper=ray(near,n.west+.283,n.south+1,34.79,[0,0,-1],1.562)
+  assert.ok(lower.face.normal.y<-.02&&upper.face.normal.y>.02)
+})
+
+test('the seven office fins per floor are open sheets framed in metal',()=>{
+  const d=(-21.641-n.annexBack)/9
+  for(let i=1;i<=8;i++){
+    const z=n.annexBack+i*d
+    const fin=(sign)=>ray(glazing,n.annexLeft-.394,z-.39*sign,29.233,[0,0,sign],.64)
+    if(i===1)assert.equal(fin(1),undefined)
+    else for(const sign of [-1,1]){
+      close(fin(sign).distance,.39)
+      assert.equal(material(fin(sign)),mesh.ALLOY_SCREEN)
+    }
+  }
+})
+
+test('independent roof controls retain intake returns, cooling branches and the two heights of ducting',()=>{
+  for(const m of [near,far]){
+    for(const [u,v,h] of [[16.7,5.541,43.347],[11.711,-2.842,43.644],[7.656,-4.401,43.117],
+      [12.813,6.534,42.524],[-6.351,-4.684,43.545],[2.637,-4.723,43.552]])close(roof(m,u,v),h,.064)
+  }
+})
