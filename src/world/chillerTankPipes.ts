@@ -105,13 +105,13 @@ function canopy(s:Section,detail:boolean) {
   }else strip(-d/2,d/2,-.01,-.01)
   f.g.quad(f.at(-a,y(-a,-d/2)-.05,-d/2),f.at(a,y(a,-d/2)-.05,-d/2),f.at(a,y(a,d/2)-.05,d/2),f.at(-a,y(-a,d/2)-.05,d/2),shade(tint,.7),WALL)
   // Edge trims close the ends of the corrugation.
-  const b=d/2,rim:[number,number][]=[[-a,b],[a,b],[a,-b],[-a,-b]]
+  const b=d/2,corners=(t:number):[number,number][]=>[[t-a,b-t],[a-t,b-t],[a-t,t-b],[t-a,t-b]]
+  const rim=corners(0),inside=corners(.008)
   const lip=([x0,z0]:[number,number],[x1,z1]:[number,number])=>f.g.quad(f.at(x0,y(x0,z0)-.06,z0),f.at(x1,y(x1,z1)-.06,z1),
     f.at(x1,y(x1,z1)+.006,z1),f.at(x0,y(x0,z0)+.006,z0),shade(tint,.94),ALUMINUM)
   rim.forEach((p,i)=>{
-    const q=rim[(i+1)%4]
-    lip(p,q)
-    if(detail)lip(q,p)
+    lip(p,rim[(i+1)%4])
+    if(detail)lip(inside[(i+1)%4],inside[i])
   })
   for(const x of [-a+.08,a-.08])for(const z of [-d/2+.08,d/2-.08]){
     const top=y(x,z)-.17
