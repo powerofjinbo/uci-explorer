@@ -39,10 +39,11 @@ export const westChain:XY[]=[
   [-flank,-25.532],[-flank,-12.188],apex,tip,[-corner,wing],[-body,wing],
 ]
 export const eastChain:XY[]=[[body,wing],[corner,wing],abutment]
-export const roofPlan:XY[]=[
-  [-body,0],[body,0],...eastChain,[11.38,-4.033],[14.373,-6.943],[14.373,-9.672],
-  ...westChain,
-]
+// Plaza A closes the remaining side. Its open galleries look onto this
+// wall, and roof returns rise to a membrane curb along the same line.
+export const partyChain:XY[]=[[11.38,-4.033],[14.373,-6.943],[14.373,-9.672],[11.39,-12.659]]
+export const party={top:10.95,depth:.38}
+export const roofPlan:XY[]=[[-body,0],[body,0],...eastChain,...partyChain,...westChain.slice(1)]
 
 // The recess has a projecting stucco panel, two brick alcoves beside it
 // and a door wall that continues behind both open corner bays.

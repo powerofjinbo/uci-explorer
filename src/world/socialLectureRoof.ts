@@ -1,9 +1,9 @@
 import type {Section} from './construction'
 import {ALUMINUM,BOND,MEMBRANE,STANDING_SEAM,type XYZ} from './mesh'
 import {signs} from './plazaPlan'
-import {outlineAt} from './surveySites'
+import {outlineAt,type XY} from './surveySites'
 import {arch,body,cap,coping,copingDepth,lintel,soffit,crownBand,eastChain,fin,finTop,flank,flat,front,lip,offset,
-  rear,rearEdge,rise,roofPlan,sideCap,spring,westChain,wide,type Vault} from './socialLecturePlan'
+  party,partyChain,rear,rearEdge,rise,roofPlan,sideCap,spring,westChain,wide,type Vault} from './socialLecturePlan'
 import {buff,cope,crownSoldiers,joint,ochre,soldiers,trim} from './socialLectureBrick'
 
 const metalRoof='#ab4f49',ribLight='#bd645a',ribDark='#87403c'
@@ -96,6 +96,23 @@ function parapets(s:Section){
   }
 }
 
+// The membrane turns up against Plaza A. Its curb closes the space below
+// the head of the neighbouring gallery, 35 cm above this roof.
+function curb(s:Section){
+  const o=partyChain,n=offset(o,-party.depth),end=o.length-1
+  const wall=(a:XY,b:XY)=>{
+    const p=([x,z]:XY,y:number):XYZ=>s.at(x,y,z)
+    s.g.quad(p(a,flat-.02),p(a,party.top),p(b,party.top),p(b,flat-.02),membrane,MEMBRANE)
+  }
+  for(let i=0;i<end;i++){
+    const p=([x,z]:XY):XYZ=>s.at(x,party.top,z)
+    s.g.quad(p(n[i]),p(o[i]),p(o[i+1]),p(n[i+1]),membrane,MEMBRANE)
+    wall(n[i],n[i+1])
+  }
+  wall(o[0],n[0])
+  wall(n[end],o[end])
+}
+
 function fins(s:Section,detail:boolean){
   const {at,g}=s,n=detail?9:4,start=rear-.02
   for(const d of signs){
@@ -147,6 +164,7 @@ function fittings(s:Section){
     s.box(x,arch(x,wide)+.047,clamps.start-i*clamps.pitch,.29,.086,.19,patina,ALUMINUM)
   }
   s.pipe([11.24,flat+.05,-7.12],[11.31,flat+.05,-10.87],.024,eaveTint,6)
+  for(const [x,z] of [[11.24,-7.12],[11.31,-10.87]])s.box(x,flat+.033,z,.06,.086,.06,eaveTint,ALUMINUM)
   const h=arch(body,front)+rise.front-coping
   for(const x of [-5.588,-3.556,-2.54,-.508,.508,2.54,3.556,5.588])
     joint(s,x,soffit,arch(x,front)+rise.front-coping,0)
@@ -159,6 +177,7 @@ export function lectureRoof(s:Section,detail:boolean){
   pans(s,wide,rear+copingDepth,spring-copingDepth,detail?32:12,detail)
   walls(s,detail)
   parapets(s)
+  curb(s)
   fins(s,detail)
   eaves(s)
   if(detail)fittings(s)

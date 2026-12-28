@@ -4,7 +4,7 @@ import {signs} from './plazaPlan'
 import {channelLetters} from './studentLetters'
 import type {XY} from './surveySites'
 import {alcove,alcoveBack,bandTop,bay,bayLines,body,cap,ceiling,coping,corner,cornerPier,
-  course,crownBand,door,doorWall,eastChain,eastEnd,exits,grade,lintel,pierHalf,plinth,plinthFoot,plinthSoldier,
+  course,crownBand,door,doorWall,eastChain,eastEnd,exits,grade,lintel,party,partyChain,pierHalf,plinth,plinthFoot,plinthSoldier,
   soffit,stucco,wall,westChain,westReturn,wing} from './socialLecturePlan'
 import {buff,ceilingTint,groove,joint,ochre,pillar,plinthed,shadow,soldiers,stuccoTint,umber,under} from './socialLectureBrick'
 
@@ -119,7 +119,7 @@ export function doorPair(s:Section,x:number,sill:number,detail:boolean,signage=0
   s.box(x+.079,sill+1.02,face+.007,.074,.272,.014,steel,ALUMINUM)
   s.post(x+.079,sill+1.088,face+.013,.0145,.001,steel,8)
   s.pipe([x+.079,sill+.973,face+.012],[x+.079,sill+.973,face+.063],.011,steel,7)
-  s.pipe([x+.079,sill+.973,face+.063],[x+.194,sill+.973,face+.063],.0095,steel,7)
+  s.box(x+.133,sill+.973,face+.063,.126,.019,.019,steel,ALUMINUM)
   if(!signage)return
   const board=(u:number,h:number,w:number,k:number,c:string)=>s.box(u,sill+h,face+.0025,w,k,.005,c)
   const u=x+signage*.268
@@ -207,6 +207,10 @@ function outer(s:Section,detail:boolean){
       doorPair(t,u,sill,detail)
     }else plinthed(t,0,w,low,crownFoot,0,false,detail)
     soldiers(t,0,w,crownFoot,cap-coping,0)
+  }
+  for(let i=0;i+1<partyChain.length;i++){
+    const [x,z]=partyChain[i],[a,b]=partyChain[i+1]
+    plinthed(s.turn(x,z,Math.atan2(b-z,a-x)),0,Math.hypot(a-x,b-z),2.18,party.top,0,false,detail)
   }
 }
 
