@@ -53,31 +53,36 @@ function skylights(s:Section,detail:boolean){
 }
 
 // Mechanical court between the brick tower and its open sheet-metal roof.
-export const shelter={u:-14.5,end:-1,v:2.4,d:7.7,top:20.14}
+export const shelter={u:-14.4,end:-1.28,v:2.4,d:7.7,top:20.14}
+// Broad ledges surround the court just below its brick rim.
+export const court={u:-17.55,v:2.35,d:8.15,ledge:20.12,rim:20.45,gap:[-11.4,-3.9]}
 function roofCourt(s:Section,detail:boolean){
-  const {u,end,v,d,top}=shelter
-  s.lid(tower.u,tower.wall,tower.v,8.15,tower.roof,membrane,MEMBRANE)
+  const {u,end,v,d,top}=shelter,{ledge,rim:high,gap}=court,lining='#b9b2a5',cap='#d8d7d1'
   s.block(u,end,top-.16,top-.03,v,d,'#a89d87',ALUMINUM)
   s.lid(u,end,v,d,top,'#c6b894',STANDING_SEAM)
   for(const q of [v-.05,d+.02])s.block(u,end,top-.2,top+.02,q-.05,q+.05,'#a79b82',ALUMINUM)
-  // Screens hide the units from the plaza and leave a gap for service.
-  const screen=(a:number,b:number)=>{
-    new Elevation(s,'walk',tower.v).face(a,b,roof,20.4,brick,BOND)
-    new Elevation(s,'garden',tower.v+.3).face(a,b,roof,20.4,'#b9b2a5',SANDED)
-    s.block(a,b,20.38,20.42,tower.v-.02,tower.v+.32,silver,ALUMINUM)
+  s.lid(tower.wall,court.u,court.v,court.d,ledge,cap,MEMBRANE)
+  new Elevation(s,'south',court.u).face(court.v,court.d,roof,ledge,lining,SANDED)
+  // The side towards the entrance opens between two brick screens.
+  for(const [a,b] of [[tower.wall,gap[0]],[gap[1],tower.end]]){
+    const out=new Elevation(s,'walk',tower.v),r=tower.v+.3
+    out.face(a,b,roof,high,brick,BOND)
+    s.lid(a,b,tower.v,r,high,cap)
+    new Elevation(s,'garden',r).face(a,b,ledge,high,cap)
+    s.lid(a,b,r,court.v,ledge,cap,MEMBRANE)
+    new Elevation(s,'garden',court.v).face(a,b,roof,ledge,lining,SANDED)
   }
-  screen(tower.wall,-11.4);screen(-3.2,tower.end)
-  new Elevation(s,'south',tower.end).face(tower.v,tower.d,roof,20.42,brick,BOND)
-  new Elevation(s,'entry',tower.end-.55).face(tower.v+.3,8.15,roof,20.4,'#b9b2a5',SANDED)
-  s.lid(tower.end-.55,tower.end,tower.v+.3,8.15,20.4,silver,ALUMINUM)
-  for(const q of [-11.4,-3.2]){
+  for(const q of gap){
     const e=new Elevation(s,q<-5?'south':'entry',q)
-    e.face(tower.v,tower.v+.3,roof,20.4,brick,BOND)
+    e.face(tower.v,tower.v+.3,roof,high,brick,BOND)
+    e.face(tower.v+.3,court.v,roof,ledge,brick,BOND)
   }
+  new Elevation(s,'south',tower.end).face(tower.v,tower.d,roof,high,brick,BOND)
+  new Elevation(s,'entry',tower.end-.3).face(tower.v+.3,court.d,roof,high,lining,SANDED)
+  s.lid(tower.end-.3,tower.end,tower.v+.3,court.d,high,cap)
   if(!detail)return
-  for(const q of [u+.3,-10,-5.6,end-.8])for(const w of [v+.1,d-.1])s.box(q,(roof+top-.2)/2,w,.13,top-.2-roof,.13,steel,ALUMINUM)
-  // Air handlers seen in the open bays below the sheet roof.
-  s.block(-17.4,-15.2,roof+.15,19,3,6.4,plant,LOUVER)
+  for(const q of [u+.3,-10,-5.6,end-.3])for(const w of [v+.1,d-.1])s.box(q,(roof+top-.2)/2,w,.13,top-.2-roof,.13,steel,ALUMINUM)
+  // More air handlers stand in the open bays below the sheet roof.
   s.block(-13.4,-8.6,roof+.15,19.3,3.4,6.6,plant,ALUMINUM)
   s.block(-7.8,-3,roof+.15,19.1,3.4,6.6,plant,ALUMINUM)
   for(let q=-13;q<-3.4;q+=1.6)s.block(q-.012,q+.012,roof+.2,19.05,3.38,3.4,'#8e8d86')
@@ -85,18 +90,29 @@ function roofCourt(s:Section,detail:boolean){
 
 type Unit=[u:number,end:number,v:number,d:number,low:number,top:number]
 export const units:Record<string,Unit>={
-  exhaust:[-16.95,-14.9,-1.3,.5,roof+.16,18.8],
-  run:[-14.7,-12,-1.2,.9,17.72,18.25],
-  condenser:[-.8,1.2,2.1,6.4,roof+.18,19.15],
-  long:[9.1,12.3,-1.1,9.6,14,15.15],
-  elbow:[9.1,12.3,-1.85,.85,14,15.35],
-  handler:[7,8.2,6,8.8,well.floor+.12,16.3],
-  riser:[7.1,8.2,9.2,13.3,13.95,15.05],
-  cross:[12,14.7,12,13.75,13.95,15.24],
+  exhaust:[-17.2,-15,-1.2,.05,roof+.16,19.2],
+  vent:[-15.3,-14.25,-1.85,-1.25,roof+.12,18.55],
+  plenum:[-15.5,-14.65,4.4,4.95,roof+.15,19],
+  intake:[-17.2,-15.1,.1,.7,roof+.1,17.86],
+  run:[-14.75,-11.9,-1.2,1.2,17.72,18.25],
+  handler:[-17.1,-14.65,2.45,4.35,roof+.15,19.2],
+  spine:[-4.7,-3.5,-2.3,2.25,17.8,18.5],
+  chiller:[-.75,.5,2,4.25,roof+.18,19.3],
+  condenser:[-.75,1.25,4.3,6.55,roof+.18,18.98],
+  long:[9,12.3,1.4,10.4,14,15.15],
+  neck:[9.7,12,10.45,11.9,14,15.12],
+  low:[9.4,12.3,-1.15,1.3,13.95,14.8],
+  elbow:[9.9,12.2,-1.68,-1.18,14,15.4],
+  branch:[7.6,9.35,-1.1,.05,14.1,15.25],
+  tank:[7,8.2,6,8.8,well.floor+.12,16.32],
+  riser:[7.05,8.3,9.2,13.2,13.95,15.05],
+  cross:[11.4,14.9,12.05,13.75,13.95,15.3],
+  box:[12.4,13.7,10.45,11.95,well.floor+.1,14.9],
 }
+const ducts=['run','spine','long','neck','low','elbow','branch','riser','cross']
 function equipment(s:Section,detail:boolean){
   for(const [name,[u,end,v,d,low,top]] of Object.entries(units)){
-    const sheet=['long','elbow','cross','riser','run'].includes(name)
+    const sheet=ducts.includes(name)
     s.block(u,end,low,top,v,d,sheet?duct:plant,sheet?ALUMINUM:detail?LOUVER:WALL)
     if(!detail)continue
     const deck=u>6?well.floor:roof
@@ -112,15 +128,13 @@ function equipment(s:Section,detail:boolean){
     }
   }
   // Two fan cowls above the exhaust set, and the condenser fans.
-  s.post(-16.4,18.8,-.4,.42,.66,plant,detail?16:8,.36)
-  s.post(-15.4,18.8,-.4,.3,.3,plant,detail?16:8)
-  for(const v of [2.85,4.25,5.65])s.post(.2,19.15,v,.52,.12,'#6f716d',detail?18:8,.5)
-  // Vertical pipework beside the middle row of rooflights.
-  for(const [u,v,h] of [[-4.45,-2.1,18.5],[-3.9,-.9,18.9],[-3.5,.6,18.7],[-4.1,1.9,18.6]])
-    s.post(u,roof,v,.17,h-roof,duct,detail?12:6)
-  s.pipe([-4.45,18.32,-2.1],[-4.1,18.32,1.9],.15,duct,detail?10:5)
+  for(const [u,r] of [[-16.6,.42],[-15.6,.34]])s.post(u,19.2,-.58,r,.16,plant,detail?16:8,r*.85)
+  s.post(-15.9,roof,.95,.12,2.1,duct,detail?10:6)
+  for(const [u,v,y] of [[-.1,2.65,19.3],[-.1,3.65,19.3],[.25,4.95,18.98],[.25,5.95,18.98]])s.post(u,y,v,.43,.1,'#6f716d',detail?18:8,.41)
+  // Risers stand on the duct beside the middle row of rooflights.
+  for(const [u,v,h] of [[-4.2,-1.5,.12],[-4.25,-.45,.36],[-5.1,.9,.6]])
+    s.post(u,h>.5?roof:18.5,v,.3,h>.5?1.8:h,duct,detail?12:6)
   if(!detail)return
-  s.pipe([-3.5,17.72,.6],[-3.5,17.72,2.1],.09,duct,8)
   s.pipe([-12,17.95,-.15],[-4.1,17.62,1.1],.07,duct,6)
   for(const [u,v] of [[-18.6,-12.8],[-10,-13],[-2.9,-13],[4,-13],[-19,-3.4],[-10.4,-3.6],[4.4,4.9]] as P[]){
     s.post(u,roof,v,.09,.42,duct,10)

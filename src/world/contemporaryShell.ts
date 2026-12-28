@@ -36,7 +36,7 @@ function towerWalls(s:Section,film:Section|undefined){
   s.lid(wall,end,8.15,d-.3,20.15,'#e4e3de',MEMBRANE)
   s.lid(wall,end,d-.3,d,rim,'#d8d7d1')
   new Elevation(s,'walk',d-.3).face(wall,end,20.15,rim,'#d8d7d1')
-  new Elevation(s,'south',wall).face(v,8.15,roof,rim,brick,BOND)
+  new Elevation(s,'south',wall).face(v+.3,8.15,20.1,rim,brick,BOND)
   new Elevation(s,'south',wall).face(8.15,d-.3,20.15,rim,brick,BOND)
   new Elevation(s,'walk',8.15).face(wall,end,roof,20.15,brick,BOND)
 }
@@ -95,7 +95,7 @@ function casement(e:Elevation,film:Section|undefined,h:Hole){
   e.s.pipe([h.b-.3,h.y+.06,-.02],[h.b-.42,h.y+.06,.36],.012,silver,4)
 }
 
-export const ledges={garden:[14.35,block.d-.3],end:[24.3,block.end-.3],near:[block.u+.3,6.9],walk:[-2.7,-1.7]}
+export const ledges={garden:[14.35,block.d-.3],end:[24.3,block.end-.3],near:[block.u+.3,6.9],walk:[-2.4,-1.7]}
 function southBlock(s:Section,film:Section|undefined){
   const {u,end,v,d,low:y,rim}=block,t=.3,{floor,ledge}=well
   const face=new Elevation(s,'garden',d)
@@ -113,18 +113,29 @@ function southBlock(s:Section,film:Section|undefined){
   s.lid(u+t,e[1],g[0],g[1],ledge,c,MEMBRANE)
   s.lid(e[0],e[1],well.v,g[0],ledge,c,MEMBRANE)
   s.lid(u+t,n[1],v+t,g[0],ledge,c,MEMBRANE)
-  s.lid(n[1],well.u,v+t,w[1],ledge+.05,c,MEMBRANE)
+  s.lid(n[1],well.u,v+t,w[0],16.28,c,MEMBRANE)
+  s.lid(n[1],well.u,w[0],w[1],15.9,c,MEMBRANE)
+  new Elevation(s,'garden',w[0]).face(n[1],well.u,15.9,16.28,c)
   new Elevation(s,'walk',g[0]).face(n[1],e[0],floor,ledge,c)
   new Elevation(s,'entry',e[0]).face(well.v,g[0],floor,ledge,c)
   new Elevation(s,'south',n[1]).face(w[1],g[0],floor,ledge,c)
-  new Elevation(s,'garden',w[1]).face(n[1],well.u,floor,ledge+.05,c)
+  new Elevation(s,'garden',w[1]).face(n[1],well.u,floor,15.9,c)
   // The main membrane drains towards the garden.
   const slope=(q:number)=>16.34-(q+3.3)*.4/10.8,p=s.at
-  s.g.quad(p(well.u,slope(v+t),v+t),p(well.u,slope(well.v),well.v),p(e[1],slope(well.v),well.v),p(e[1],slope(v+t),v+t),
-    '#e4e3de',MEMBRANE,e[1]-well.u,well.v-v)
-  new Elevation(s,'garden',well.v).face(well.u,e[1],floor,slope(well.v),c)
-  const near=new Elevation(s,'entry',well.u),q=near.at
-  near.s.g.quad(q(well.v,floor,0),q(well.v,slope(well.v),0),q(v+t,slope(v+t),0),q(v+t,floor,0),c)
+  const inner=well.u+.35,edge=well.v-.35,lip=.2,high=16.3
+  s.g.quad(p(inner,slope(v+t),v+t),p(inner,slope(edge),edge),p(e[1],slope(edge),edge),p(e[1],slope(v+t),v+t),
+    '#e4e3de',MEMBRANE,e[1]-inner,edge-v)
+  // A low curb separates this roof from the two arms of the plant well.
+  s.g.quad(p(well.u,slope(v+t)+lip,v+t),p(well.u,slope(well.v)+lip,well.v),p(inner,slope(well.v)+lip,well.v),p(inner,slope(v+t)+lip,v+t),c)
+  s.lid(inner,e[1],edge,well.v,high,c)
+  new Elevation(s,'garden',well.v).face(well.u,e[1],floor,high,c)
+  new Elevation(s,'walk',edge).face(inner,e[1],slope(edge),high,c)
+  for(const [side,q,down] of [['entry',well.u,floor],['south',inner,0]] as const){
+    const at=new Elevation(s,side,q).at,lo=(v:number)=>down||slope(v)
+    const m=[at(v+t,lo(v+t),0),at(v+t,slope(v+t)+lip,0),at(well.v,slope(well.v)+lip,0),at(well.v,lo(well.v),0)] as const
+    if(side==='entry')s.g.quad(m[3],m[2],m[1],m[0],c)
+    else s.g.quad(m[0],m[1],m[2],m[3],c)
+  }
 }
 
 // Plain walls beside 722, the stair and the annex have no published view.

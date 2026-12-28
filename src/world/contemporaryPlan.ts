@@ -41,7 +41,7 @@ export const gallery={u:-15.4,end:5.95,v:14.85,room:12.4,start:-13.5,deep:1.25}
 export const columns=[-11.6,-2.65,6.3,15.25,24.3],columnV=14.46,columnW=.72
 export const hung={u:-5.2,end:20.65,v:14.25,low:-1.42,window:[-4.2,10.25] as P,sill:-.42,head:2.2}
 export const block={u:5.95,end:25.25,v:-3.49,d:15.49,low:7.45,rim:16.42}
-export const well={u:12.5,v:9.2,floor:13.45,ledge:15.82}
+export const well={u:12.4,v:9.2,floor:13.45,ledge:15.82}
 export const deck={u:25.25,end:29.15,v:8.5,d:14.75}
 export const annex={u:25.25,end:27.83,v:-3.49,d:9.3,top:8.17}
 

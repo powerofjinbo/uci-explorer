@@ -1,12 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DoubleSide, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
-import { modules } from './load.mjs'
+import { BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
+import { modules, createCampus } from './load.mjs'
 
-const [sites,mesh,{Inscriptions},{contemporary},hall,glass,gallery,entry,letters,shell,roof,stairs]=await modules(
+const [sites,mesh,{Inscriptions},{contemporary},hall,glass,gallery,entry,letters,shell,roof,{Campus}]=await modules(
   'world/surveySites','world/mesh','world/craft','world/contemporary','world/contemporaryPlan',
   'world/contemporaryGlass','world/contemporaryGallery','world/contemporaryEntry','world/contemporaryLetters',
-  'world/contemporaryShell','world/contemporaryRoof','world/contemporaryStairs')
+  'world/contemporaryShell','world/contemporaryRoof','world/campus')
 const {contemporaryGrid:grid,plan}=sites
 const solid=new mesh.Batch(),film=new mesh.Batch(),distant=new mesh.Batch()
 contemporary(solid,new Inscriptions(),film)
@@ -22,6 +22,21 @@ function ray(u,v,y,[a,h,b],model=near){
   const [x,z]=plan(grid,u,v)
   const d=new Vector3(grid.c*a-grid.s*b,h,grid.s*a+grid.c*b).normalize()
   return new Raycaster(new Vector3(x,y,z),d).intersectObject(model,false)[0]
+}
+// Every triangle that reaches into one plan rectangle, for dense sampling.
+function crop(model,[a,b],[c,d]){
+  const {position:p,finish:f}=model.geometry.attributes,index=model.geometry.index.array,keep=[]
+  const at=i=>{
+    const x=p.getX(i)-grid.x,z=p.getZ(i)-grid.z
+    return [x*grid.c+z*grid.s,z*grid.c-x*grid.s]
+  }
+  for(let i=0;i<index.length;i+=3){
+    const q=[at(index[i]),at(index[i+1]),at(index[i+2])],u=q.map(k=>k[0]),v=q.map(k=>k[1])
+    if(Math.max(...u)>=a&&Math.min(...u)<=b&&Math.max(...v)>=c&&Math.min(...v)<=d)keep.push(index[i],index[i+1],index[i+2])
+  }
+  const g=new BufferGeometry()
+  g.setAttribute('position',p);g.setAttribute('finish',f);g.setIndex(keep)
+  return new Mesh(g,mat)
 }
 function down(u,v,top=45,model=near){
   const hit=ray(u,v,top,[0,-1,0],model)
@@ -50,11 +65,32 @@ test('the grid uses the fitted angle and stays clear of the neighbouring buildin
   }
 })
 test('surveyed roof levels are separate in both meshes',()=>{
-  const list=[[-10,-12,hall.roof],[-20,5,hall.tower.roof],[-7,5,roof.shelter.top],[-16.2,7.4,hall.roof],
+  const list=[[-10,-12,hall.roof],[-20,5,hall.tower.roof],[-7,5,roof.shelter.top],[-16.2,7.4,hall.roof],[-17.8,5,roof.court.ledge],[-8,1.9,hall.roof],
     [20,-3,16.33],[20,7.5,15.94],[20,12,hall.well.floor],[20,14.8,hall.well.ledge],[26.5,3,8.05],
     [-13.25,-9.25,roof.rooflights.top-.02],[-8,14,hall.four],[28.5,12,hall.two]]
   for(const [name,m] of Object.entries(levels))for(const [u,v,y] of list)
     close(down(u,v,45,m),y,.06,name+' roof at '+[u,v])
+})
+test('rooftop units keep their measured tops above the membrane and the plant well',()=>{
+  for(const [name,[a,b,c,d,low,top]] of Object.entries(roof.units)){
+    const deck=a>6?hall.well.floor:hall.roof
+    assert.ok(low>=deck+.05&&top>low,name)
+    // Fans and risers may stand on a unit, but nothing may bury it.
+    for(const m of [near,far]){
+      const y=down(a+.09,c+.09,45,m)
+      assert.ok(y>=top-.01&&y<top+.06,name+' top '+y)
+    }
+  }
+})
+test('the campus label, plan and collision walls follow the surveyed building',()=>{
+  const world=createCampus(Campus),b=world.byNumber.get('721'),survey=sites.surveys['721']
+  close(b.base+b.h,hall.roof,.001)
+  assert.equal(b.levels,4)
+  assert.deepEqual(b.p,sites.outlineAt(grid,hall.contemporaryOutline))
+  // Porch, both undercrofts, garden stair and the walk by 722 stay passable.
+  for(const p of [[-24,-10],[0,12],[-18,11.5],[-9,12],[28.5,4],[-10,-23]])
+    assert.ok(world.free(...plan(grid,...p),.27),p+' obstructed')
+  for(const p of [[-15,-10],[15,0],[-20,5]])assert.ok(!world.free(...plan(grid,...p),.27),p+' passable')
 })
 test('the upper roof has a thin sloping lip over an open terrace',()=>{
   const {u,v}=hall.canopyRoof
@@ -163,7 +199,9 @@ test('casements, brick box window and rooflights are cut into their surfaces',()
     assert.ok(down(q+w*.2,r,45,m)>hall.roof+.5)
 })
 test('stairs climb in even risers between their surveyed landings',()=>{
-  const check=(axis,run,levels,across,m,limit)=>{
+  const check=(axis,run,levels,across,model,limit)=>{
+    const reach=[Math.min(...run)-.1,Math.max(...run)+.1],line=[across-.1,across+.1]
+    const m=axis==='u'?crop(model,reach,line):crop(model,line,reach)
     const [lo,hi]=[levels[0],levels.at(-1)],start=run[0],end=run.at(-1)
     let last=lo
     for(let i=1;i<=80;i++){
