@@ -23,6 +23,8 @@ import {steinhaus} from './steinhaus'
 import {schneiderman} from './schneiderman'
 import {parkview} from './parkview'
 import {highBay} from './highBay'
+import {uciGreenhouse,uciGreenhouseNorth,uciGreenhouseNorthShade,uciGreenhouseSouth,uciGreenhouseSouthShade} from './uciGreenhouse'
+import {uciGreenhouseIds} from './uciGreenhousePlan'
 import {pscb} from './pscb'
 import {physicalLecture} from './pslh'
 import {croul} from './croul'
@@ -354,7 +356,10 @@ const models:Partial<Record<string,Builder>>={
   '308':engineeringHall,'314':brenHall,'325':calit,
   '401':reines,'402':naturalSciences,'403':parkview,'404':highBay,
   '411':physicalLecture,'413':pscb,'415':mstb,'417':croul,'419':iseb,
-  '501':schneiderman,'502':steinhaus,'503':mcgaugh,'506':qureshey,'512':bonney,'517':naturalOne,'519':bioThree,'520':scienceLibrary,
+  '501':schneiderman,'502':steinhaus,'503':mcgaugh,'506':qureshey,'512':bonney,'514':uciGreenhouse,
+  [uciGreenhouseIds.northGlass]:uciGreenhouseNorth,[uciGreenhouseIds.southGlass]:uciGreenhouseSouth,
+  [uciGreenhouseIds.northShade]:uciGreenhouseNorthShade,[uciGreenhouseIds.southShade]:uciGreenhouseSouthShade,
+  '517':naturalOne,'519':bioThree,'520':scienceLibrary,
   '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
   '610':instructional,'157979896':instructionalNorth,
 }

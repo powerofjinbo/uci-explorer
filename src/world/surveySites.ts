@@ -8,6 +8,9 @@ import {steinhausOutline,steinhausWalls,grade as steinhausBase,flat as steinhaus
 import {schneidermanOutline,schneidermanWalls,grade as schneidermanGrade,ridge as schneidermanRidge} from './schneidermanPlan'
 import {parkviewOutline,parkviewWalls,highRim as parkviewRim} from './parkviewPlan'
 import {highBayOutline,highBayWalls,sill as highBaySill} from './highBayPlan'
+import {crestY as shadeCrest,hall as greenhouseHall,northGlass,northGlassOutline,northGlassWalls,northShade,northShadeOutline,
+  southGlass,southGlassOutline,southGlassWalls,southShade,southShadeOutline,tiles as greenhouseTiles,
+  uciGreenhouseAngle,uciGreenhouseIds,uciGreenhouseOutline,uciGreenhouseWalls} from './uciGreenhousePlan'
 import {pscbOutline,pscbWalls,floor as pscbFloor,well as pscbRoof,crown as pscbTop} from './pscbPlan'
 import {footprint as lecturePlan,walls as lectureColumns} from './pslhPlan'
 import {servicesOutline,servicesWalls,servicesTurn,westGrade,redTop} from './servicesPlan'
@@ -162,6 +165,7 @@ export const steinhausGrid=axis(-195.105,-33.421,-.01467)
 export const schneidermanGrid=axis(-177.98058,39.44796,-.014332)
 export const parkviewGrid=axis(-6.93,158.24,.51435)
 export const highBayGrid=axis(-235.37,256.92,-.77773)
+export const uciGreenhouseGrid=axis(-245.55,-153.2,uciGreenhouseAngle)
 export const pscbGrid=axis(-68.97,279.89,-1.2363)
 export const pslhGrid=pivot(croulGrid,2.1,73.1)
 
@@ -311,6 +315,26 @@ export const surveys:Record<string,Survey>={
   '404':{
     axis:highBayGrid,base:highBaySill,roof:19.96,top:21.22,levels:2,label:[5.04,.9],
     outline:highBayOutline,groundWalls:highBayWalls,
+  },
+  '514':{
+    axis:uciGreenhouseGrid,base:greenhouseHall.floor,roof:greenhouseTiles.apex[2],top:greenhouseTiles.apex[2]+.08,levels:1,label:[4.42,.14],
+    outline:uciGreenhouseOutline,groundWalls:uciGreenhouseWalls,
+  },
+  [uciGreenhouseIds.northGlass]:{
+    axis:uciGreenhouseGrid,base:northGlass.floor,roof:northGlass.crest,top:northGlass.crest+.1,levels:1,label:[5.75,-32.2],
+    outline:northGlassOutline,groundWalls:northGlassWalls,
+  },
+  [uciGreenhouseIds.southGlass]:{
+    axis:uciGreenhouseGrid,base:southGlass.floor,roof:southGlass.crest,top:southGlass.crest+.1,levels:1,label:[5.77,34],
+    outline:southGlassOutline,groundWalls:southGlassWalls,
+  },
+  [uciGreenhouseIds.northShade]:{
+    axis:uciGreenhouseGrid,base:northShade.floor,roof:shadeCrest(northShade,northShade.end),top:3,levels:1,label:[-6.77,-31.5],
+    outline:northShadeOutline,groundWalls:[northShadeOutline],
+  },
+  [uciGreenhouseIds.southShade]:{
+    axis:uciGreenhouseGrid,base:southShade.floor,roof:shadeCrest(southShade,southShade.end),top:3.8,levels:1,label:[-5.05,34.9],
+    outline:southShadeOutline,groundWalls:[southShadeOutline],
   },
   '411':{
     axis:pslhGrid,base:14.826,roof:25.53,top:26.552,levels:2,label:[-.608,1.894],
