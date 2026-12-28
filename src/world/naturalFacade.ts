@@ -10,7 +10,7 @@ export const granite='#83706a',oxblood='#4d2c30',pane='#8da4b0',seam='#5d584e'
 export const bronze='#3f342f',steel='#b6b9b7',panel='#8f9c9b'
 export const reveal=.3
 
-export type Bay={a:number,b:number,lights:number[],from?:number,to?:number}
+export type Bay={a:number,b:number,lights:number[],lab?:boolean,from?:number,to?:number}
 export type Gap=[a:number,b:number,lo:number,hi:number]
 
 // The outside of a wall is to the right when walking from a to b.
@@ -57,8 +57,11 @@ export function recess(s:Section,bay:Bay,lo:number,hi:number,detail:boolean) {
     if(from===undefined)s.g.quad(p(a,y,-e),p(a,top,-e),p(a,top,v),p(a,y,v),c)
     if(to===undefined)s.g.quad(p(b,y,v),p(b,top,v),p(b,top,-e),p(b,y,-e),c)
   }
-  const wa=from===undefined?a+.47:a1,wb=to===undefined?b-.47:b1
-  const base=lo+.07,top=hi-.39
+  // The lab wing has a single taller light with narrow returns. The
+  // office windows use a broad surround and a narrow centre light.
+  const jamb=bay.lab?.225:.47
+  const wa=from===undefined?a+jamb:a1,wb=to===undefined?b-jamb:b1
+  const base=lo+.07,top=hi-(bay.lab?.182:.39)
   if(from===undefined)s.face(a1,wa,lo,hi,-e,slate,PLINTH_BLOCK,-1,-1)
   if(to===undefined)s.face(wb,b1,lo,hi,-e,slate,PLINTH_BLOCK,-1,-1)
   s.face(wa,wb,top,hi,-e,slate,PLINTH_BLOCK,-1,-1)
@@ -66,16 +69,28 @@ export function recess(s:Section,bay:Bay,lo:number,hi:number,detail:boolean) {
   sash(s,wa,wb,base,top,-e-.015,lights,detail)
   // The pale sill laps each jamb and casts a thin line on the concrete.
   const l=from===undefined?a-.07:a,r=to===undefined?b+.07:b
-  s.box((l+r)/2,lo-.052,f-.008,r-l,.112,.112,ledge)
+  s.box((l+r)/2,lo-.046,f-.008,r-l,.106,.126,ledge)
+  if(detail){
+    s.face(l,r,lo-.093,lo-.067,f+.058,'#8b877d',ALUMINUM)
+    s.lid(wa-.015,wb+.015,-e+.04,f+.062,lo+.012,'#c9c6bc',ALUMINUM)
+    s.face(wa-.015,wb+.015,lo-.024,lo+.012,f+.062,'#b9b4a8',ALUMINUM)
+  }
 }
 // Thirteen horizontal rustication grooves span the solid between windows.
 export function rustication(s:Section,a:number,b:number,lo:number,hi:number) {
-  const n=13,step=(hi-lo-.24)/(n-1)
+  const n=13,step=(hi-lo-.24)/(n-1),p=s.at,z=-.026
+  let bottom=lo
   for(let i=0;i<n;i++){
-    const y=lo+.12+i*step
-    s.face(a,b,y-.017,y+.013,.005,'#4e4940')
-    s.face(a,b,y+.013,y+.021,.005,'#bdb5a2')
+    const y=lo+.12+i*step,x=y-.018,h=y+.013
+    s.face(a,b,bottom,x,0,concrete,FORMED,-1,-1)
+    s.face(a,b,x,h,z,'#524e47')
+    s.lid(a,b,z,0,x,'#c2b7a9')
+    s.g.quad(p(a,h,z),p(b,h,z),p(b,h,0),p(a,h,0),'#6a635a')
+    s.g.quad(p(a,x,z),p(a,h,z),p(a,h,0),p(a,x,0),concrete)
+    s.g.quad(p(b,x,0),p(b,h,0),p(b,h,z),p(b,x,z),concrete)
+    bottom=h
   }
+  s.face(a,b,bottom,hi,0,concrete,FORMED,-1,-1)
 }
 export type Elevation={
   bays:Bay[],grooves?:[number,number][],joints?:number[],levels?:number[],top:number
@@ -86,7 +101,12 @@ export type Elevation={
 // stone up to a continuous shadow line below the first spandrel.
 export function elevation(s:Section,d:number,e:Elevation,detail:boolean) {
   const rows=e.levels??[0,1,2,3]
-  const gaps=(i:number):Gap[]=>rows.includes(i)?e.bays.map(b=>[b.a,b.b,sills[i],heads[i]]):[]
+  const gaps=(i:number):Gap[]=>{
+    if(!rows.includes(i))return []
+    const cuts:Gap[]=e.bays.map(b=>[b.a,b.b,sills[i],heads[i]])
+    if(detail&&i)for(const [a,b] of e.grooves??[])cuts.push([a,b,sills[i]+.03,heads[i]-.1])
+    return cuts
+  }
   const low:Gap[]=e.lobby?[[...e.lobby,ground-.4,14.95]]:gaps(0)
   pierced(s,d,footing,plinth,low.map(([a,b,lo])=>[a,b,lo,plinth]),granite,GRANITE,-.085)
   const p=s.at

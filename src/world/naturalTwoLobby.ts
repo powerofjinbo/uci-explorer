@@ -13,6 +13,15 @@ import {railingLite} from './naturalTwoGlass'
 const plaster='#e1d9c6',wall='#cfc9bd',blue='#394854',maple='#bd9166',oak='#806048'
 const upstand='#898682'
 
+// A recessed fixture needs a downward-facing lens. The general vertical
+// cylinder has only a top cap, which would be invisible from below.
+export function downlight(s:Section,u:number,v:number,y:number,r=.094) {
+  const p=s.at,o=p(u,y,v),n=10
+  s.post(u,y-.004,v,r+.021,.048,'#54504b',n,r+.03,ALUMINUM)
+  const pt=(i:number)=>p(u+r*Math.cos(2*Math.PI*i/n),y,v+r*Math.sin(2*Math.PI*i/n))
+  for(let i=0;i<n;i++)s.g.tri(o,pt(i),pt(i+1),'#ffe9ba',LIGHT)
+}
+
 function landing(s:Section,footprint:XY[],y:number,index:number){
   const bottom=y-(index===1?.812:.382)
   s.g.cap(outlineAt(s.grid,footprint),[],y,index===0?'#c2ad94':'#aa9b86',TERRAZZO)
@@ -76,8 +85,7 @@ function ceiling(s:Section,y:number){
   const outer=y===ground?5.162:8.232,up=y+storey-(y===ground?.812:.382)
   for(const a of [-75,-59,-43,-27,-11,4]){
     const [u,v]=polar(outer,a)
-    s.post(u,up-.067,v,.107,.069,'#726c62',8,.132,ALUMINUM)
-    s.post(u,up-.074,v,.084,.017,'#fff1c7',8,.082,LIGHT)
+    downlight(s,u,v,up-.05,.084)
   }
 }
 function balustrade(s:Section,film:Batch|undefined){

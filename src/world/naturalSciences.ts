@@ -18,7 +18,7 @@ export function naturalSciences(g:Batch,text?:Inscriptions,film?:Batch) {
   // Cast letters below the third-floor corner window on the Ring Road side.
   if(text)run(s,southEast,[east,northEast(east)],t=>{
     const x=(v:number)=>southEast[1]-v
-    text.put(t.at(x(.81),20.72,.03),t.grid.angle,'NATURAL SCIENCES 2',2.5,.25,'#35302b')
-    text.put(t.at(x(-.24),20.38,.03),t.grid.angle,'402',.42,.25,'#35302b')
+    text.put(t.at(x(.72),20.73,.035),t.grid.angle,'NATURAL SCIENCES 2',2.54,.237,'#35302b')
+    text.put(t.at(x(-.29),20.43,.035),t.grid.angle,'402',.42,.216,'#35302b')
   })
 }

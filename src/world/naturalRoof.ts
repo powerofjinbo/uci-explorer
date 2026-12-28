@@ -2,10 +2,11 @@ import {ShapeUtils,Vector2} from 'three'
 import type {Section} from './construction'
 import {ALUMINUM,CONCRETE,FORMED,LOUVER,ROOF,SOLAR,type Tint} from './mesh'
 import {outlineAt,type XY} from './surveySites'
-import {annex,annexU,annexV,court,halfLandings,labRoof,levels,officeRoof,officeWest,penthouse,screen,
-  solarRows,southFace} from './naturalPlan'
+import {annex,annexEdge as edge,annexStairPlan,annexV,court,halfLandings,halfRise,labRoof,levels,officeRoof,officeWest,penthouse,screen,
+  solarRows} from './naturalPlan'
 import {concrete,run,steel} from './naturalFacade'
 import {membrane,pads} from './naturalWings'
+import {castFlight} from './naturalTwoFlights'
 import {rail} from './naturalTower'
 
 // A horizontal slab over any simple plan, including its underside.
@@ -76,25 +77,28 @@ function roofFittings(s:Section) {
 // were visible in the scan at every half storey.
 function annexStair(s:Section,detail:boolean) {
   slab(s,annex,33.53,33.92,concrete,FORMED,membrane,ROOF)
-  const l=officeWest+.12,r=annexU,mid=21.62,near=27.62,far=31.72
-  const edge=(u:number)=>southFace(u)-.12
+  const {l,r,mid,near,far}=annexStairPlan
+  const flight=(a:number,b:number,from:number,to:number,y:number)=>castFlight(s,t=>{
+    const v=from+(to-from)*t
+    return [[a,v],[b,v]]
+  },y,detail)
   for(const [i,y] of levels.entries()){
     if(i)s.block(l,r,y-.3,y,annexV,near,concrete,FORMED)
     if(i===4)continue
     const half=halfLandings[i]
     slab(s,[[l,far],[r,far],[r,edge(r)],[l,edge(l)]],half-.3,half,concrete,FORMED,'#aaa499',CONCRETE)
-    const n=13,go=(far-near)/n,rise=2.286/14
-    for(let k=0;k<n;k++){
-      const a=y+(k+1)*rise,b=half+(k+1)*rise
-      s.block(l,mid-.1,a-.34,a,near+k*go,near+(k+1)*go,concrete,FORMED)
-      s.block(mid+.1,r-.02,b-.34,b,far-(k+1)*go,far-k*go,concrete,FORMED)
-    }
+    flight(l,mid-.1,near,far,y)
+    flight(mid+.1,r-.02,far,near,half)
     if(!detail)continue
-    rail(s,[[l+.05,far],[l+.05,edge(l)-.06],[21.5,edge(21.5)-.06],[r-.1,edge(r)-.06]],()=>half)
-    rail(s,[[l+.05,near],[l+.05,(near+far)/2],[l+.05,far]],k=>y+1.143*k+.04)
+    const line=(u:number)=>[0,1,2,3].map((k):XY=>[u,near+(far-near)*k/3])
+    rail(s,[[l+.05,far],[l+.05,edge(l)-.06],[mid,edge(mid)-.06],[r-.1,edge(r)-.06]],()=>half)
+    rail(s,line(l+.05),k=>y+halfRise*k/3+.04)
+    rail(s,line(mid-.051),k=>y+halfRise*k/3+.04,1.07,3)
+    rail(s,line(mid+.051),k=>half+halfRise*(1-k/3)+.04,1.07,3)
+    rail(s,line(r-.08),k=>half+halfRise*(1-k/3)+.04)
     if(i)rail(s,[[l+.05,annexV+.08],[l+.05,near]],()=>y)
   }
-  rail(s,[[l+.05,annexV+.08],[l+.05,near],[mid,near]],()=>levels[4])
+  if(detail)rail(s,[[l+.05,annexV+.08],[l+.05,near],[mid,near]],()=>levels[4])
   for(const [u,v] of [[l+.24,edge(l)-.3],[r-.26,edge(r)-.3],[l+.24,annexV+2.02]])
     s.box(u,(10.4+33.53)/2,v,.46,33.53-10.4,.46,concrete,FORMED)
 }

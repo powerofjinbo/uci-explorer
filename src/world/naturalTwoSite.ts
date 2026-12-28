@@ -2,7 +2,7 @@ import {CourtGrade,courtSurface,profile} from './highBayGrade'
 import {includes} from './plazaSite'
 import {metric,naturalGrid,type XY} from './surveySites'
 import {annexEdge,annexStairPlan,annexV,arcEnd,arcStart,bearing,blade,court,curtainAngles,
-  doorAngle,drum,entryStation,ground,halfRise,headerPosts,hub,jambPier,landingAngle,landingR,
+  doorAngle,drum,entryStation,ground,halfRise,headerPosts,hub,jambPier,landingAngle,landingR,landingTable,
   levels,lobbyColumns,lobbyFloors,northEast,polar,riser,runs,serviceBay,serviceDepth,stair,stairLane,
   stepBackAngle,storefront,storey,terrace,west} from './naturalPlan'
 
@@ -116,7 +116,7 @@ export function naturalTwoObstacle(x:number,z:number,y:number,radius=.24){
     if(close(l+.24,annexEdge(l)-.3,.276)||close(r-.26,annexEdge(r)-.3,.276)||
        close(l+.24,annexV+2.02,.271))return true
     if(v>near-radius&&v<far+radius&&rail(u-mid))return true
-    if(v>near+.26&&v<far&&rail(u-l-.05))return true
+    if(v>near+.26&&v<far&&(rail(u-l-.05)||rail(u-r+.08)))return true
     if(y>ground+.36){
       if(rail(u-l-.05)&&v<annexEdge(l)+radius)return true
       if(rail(v-annexEdge(u)+.06))return true
@@ -135,6 +135,7 @@ export function naturalTwoObstacle(x:number,z:number,y:number,radius=.24){
   // Operable doors occupy two lights. The handles and jambs reduce
   // the swept clear width of the open pair to about 1.3 m.
   const floor=stairIndex(y)
+  if(floor===3&&close(...landingTable,.562))return true
   if(t<arcStart+2&&t>arcEnd-2){
     if(floor===4&&Math.abs(q-storefront)<radius+.09)return true
     if(Math.abs(q-drum)<radius+.921){

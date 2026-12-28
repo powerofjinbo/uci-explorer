@@ -170,3 +170,41 @@ test('the four attached aprons agree with their grade field and end at the edges
     assert.ok(h<y-.027&&h>11.26)
   }
 })
+
+test('lab lights, the cut rustication and corner lettering follow the two office elevations',()=>{
+  const local=(dx,dz)=>[grid.c*dx-grid.s*dz,0,grid.s*dx+grid.c*dz]
+  for(const u of p.labBays){
+    for(const i of [0,1,2,3]){
+      const h=cast(room,plan([u,p.north-2]),p.sills[i]+1.12,local(0,1))
+      assert.equal(finish(h),mesh.GLASS)
+      close(h.distance,2.35,.014)
+    }
+    assert.equal(finish(cast(room,plan([u,p.south+1]),13.33,local(0,-1))),mesh.GRANITE)
+  }
+  for(let i=0;i<13;i++){
+    const y=p.sills[1]+.15+(p.heads[1]-p.sills[1]-.37)*i/12
+    close(cast(room,plan([p.east+1,11.71]),y,local(-1,0)).distance,1.026)
+    close(cast(room,plan([p.east+1,11.71]),y+.06,local(-1,0)).distance,1)
+  }
+})
+
+test('the underside of each return stair is a sloping slab below the risers',()=>{
+  for(let i=0;i<4;i++)for(const f of [.206,.393,.694,.816]){
+    const base=p.levels[i],t=p.stair.spring+(p.stair.far-p.stair.spring)*f
+    for(const [q,offset] of [[radial(14.14,t),0],[plan([20.23,27.62+4.1*f]),0],
+      [plan([22.46,31.72-4.1*f]),p.halfRise]]){
+      const y=base+offset+p.halfRise*f
+      const h=cast(room,q,y-1.24,[0,1,0])
+      close(h.point.y,y-.298,.004)
+      assert.ok(h.face.normal.y<-.72&&h.face.normal.y>-.972)
+      close(cast(room,q,y+.56,[0,-1,0]).point.y,base+offset+(1+Math.floor(p.runs*f))*p.riser,.004)
+    }
+  }
+  for(const y of p.levels.slice(1))for(const r of [10.782,11.935,13.088]){
+    const h=cast(room,radial(r,-48.95),y-2,[0,1,0])
+    assert.equal(finish(h),mesh.LIGHT)
+    close(h.point.y,y-.744)
+  }
+  assert.ok(blocked(...plan(p.landingTable),p.fourth))
+  assert.ok(!blocked(...plan(p.landingTable),p.third))
+})

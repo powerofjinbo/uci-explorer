@@ -60,7 +60,20 @@ function doors(s:Section,detail:boolean,film?:Batch){
   const t=s.turn(x,z,(curtainAngles[7]-90)*Math.PI/180)
   t.block(-.103,.103,ground,ground+1.139,-.066,.066,'#a9a69f',ALUMINUM)
   t.face(-.091,.091,ground+.847,ground+1.11,.071,'#385676')
-  t.pipe([0,ground+.945,.076],[0,ground+.945,.093],.052,'#bcc3bf',12)
+  // Raised pictogram on the push plate, a rubber ring and a metal button.
+  const mark='#e8eade',point=(x:number,h:number)=>t.at(x,ground+h,.077)
+  const wheel=(a:number,r:number)=>point(-.016+r*Math.cos(a),.976+r*Math.sin(a))
+  for(let i=0;i<11;i++){
+    const a=1.91+.421*i,b=a+.427
+    t.g.quad(wheel(a,.046),wheel(b,.046),wheel(b,.034),wheel(a,.034),mark)
+  }
+  t.face(-.023,.016,ground+1.052,ground+1.087,.078,mark)
+  t.face(-.017,-.003,ground+.986,ground+1.049,.078,mark)
+  t.face(-.012,.033,ground+1.017,ground+1.029,.078,mark)
+  t.face(-.016,.032,ground+.982,ground+.995,.078,mark)
+  t.g.quad(point(.021,.987),point(.052,.941),point(.069,.941),point(.032,.995),mark)
+  t.box(0,ground+.886,.082,.113,.052,.022,'#393d42',ALUMINUM)
+  t.box(0,ground+.886,.096,.099,.041,.015,'#bfc5c2',ALUMINUM)
   t.box(0,ground+.063,0,.252,.126,.164,dark,ALUMINUM)
 }
 
@@ -73,7 +86,7 @@ function curvedGlass(s:Section,detail:boolean,film?:Batch){
         const y=levels[k],portal=k===0?main:landing
         const sill=y+(portal?(k?2.41:2.29):.052)
         const head=k===3?29.18:k===0?15.163:levels[k+1]-.771
-        const top=k===3?(landing?terrace:coping+.023):levels[k+1]+.052
+        const top=k===3?(landing?terrace:coping+.023):levels[k+1]+(landing?-.035:.052)
         lite(t,film,0,d,sill,head,-.003,k===0?GLASS:COATED_GLASS,pane)
         // Folded metal covers the mullion splices at each floor. The
         // panels remain visible below the two-storey lobby opening.
@@ -86,8 +99,9 @@ function curvedGlass(s:Section,detail:boolean,film?:Batch){
         }
         const join=i===(k?landingPanes:entryPanes)[0]+1
         const h=join?sill:y+.052
-        t.box(0,(h+top)/2,-.036,.041,top-h,.136,dark,ALUMINUM)
-        t.box(0,(h+top)/2,.031,.025,top-h,.009,stile,ALUMINUM)
+        const stop=landing&&k<3?top+.088:top
+        t.box(0,(h+stop)/2,-.036,.041,stop-h,.136,dark,ALUMINUM)
+        t.box(0,(h+stop)/2,.031,.025,stop-h,.009,stile,ALUMINUM)
       }
       if(landing)return
       t.lid(0,d,-.292,.062,coping+.026,'#b2b5b0',ALUMINUM)

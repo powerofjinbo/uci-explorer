@@ -126,6 +126,7 @@ export const annexStairPlan={l:officeWest+.12,r:annexU,mid:21.62,near:27.62,far:
 export const annexEdge=(u:number)=>southFace(u)-.12
 export const entryStation=polar(drum+.214,curtainAngles[7]-.86)
 export const headerPosts=[polar(stair.split,stair.spring-.2),polar(stair.split,stair.far-.9)]
+export const landingTable=polar(14.054,-40.9)
 export const jambPier=polar(drum+.32,stair.start-1.3)
 
 // Regular eleven-foot laboratory bays, centred on the bar.
