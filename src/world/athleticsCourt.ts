@@ -110,7 +110,7 @@ export function athleticsCourt(g:Batch){
   for(const {u,v,yaw} of tables){
     const y=courtLevel(u,v)
     courtyardTable(s,u,y,v,yaw,courtLevel)
-    umbrella(s,u,y,v,1.36,yaw+.2,'#22407f',0,false,2.55)
+    umbrella(s,u,y,v,1.08,yaw+.2,'#22407f',0,false,2.55)
   }
 }
 export {plazaLevel}

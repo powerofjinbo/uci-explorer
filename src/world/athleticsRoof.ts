@@ -35,12 +35,12 @@ function membranes(s:Section){
 // Packaged heat pumps, measured from isolated clusters above the roof.
 export type Unit={u:number,v:number,w:number,d:number,top:number,fan?:-1|1,pale?:boolean}
 export const units:Unit[]=[
-  {u:-8.5,v:-1.7,w:1.08,d:1.85,top:5.06,fan:1},{u:-8.5,v:3.1,w:1.08,d:1.95,top:4.98,fan:-1},
-  {u:-4.85,v:3.1,w:1.12,d:1.95,top:4.97,fan:-1},{u:-5.85,v:-1.9,w:1.2,d:1.35,top:4.4,pale:true},
-  {u:-4.15,v:-1.9,w:1.25,d:1.35,top:4.38,pale:true},{u:-7.25,v:1.1,w:.72,d:.86,top:4.12,pale:true},
-  {u:9.4,v:-10.85,w:1.02,d:1.95,top:5.02,fan:-1},{u:15.95,v:-10.8,w:1.2,d:1.95,top:5.02,fan:-1},
-  {u:9.75,v:-8.15,w:1.3,d:1.5,top:4.5,pale:true},{u:15.95,v:-8.05,w:1.3,d:1.6,top:4.38,pale:true},
-  {u:17.5,v:-8.1,w:.6,d:1,top:4.12,pale:true},{u:13.35,v:-11.85,w:.55,d:1.2,top:4.24},{u:16.85,v:-15.6,w:.5,d:1,top:4.08},
+  {u:-8.41,v:-1.69,w:1.26,d:1.92,top:5.08,fan:1},{u:-8.53,v:3.16,w:1.18,d:2.04,top:5,fan:-1},
+  {u:-4.83,v:3.2,w:1.18,d:2.18,top:4.98,fan:-1},{u:-5.85,v:-1.84,w:1.16,d:1.16,top:4.38,pale:true},
+  {u:-4.17,v:-1.98,w:1.12,d:1.12,top:4.33,pale:true},{u:-7.17,v:1.19,w:.9,d:.78,top:4.37,pale:true},
+  {u:9.38,v:-10.82,w:1.2,d:2.2,top:5.02,fan:-1},{u:15.79,v:-10.74,w:1.32,d:1.86,top:5.03,fan:-1},
+  {u:9.77,v:-8.04,w:1.18,d:1.3,top:4.52,pale:true},{u:15.89,v:-8.05,w:1.18,d:1.3,top:4.36,pale:true},
+  {u:17.6,v:-7.86,w:.6,d:.86,top:4.04,pale:true},{u:13.31,v:-11.86,w:.52,d:1.05,top:4.2},{u:16.85,v:-15.6,w:.5,d:1,top:4.08},
 ]
 const roofAt=(u:number,v:number)=>u<block.a||v>wing.v?wingRoof(u,v):blockRoof(u,v)
 

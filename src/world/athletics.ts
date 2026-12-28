@@ -16,12 +16,12 @@ const both=(c:number,w=pane.w,lights=1):Aperture[]=>[pane.low,pane.high].map(y=>
 
 // Thresholds of doors that can be reached on foot, in building metres.
 export const athleticsDoors=[
-  {name:'west',u:wing.a,v:1.15,y:upper,nx:-1,nz:0},
-  {name:'garden',u:block.a,v:-12.4,y:northDeckY,nx:-1,nz:0},
-  {name:'court',u:12.55,v:block.d,y:.04,nx:0,nz:1},
-  {name:'gallery',u:wing.b,v:1.55,y:.04,nx:1,nz:0},
-  {name:'east',u:block.b,v:-9.7,y:lower,nx:1,nz:0},
-  {name:'passage',u:undercroft,v:4.65,y:-3.44,nx:1,nz:0},
+  {name:'west',u:wing.a,v:1.15,y:upper,head:2.32,nx:-1,nz:0},
+  {name:'garden',u:block.a,v:-12.4,y:northDeckY,head:2.3,nx:-1,nz:0},
+  {name:'court',u:12.55,v:block.d,y:.04,head:2.5,nx:0,nz:1},
+  {name:'gallery',u:wing.b,v:1.55,y:.04,head:0,nx:1,nz:0},
+  {name:'east',u:block.b,v:-9.7,y:lower,head:-1.62,nx:1,nz:0},
+  {name:'passage',u:undercroft,v:4.65,y:-3.44,head:-1.25,nx:1,nz:0},
 ] as const
 
 export function athletics(g:Batch,text?:Inscriptions,film?:Batch){
@@ -161,10 +161,11 @@ export function athletics(g:Batch,text?:Inscriptions,film?:Batch){
     for(const e of [-.21,-.46])long.box(10.15-bar.a,e,.02,.22,.16,.04,'#d8d2c4',ALUMINUM)
     for(const e of [6.1,11.6])long.face(e-.004,e+.004,-3.6,bar.top-h,.002,'#8c7d6c')
     // Shaded bulkhead lamps beside the reachable thresholds.
-    for(const {u,v,y:q,nx,nz} of athleticsDoors){
-      const t=s.turn(u,v,Math.atan2(-nx,nz)),side=nx?1.35:1.95
-      t.box(side,q+2.35,.07,.3,.16,.14,frame,ALUMINUM)
-      t.box(side,q+2.265,.075,.24,.012,.1,'#fff0d0',LIGHT)
+    // The gallery doors have none, since the eave is just above their head.
+    for(const {u,v,head,nx,nz} of athleticsDoors)if(head){
+      const t=s.turn(u,v,Math.atan2(-nx,nz))
+      t.box(0,head+.21,.07,.3,.16,.14,frame,ALUMINUM)
+      t.box(0,head+.125,.075,.24,.012,.1,'#fff0d0',LIGHT)
     }
 
     function disc(u:number,q:number,z:number,r:number,c:string){
