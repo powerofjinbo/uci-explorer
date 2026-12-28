@@ -1,18 +1,19 @@
 import {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {
-  ALUMINUM,BUFF_BLOCK,FORMED,GLASS,LOUVER,MEMBRANE,MULCH,SANDED,TERRAZZO,
+  ALUMINUM,BUFF_BLOCK,FORMED,GLASS,LOUVER,MULCH,SANDED,TERRAZZO,WOOD,
 } from './mesh'
 import type {XY} from './surveySites'
 import {
   bevelA,bevelB,bevelLength,cheek,covered,diningEnd,diningFloor,diningRoom,front,gardenBack,gardenEast,
-  gardenFront,gardenStations,gardenY,glassEnd,hallPoint,lip,northRoof,northStudio,onBevel,
+  gardenFront,gardenStations,gardenY,glassEnd,hallPoint,lightOpenings,lip,northRoof,northStudio,onBevel,
   parapet,shopA,slab,soffit,southStudio,span,terrace,upperRoof,west,westLanding,
 } from './brandywinePlan'
 import {cap,ceilingLight,cement,charcoal,faceOf,formed,graphite,guard,sheet} from './brandywineDetail'
 import {logo} from './brandywineSign'
 import {street} from './brandywineStreet'
 import {storefront} from './brandywineStorefront'
+import {terraceGlass} from './brandywineTerrace'
 import {interior} from './brandywineInterior'
 
 // The exposed front is one folded concrete band. Set the glass back on
@@ -84,35 +85,55 @@ function fallingRoof(s:Section,detail:boolean) {
   }
 }
 
+// The upper lounges tuck against the tower wall. Keep their back edges
+// open against that wall and recess the glass beneath each dark fascia.
 function studio(s:Section,film:Section|undefined,p:XY[],detail:boolean) {
-  cap(s,p,upperRoof,'#b1b0a7',MEMBRANE)
-  cap(s,p,upperRoof-.867,'#827d70',ALUMINUM,true)
-  s.edges(p,(e,_,l)=>{
+  const north=p===northStudio,eaves=18.701,rim=19.841
+  cap(s,p,upperRoof,north?'#76754c':'#828057',MULCH)
+  cap(s,p,eaves,'#827d70',ALUMINUM,true)
+  s.edges(p,(e,j,l)=>{
+    if(j===2)return
     const n=Math.max(1,Math.round(l/1.461))
-    e.face(0,l,upperRoof-.867,upperRoof,0,'#595957',ALUMINUM)
-    e.box(l/2,upperRoof+.019,0,l,.047,.187,'#8b8a81',ALUMINUM)
+    e.block(0,l,eaves,rim,-.156,0,'#494b49',ALUMINUM)
+    e.box(l/2,rim+.019,-.083,l,.047,.197,'#696963',ALUMINUM)
     if(!detail) {
-      e.face(0,l,terrace,upperRoof-.866,0,'#2d4244',GLASS,n)
+      e.face(0,l,terrace,eaves,-.073,'#2d4244',GLASS,n)
       return
     }
     const f=film&&new Section(film.g,e.grid)
     for(let i=0;i<n;i++) {
       const a=i*l/n,b=(i+1)*l/n
-      sheet(e,f,a,b,terrace,upperRoof-.866,-.062,1,'#395958')
-      e.box(a,(terrace+upperRoof)/2,0,.037,upperRoof-terrace,.113,graphite,ALUMINUM)
-      e.face(b-.007,b+.007,upperRoof-.85,upperRoof-.017,.008,'#353835')
+      sheet(e,f,a,b,terrace,eaves,-.106,1,'#355356')
+      e.box(a,(terrace+eaves)/2,-.062,.047,eaves-terrace,.116,graphite,ALUMINUM)
+      e.face(b-.007,b+.007,eaves+.021,rim-.017,.008,'#353835')
     }
-    for(const y of [terrace+.073,terrace+.836,terrace+2.449,upperRoof-.841])
-      e.box(l/2,y,0,l,.057,.112,graphite,ALUMINUM)
+    for(const y of [terrace+.073,terrace+.836,terrace+2.449,eaves-.031])
+      e.box(l/2,y,-.062,l,.057,.112,graphite,ALUMINUM)
+    if(north||j!==3)return
+    // West-facing pair next to the oval planter.
+    const t=2*l/n
+    for(const d of [-1,1]){
+      for(const x of [t+d*.034,t+d*.932])e.box(x,terrace+1.219,-.042,.063,2.435,.089,graphite,ALUMINUM)
+      e.box(t+d*.481,terrace+.133,-.044,.903,.204,.091,graphite,ALUMINUM)
+      e.pipe([t+d*.14,terrace+.802,.091],[t+d*.14,terrace+1.423,.091],.02,'#9e9e96',8)
+      for(const y of [.834,1.39])e.pipe([t+d*.14,terrace+y,.076],[t+d*.14,terrace+y,-.086],.014,'#9e9e96')
+    }
   })
-  if(detail) {
-    const centre=p.reduce<XY>((r,[x,z])=>[r[0]+x/p.length,r[1]+z/p.length],[0,0])
-    s.box(centre[0],terrace+1.315,centre[1],3.552,2.63,1.053,'#97856a',BUFF_BLOCK)
-    for(const x of [-1,1])ceilingLight(s,centre[0]+x,centre[1]+1.516,upperRoof-.867)
+  if(!detail)return
+  const r=north?s.turn(-7.412,-9.956,-.35):s.turn(-18.511,8.177,0)
+  r.box(1.46,terrace+.473,-.151,3.959,.925,.621,'#ad865f',WOOD)
+  r.box(1.46,terrace+.962,-.151,4.186,.053,.763,'#d5c2a6',BUFF_BLOCK)
+  for(let i=0;i<4;i++){
+    const x=i*1.013
+    r.box(x,terrace+.239,.734,.254,.474,.282,graphite,ALUMINUM)
+    r.box(x,terrace+.509,.734,.537,.093,.49,i%2?'#968b4f':'#99724d')
+    r.box(x,terrace+.703,.957,.537,.341,.076,'#a59369')
+    ceilingLight(r,x,.446,eaves)
   }
 }
 export function podium(s:Section,film:Section|undefined,detail:boolean,text?:Inscriptions) {
-  cap(s,slab,terrace,'#b6afa3',TERRAZZO)
+  cap(s,slab,terrace,'#98928a',TERRAZZO,false,lightOpenings)
+  terraceGlass(s,film,detail)
   cap(s,covered,soffit,'#777169',SANDED,true)
   canopy(s,detail)
   fallingRoof(s,detail)

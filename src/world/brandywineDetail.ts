@@ -8,9 +8,10 @@ export const graphite='#333837',charcoal='#424341',steel='#999a93',cement='#8181
 export function faceOf(s:Section,[a,b]:XY,q:XY) {
   return s.turn(a,b,Math.atan2(q[1]-b,q[0]-a))
 }
-export function cap(s:Section,p:XY[],h:number,col:Tint,mat=0,down=false) {
-  const nodes=p.map(([a,b])=>s.at(a,h,b))
-  const idx=ShapeUtils.triangulateShape(p.map(([a,b])=>new Vector2(a,b)),[])
+export function cap(s:Section,p:XY[],h:number,col:Tint,mat=0,down=false,holes:XY[][]=[]) {
+  const nodes=[...p,...holes.flat()].map(([a,b])=>s.at(a,h,b))
+  const vectors=(ring:XY[])=>ring.map(([a,b])=>new Vector2(a,b))
+  const idx=ShapeUtils.triangulateShape(vectors(p),holes.map(vectors))
   for(const [i,j,k] of idx) {
     if(down)s.g.tri(nodes[i],nodes[j],nodes[k],col,mat)
     else s.g.tri(nodes[k],nodes[j],nodes[i],col,mat)

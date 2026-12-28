@@ -71,11 +71,8 @@ function westReturn(s:Section,film:Section|undefined,detail:boolean) {
 function eastFoyer(s:Section,film:Section|undefined,detail:boolean,i:number) {
   const {from,to,y}=streetEntries[i],l=span(from,to),f=faceOf(s,from,to)
   entry(s,film,detail,from,to,y,terrace,true)
-  // Upper transoms rise through the precast plinth to the overhanging bay.
-  f.face(.026,l-.026,terrace,18.655,.027,'#3b5050',GLASS,5)
-  f.box(l/2,19.142,.033,l,.975,.162,'#535454',ALUMINUM)
-  for(let j=0;j<=5;j++)f.box(j*l/5,17.117,.092,.061,3.108,.162,graphite,ALUMINUM)
-  for(const h of [terrace+.019,18.69])f.box(l/2,h,.089,l,.103,.179,graphite,ALUMINUM)
+  // Align the transom with the sill of the tower shopfront above.
+  f.box(l/2,terrace-.091,.009,l,.181,.153,graphite,ALUMINUM)
   if(detail) {
     f.box(l/2,y+2.476,.482,3.091,.107,1.083,'#5c5b55',ALUMINUM)
     for(const d of [-1,1]){

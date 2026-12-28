@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,CHECK_TILE,GLASS,GLAZED_TILE,LIGHT,POLISHED,WOOD} from './mesh'
 import {cap,disc,faceOf,graphite} from './brandywineDetail'
-import {diningFloor as floor,diningRoom,glassEnd,pierEnd,shopA,shopB,soffit,wells} from './brandywinePlan'
+import {diningFloor as floor,diningRoom,glassEnd,lightOpenings,pierEnd,shopA,shopB,soffit} from './brandywinePlan'
 
 const maple='#cb985f',black='#393838'
 function pendant(s:Section,x:number,z:number,y=soffit-.713,r=.358) {
@@ -77,12 +77,7 @@ function sideDoor(s:Section) {
 }
 export function interior(s:Section,text?:Inscriptions) {
   cap(s,diningRoom,floor,'#a8a39a',POLISHED)
-  cap(s,diningRoom,soffit-.014,'#a57753',WOOD,true)
-  // The wells align with the raised circular glass lenses in the courtyard.
-  for(const [x,z] of wells) {
-    disc(s,x,soffit-.025,z,1.087,'#e3ddcd',0,24)
-    disc(s,x,soffit-.03,z,1.041,'#d9edf3',LIGHT,24)
-  }
+  cap(s,diningRoom,soffit-.014,'#a57753',WOOD,true,lightOpenings)
   for(const x of [-26.03,-19.351,-12.672,-5.993])for(const z of [5.012,12.713,20.414]) {
     s.post(x,floor,z,.296,soffit-floor,'#bdb5a3',16)
     s.post(x,floor,z,.307,.124,'#887b69',16)

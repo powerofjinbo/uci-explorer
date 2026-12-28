@@ -125,3 +125,12 @@ test('the lower terrain has exactly one horizontal face at every west and east s
   const numbers=[[-38.757,0],[-29.77,1.237],[21.148,-5.04],[29.777,-4.05],[30.35,19.10],[32.39,19.17]]
   for(const [a,b] of numbers)close(down(a,b),level(...pos(a,b)),.01)
 })
+
+test('mulch, boardwalk and seating clear every glazed well in the commons',()=>{
+  for(const [a,b] of p.wells){
+    for(const [x,z] of p.circle(a,b,.839,11)){
+      assert.equal(down(x,z,16.84),undefined)
+      assert.ok(blocked(...pos(x,z),p.terrace))
+    }
+  }
+})

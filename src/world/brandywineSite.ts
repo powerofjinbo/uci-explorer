@@ -4,8 +4,8 @@ import {commonsStairs,onEastStair} from './brandywineApproach'
 import {lowerGrade,shortFlight,southPlanter,stepLine} from './brandywineForecourt'
 import {
   brow,diningFloor,eastCut,eastPorch,flightY,flights,gardenBack,gardenEast,gardenFront,gardenY,hallCos,hallDoor,hallSin,
-  lowerWalls,marketDoor,northRoof,northStudio,outerLine,pierEnd,pillars,podiumTurn,
-  shopA,shopB,slab,southStudio,stairLeft,stairRight,terrace,wells,westLanding,
+  lowerWalls,marketDoor,outerLine,pierEnd,pillars,podiumTurn,
+  shopA,shopB,slab,stairLeft,stairRight,terrace,upperRooms,wellEdge,wells,westLanding,
 } from './brandywinePlan'
 
 export const diningGrid=pivot(brandywineGrid,0,0,podiumTurn)
@@ -88,9 +88,9 @@ export function brandywineObstacle(x:number,z:number,y:number,r=.24) {
   if(y<13.88&&a>planter.start-r&&a<planter.end+r&&b>planter.back-r&&b<planter.edge+r)return true
   const top=upper(a,b)
   if(top!==undefined&&y>top-.58) {
-    for(const p of [northRoof,northStudio,southStudio])if(inside(a,b,p)||fencing(a,b,r,p))return true
+    for(const p of upperRooms)if(inside(a,b,p)||fencing(a,b,r,p))return true
     for(const [x,z] of pillars)if((a-x)**2+(b-z)**2<(r+.3)**2)return true
-    for(const [x,z] of wells)if((a-x)**2+(b-z)**2<(r+1.074)**2)return true
+    for(const [x,z] of wells)if((a-x)**2+(b-z)**2<(r+wellEdge+.042)**2)return true
     // Leave both the western flight and the descending garden exit open.
     const flight=a<westLanding+1.336&&b>=stairLeft&&b<=stairRight
     const end=a>gardenEast-1.34&&b>23.107&&b<28.283

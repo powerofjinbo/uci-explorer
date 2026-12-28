@@ -6,6 +6,7 @@ import {graphite,steel} from './brandywineDetail'
 import {lowerGrade,patioBed,southPlanter} from './brandywineForecourt'
 import {diningGrid} from './brandywineSite'
 import {stairs} from './brandywineStairs'
+import {commons} from './brandywineTerrace'
 import {hallPoint} from './brandywinePlan'
 
 const height=(a:number,b:number)=>{
@@ -107,6 +108,7 @@ export function brandywineCourt(g:Batch,_film?:Batch) {
   const s=new Section(g,diningGrid)
   const mark=courtPaving(s,lowerGrade)
   stairs(s)
+  commons(s)
   raisedBed(s)
   patio(s)
   entryPaving(s,mark)

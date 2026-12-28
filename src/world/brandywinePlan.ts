@@ -80,7 +80,7 @@ export const slab:XY[]=[[westLanding,cheek],...northAndEast,...stepNotch,...gard
 const rearLine:XY[]=[westNook,northWest,...shopTurn,...northFace.slice(2),...eastPassage]
 export const lowerWalls:XY[]=[...frontage,gardenOuter,gardenEnd,stairToe,[sideStair.a,sideStair.south],...[...stepNotch].reverse(),...[...rearLine].reverse(),[westLanding,cheek]]
 export const covered:XY[]=[[west,cheek],bevelA,bevelB,...[...frontage].reverse()]
-export const diningRoom:XY[]=[...frontage,[-6.197,front],[-6.197,-6.663],[westLanding,-6.663],[westLanding,cheek]]
+export const diningRoom:XY[]=[...frontage,[-6.197,front],[-6.197,-7.649],[westLanding,-7.649],[westLanding,cheek]]
 // Only these enclosed cores occupy both levels. The glass walls below the
 // upper terrace are resolved by height, keeping the landing traversable.
 export const northCore:XY[]=[[-29.91,-12.668],[-29.91,-28.502],[-13.654,-28.502],[25.11,-43.035],
@@ -89,9 +89,25 @@ export const southCore:XY[]=[[-29.416,15.03],[11.226,.365],[14.736,2.644],[31.35
   [31.357,17.412],[12.664,17.412],[-19.853,28.99],[-27.915,23.548]]
 export const brandywineWalls=[northCore.map(localPoint),southCore.map(localPoint)]
 export const northRoof:XY[]=[northFace[2],northFace[3],northFace[4],[12.668,-28.34],[-13.518,-28.34]]
-export const northStudio:XY[]=[A(-12.56,-11.886),A(5.38,-11.886),B(-8.94,-8.75)]
-export const southStudio:XY[]=[[-23.305,5.043],[-6.68,5.043],[-6.68,6.80],[-23.305,12.872]]
-export const wells:XY[]=[[-21.08,-5.65],[-16.147,-3.102],[-8.607,-4.761],[-2.165,-2.19],[-8.58,.074],[-17.339,3.564]]
+export const northStudio:XY[]=[B(-8.94,-8.75),B(8.9,-8.75),B(8.9,-9.37),B(-8.94,-15.86)]
+export const southStudio:XY[]=[A(-23.35,5.5),A(-5.85,5.5),B(-7.38,4.05),B(-26.32,4.05)]
+// Low-intensity laser returns independently locate the six glass circles
+// in both ortho passes. Every roof and ceiling cut uses these centres.
+export const wells:XY[]=[[-20.21,-5.922],[-15.427,-3.524],[-7.837,-5.033],[-1.495,-2.912],
+  [-7.91,-.248],[-16.569,3.042]]
+export const wellEdge=.888
+export const circle=(a:number,b:number,r:number,n=32):XY[]=>Array.from({length:n},(_,i)=>
+  [a+r*Math.cos(2*Math.PI*i/n),b+r*Math.sin(2*Math.PI*i/n)])
+export const lightOpenings=wells.map(([a,b])=>circle(a,b,wellEdge))
+export const upperRooms:XY[][]=[
+  [northWest,nwJoin,A(-25.2,-19.24),A(-25.2,-27.686),A(15.1,-27.686),B(24,-21.656),
+    ...northFace.slice(5,9),B(18.5,-5.916)],
+  [B(-29.942,4.091),B(14.1,4.091),A(16.1,-1.05),A(19,-1.05),A(19,2.44),eastLobby,
+    southNotch,southStep,southCorner,A(16.95,18.198),A(16.95,15.05573),B(-29.942,19.945)],
+  [B(-32.4,4.8),B(-29.942,4.8),B(-29.942,13.55),B(-32.4,13.55)],
+  [A(-28.8,-27.1),A(-25.2,-27.1),A(-25.2,-19.24),A(-28.8,-19.24)],
+  northStudio,southStudio,northRoof,
+]
 export const pillars:XY[]=[[7.1943,-9.6922],[9.9837,-2.045],[17.4779,-2.2772],[17.8945,-7.9125]]
 export const flights=[
   {a:-38.959,end:-35.421,lo:10.917,hi:12.572,steps:11},

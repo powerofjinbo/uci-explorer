@@ -103,3 +103,14 @@ test('upper commons, northern roof and descending garden have distinct elevation
       close(vertical(mesh,a,p.gardenFront(a)-1.33),p.gardenY(a))
   }
 })
+
+test('each circular opening cuts through both the roof and dining hall ceiling',()=>{
+  assert.equal(p.wells.length,6)
+  for(const [a,b] of p.wells)for(const t of [-.681,.174,.603]){
+    close(vertical(clearMesh,a+t,b,16.3,14),p.terrace+.243)
+    close(vertical(clearMesh,a+t,b,14,16.3),p.terrace+.243)
+    close(vertical(closeMesh,a+t,b,16.3,14),p.soffit+.22)
+    close(vertical(closeMesh,a+t,b,13.98,16.3),p.soffit+.219)
+    close(vertical(farMesh,a+t,b,16.3,14),p.terrace+.259)
+  }
+})
