@@ -39,8 +39,14 @@ function openings(s:Section,n:number,pitch:number,plane:number,head:number,sill:
 function blades(s:Section,n:number,pitch:number,front:number,w:number,inner:boolean,detail:boolean){
   const {at:p,g}=s
   const back=front-shell.return
+  const endDepth=front===outside.v?corner.v:corner.u
   if(!detail){
     s.face(-w,w,foot,cap,front,limestone,RIBS,2*n,2)
+    // Close the returns between the two orthogonal curtain planes.
+    if(!inner)for(const k of [-1,1]){
+      const a=k<0?endDepth:front,b=k<0?front:endDepth
+      g.quad(p(k*w,foot,a),p(k*w,foot,b),p(k*w,cap,b),p(k*w,cap,a),cream,SANDED)
+    }
     return
   }
   // Two raking sunshades emerge from the solid aprons above each row.
@@ -64,7 +70,7 @@ function blades(s:Section,n:number,pitch:number,front:number,w:number,inner:bool
     for(const k of [-1,1]){
       const u=k<0?l:r
       const closed=end&&!inner&&k===Math.sign(j)
-      const depth=closed?(front===outside.v?corner.v:corner.u):back
+      const depth=closed?endDepth:back
       const a=k<0?depth:front,b=k<0?front:depth
       g.quad(p(u,foot,a),p(u,foot,b),p(u,cap,b),p(u,cap,a),k<0?cream:limestone,SANDED)
     }

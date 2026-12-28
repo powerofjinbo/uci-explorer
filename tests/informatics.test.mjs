@@ -138,3 +138,34 @@ test('single doors and their overlights follow the two sides of the UC Irvine di
   }
   assert.equal(film.idx.length/3,8*8*2)
 })
+
+test('the folded corner notches close in both detail levels',()=>{
+  for(const m of [near,distant])for(const k of [-1,1])for(const z of [-1,1]){
+    for(const y of [11.546,16.223,20.256]){
+      const side=hit([k*24.5,y,z*18.685],[k*22.763,y,z*18.685],m)
+      const end=hit([k*23.269,y,z*19.79],[k*23.269,y,z*18.296],m)
+      assert.ok(side&&end)
+      close(side.distance,24.5-corner.u)
+      close(end.distance,19.79-corner.v)
+    }
+  }
+})
+
+test('distant rooftop silhouettes remain in the measured wells',()=>{
+  for(const [x,v] of [[-16.18,.63],[15.91,-7.461],[16.091,-6.145],[15.84,-3.49]]){
+    const h=top(x,v,distant)
+    assert.ok(h>20.5&&h<roof.high)
+    close(h,top(x,v),.401)
+  }
+})
+
+test('the east end inscription sits on a solid panel, the adjacent recess stays shaded',()=>{
+  const panel=hit([25,9.033,10.54],[18,9.033,10.54])
+  const cabinet=hit([25,8.761,6.582],[18,8.761,6.582])
+  assert.ok(panel&&cabinet)
+  close(panel.distance,25-2*classrooms.bay-.04)
+  assert.ok(cabinet.distance>panel.distance+.055)
+  assert.equal(finish(panel),mesh.SANDED)
+  const upper=hit([25,9.66,10],[18,9.66,10])
+  close(upper.distance,panel.distance)
+})

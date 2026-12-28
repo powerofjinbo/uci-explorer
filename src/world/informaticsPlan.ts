@@ -6,7 +6,7 @@ export const outside={u:23.666,v:19.056}
 export const court={u:8.885,v:7.655}
 export const corner={u:15*bay+.092,v:12*bay+.092}
 export const shell={
-  soffit:10.617,foot:11.714,cap:20.046,eave:21.076,
+  soffit:10.617,foot:11.714,cap:20.046,eave:20.965,
   return:.541,fin:.182,
 }
 export const palette={
@@ -20,12 +20,12 @@ export type Rectangle=[left:number,right:number,north:number,south:number]
 export const roof={
   outer:[-18.017,17.985,-13.41,13.26] as Rectangle,
   inner:[-14.612,14.58,-13.41,13.26] as Rectangle,
-  throat:[-9.735,9.703,-8.415,8.265] as Rectangle,
-  high:22.02,low:19.862,throatY:21.098,
+  throat:[-9.825,9.793,-8.505,8.355] as Rectangle,
+  high:22.02,low:19.862,throatY:21.124,
 }
 export const wells:Rectangle[]=[
-  [-17.694,-14.995,-8.496,5.452],
-  [15.012,17.719,-8.449,8.064],
+  [-17.584,-15.063,-8.474,5.452],
+  [15.055,17.637,-8.387,8.081],
 ]
 
 // The shaded recess above the two rows is the upturned top of the

@@ -25,29 +25,37 @@ function service(s:Section,idx:number,detail:boolean){
   s.lid(a,b,v,d,low,'#71695f',MEMBRANE)
   // The vertical lining faces the inside of the well, down to its floor.
   hip(s,wells[idx],high,wells[idx],low,'#998f80',SANDED)
-  if(!detail)return
+  if(!detail){
+    if(idx===0)s.block(-17.073,-15.217,low,21.007,.056,1.191,'#a39d8f')
+    else{
+      s.block(15.265,16.493,low,21.389,-8.161,-6.686,'#aca592')
+      s.block(15.312,17.386,low,21.225,-6.686,-5.475,'#b5ad98')
+      s.block(15.416,16.453,low,20.597,-3.798,-2.968,'#b7afa4')
+    }
+    return
+  }
   const cap:Rectangle=[a-.128,b+.128,v-.128,d+.128]
   hip(s,cap,high+.004,wells[idx],high+.041,'#ebe1ce',ALUMINUM)
   hip(s,wells[idx],high+.041,wells[idx],high,'#aca291',ALUMINUM)
-  for(const u of [a+.074,b-.074]){
-    s.box(u,low+.086,(d+v)/2,.154,.172,d-v,'#847a69',ALUMINUM)
-    s.box(u,high-.128,(d+v)/2,.16,.042,d-v,'#6f6556')
+  for(const [edge,shift] of [[a,1],[b,-1]]){
+    s.box(edge+.074*shift,low+.086,(d+v)/2,.154,.172,d-v,'#847a69',ALUMINUM)
+    s.box(edge+.01*shift,high-.128,(d+v)/2,.026,.042,d-v,'#6f6556')
   }
   // The shorter slot contains a single group just south of the axis.
   // The two conspicuous clusters in the other slot are near its north end.
   if(idx===0){
     roofUnit(s,-16.217,.655,low,1.198,1.112,1.123,1,'#b4aa95')
-    duct(s,-17.581,.737,-16.61,.737,low+.552,.642,.561)
-    duct(s,-15.634,.61,-15.042,.61,low+.585,.593,.473)
+    duct(s,-17.50,.737,-16.61,.737,low+.552,.642,.561)
+    duct(s,-15.634,.61,-15.16,.61,low+.585,.593,.473)
     s.box(-16.227,low+.144,3.84,1.536,.287,1.147,'#776e60',MEMBRANE)
   }else{
-    roofUnit(s,15.865,-7.447,low,1.265,1.437,1.477,1,'#adaa9e')
-    roofUnit(s,16.053,-6.088,low,1.331,.981,1.33,1)
-    duct(s,16.51,-6.297,17.623,-6.297,low+.657,.933,.717)
+    roofUnit(s,15.817,-7.456,low,1.393,1.584,1.477,1,'#adaa9e')
+    roofUnit(s,15.967,-6.055,low,1.585,1.155,1.33,1)
+    duct(s,16.51,-6.297,17.556,-6.297,low+.657,.933,.717)
     duct(s,16.928,-6.66,16.928,-5.432,low+.649,.781,.657)
     roofUnit(s,15.945,-3.388,low,1.048,.828,.717,0)
     exhaust(s,16.199,-1.378,low,.25,1.086)
-    duct(s,15.311,-1.442,15.311,1.351,low+.885,.343,.472,'#aeae9d')
+    exhaust(s,15.357,1.011,low,.205,1.449)
     s.box(16.401,low+.073,3.865,1.33,.146,1.061,'#8a8275',MEMBRANE)
   }
 }
@@ -73,7 +81,7 @@ function eave(s:Section,long:boolean,detail:boolean){
   }
   if(!detail)return
   s.box(0,eave-.021,inner+.015,2*w+.021,.096,.066,'#b9ae9b',ALUMINUM)
-  s.box(0,eave+.026,inner-.01,2*w+.019,.021,.147,'#f2ebdb',ALUMINUM)
+  s.box(0,eave+.026,inner-.01,2*w+.019,.021,.052,'#f2ebdb',ALUMINUM)
   const n=long?15:12
   for(let j=1-n;j<n;j++){
     const x=(w-.092)*j/n
@@ -86,7 +94,9 @@ export function informaticsRoof(s:Section,detail:boolean){
   const {outer,inner,high,throat,throatY}=roof
   const boundary:Rectangle=[-corner.u,corner.u,-corner.v,corner.v]
   const opening:Rectangle=[-court.u,court.u,-court.v,court.v]
-  hip(s,boundary,shell.eave,outer,high,'#dbcdae')
+  const shoulder:Rectangle=[-corner.u+.174,corner.u-.174,-corner.v+.174,corner.v-.174]
+  hip(s,boundary,shell.eave,shoulder,21.136,'#c8bca8',ALUMINUM)
+  hip(s,shoulder,21.136,outer,high,'#dbcdae')
   hip(s,inner,high,throat,throatY,'#dbceb2')
   hip(s,throat,throatY,opening,shell.cap,'#ddd4c3',SANDED)
   for(let i=0;i<4;i++)eave(s.turn(0,0,i*Math.PI/2),i%2===0,detail)
