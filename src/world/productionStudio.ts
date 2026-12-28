@@ -1,10 +1,10 @@
 import type {Inscriptions} from './craft'
 import {Section} from './construction'
 import type {Batch} from './mesh'
-import {studioOpenings} from './productionStudioOpenings'
-import {studioRoof} from './productionStudioRoof'
-import {studioShell} from './productionStudioShell'
-import {studioSigns} from './productionStudioSigns'
+import {productionStudioOpenings} from './productionStudioOpenings'
+import {productionStudioRoof} from './productionStudioRoof'
+import {productionStudioShell} from './productionStudioShell'
+import {productionStudioSigns} from './productionStudioSigns'
 import {productionStudioGrid} from './surveySites'
 
 // Leo Freedman Foundation Production Studio (723). The far mesh keeps every
@@ -12,8 +12,8 @@ import {productionStudioGrid} from './surveySites'
 export function productionStudio(g:Batch,text?:Inscriptions,film?:Batch){
   const s=new Section(g,productionStudioGrid),detail=!!text
   const f=detail&&film?new Section(film,productionStudioGrid):undefined
-  studioShell(s,detail)
-  studioOpenings(s,f,detail)
-  studioRoof(s,detail)
-  studioSigns(s,detail)
+  productionStudioShell(s,detail)
+  productionStudioOpenings(s,f,detail)
+  productionStudioRoof(s,detail)
+  productionStudioSigns(s,detail)
 }

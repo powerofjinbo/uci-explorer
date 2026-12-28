@@ -1,37 +1,37 @@
 import {random} from './campus'
 import type {Section} from './construction'
 import {ALUMINUM,LOUVER,MEMBRANE,PLINTH_BLOCK,SANDED,shade,type Tint} from './mesh'
-import {productionStudioCanopy,productionStudioCorner,productionStudioCrest,productionStudioDiagonal,productionStudioFascia,productionStudioHall,
+import {productionStudioCorner,productionStudioCrest,productionStudioDiagonal,productionStudioFascia,productionStudioHall,
   productionStudioHallY,productionStudioLadder,productionStudioLowRim,productionStudioLowY,productionStudioMansard,productionStudioMid,
   productionStudioMidY,productionStudioRed,productionStudioRedY,productionStudioRoofHeights,productionStudioRoofU,productionStudioRoofV,
   productionStudioStreetEnd,productionStudioStreetV} from './productionStudioPlan'
-import {studioBlock,studioFrames,studioRed,studioRing} from './productionStudioShell'
+import {productionStudioBlock,productionStudioFrames,productionStudioRedBlock,productionStudioBand} from './productionStudioShell'
 import type {XY} from './surveySites'
 
-const cast='#a69d8c',white='#e4e2dc',coating='#c06a55',worn='#8f7466',pad='#d9bf6f',coping='#d9d3c6',zinc='#a7aaa8',grey='#8d9190'
-export const studioParapet=.34
+const cast='#a69d8c',white='#e4e2dc',coating='#c06a55',worn='#8f7466',pad='#d9bf6f',coping='#cbc7bd',zinc='#a7aaa8',grey='#8d9190'
+export const productionStudioParapet=.34
 
 // Concrete fascia, a nearly flat ledge and the steep concave band above it.
 function crown(s:Section,detail:boolean){
-  const ring=studioRing(s),{out,low,high}=productionStudioFascia,rand=random(723)
-  ring([.68,low],[out,low],q=>s.g.quad(...q,shade(cast,.7),SANDED))
-  ring([out,low],[out,high],q=>s.g.quad(...q,cast,SANDED))
-  const m=productionStudioMansard,last=m.length-1,steps=detail?m:[m[0],m[4],m[6],m[8],m[last]]
+  const {out,low,high}=productionStudioFascia,rand=random(723)
+  productionStudioBand(s,[[.68,low],[out,low]],shade(cast,.7),SANDED)
+  const m=productionStudioMansard,last=m.length-1,steps=detail?m.filter((_,i)=>i!==1&&i!==9):[m[0],m[4],m[6],m[8],m[last]]
   // Weathering differs from one narrow bay to the next. The two shaded
   // sides hold more of the dark streaks than the street side.
-  const tones:Tint[][]=[0,1,2,3].map(k=>Array.from({length:80},()=>{
-    const r=rand(),dark=k===0?.12:.3
-    return r<dark?shade(cast,.62):shade(cast,.88+.28*rand())
+  const tones:Tint[][]=[0,1,2,3].map(k=>Array.from({length:100},()=>{
+    const r=rand(),dark=k===0?.12:.34
+    return r<dark?shade(cast,k===0?.64:.46+.16*rand()):shade(cast,(k===0?.92:.8)+.24*rand())
   }))
-  for(let i=1;i<steps.length;i++)
-    ring(steps[i-1],steps[i],(q,k,j)=>s.g.quad(...q,detail?tones[k][j]:cast,SANDED),detail?.61:100)
+  const drips=tones.map(q=>q.map(()=>shade(cast,rand()<.14?.74:.9+.12*rand())))
+  productionStudioBand(s,[[out,low],[out,high]],detail?(k,j)=>drips[k][j]:cast,SANDED,false,detail?.55:100)
+  productionStudioBand(s,steps,detail?(k,j)=>tones[k][j]:cast,SANDED,true,detail?.42:100)
   const {inner,top}=productionStudioCrest
-  ring([m[last][0],top],[inner,top],q=>s.g.quad(...q,'#c4bcab',SANDED))
-  ring([inner,top],[inner,6.24],q=>s.g.quad(...q,'#93897a',SANDED))
+  productionStudioBand(s,[[m[last][0],top],[inner,top]],'#c4bcab',SANDED)
+  productionStudioBand(s,[[inner,top],[inner,6.24]],'#93897a',SANDED)
   if(!detail)return
   // Drip groove and the two outlets of the ledge on the west fascia.
-  ring([out+.003,low+.05],[out+.003,low+.066],q=>s.g.quad(...q,'#6d6557'))
-  const t=studioFrames(s).west
+  productionStudioBand(s,[[out+.003,low+.05],[out+.003,low+.066]],'#6d6557',0)
+  const t=productionStudioFrames(s).west
   for(const v of [-2.65,-11.4])t.box(v,6.07,out+.03,.13,.09,.08,'#33302b',ALUMINUM)
 }
 
@@ -64,31 +64,43 @@ function hallField(s:Section,detail:boolean){
   }
 }
 
+// Move a wall line outwards by d, with mitred corners. A closed line repeats
+// its first point.
+function offset(line:XY[],d:number):XY[]{
+  const last=line.length-1,closed=line[0][0]===line[last][0]&&line[0][1]===line[last][1]
+  const n=line.slice(1).map(([u,v],i):XY=>{
+    const x=u-line[i][0],z=v-line[i][1],l=Math.hypot(x,z)
+    return [-z/l,x/l]
+  })
+  return line.map(([u,v],i)=>{
+    const a=n[i?i-1:closed?last-1:0],b=n[i<last?i:closed?0:last-1],k=d/(1+a[0]*b[0]+a[1]*b[1])
+    return [u+(a[0]+b[0])*k,v+(a[1]+b[1])*k]
+  })
+}
 // Parapet between two mitred lines, with a thin projecting coping.
 function parapet(s:Section,outer:XY[],inner:XY[],foot:(u:number,v:number)=>number,rim:number,c:Tint,m:number,detail:boolean){
-  const p=s.at
+  const p=s.at,k=.03,far=offset(outer,k),near=offset(inner,-k)
   for(let i=1;i<outer.length;i++){
     const [a,b,q,r]=[outer[i-1],outer[i],inner[i-1],inner[i]]
-    const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),n:XY=[-dz/l,dx/l],k=.03
-    const push=([u,v]:XY,d:number):XY=>[u+n[0]*d,v+n[1]*d]
+    const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),n:XY=[-dz/l,dx/l]
     s.g.quad(p(q[0],foot(...q)-.03,q[1]),p(q[0],rim,q[1]),p(r[0],rim,r[1]),p(r[0],foot(...r)-.03,r[1]),shade(c,.96),m,l,1)
-    const [e,f,g,h]=[push(a,k),push(b,k),push(q,-k),push(r,-k)],lo=rim-.01,hi=rim+.055
+    const [e,f,g,h]=[far[i-1],far[i],near[i-1],near[i]],lo=rim-.01,hi=rim+.055
     s.g.quad(p(g[0],hi,g[1]),p(e[0],hi,e[1]),p(f[0],hi,f[1]),p(h[0],hi,h[1]),coping,ALUMINUM)
     s.g.quad(p(f[0],lo,f[1]),p(f[0],hi,f[1]),p(e[0],hi,e[1]),p(e[0],lo,e[1]),coping,ALUMINUM)
     s.g.quad(p(g[0],lo,g[1]),p(g[0],hi,g[1]),p(h[0],hi,h[1]),p(h[0],lo,h[1]),coping,ALUMINUM)
-    if(!detail)continue
     s.g.quad(p(a[0],lo,a[1]),p(b[0],lo,b[1]),p(f[0],lo,f[1]),p(e[0],lo,e[1]),shade(coping,.6))
+    if(!detail)continue
     // Expansion joints of the coping, about every ten feet.
     const count=Math.round(l/3.05)
     for(let j=1;j<count;j++){
-      const t=j/count,x=a[0]+dx*t,z=a[1]+dz*t,w=studioParapet/2
-      s.g.box(...p(x-n[0]*w,rim+.026,z-n[1]*w),.014,.064,studioParapet+.066,'#8f8a7f',s.grid.angle+Math.atan2(dz,dx))
+      const t=j/count,x=a[0]+dx*t,z=a[1]+dz*t,w=productionStudioParapet/2
+      s.g.box(...p(x-n[0]*w,rim+.026,z-n[1]*w),.014,.064,productionStudioParapet+.066,'#8f8a7f',s.grid.angle+Math.atan2(dz,dx))
     }
   }
 }
 // Follow the wall with the outside on the right, as for the shell.
-export const studioLowEdge:{outer:XY[],inner:XY[]}=(()=>{
-  const {west,south}=productionStudioHall,mid=productionStudioMid,d=studioParapet,v=(u:number)=>productionStudioStreetV(u,d)
+export const productionStudioLowEdge:{outer:XY[],inner:XY[]}=(()=>{
+  const {west,south}=productionStudioHall,mid=productionStudioMid,d=productionStudioParapet,v=(u:number)=>productionStudioStreetV(u,d)
   return {
     outer:[[west,south],productionStudioCorner,productionStudioStreetEnd],
     inner:[[west+d,south],[west+d,v(west+d)],[mid.west,v(mid.west)]],
@@ -103,23 +115,24 @@ const plane=(s:Section,q:XY[],y:(u:number,v:number)=>number,c:Tint,up=0)=>{
 const rect=(a:number,v:number,b:number,z:number):XY[]=>[[a,v],[a,z],[b,z],[b,v]]
 
 function flats(s:Section,detail:boolean){
-  const {south}=productionStudioHall,mid=productionStudioMid,red=productionStudioRed,d=studioParapet
-  const {outer,inner}=studioLowEdge
+  const {south}=productionStudioHall,mid=productionStudioMid,red=productionStudioRed,d=productionStudioParapet
+  const {outer,inner}=productionStudioLowEdge
   plane(s,[inner[0],inner[1],inner[2],[mid.west,south]],productionStudioLowY,white)
-  parapet(s,outer,inner,productionStudioLowY,productionStudioLowRim,studioBlock,PLINTH_BLOCK,detail)
+  parapet(s,outer,inner,productionStudioLowY,productionStudioLowRim,productionStudioBlock,PLINTH_BLOCK,detail)
   // Short return at the head of the open slot beside the hall.
   parapet(s,[[mid.west,mid.north],[mid.west,south]],[[mid.west-d,mid.north],[mid.west-d,south]],productionStudioLowY,
-    productionStudioLowRim,studioBlock,PLINTH_BLOCK,detail)
+    productionStudioLowRim,productionStudioBlock,PLINTH_BLOCK,detail)
+  s.face(mid.west-d-.03,mid.west,productionStudioLowY(mid.west,mid.north)-.03,productionStudioLowRim+.055,mid.north+.002,productionStudioBlock,PLINTH_BLOCK)
   plane(s,rect(mid.west+d,mid.north+d,mid.east-d,mid.south-d),productionStudioMidY,white)
   const o:XY[]=[[mid.west,mid.north],[mid.west,mid.south],[mid.east,mid.south],[mid.east,mid.north],[mid.west,mid.north]]
   const i:XY[]=[[mid.west+d,mid.north+d],[mid.west+d,mid.south-d],[mid.east-d,mid.south-d],[mid.east-d,mid.north+d],[mid.west+d,mid.north+d]]
-  parapet(s,o,i,productionStudioMidY,mid.rim,studioBlock,PLINTH_BLOCK,detail)
+  parapet(s,o,i,productionStudioMidY,mid.rim,productionStudioBlock,PLINTH_BLOCK,detail)
   // Red storey below the canopy, with a low rim on its three free sides.
   const t=.2
   plane(s,rect(mid.west+t,mid.south,mid.east-t,red.south-t),productionStudioRedY,'#b7a294')
   parapet(s,[[mid.west,mid.south],[mid.west,red.south],[mid.east,red.south],[mid.east,mid.south]],
     [[mid.west+t,mid.south],[mid.west+t,red.south-t],[mid.east-t,red.south-t],[mid.east-t,mid.south]],productionStudioRedY,
-    red.rim,studioRed,PLINTH_BLOCK,false)
+    red.rim,productionStudioRedBlock,PLINTH_BLOCK,false)
 }
 
 // Yellow walkway pads and the strainers beside the parapets.
@@ -145,7 +158,7 @@ function pads(s:Section){
 
 type Box={u:number,v:number,w:number,d:number,top:number}
 // Plant heights are the upper returns of each cluster.
-export const studioPlant={
+export const productionStudioPlant={
   vents:[{u:-16.28,v:1.45,w:1.3,d:.88,top:3.86},{u:-11.9,v:3.08,w:.8,d:1.5,top:3.84}] as Box[],
   condensers:[{u:3.52,v:2.15,w:1.1,d:1.3,top:3.62},{u:5.39,v:2.12,w:1,d:1.2,top:3.62}] as Box[],
   unit:{u:5.5,v:7.2,w:.86,d:2.5,top:3.55} as Box,
@@ -165,9 +178,9 @@ function plant(s:Section,detail:boolean){
     s.box(q.u,lip+.02,q.v,q.w+.05,.05,q.d+.05,grey,ALUMINUM)
     for(const k of [-1,1])s.box(q.u,(lip+q.top)/2,q.v+k*(q.d/2+.006),q.w*.8,.28,.014,'#6d7170',LOUVER)
   }
-  for(const q of studioPlant.vents)hood(q,low(q.u,q.v))
-  hood(studioPlant.corner,productionStudioMidY(studioPlant.corner.u,studioPlant.corner.v))
-  for(const q of studioPlant.condensers){
+  for(const q of productionStudioPlant.vents)hood(q,low(q.u,q.v))
+  hood(productionStudioPlant.corner,productionStudioMidY(productionStudioPlant.corner.u,productionStudioPlant.corner.v))
+  for(const q of productionStudioPlant.condensers){
     const y=low(q.u,q.v)
     curb(q,y)
     s.box(q.u,(y+.2+q.top)/2,q.v,q.w,q.top-y-.2,q.d,'#a9aaa4',LOUVER)
@@ -179,11 +192,11 @@ function plant(s:Section,detail:boolean){
       s.pipe(at(i),at(i+1),.009,'#2f3334',4)
     }
   }
-  const e=studioPlant.unit,y=low(e.u,e.v)
+  const e=productionStudioPlant.unit,y=low(e.u,e.v)
   curb(e,y)
   s.box(e.u,(y+.2+e.top)/2,e.v-.2,e.w,e.top-y-.2,e.d-.4,'#bcbfbc',ALUMINUM)
   s.box(e.u,(y+.2+e.top-.18)/2,e.v+e.d/2-.2,e.w-.06,e.top-.18-y-.2,.4,'#a3a7a5',LOUVER)
-  const h=studioPlant.hatch,hy=low(h.u,h.v)
+  const h=productionStudioPlant.hatch,hy=low(h.u,h.v)
   s.box(h.u,(hy+h.top)/2,h.v,h.w,h.top-hy,h.d,'#c2454b',SANDED)
   if(!detail)return
   for(const v of [-.95,-.15,.55])s.box(e.u,e.top+.012,e.v+v,e.w+.02,.03,.04,'#8f9391',ALUMINUM)
@@ -220,7 +233,7 @@ function ladder(s:Section){
   for(let h=y+.3;h<rim+.05;h+=.305)s.pipe([x,h,a],[x,h,b],.014,c,6)
 }
 
-export function studioRoof(s:Section,detail:boolean){
+export function productionStudioRoof(s:Section,detail:boolean){
   crown(s,detail)
   hallField(s,detail)
   flats(s,detail)
@@ -229,4 +242,3 @@ export function studioRoof(s:Section,detail:boolean){
   pads(s)
   ladder(s)
 }
-export const studioCanopyClear=productionStudioCanopy.low-productionStudioRed.rim

@@ -1,15 +1,16 @@
 import type {Section} from './construction'
+import type {XY} from './surveySites'
 import {PLINTH_BLOCK,SANDED,shade,type Tint,type XYZ} from './mesh'
 import {productionStudioCorner,productionStudioCove,productionStudioCurtain,productionStudioDoorHead,productionStudioEastDoor,productionStudioEntry,
   productionStudioFloor,productionStudioFoot,productionStudioHall,productionStudioLouvre,productionStudioLowRim,productionStudioMid,productionStudioRed,
   productionStudioRedWindows,productionStudioSideDoor,productionStudioSlotDoor,productionStudioStreetEnd,productionStudioStreetLength,
   productionStudioStreetWindows,productionStudioTurn,productionStudioWestDoor,productionStudioWestWindows,productionStudioWindow} from './productionStudioPlan'
 
-export const studioBlock='#c9bdac',studioStucco='#d8c8a9',studioRed='#a45c44',studioSeam='#a39781'
-export type StudioHole={a:number,b:number,y:number,h:number}
+export const productionStudioBlock='#c9bdac',productionStudioStucco='#d8c8a9',productionStudioRedBlock='#a45c44',productionStudioSeam='#a39781'
+export type ProductionStudioHole={a:number,b:number,y:number,h:number}
 
 // Tile a wall round its openings. An inner lining is seen from the room.
-export function studioWall(t:Section,a:number,b:number,y:number,top:number,holes:StudioHole[],c:Tint,m:number,v=0,lining=false){
+export function productionStudioWall(t:Section,a:number,b:number,y:number,top:number,holes:ProductionStudioHole[],c:Tint,m:number,v=0,lining=false){
   const p=t.at
   const sheet=(l:number,r:number,lo:number,hi:number)=>{
     if(r-l<.002||hi-lo<.002)return
@@ -29,7 +30,7 @@ export function studioWall(t:Section,a:number,b:number,y:number,top:number,holes
 }
 
 // Jambs, head and sill of an opening of depth d.
-export function studioReveal(t:Section,{a,b,y,h}:StudioHole,d:number,c:Tint,m:number){
+export function productionStudioReveal(t:Section,{a,b,y,h}:ProductionStudioHole,d:number,c:Tint,m:number){
   const p=t.at,g=t.g
   g.quad(p(a,y,-d),p(a,h,-d),p(a,h,0),p(a,y,0),c,m,d,h-y)
   g.quad(p(b,y,0),p(b,h,0),p(b,h,-d),p(b,y,-d),c,m,d,h-y)
@@ -37,7 +38,7 @@ export function studioReveal(t:Section,{a,b,y,h}:StudioHole,d:number,c:Tint,m:nu
   g.quad(p(a,y,-d),p(a,y,0),p(b,y,0),p(b,y,-d),c,m,b-a,d)
 }
 
-export function studioFrames(s:Section){
+export function productionStudioFrames(s:Section){
   const {west,east,north,south}=productionStudioHall,mid=productionStudioMid,half=Math.PI/2
   return {
     // Local x is v on west faces, -v on east faces and -u on north faces.
@@ -47,12 +48,12 @@ export function studioFrames(s:Section){
     slot:s.turn(mid.west,0,-half),red:s.turn(0,productionStudioRed.south),
   }
 }
-export const studioWindowHole=(x:number):StudioHole=>({
+export const productionStudioWindowHole=(x:number):ProductionStudioHole=>({
   a:x-productionStudioWindow.w/2,b:x+productionStudioWindow.w/2,y:productionStudioWindow.foot,h:productionStudioWindow.head,
 })
-const loading=(a:number,b:number):StudioHole=>({a,b,y:productionStudioFloor,h:productionStudioDoorHead})
+const loading=(a:number,b:number):ProductionStudioHole=>({a,b,y:productionStudioFloor,h:productionStudioDoorHead})
 const {a:sa,b:sb,head}=productionStudioSideDoor,entry=productionStudioEntry
-export const studioHoles={
+export const productionStudioHoles={
   west:loading(productionStudioWestDoor.a,productionStudioWestDoor.b),
   east:loading(-productionStudioEastDoor.b,-productionStudioEastDoor.a),
   slot:loading(-productionStudioSlotDoor.b,-productionStudioSlotDoor.a),
@@ -60,66 +61,78 @@ export const studioHoles={
   entry:{a:-entry.b,b:-entry.a,y:entry.sill,h:entry.head},
 }
 
-// The section is followed round the four sides, with mitred corners. Going
-// up the section always leaves the building on the same side of the face.
-export type StudioRing=(a:[number,number],b:[number,number],draw:(q:[XYZ,XYZ,XYZ,XYZ],side:number,i:number,n:number)=>void,grain?:number)=>void
-export function studioRing(s:Section):StudioRing{
-  const {west,east,north,south}=productionStudioHall
-  const corner=(k:number,o:number):[number,number]=>[[west-o,south+o],[east+o,south+o],[east+o,north-o],[west-o,north-o]][k%4] as [number,number]
-  return ([o,y],[q,h],draw,grain=100)=>{
-    for(let k=0;k<4;k++){
-      const a=corner(k,o),b=corner(k+1,o),c=corner(k,q),d=corner(k+1,q)
-      const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/grain))
-      const at=(p:number[],r:number[],f:number,y:number)=>s.at(p[0]+(r[0]-p[0])*f,y,p[1]+(r[1]-p[1])*f)
-      for(let i=0;i<n;i++)draw([at(a,b,(i+1)/n,y),at(c,d,(i+1)/n,h),at(c,d,i/n,h),at(a,b,i/n,y)],k,i,n)
+// Carry a section of [outward offset, height] points round the four sides of
+// the hall, with mitred corners. The outside is always on the same side of
+// the section. Curved parts take a common normal at each point.
+export function productionStudioBand(s:Section,path:XY[],tint:Tint|((side:number,strip:number)=>Tint),finish:number,smooth=false,grain=100){
+  const {west,east,north,south}=productionStudioHall,zero=s.at(0,0,0),sides:XY[]=[[0,1],[1,0],[0,-1],[-1,0]]
+  const corner=(k:number,o:number)=>([[west-o,south+o],[east+o,south+o],[east+o,north-o],[west-o,north-o]] as XY[])[k%4]
+  const slopes=path.slice(1).map(([o,y],i):XY=>{
+    const a=o-path[i][0],b=y-path[i][1],l=Math.hypot(a,b)
+    return [b/l,-a/l]
+  })
+  const normal=(i:number,k:number):XYZ=>{
+    const a=slopes[Math.max(0,i-1)],b=slopes[Math.min(slopes.length-1,i)],l=Math.hypot(a[0]+b[0],a[1]+b[1]),x=(a[0]+b[0])/l
+    const q=s.at(sides[k][0]*x,0,sides[k][1]*x)
+    return [q[0]-zero[0],(a[1]+b[1])/l,q[2]-zero[2]]
+  }
+  for(let i=1;i<path.length;i++)for(let k=0;k<4;k++){
+    const [o,y]=path[i-1],[q,h]=path[i],a=corner(k,o),b=corner(k+1,o),c=corner(k,q),d=corner(k+1,q)
+    const l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(l/grain)),rise=Math.hypot(q-o,h-y)
+    const at=(p:XY,r:XY,f:number,z:number)=>s.at(p[0]+(r[0]-p[0])*f,z,p[1]+(r[1]-p[1])*f)
+    for(let j=0;j<n;j++){
+      const w:[XYZ,XYZ,XYZ,XYZ]=[at(a,b,(j+1)/n,y),at(c,d,(j+1)/n,h),at(c,d,j/n,h),at(a,b,j/n,y)],color=typeof tint==='function'?tint(k,j):tint
+      if(smooth){
+        const e=normal(i-1,k),f=normal(i,k)
+        s.g.smoothPanel(w,[e,f,f,e],color,finish,j*l/n,y,l/n,rise)
+      }else s.g.quad(...w,color,finish,l/n,rise)
     }
   }
 }
 
 function hall(s:Section,detail:boolean){
-  const {west,east,north,south}=productionStudioHall,f=studioFrames(s),foot=productionStudioFoot
+  const {west,east,north,south}=productionStudioHall,f=productionStudioFrames(s),foot=productionStudioFoot
   const cove=detail?productionStudioCove:productionStudioCove.filter((_,i)=>i%3===0),top=cove[0][1]
-  studioWall(f.west,north,south,foot,top,[studioHoles.west,studioHoles.side],studioStucco,SANDED)
-  studioWall(f.east,-south,-north,foot,top,[studioHoles.east],studioStucco,SANDED)
-  studioWall(f.north,-east,-west,foot,top,[],studioStucco,SANDED)
-  studioWall(f.south,west,productionStudioMid.west,2,top,[],studioStucco,SANDED)
-  studioWall(f.south,productionStudioMid.west,east,foot,top,[],studioStucco,SANDED)
-  const ring=studioRing(s)
-  for(let i=1;i<cove.length;i++)ring(cove[i-1],cove[i],q=>s.g.quad(...q,studioStucco,SANDED))
-  studioReveal(f.west,studioHoles.west,productionStudioCurtain,studioStucco,SANDED)
-  studioReveal(f.east,studioHoles.east,productionStudioCurtain,studioStucco,SANDED)
+  productionStudioWall(f.west,north,south,foot,top,[productionStudioHoles.west,productionStudioHoles.side],productionStudioStucco,SANDED)
+  productionStudioWall(f.east,-south,-north,foot,top,[productionStudioHoles.east],productionStudioStucco,SANDED)
+  productionStudioWall(f.north,-east,-west,foot,top,[],productionStudioStucco,SANDED)
+  productionStudioWall(f.south,west,productionStudioMid.west,2,top,[],productionStudioStucco,SANDED)
+  productionStudioWall(f.south,productionStudioMid.west,east,foot,top,[],productionStudioStucco,SANDED)
+  productionStudioBand(s,cove,productionStudioStucco,SANDED,true)
+  productionStudioReveal(f.west,productionStudioHoles.west,productionStudioCurtain,productionStudioStucco,SANDED)
+  productionStudioReveal(f.east,productionStudioHoles.east,productionStudioCurtain,productionStudioStucco,SANDED)
   if(!detail)return
   // Vertical joints seen above the loading door and over the low roof.
   // They follow the cove as far as the fascia.
   const joint=(t:Section,x:number,lo:number)=>{
-    t.face(x-.009,x+.009,lo,top,.003,studioSeam)
+    t.face(x-.015,x+.015,lo,top,.003,productionStudioSeam)
     for(let i=1;i<cove.length;i++){
       const [o,y]=cove[i-1],[q,h]=cove[i],p=t.at
-      t.g.quad(p(x+.009,y,o+.004),p(x+.009,h,q+.004),p(x-.009,h,q+.004),p(x-.009,y,o+.004),studioSeam)
+      t.g.quad(p(x+.015,y,o+.004),p(x+.015,h,q+.004),p(x-.015,h,q+.004),p(x-.015,y,o+.004),productionStudioSeam)
     }
   }
   joint(f.west,-3.78,productionStudioDoorHead)
   joint(f.south,-15.62,2.6)
 }
 
-export function studioShell(s:Section,detail:boolean){
+export function productionStudioShell(s:Section,detail:boolean){
   hall(s,detail)
-  const f=studioFrames(s),{south}=productionStudioHall,mid=productionStudioMid,red=productionStudioRed
+  const f=productionStudioFrames(s),{south}=productionStudioHall,mid=productionStudioMid,red=productionStudioRed
   const foot=productionStudioFoot,rim=productionStudioLowRim,m=PLINTH_BLOCK
-  const block=(t:Section,a:number,b:number,y:number,h:number,holes:StudioHole[]=[],c=studioBlock)=>studioWall(t,a,b,y,h,holes,c,m)
-  block(f.west,south,productionStudioCorner[1],foot,rim,[...productionStudioWestWindows.map(studioWindowHole),productionStudioLouvre])
-  block(f.street,0,productionStudioStreetLength,foot,rim,productionStudioStreetWindows.map(studioWindowHole))
+  const block=(t:Section,a:number,b:number,y:number,h:number,holes:ProductionStudioHole[]=[],c=productionStudioBlock)=>productionStudioWall(t,a,b,y,h,holes,c,m)
+  block(f.west,south,productionStudioCorner[1],foot,rim,[...productionStudioWestWindows.map(productionStudioWindowHole),productionStudioLouvre])
+  block(f.street,0,productionStudioStreetLength,foot,rim,productionStudioStreetWindows.map(productionStudioWindowHole))
   block(f.slot,-mid.north,-south,foot,rim)
   // The middle block rises behind the low roof and over the red storey.
   block(f.midWest,mid.north,mid.south,2,mid.rim)
-  block(f.midNorth,-mid.east,-mid.west,foot,mid.rim,[studioHoles.slot])
-  block(f.midEast,-mid.south,-mid.north,foot,mid.rim,[studioHoles.entry])
+  block(f.midNorth,-mid.east,-mid.west,foot,mid.rim,[productionStudioHoles.slot])
+  block(f.midEast,-mid.south,-mid.north,foot,mid.rim,[productionStudioHoles.entry])
   block(f.midSouth,mid.west,mid.east,1,mid.rim)
-  block(f.red,mid.west,mid.east,foot,red.rim,productionStudioRedWindows.map(studioWindowHole),studioRed)
-  block(f.midEast,-red.south,-mid.south,foot,red.rim,[],studioRed)
-  block(f.midWest,productionStudioStreetEnd[1],red.south,foot,red.rim,[],studioRed)
-  studioReveal(f.midNorth,studioHoles.slot,productionStudioCurtain,studioBlock,m)
-  studioReveal(f.midEast,studioHoles.entry,entry.depth,studioBlock,m)
+  block(f.red,mid.west,mid.east,foot,red.rim,productionStudioRedWindows.map(productionStudioWindowHole),productionStudioRedBlock)
+  block(f.midEast,-red.south,-mid.south,foot,red.rim,[],productionStudioRedBlock)
+  block(f.midWest,productionStudioStreetEnd[1],red.south,foot,red.rim,[],productionStudioRedBlock)
+  productionStudioReveal(f.midNorth,productionStudioHoles.slot,productionStudioCurtain,productionStudioBlock,m)
+  productionStudioReveal(f.midEast,productionStudioHoles.entry,entry.depth,productionStudioBlock,m)
   if(!detail)return
   // Three struck beds divide the red block.
   for(const y of [-2.75,-1.12,-.32]){

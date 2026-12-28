@@ -9,8 +9,8 @@ export const productionStudioFloor=-3.56
 export const productionStudioFoot=-5
 
 export const productionStudioHall={west:-17.72,east:17.66,north:-13.39,south:-.86}
-export const productionStudioMid={west:9.33,east:21.51,north:1.48,south:12.66,rim:5.6}
-export const productionStudioRed={south:13.93,rim:1.5}
+export const productionStudioMid={west:9.33,east:21.51,north:1.55,south:12.66,rim:5.6}
+export const productionStudioRed={south:13.96,rim:1.5}
 export const productionStudioLowRim=3.36
 
 // The street wall turns 8.7 degrees out of the grid.
@@ -78,8 +78,11 @@ export const productionStudioEntry={a:10.1,b:11.85,sill:-3.66,head:-.215,depth:.
 
 export const productionStudioDock={a:-24.6,b:west,from:-10.6,edge:-.8,top:-3.53,well:-4.77}
 // The entry canopy continues over the lane to u 40.15, beyond this site.
-export const productionStudioCanopy={from:2.74,to:21.75,end:40.15,back:12.9,crest:13.22,lip:13.7,low:1.55,top:2.03}
-export const productionStudioColumn={u:7.3,v:13.05,w:.2,d:.3}
+// It is an open channel: top flange, web and a longer lower flange towards
+// the street. Over the red storey the flanges are short, because the laser
+// sees the roof below on both sides of the web.
+export const productionStudioCanopy={from:2.74,to:21.75,end:40.15,back:12.9,web:12.98,crest:13.33,lip:13.62,low:1.57,top:1.98,slim:[12.95,13.1,13.2]}
+export const productionStudioColumn={u:7.3,v:13.05,w:.16,d:.24}
 export const productionStudioLadder={a:7.45,b:7.95,top:6.8}
 
 const out=productionStudioFascia.out
