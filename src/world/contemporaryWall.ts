@@ -1,5 +1,5 @@
 import type {Section} from './construction'
-import {ALUMINUM,BOND,SANDED,shade,type Tint,type XYZ} from './mesh'
+import {ALUMINUM,BOND,COATED_GLASS,GLASS,SANDED,shade,type Tint,type XYZ} from './mesh'
 import type {P} from './contemporaryPlan'
 
 // Daylight colours, from the two daytime views of the brick in open
@@ -13,8 +13,8 @@ export const pale='#c8ddd8',ink='#343b4c',sight='#6e8f9e',blind='#dde3de',frame=
 export type Side='entry'|'walk'|'south'|'garden'
 export class Elevation{
   readonly s:Section
-  private readonly sign:number
-  constructor(base:Section,side:Side,plane:number){
+  readonly sign:number
+  constructor(base:Section,readonly side:Side,readonly plane:number){
     const q=Math.PI/2
     this.s=side==='entry'?base.turn(plane,0,q):side==='walk'?base.turn(0,plane,2*q):
       side==='south'?base.turn(plane,0,-q):base.turn(0,plane)
@@ -22,7 +22,7 @@ export class Elevation{
   }
   x(q:number){return this.sign*q}
   span(a:number,b:number):[number,number]{return this.sign>0?[a,b]:[-b,-a]}
-  at(q:number,y:number,d:number):XYZ{return this.s.at(this.sign*q,y,d)}
+  readonly at=(q:number,y:number,d:number):XYZ=>this.s.at(this.sign*q,y,d)
   face(a:number,b:number,y:number,top:number,c:Tint,m=0,d=0,n=1,rows=1){
     if(b-a<.004||top-y<.004)return
     this.s.face(...this.span(a,b),y,top,d,c,m,n,rows)
@@ -58,6 +58,48 @@ export function border(e:Elevation,h:Hole,d:number,c:Tint=silver,w=.06,deep=.1){
   const {a,b,y,top}=h
   for(const q of [a+w/2,b-w/2])e.block(q-w/2,q+w/2,y,top,d-deep/2,d+deep/2,c,ALUMINUM)
   for(const q of [y+w/2,top-w/2])e.block(a+w,b-w,q-w/2,q+w/2,d-deep/2,d+deep/2,c,ALUMINUM)
+}
+
+// A framed window or storefront set back inside its opening. Near glass is
+// clear and has a shallow room behind it. Distant glass is one opaque sheet.
+export type Pane={back?:number,n?:number,bars?:number[],room?:number,c?:Tint,m?:number,sill?:boolean,wall?:Tint}
+export function glaze(e:Elevation,film:Section|undefined,h:Hole,o:Pane={}){
+  const {back=.12,n=1,bars=[],room=3,c=brick,m=BOND,sill=true,wall='#cfc7b6'}=o
+  reveal(e,h,0,-back,c,m,sill)
+  if(!film){
+    e.face(h.a,h.b,h.y,h.top,sight,GLASS,-back,n)
+    return
+  }
+  border(e,h,-back+.03,silver,.06,.09)
+  const step=(h.b-h.a)/n
+  for(let i=1;i<n;i++)e.block(h.a+step*i-.027,h.a+step*i+.027,h.y+.06,h.top-.06,-back-.01,-back+.07,silver,ALUMINUM)
+  for(const y of bars)e.block(h.a+.06,h.b-.06,y-.025,y+.025,-back-.008,-back+.065,silver,ALUMINUM)
+  new Elevation(film,e.side,e.plane).face(h.a,h.b,h.y,h.top,'#9db4b8',COATED_GLASS,-back)
+  if(!room)return
+  const far=-back-room,p=e.at,g=e.s.g
+  e.face(h.a-.4,h.b+.4,h.y,h.top+.25,wall,0,far)
+  for(const [q,turn] of [[h.a-.4,1],[h.b+.4,-1]]){
+    const a=p(q,h.y,far),b=p(q,h.top+.25,far),d=p(q,h.top+.25,-back-.02),f=p(q,h.y,-back-.02)
+    if(turn===e.sign)g.quad(a,b,d,f,wall)
+    else g.quad(f,d,b,a,wall)
+  }
+  const [l,r]=e.span(h.a-.4,h.b+.4)
+  e.s.lid(l,r,far,-back,h.y,'#8d867b',SANDED)
+  under(e.s,l,r,far,-back-.02,h.top+.25,'#ebe7dc')
+}
+// Painted steel or glazed doors, flush with their sill.
+export function leaves(e:Elevation,h:Hole,back:number,n:number,c:Tint,detail:boolean){
+  reveal(e,h,0,-back)
+  e.face(h.a,h.b,h.y,h.top,c,ALUMINUM,-back)
+  if(!detail)return
+  border(e,h,-back+.02,shade(c,.8),.05,.07)
+  const w=(h.b-h.a)/n
+  for(let i=0;i<n;i++){
+    if(i)e.block(h.a+w*i-.006,h.a+w*i+.006,h.y,h.top,-back,-back+.012,black)
+    const q=h.a+w*(i%2?i+.12:i+.88)
+    e.block(q-.07,q+.07,h.y+.98,h.y+1.02,-back+.03,-back+.07,steel,ALUMINUM)
+    e.block(h.a+w*i+.06,h.a+w*(i+1)-.06,h.y+.02,h.y+.24,-back,-back+.008,steel,ALUMINUM)
+  }
 }
 
 // A horizontal sheet seen from below.
