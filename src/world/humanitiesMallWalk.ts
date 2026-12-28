@@ -96,15 +96,16 @@ function plazaRows(){
   const rows:Station[][]=[]
   for(const [u,v] of plazaEdge.slice(0,-1)){
     const east=Math.min(7.63,u*.69),inner=plazaEast(v)
-    const at=levelAt([[east,eastBed(v)],[Math.max(east+(u-east)*.33,u-4),inner-.02],[u,inner]])
+    const lip=v>porchEdge[0][1]-.001?porchFloor:v>plazaStart[1]+.01?-.157:inner
+    const at=levelAt([[east,eastBed(v)],[Math.max(east+(u-east)*.33,u-4),inner-.02],[u,lip]])
     const step:Station[]=[[aisle,v,plazaWest(v)],[-4.66,v,plazaWest(v)],[0,v,plazaMiddle(v)],
       [east*.58,v,plazaMiddle(v)*.42+eastBed(v)*.58]]
     for(const k of line(0,1,5))step.push([east+(u-east)*k,v,at(east+(u-east)*k)])
-    step[9][2]=v>porchEdge[0][1]-.001?porchFloor:inner
+    step[9][2]=lip
     rows.push(step)
   }
   const heights=[
-    [.148,.141,.167,.143,.078,.018,-.043,-.115,-.13],
+    [.148,.141,.167,.143,.102,.014,-.032,-.092,-.13],
     [.204,.2,.218,.182,.118,.066,.004,-.061,-.118],
     [.29,.292,.301,.258,.212,.17,.123,.055,-.043],
     [.33,.335,.342,.301,.264,.23,.182,.113,.029],

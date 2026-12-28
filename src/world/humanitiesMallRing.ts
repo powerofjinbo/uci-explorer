@@ -11,7 +11,10 @@ export const streetRoad=profile([[.2,-.155],[4.42,-.23],[6.22,-.327],[9.5,-.463]
   [12,-.581],[14,-.683],[16,-.798],[17.74,-.873],[19,-.951],[20.75,-1.024],
   [25,-1.045],[31,-1.057],[35,-1.063],[40,-1.067],[46,-1.03],[53,-.982],[62,-.99]])
 export const auditoriumBed=[6.22,17.74] as const
-export const tableBed=[20.75,34.35] as const
+// Boundary of the cast seat and the projecting end below the stepped
+// brick sign. The short end is an uninterrupted part of the same seat.
+export const signPad={x:17.74,shoulder:18.622,end:19.766,back:25.106,elbow:26.672,front:28.166,top:-.623}
+export const tableBed=[21.117,34.35] as const
 export const southBed=[20.75,36.44] as const
 const walk=(s:number,d:number,h:number)=>knot(east(s,d),h)
 const edge=profile([[.2,43.1],[9.5,42.98],[20.75,42.74],[36.44,39.7],[44,40.01],[52,40.8],[62,42.296]])
@@ -40,10 +43,23 @@ function verge(f:MallGrade){
     walk(s,28.46,streetRoad(s))]
   f.strip(path(4.42),path(6.22),'walk')
   f.rows([6.22,9.5,12,14,16,17.74].map(front),'road')
-  const door=(s:number)=>[walk(s,21,streetFloor),walk(s,23.98,-1.086),walk(s,26.08,-1.137),walk(s,28.46,-1.087)]
-  f.rows([17.74,19.34,20.75].map(door),'walk')
+  const {x,shoulder:neck,end,back,elbow,front:lip,top}=signPad
+  const edgeDoor=tableBed[0]
+  const paved=(a:number,b:number,zs:number[])=>{
+    const path=(u:number)=>zs.map(v=>{
+      const rise=(streetRoad(u)+1.087)*Math.max(0,v-26.08)/2.38
+      return walk(u,v,v===21?streetFloor:-1.087+rise)
+    })
+    f.strip(path(a),path(b),'walk')
+  }
+  paved(x,edgeDoor,[21,23.98,back])
+  paved(neck,edgeDoor,[back,26.08,elbow])
+  paved(end,edgeDoor,[elbow,lip])
+  paved(x,edgeDoor,[lip,28.46])
+  f.stair(east(x,back),east(neck,back),east(neck,elbow),east(x,elbow),top)
+  f.stair(east(x,elbow),east(end,elbow),east(end,lip),east(x,lip),top)
   const table=(s:number)=>[s===portico.end?knot(bow(arc.hall,portico.to),streetFloor):walk(s,21,streetFloor),walk(s,23.98,slope(s)),walk(s,26.08,slope(s)-.034)]
-  f.rows([20.75,23.8,26.9,29.96,32.4,34.35].map(table),'walk')
+  f.rows([tableBed[0],23.8,26.9,29.96,32.4,34.35].map(table),'walk')
   f.rows(tableBed.map(s=>[walk(s,26.08,-.735),walk(s,30.74,-.735)]),'earth')
   const far=(s:number)=>[...table(s),walk(s,30.74,streetRoad(s))]
   f.rows([34.35,37.57,39.75,portico.end].map(far),'walk')
@@ -81,7 +97,9 @@ export function ringGrade(f:MallGrade){
   const west=[...shoulder.slice(2),cornerJoint]
   const wide=[4.42,6.22,9.5,12,14,16,17.74,19.34,20.75].map(s=>road(s,28.46,edge(s)))
   f.rows([west,...wide],'stall')
-  const middle=[20.75,23.8,26.9,30,32.4,34.35].map(s=>road(s,30.74,38.72))
+  f.area([wide[wide.length-1][0],walk(tableBed[0],28.46,streetRoad(tableBed[0])),
+    walk(tableBed[0],30.74,streetRoad(tableBed[0])),walk(20.75,30.74,streetRoad(20.75))],'stall')
+  const middle=[20.75,tableBed[0],23.8,26.9,30,32.4,34.35].map(s=>road(s,30.74,38.72))
   f.rows(middle,'stall')
   f.rows([34.35,36.44,39.75,portico.end,44.3].map(s=>road(s,30.74,s<36.44?38.72:edge(s))),'stall')
   f.rows([44.3,47.39,50.48,53.56,56.62,59.64,62.65].map((s,i)=>{

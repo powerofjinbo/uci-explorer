@@ -2,7 +2,7 @@ import {Section} from './construction'
 import {ALUMINUM,BUFF_BLOCK,EXPOSED,FORMED,SANDED,type XYZ} from './mesh'
 import {channelLetters} from './studentLetters'
 import {eastAngle,type Station} from './humanitiesMallPlan'
-import {gardenEnd,ringRail,ringWall,streetRoad} from './humanitiesMallRing'
+import {gardenEnd,ringRail,ringWall,signPad,streetRoad,tableBed} from './humanitiesMallRing'
 import {rampBanks,rampEdges,rampExit,rampPaths,rampStart} from './humanitiesMallRamp'
 import {stairEnd,topStep} from './humanitiesMallWalk'
 import {instructionalGrid} from './surveySites'
@@ -52,26 +52,27 @@ export function guard(s:Section,path:Station[],height=1.02,n=3,tint=metal){
 function garden(s:Section){
   // Back walls of the three arcs. Each fits inside the wedge between
   // adjacent runs, leaving the turning aprons clear.
+  const highEdges=rampEdges.map((path,j)=>path.slice(0,8).map(([u,v],i):Station=>{
+    const y=[-3.576,-4.962,-5.841][j]
+    return [u,v+.052,y-.016*i]
+  }))
+  for(const wall of highEdges){
+    course(s,wall,.205,-1.579,-.061,brick,BUFF_BLOCK)
+    course(s,wall,.219,-.061,0,'#d1b99b')
+  }
   for(const [j,rows] of rampBanks.entries()){
-    const a=rows.left
-    const b=rows.right
-    const wall=b.map(([x,z,h]):Station=>[x,z+(j%2?.055:-.055),h+(j%2?.174:.362)])
-    const lip=a.map(([x,z,h]):Station=>[x,z,h+.118])
-    course(s,lip,.178,-1.14,.035,brick,BUFF_BLOCK)
-    course(s,lip,.193,.035,.089,cap)
-    course(s,wall,.198,-1.398,0,brick,BUFF_BLOCK)
-    course(s,wall,.241,0,.054,cap)
-    const k=j%2===0?0:a.length-1
+    const lip=rows.left.map(([x,z,h]):Station=>[x,z,h+.118])
+    course(s,lip,.144,-1.14,.035,brick,BUFF_BLOCK)
+    course(s,lip,.165,.035,.089,cap)
+    const wall=j===4?highEdges[0].slice(1):j%2?highEdges[(j+1)/2]:
+      rows.right.map(([x,z,h]):Station=>[x,z-.047,h+.23])
+    if(j===0||j===2){
+      course(s,wall,.145,-1.348,-.041,brick,BUFF_BLOCK)
+      course(s,wall,.175,-.041,0,cap)
+    }
+    const k=j===0||j===2?0:lip.length-1
     course(s,[lip[k],wall[k]],.153,-1.186,0,brick,BUFF_BLOCK)
     course(s,[lip[k],wall[k]],.179,0,.047,cap)
-  }
-  for(const [j,path] of rampEdges.entries()){
-    const raised=path.slice(0,8).map(([u,v],i):Station=>{
-      const a=[-3.576,-4.962,-6.001][j]
-      return [u,v+.052,a-.016*i]
-    })
-    course(s,raised,.205,-1.579,-.061,brick,BUFF_BLOCK)
-    course(s,raised,.219,-.061,0,'#d1b99b')
   }
   // Preserve the view from the upper walk down over the planting.
   const a=rampEdges[0][1]
@@ -120,15 +121,15 @@ function seatWall(s:Section,profile:Station[],reverse=false){
 function sign(s:Section){
   // The stepped block sign is freestanding beside room 100. Its reading
   // face is normal to the long wall and points into the door approach.
-  const p=s.turn(17.667,27.501,-Math.PI/2)
-  const ink='#433930',bronze='#392f25',h=-.598
-  const breaks=[0,1.581,1.946,2.311,2.676]
+  const p=s.turn(18.548,27.991,-Math.PI/2)
+  const ink='#433930',bronze='#392f25',h=signPad.top
+  const breaks=[0,1.674,2.056,2.438,2.82]
   for(let j=1;j<breaks.length;j++){
-    const a=breaks[j-1],b=breaks[j],top=h+.926-.178*(j-1)
-    p.block(a,b,h-.133,top,-.271,0,'#b99974',BUFF_BLOCK)
-    p.block(a-.006,b+.006,top,top+.025,-.281,.012,'#c6b29a',SANDED)
+    const a=breaks[j-1],b=breaks[j],top=h+.97-.182*(j-1)
+    p.block(a,b,h-.133,top,-.379,0,'#b99974',BUFF_BLOCK)
+    p.block(a-.006,b+.006,top,top+.025,-.385,.012,'#c6b29a',SANDED)
   }
-  for(const [text,w,y] of [['HIB 100',.831,.63],['LUCILLE KUEHN',1.649,.375],['AUDITORIUM',1.455,.13]] as const){
+  for(const [text,w,y] of [['HIB 100',.887,.66],['LUCILLE KUEHN',1.781,.396],['AUDITORIUM',1.49,.141]] as const){
     channelLetters(p.turn(.102+w*.5,0),text,w,h+y,.151,.005,ink,bronze,bronze,.016,0,false,8)
   }
 }
@@ -142,9 +143,11 @@ function ring(s:Section){
     course(h,path,.254,-.795,-.067,concrete,EXPOSED)
     course(h,path,.288,-.067,0,cap)
   }
-  h.block(17.321,17.786,-1.102,-.598,24.798,28.508,concrete,FORMED)
+  const pad=signPad
+  h.block(pad.x,pad.shoulder,-1.185,pad.top,pad.back,pad.elbow,concrete,FORMED)
+  h.block(pad.x,pad.end,-1.185,pad.top,pad.elbow,pad.front,concrete,FORMED)
   sign(h)
-  const north:Station[]=[[20.78,26.117,-.397],[20.78,30.683,-.397],[25,30.683,-.397],
+  const north:Station[]=[[tableBed[0]+.03,26.117,-.397],[tableBed[0]+.03,30.683,-.397],[25,30.683,-.397],
     [30,30.683,-.397],[34.316,30.683,-.418],[34.316,26.117,-.456]]
   seatWall(h,north)
   course(h,[north[0],north[5]],.206,-.903,.008,cap)
@@ -162,13 +165,11 @@ function ring(s:Section){
     s.g.quad(a,b,c,d,brick,BUFF_BLOCK)
     s.g.quad(d,c,b,a,brick,BUFF_BLOCK)
   }
-  // Two bollards mark the way in from the paved road.
-  for(const u of [19.47,35.432]){
-    const y=streetRoad(u)
-    h.post(u,y-.1,28.3,.168,.752,'#bbb09e',10,.168,SANDED)
-    h.post(u,y+.65,28.3,.174,.036,'#8a8071',10)
-    h.post(u,y+.686,28.3,.164,.043,cap,10,.115,SANDED)
-  }
+  // The eastern way in has a short capped post.
+  const u=35.432,y=streetRoad(u)
+  h.post(u,y-.1,28.3,.168,.752,'#bbb09e',10,.168,SANDED)
+  h.post(u,y+.65,28.3,.174,.036,'#8a8071',10)
+  h.post(u,y+.686,28.3,.164,.043,cap,10,.115,SANDED)
 }
 
 export function mallWalls(s:Section){

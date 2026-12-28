@@ -80,7 +80,7 @@ export function delivery(f:MallGrade){
     [-40,lecture[1],.016],[-36.746,lecture[1],.039],east[0]]
   const apron=rear.map(([u,,h],k):Station=>[u,16.655,k>3?.003:h-.047])
   apron[5][1]=recess[1]
-  apron[4]=[-36.746,15.762,.026]
+  apron[4]=[-36.746,15.762,-.009]
   f.strip(rear,apron,'walk')
   // The face has a slight rotation in the mall frame. Return the two
   // lecture thresholds under the brickwork instead of stopping at a chord.

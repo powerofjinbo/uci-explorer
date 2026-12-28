@@ -11,6 +11,7 @@ import {ringGrade} from './humanitiesMallRing'
 import {gatewayBeds,seatHeight} from './humanitiesMallGateway'
 import {gatewayLawn} from './humanitiesMallLawn'
 import {gatewayApproach} from './humanitiesMallApproach'
+import {grove,groveSeat} from './humanitiesMallGrovePlan'
 import {gatewaySouth} from './humanitiesMallSouth'
 import {delivery} from './humanitiesMallBay'
 
@@ -23,6 +24,7 @@ delivery(mallGrade)
 gatewayLawn(mallGrade)
 gatewayApproach(mallGrade)
 gatewaySouth(mallGrade)
+grove(mallGrade)
 const surface=courtSurface(mallGrade,mallGrid,166)
 export const underHumanitiesMall=surface.under
 
@@ -63,6 +65,6 @@ export function humanitiesMallLevel(x:number,z:number,previous?:number,ceiling=I
     const h=raised(u,v,previous)
     if(h!==undefined&&h<=ceiling&&Math.abs(h-previous)<.64)return h
   }
-  const y=planter(u,v)??seatHeight(u,v)??mallGrade.level(u,v)
+  const y=planter(u,v)??seatHeight(u,v)??groveSeat(u,v)??mallGrade.level(u,v)
   if(y!==undefined&&y<=ceiling)return y
 }

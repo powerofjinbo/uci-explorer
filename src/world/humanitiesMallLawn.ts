@@ -34,7 +34,7 @@ function halls(f:MallGrade){
   const grade=(i:number)=>i<4?-.021:-.014
   const arcade:Station[]=[...front.slice(0,-1),knot(entry[0],-.019),bowl[22],...bowl.slice(0,22).reverse(),
     ...quadEdge.slice(0,8).reverse(),[lecture[0],16.655,-.023],[-50.23,16.655,-.016],
-    [-44.42,16.655,-.025],[-40,16.655,-.031],[-36.746,15.762,.026]]
+    [-44.42,16.655,-.025],[-40,16.655,-.031],[-36.746,15.762,-.009]]
   f.area(arcade,'gutter')
   const upper:Station[]=[...quadEdge.slice(7),bowl[22],...bowl.slice(0,22).reverse()]
   f.area(upper,'road')
@@ -76,6 +76,10 @@ function orchard(f:MallGrade){
   const lane:Station[]=[[-73.533,13.119,-.409],[-68.66,13.083,-.321],[-64.26,13.083,-.235],
     [-60,13.083,-.128],[-55.86,lecture[1],-.043],knot(lecture,.024)]
   f.strip(lane,[...north.slice(2),[lecture[0],16.655,-.023]],'walk')
+  f.area([...north.slice(0,3),lane[0],[-76.272,13.119,-.44],[-80.432,13.119,-.509]],'road')
+  f.strip([[-76.272,13.119,-.44],...lane.slice(0,5)],
+    [[-76.998,9.11,-.517],[-73.53,9.11,-.447],[-68.66,9.11,-.337],[-64.26,9.11,-.222],
+      [-60,9.11,-.188],[-55.848,10.415,-.123]],'road')
 }
 export function gatewayLawn(f:MallGrade){
   halls(f)

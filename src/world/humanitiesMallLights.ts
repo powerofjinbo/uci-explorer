@@ -4,6 +4,7 @@ import {ALUMINUM,EXPOSED,LIGHT,SANDED} from './mesh'
 import {channelLetters} from './studentLetters'
 import {plan} from './surveySites'
 import {east,mallGrid} from './humanitiesMallPlan'
+import {gardenLights} from './humanitiesMallGrove'
 import {gatewayLights} from './humanitiesMallSeats'
 import {mallGrade} from './humanitiesMallSite'
 
@@ -16,7 +17,7 @@ mallLamps.push(
   [13.562,71.65,0,true],[-14.451,71.8,Math.PI,false],
   [-66.75,84.813,-.225,false],[-64.673,92.318,-.218,false],[-58.82,90.74,-.204,false],
   [-48.388,89.846,-.191,false],[-79.292,84.46,-.208,false],
-  [...east(3.612,27.6),Math.PI/2,false],[...east(19.363,27.88),Math.PI/2,false],
+  [...east(3.321,27.561),Math.PI/2,false],
   [...east(32.73,28.416),Math.PI/2,true],
   [48.386,16.996,0,false,true],[42.675,37.97,.42,false,true],[30.567,6.559,0,false,true],
   [46.88,1.674,0,false,true],
@@ -27,7 +28,7 @@ export function humanitiesMallLights():Luminaire[]{
     const [x,z]=plan(mallGrid,u,v),h=base(u,v)
     if(h===undefined)throw new RangeError('Lamp outside the pavement')
     return {x,z,y:h+(park?3.296:3.27),reach:park?7.29:8.138,intensity:park?.576:.711}
-  }).concat(gatewayLights())
+  }).concat(gatewayLights(),gardenLights())
 }
 
 function lamp(s:Section,y:number,flag:boolean){

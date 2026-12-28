@@ -5,6 +5,7 @@ import {mallGrade} from './humanitiesMallSite'
 import {surface} from './humanitiesMallPaving'
 import {mallWalls} from './humanitiesMallWalls'
 import {furniture} from './humanitiesMallFurniture'
+import {groveCourt} from './humanitiesMallGrove'
 import {gatewayCourt} from './humanitiesMallGatewayCourt'
 import {loading} from './humanitiesMallLoading'
 import {gatewaySeats} from './humanitiesMallSeats'
@@ -17,6 +18,7 @@ export function humanitiesMallCourt(g:Batch){
   furniture(s)
   gatewaySeats(s,mallGrade)
   gatewayCourt(s)
+  groveCourt(s)
   loading(s)
   lamps(s)
 }

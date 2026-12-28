@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {modules} from './load.mjs'
 
-const [p,site,draw,axes,mesh,g,h,bay,walk,light,seats,south]=await modules(
+const [p,site,draw,axes,mesh,g,h,bay,walk,light,seats,south,grove,ring]=await modules(
   'world/humanitiesMallPlan','world/humanitiesMallSite','world/humanitiesMallCourt','world/surveySites',
   'world/mesh','world/humanitiesMallGateway','world/gatewayHumanitiesPlan','world/humanitiesMallBay',
-  'world/humanitiesMallWalk','world/humanitiesMallLights','world/humanitiesMallSeats','world/humanitiesMallSouth')
+  'world/humanitiesMallWalk','world/humanitiesMallLights','world/humanitiesMallSeats','world/humanitiesMallSouth','world/humanitiesMallGrovePlan','world/humanitiesMallRing')
 const world=([u,v])=>axes.plan(p.mallGrid,u,v)
 const floor=q=>site.humanitiesMallLevel(...world(q))
 const field=site.mallGrade
@@ -114,5 +114,54 @@ test('separate lawn arcs, wall caps and curved planter rings keep their surveyed
     assert.ok(lamps.some(k=>k.x===t.x&&k.z===t.z))
     const y=site.humanitiesMallLevel(t.x,t.z)
     assert.ok(t.y-y>3.02&&t.y-y<3.34)
+  }
+})
+
+test('the west racks, path lights and grove seating all touch the finished grade',()=>{
+  for(const u of grove.bikeRows)for(const v of grove.bikeStands){
+    const q=grove.bikePoint(u,v),h=floor(q)
+    assert.ok(h> -1.07&&h<-.62)
+    close(height(q,h+1.17),h+.978,.012)
+  }
+  for(const [a,b,h] of grove.groveArcs){
+    const q=p.polarPoint(grove.groveCentre,grove.groveRadius,(a+b)/2)
+    close(floor(q),h)
+    close(height(q,h+.284),h+.004,.009)
+  }
+  for(const q of grove.groveLamps){
+    const h=floor(q)
+    assert.ok(Number.isFinite(h))
+    close(height(q,h+3.62),h+3.351,.016)
+  }
+})
+
+test('the HIB 100 stepped sign is visible from the surveyed approach and rests on its seat',()=>{
+  for(const [u,v] of [[17.952,26.091],[19.526,27.254]]){
+    const q=p.east(u,v)
+    close(floor(q),ring.signPad.top)
+    close(height(q,.052),ring.signPad.top,.012)
+  }
+  const eye=new Vector3(-62.684,.848,-248.531)
+  for(const [v,y] of [[27.68,.078],[26.72,-.173],[26.53,-.428]]){
+    const [x,z]=world(p.east(18.548,v))
+    const d=new Vector3(x,y,z).sub(eye),l=d.length()
+    const ray=new Raycaster(eye,d.normalize(),0,l+.023)
+    close(ray.intersectObject(ground,false)[0]?.distance,l,.077)
+  }
+  for(let v=21.481;v<30;v+=.1){
+    const q=p.east(20.394,v)
+    const y=floor(q)
+    assert.ok(y<-.9&&y>-1.13)
+    close(height(q,.8),y,.013)
+  }
+})
+
+test('no triangulation spikes remain in the sloping walks and curved entry aprons',()=>{
+  for(const {a,b,c,det,finish} of field.faces){
+    if(!['walk','stone','red','gutter'].includes(finish))continue
+    const dy=b[1]-a[1],dh=c[1]-a[1]
+    const dx=(dy*(c[2]-a[2])-dh*(b[2]-a[2]))/det
+    const dz=(dh*(b[0]-a[0])-dy*(c[0]-a[0]))/det
+    assert.ok(Math.hypot(dx,dz)<.158,'crossfall '+[finish,a,b,c])
   }
 })

@@ -3,10 +3,11 @@ import {random} from './campus'
 import {type XY} from './surveySites'
 import {fillBed} from './gardenBeds'
 import {clippedHedge} from './scienceGardens'
-import {east,mallBowls,mallGrid,mallWells,offset,star,starPlan,type Station} from './humanitiesMallPlan'
+import {east,line,mallBowls,mallGrid,mallWells,offset,polarPoint,star,starPlan,type Station} from './humanitiesMallPlan'
 import {mallGrade} from './humanitiesMallSite'
 import {rampBanks} from './humanitiesMallRamp'
 import {ringRail} from './humanitiesMallRing'
+import {groveCentre} from './humanitiesMallGrovePlan'
 import {gatewayBeds,lowerRing,westSeam} from './humanitiesMallGateway'
 import {bankPath,frontBed} from './humanitiesMallApproach'
 import {laneRight,planterLine,planterLip,southRing,walkwayLeft} from './humanitiesMallSouth'
@@ -34,8 +35,8 @@ export function humanitiesMallPlants(plant:BankPlant[],rand=random(6100611)){
   bed([east(-1.03,21.7),east(4.269,21.672),east(4.27,27.933),east(1.991,27.993)],.186,.739,true)
   bed([east(6.52,21.57),east(17.272,21.593),east(17.27,27.985),east(6.513,27.98)],.286,.806,true)
   hedge([east(7.023,22.732),east(7.027,27.446),east(16.969,27.446)],1.211,.637)
-  bed([east(21.09,26.39),east(34.01,26.397),east(34.01,30.376),east(21.11,30.376)],.319,.829,true)
-  hedge([east(21.64,29.732),east(33.492,29.731)],1.296,.966)
+  bed([east(21.436,26.39),east(34.01,26.397),east(34.01,30.376),east(21.439,30.376)],.319,.829,true)
+  hedge([east(22.23,29.732),east(33.492,29.731)],1.296,.966)
   bed([east(21.075,39.048),east(34.075,39.048),east(34.075,42.413),east(21.075,42.413)],.52,.716)
   const rail=ringRail.slice(0,11).map(([u,v]):XY=>[u-.525,v])
   hedge(rail,.874,.729)
@@ -61,4 +62,13 @@ export function humanitiesMallPlants(plant:BankPlant[],rand=random(6100611)){
   bed([[-74.387,49.241],[-67.701,48.115],[-70.047,51.374],[-73.898,55.216],[-77.159,54.842]],.462,1.082)
   bed([[-27.876,-11.57],[-25.546,-10.45],[-23.535,-4.46],[-27.841,-4.216]],.272,.818,true)
   bed([[-11.134,-12.891],[-10.829,-4.496],[-15.973,-4.45],[-17.713,-10.122]],.233,.923,true)
+
+  // The low crescent is broken at each end for access from the arcade.
+  const edge=(a:number,b:number,r:number)=>line(a,b,8).map(t=>polarPoint(groveCentre,r,t))
+  bed([...edge(61,159,5.187),...edge(159,61,6.689)],.534,.795)
+  bed([...edge(-66,-22,3.595),...edge(-22,-66,5.063)],.477,.725)
+  bed([[-90.116,72.616],[-87.576,70.952],[-86.144,71.871],[-89.409,74.056]],.877,.832)
+  bed([[-85.991,73.866],[-82.923,71.75],[-82.178,72.737],[-85.079,74.596]],.571,.619)
+  bed([[-94.193,50.712],[-86.385,49.073],[-87.63,55.828],[-91.73,53.096]],.527,1.134)
+  bed([[-98.132,45.862],[-95.077,45.834],[-94.471,50.148],[-97.802,48.769]],.373,.88,true)
 }

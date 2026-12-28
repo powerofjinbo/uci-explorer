@@ -62,6 +62,7 @@ export const walkwayRight:Station[]=[
   [-75.098,60.039,-.078],[-73.441,63.581,-.042],[-72.117,67.129,-.033],
   [-71.999,68.961,-.037],[-71.477,74.183,-.049],westCorner,
 ]
+export const endBank:Station=[-85.037,49.18,-.561]
 export const laneLeft:Station[]=[
   [-87.655,62.836,-.336],[-82.021,68.921,-.216],[-79.832,72.042,-.112],
   [-78.255,75.798,-.072],at(northRing[0],northRing[1],.762),
@@ -75,7 +76,7 @@ function returnWalk(f:MallGrade){
   f.strip(a,b,'walk')
   f.strip(laneLeft.slice(0,4),laneRight.slice(0,4),'stall')
   f.area([laneLeft[3],laneRight[3],walkEnd,northRing[1],laneLeft[4]],'stall')
-  f.area([a[0],...lowerPath.slice(0,6).reverse(),[-85.677,49.18,-.342],[-86.117,57.353,-.237],
+  f.area([a[0],...lowerPath.slice(0,6).reverse(),endBank,[-86.117,57.353,-.237],
     laneRight[0],...a.slice(1,3).reverse()],'road')
   f.area([laneRight[0],...laneRight.slice(1),...a.slice(2,-1).reverse()],'earth')
 
