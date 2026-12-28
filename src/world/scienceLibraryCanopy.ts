@@ -55,8 +55,10 @@ function canopy(s:Section,line:Pair[],detail:boolean,pitch:number){
     g.mapUV(seam,0,seam,4,seam+w,4,seam+w,0)
     seam+=w
     g.quad(down(a.low,.093),down(b.low,.093),down(b.high,.12),down(a.high,.12),shade,detail?ALUMINUM:0)
-    g.quad(down(a.low,.16),a.low,b.low,down(b.low,.16),zinc,ALUMINUM)
-    g.quad(down(b.high,.21),b.high,a.high,down(a.high,.21),cap,ALUMINUM)
+    // Far away the lips end at the underside, where no back can show.
+    const [lip,edge]=detail?[.16,.21]:[.093,.12]
+    g.quad(down(a.low,lip),a.low,b.low,down(b.low,lip),zinc,ALUMINUM)
+    g.quad(down(b.high,edge),b.high,a.high,down(a.high,edge),cap,ALUMINUM)
     if(!detail)continue
     // The lips turn down below the sheet, so their backs show from the ground.
     g.quad(down(b.low,.16),down(b.low,.08),down(a.low,.08),down(a.low,.16),zinc,ALUMINUM)

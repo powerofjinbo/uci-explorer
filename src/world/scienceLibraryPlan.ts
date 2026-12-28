@@ -38,8 +38,12 @@ export const gate={y:13.67,h:.56,w:.55}
 // valleys, close to forty-five degrees in plan.
 export const fold={front:-.12,valley:-1.55}
 
-// The aisle walls converge towards the rotunda. Each has five windows.
-export const aisle={front:8.921,back:5.25,end:27.35,first:42.35,pitch:2.94,sill:8.55}
+// The aisle walls converge towards the rotunda. Each carries five window
+// facets that turn further inwards than the wall, so every one starts on the
+// wall line and ends `step` in front of it with a solid fin.
+export const aisle={front:8.895,slope:.167,end:27.35,first:41.92,pitch:2.645,step:.343,
+  fin:.616,under:7.92,sill:8.55}
+export const aisleWall=(u:number)=>aisle.front-aisle.slope*(nose-u)
 
 // Court openings as angles from the east axis.
 export const court={niche:.4835,door:tau/3,doorHalf:.1675,ports:[.658,.917,1.171],

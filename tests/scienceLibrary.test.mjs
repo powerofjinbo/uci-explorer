@@ -118,15 +118,28 @@ test('the public passage stays open from the plaza to the west lawn',()=>{
     assert.ok(ray([-60,P.headLine+.3,1.2],[1,0,0],m).distance<18.5,name+' west wall over the passage')
   })
 })
-test('the tower rooms converge on the passage behind five columns and five windows a side',()=>{
-  const {front,back,end,first,pitch}=P.aisle,slope=(front-back)/(S.nose-end)
-  const wall=u=>front-slope*(S.nose-u)
+test('the tower rooms converge on the passage behind five columns and five stepped windows a side',()=>{
+  const {first,pitch,step}=P.aisle,wall=P.aisleWall
+  // Wall returns under the north tower, east of the first window.
+  for(const [u,v] of [[44.17,8.63],[44.94,8.83],[44.95,8.79]])close(wall(u),v,.06,'lower wall return')
   both((m,name)=>{
     for(const side of [1,-1]){
-      close(ray([31,6,side*3.75],[0,0,side],m).distance,wall(31)+.52-3.75,.12,name+' slanted wall')
+      const reach=(u,y)=>{
+        const hit=ray([u,y,side*4.6],[0,0,side],m)
+        assert.ok(!hit.back,`${name} reversed at ${[u,y]}`)
+        return 4.6+hit.distance
+      }
+      for(const u of [31,37,43])close(reach(u,6),wall(u),.03,name+' slanted wall')
       for(let i=0;i<5;i++){
-        const u=first-(i+.5)*pitch,hit=ray([u,10,side*4.6],[0,0,side],m)
-        close(4.6+hit.distance,wall(u)+.46,.09,`${name} window ${i}`)
+        const u=first-i*pitch,at=k=>wall(u-k*pitch)-k*step
+        close(reach(u-.94*pitch,10),at(.94),.03,`${name} fin ${i}`)
+        close(reach(u-.4*pitch,10),at(.4)+.08,.05,`${name} window ${i}`)
+        close(reach(u-.5*pitch,8.2),at(.5),.03,`${name} panel ${i}`)
+        // Each facet starts a full step behind the end of the one before.
+        close(reach(u-1.02*pitch,8.2)-reach(u-.98*pitch,8.2),step,.06,`${name} step ${i}`)
+        const under=ray([u-.9*pitch,6,side*(at(.9)+.12)],[0,1,0],m)
+        assert.ok(!under.back,name+' panel underside reversed')
+        close(under.point.y,P.aisle.under,.02,name+' panel underside')
         const column=ray([45.133-i*3.77,9,0],[0,0,side],m)
         close(column.distance,4.05-.348,.03,`${name} column ${i}`)
       }
