@@ -31,7 +31,7 @@ function leaf(s:Section,length:number,lo:number,hi:number,holes:Opening[]){
 }
 
 export function gillespieRooms(s:Section){
-  const v0=north+paneBack,v1=south-alcoveDepth-.045
+  const v0=north+paneBack,v1=south-alcoveDepth-.088
   for(const [i,r] of studios.entries()){
     const width=r.b-r.a,p=s.at,clip=(list:Opening[],mirror:boolean)=>list.filter(o=>o.a>r.a-.3&&o.b<r.b+.3)
       .map(o=>mirror?{...o,a:r.b-o.b,b:r.b-o.a}:{...o,a:o.a-r.a,b:o.b-r.a}).map(o=>({...o,a:Math.max(0,o.a),b:Math.min(width,o.b),lo:o.kind==='alcove'?.72:o.lo}))

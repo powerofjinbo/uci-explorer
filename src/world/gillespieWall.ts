@@ -4,12 +4,14 @@ import {bandHeight,bandPair,bandProud,block,bayWidth,copingHigh,copingLow,coping
   northOpenings,south,southOpenings,step,west,type Opening} from './gillespiePlan'
 
 // Colours balance the sunlit and the shaded side of the photograph.
-export const buff='#d6c8ab',ochre='#c3834c',bronze='#30343a',steel='#474c52',cream='#d9d2c2',flashing='#8d98b6'
+export const buff='#d8caae',ochre='#d8995b',bronze='#30343a',steel='#474c52',cream='#d9d2c2',flashing='#8d98b6'
 const pane='#a9b8b2',dusk='#3f4d53'
-export const glassDepth=.19,paneBack=.235,alcoveDepth=.52,kneeDepth=.36,kneeTop=.72
+export const glassDepth=.19,paneBack=.278,alcoveDepth=.52,kneeDepth=.36,kneeTop=.72
 
 // One elevation: u runs to the right for an observer outside.
 export type Elevation={s:Section,film?:Section,length:number,openings:Opening[],
+  // Offset that brings the bond to its measured joints at the corner.
+  phase:number,
   // The high and the low block share the two long planes.
   roofs:{a:number,b:number,top:number,pairs:number[]}[],at:(p:number)=>number}
 type Run={a:number,b:number,open:[boolean,boolean]}
@@ -19,14 +21,16 @@ export function elevations(s:Section,film?:Section):Elevation[]{
   const high={top:copingHigh-copingFace,pairs:highPairs},low={top:copingLow-copingFace,pairs:lowPairs}
   const wide=east-west,deep=south-north
   const mirror=(o:Opening)=>({...o,a:east-o.b,b:east-o.a})
+  // The first course below a band starts with a whole block on the lane and
+  // a half block on the end wall. The other two corners are assumed alike.
   return [
-    {...make(west,south,0),length:wide,at:u=>u-west,
+    {...make(west,south,0),length:wide,phase:0,at:u=>u-west,
       openings:southOpenings.map(o=>({...o,a:o.a-west,b:o.b-west})),
       roofs:[{a:0,b:step-west,...high},{a:step-west,b:wide,...low}]},
-    {...make(east,north,Math.PI),length:wide,at:u=>east-u,openings:northOpenings.map(mirror),
+    {...make(east,north,Math.PI),length:wide,phase:-wide,at:u=>east-u,openings:northOpenings.map(mirror),
       roofs:[{a:0,b:east-step,...low},{a:east-step,b:wide,...high}]},
-    {...make(west,north,Math.PI/2),length:deep,at:v=>v-north,openings:[],roofs:[{a:0,b:deep,...high}]},
-    {...make(east,south,-Math.PI/2),length:deep,at:v=>south-v,openings:[],roofs:[{a:0,b:deep,...low}]},
+    {...make(west,north,Math.PI/2),length:deep,phase:block/2-deep,at:v=>v-north,openings:[],roofs:[{a:0,b:deep,...high}]},
+    {...make(east,south,-Math.PI/2),length:deep,phase:block/2,at:v=>south-v,openings:[],roofs:[{a:0,b:deep,...low}]},
   ]
 }
 
@@ -63,11 +67,14 @@ export function courses(lo:number,hi:number,first:number,last:number):Strip[]{
   for(let k=first;k<=last;k++){
     const [upper,lower]=bandPair(k),next=k===last?foundation:bandPair(k+1)[0]+bandHeight
     // Behind the bands, then the exposed half course that separates them.
-    add(upper,Math.max(hi,upper+bandHeight),60-8*k,.94)
+    // Only the first strip runs on to the coping.
+    add(upper,k===first?Math.max(hi,upper+bandHeight):upper+bandHeight,60-8*k,.94)
+    // The lower band and the gap above it are one eight inch course, so six
+    // alternating courses fill a pitch and the bond repeats at every pair.
     add(lower+bandHeight,upper,59-8*k,.98)
-    add(lower,lower+bandHeight,58-8*k,.94)
+    add(lower,lower+bandHeight,57-8*k,.94)
     const n=Math.round((lower-next)/course)
-    add(lower-n*course,lower,58-8*k-n,n)
+    add(lower-n*course,lower,57-8*k-n,n)
   }
   return out
 }
@@ -78,7 +85,7 @@ function masonry(e:Elevation){
     for(let i=1;i<cuts.length;i++){
       const lo=cuts[i-1],hi=cuts[i],k=q.rows/(q.hi-q.lo)
       if(hi-lo<.004)continue
-      for(const x of runs(r.a,r.b,e.openings,lo,hi))units(e.s,x.a,x.b,lo,hi,0,buff,q.row+(lo-q.lo)*k,(hi-lo)*k)
+      for(const x of runs(r.a,r.b,e.openings,lo,hi))units(e.s,x.a,x.b,lo,hi,0,buff,q.row+(lo-q.lo)*k,(hi-lo)*k,e.phase)
     }
   }
 }
@@ -91,17 +98,17 @@ function bands(e:Elevation,detail:boolean){
     const beside=e.roofs[1-i],free=(end:'a'|'b')=>!!beside&&Math.abs((end==='a'?beside.b:beside.a)-r[end])<.01&&k<beside.pairs[0]
     const joined=(end:'a'|'b')=>!!beside&&Math.abs((end==='a'?beside.b:beside.a)-r[end])<.01&&!free(end)
     for(const x of runs(r.a,r.b,e.openings,lo,hi)){
-      const a=x.a-(x.a===r.a&&joined('a')?0:p),b=x.b+(x.b===r.b&&joined('b')?0:p)
-      units(e.s,a,b,lo,hi,p,ochre,200+16*k+4*n+.06,.88)
+      // Turned ends are separate blocks in the near mesh.
+      const turned=(end:0|1)=>detail&&(x.open[end]||(end?x.b===r.b&&free('b'):x.a===r.a&&free('a')))
+      const a=x.a-(x.a===r.a&&joined('a')||turned(0)?0:p),b=x.b+(x.b===r.b&&joined('b')||turned(1)?0:p)
+      units(e.s,a,b,lo,hi,p,ochre,200+16*k+5*n+.06,.88,e.phase)
       if(!detail)continue
       const q=e.s.at
       e.s.g.quad(q(a,lo,0),q(b,lo,0),q(b,lo,p),q(a,lo,p),shade(ochre,.72),CURVED_BLOCK)
       e.s.lid(a,b,0,p,hi,ochre)
       // Bands turn into the window reveals and stop at the frame.
-      if(x.open[0])e.s.block(x.a-p,x.a,lo,hi,-glassDepth+.05,0,ochre)
-      if(x.open[1])e.s.block(x.b,x.b+p,lo,hi,-glassDepth+.05,0,ochre)
-      if(x.a===r.a&&free('a'))e.s.block(x.a-p,x.a,lo,hi,-.16,0,ochre)
-      if(x.b===r.b&&free('b'))e.s.block(x.b,x.b+p,lo,hi,-.16,0,ochre)
+      if(turned(0))e.s.block(x.a-p,x.a,lo,hi,-glassDepth+.03,p,ochre)
+      if(turned(1))e.s.block(x.b,x.b+p,lo,hi,-glassDepth+.03,p,ochre)
     }
   }
 }
@@ -121,9 +128,11 @@ function glaze(s:Section,film:Section|undefined,a:number,b:number,lo:number,hi:n
   else s.face(a,b,lo,hi,v,dusk,GLASS)
 }
 
-// Dark metal frame around a set of lights, seen from both sides.
-function frame(s:Section,o:Opening,v:number,posts:number[],rails:number[],head=.09,foot=.045,jamb=.055){
-  const mid=(o.a+o.b)/2,bar=(u:number,y:number,w:number,h:number,d=.1)=>s.box(u,y,v+.012,w,h,d,bronze,ALUMINUM)
+// Dark metal frame around a set of lights, seen from both sides. It stands
+// 15 mm in front of the pane, from the apparent width of the mullions. The
+// wide dark strips in the photograph are the reveals mirrored in the glass.
+function frame(s:Section,o:Opening,v:number,posts:number[],rails:number[],head=.055,foot=.045,jamb=.05){
+  const mid=(o.a+o.b)/2,bar=(u:number,y:number,w:number,h:number,d=.1)=>s.box(u,y,v+.015-d/2,w,h,d,bronze,ALUMINUM)
   bar(mid,o.hi-head/2,o.b-o.a,head)
   bar(mid,o.lo+foot/2,o.b-o.a,foot)
   for(const u of [o.a+jamb/2,o.b-jamb/2])bar(u,(o.lo+o.hi)/2,jamb,o.hi-o.lo-head-foot)
@@ -136,11 +145,12 @@ function doors(s:Section,o:Opening,v:number){
   const mid=(o.a+o.b)/2,leaf=.915,head=o.lo+2.13
   for(const side of [-1,1]){
     const u=mid+side*leaf/2
-    for(const x of [mid+side*.045,mid+side*(leaf-.045)])s.box(x,(o.lo+head)/2,v+.018,.085,head-o.lo-.02,.05,steel,ALUMINUM)
-    s.box(u,o.lo+.15,v+.018,leaf-.18,.27,.05,steel,ALUMINUM)
-    s.box(u,head-.06,v+.018,leaf-.18,.1,.05,steel,ALUMINUM)
-    s.box(mid+side*.12,o.lo+1.08,v+.085,.028,.36,.03,'#b9bcbc',ALUMINUM)
-    for(const y of [.93,1.23])s.box(mid+side*.12,o.lo+y,v+.06,.022,.022,.05,'#b9bcbc',ALUMINUM)
+    for(const x of [mid+side*.045,mid+side*(leaf-.045)])s.box(x,(o.lo+head)/2,v-.004,.085,head-o.lo-.02,.05,steel,ALUMINUM)
+    s.box(u,o.lo+.15,v-.004,leaf-.18,.27,.05,steel,ALUMINUM)
+    s.box(u,head-.06,v-.004,leaf-.18,.1,.05,steel,ALUMINUM)
+    // Pulls stand on the meeting stiles.
+    s.box(mid+side*.05,o.lo+1.08,v+.066,.028,.36,.03,'#b9bcbc',ALUMINUM)
+    for(const y of [.93,1.23])s.box(mid+side*.05,o.lo+y,v+.036,.022,.022,.034,'#b9bcbc',ALUMINUM)
   }
 }
 

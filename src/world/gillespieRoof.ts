@@ -1,10 +1,11 @@
 import type {Section} from './construction'
 import {ALUMINUM,CONCRETE,MEMBRANE,WALL,shade} from './mesh'
-import {copingFace,copingHigh,copingLip,copingLow,copingWidth,crossWalls,east,highRoof,lowRoof,north,northShades,platform,shadeDepth,
-  south,southShades,step,west} from './gillespiePlan'
+import {cant,copingFace,copingFall,copingHigh,copingLip,copingLow,copingWidth,crossWalls,east,highRoof,lowRoof,north,northShades,platform,
+  shadeDepth,south,southShades,step,stepCap,west} from './gillespiePlan'
 import {kneeDepth,steel} from './gillespieWall'
 
-export const coping='#8c9ac2'
+export const coping='#8797b1'
+const copingHem=.07
 const membrane='#6a4a4c',upturn='#5c4346',path='#a4484a',galvanised='#c9cac5',pale='#dcd9cd'
 
 type Panel={a:number,b:number,high:boolean}
@@ -12,7 +13,7 @@ export const roofPanels:Panel[]=(()=>{
   const [one,two,four]=crossWalls,inner=copingWidth-copingLip
   return [
     {a:west+inner,b:one.u-one.w/2,high:true},{a:one.u+one.w/2,b:two.u-two.w/2,high:true},
-    {a:two.u+two.w/2,b:step-inner,high:true},{a:step,b:four.u-four.w/2,high:false},
+    {a:two.u+two.w/2,b:step-stepCap.width,high:true},{a:step,b:four.u-four.w/2,high:false},
     {a:four.u+four.w/2,b:east-inner,high:false},
   ]
 })()
@@ -26,43 +27,59 @@ function deck(s:Section,a:number,b:number,v0:number,v1:number,high:boolean,lift=
 
 // Inner faces of the upstands follow the falling membrane.
 function upstands(s:Section,q:Panel,inner:[number,number]){
-  const y=field(q.high),p=s.at,[n,f]=inner,rim=(q.high?copingHigh:copingLow)-copingFace
+  const y=field(q.high),p=s.at,[n,f]=inner,rim=(q.high?copingHigh:copingLow)-copingFall-copingHem
   const top=(u:number)=>{
     const w=crossWalls.find(w=>Math.abs(Math.abs(w.u-u)-w.w/2)<.01)
-    return w?w.top-.06:Math.abs(u-step)<.01?copingHigh-copingFace:rim
+    return w?w.top-.06:Math.abs(u-step+stepCap.width)<.01?stepCap.top-copingHem:rim
   }
+  // Cant strips along all four sides, lower against the foot of the step.
+  const {rise,run}=cant,tint=shade(membrane,.94),side=q.a===step?.08:rise
+  const strip=(a:[number,number],b:[number,number])=>s.g.quad(p(q.a,y(a[0])+a[1],a[0]),p(q.a,y(b[0])+b[1],b[0]),
+    p(q.b,y(b[0])+b[1],b[0]),p(q.b,y(a[0])+a[1],a[0]),tint,MEMBRANE,q.b-q.a,run)
+  strip([n,rise],[n+run,.003])
+  strip([f-run,.003],[f,rise])
+  s.g.quad(p(q.a,y(n)+side,n),p(q.a,y(f)+side,f),p(q.a+run,y(f)+.003,f),p(q.a+run,y(n)+.003,n),tint,MEMBRANE,run,f-n)
+  s.g.quad(p(q.b-run,y(n)+.003,n),p(q.b-run,y(f)+.003,f),p(q.b,y(f)+rise,f),p(q.b,y(n)+rise,n),tint,MEMBRANE,run,f-n)
   s.g.quad(p(q.b,y(n),n),p(q.b,rim,n),p(q.a,rim,n),p(q.a,y(n),n),upturn,MEMBRANE,q.b-q.a,.7)
   s.g.quad(p(q.a,y(f),f),p(q.a,rim,f),p(q.b,rim,f),p(q.b,y(f),f),upturn,MEMBRANE,q.b-q.a,.4)
   if(Math.abs(q.a-step)>.01)s.g.quad(p(q.a,y(n),n),p(q.a,top(q.a),n),p(q.a,top(q.a),f),p(q.a,y(f),f),upturn,MEMBRANE,f-n,.6)
   s.g.quad(p(q.b,y(f),f),p(q.b,top(q.b),f),p(q.b,top(q.b),n),p(q.b,y(n),n),upturn,MEMBRANE,f-n,.6)
 }
 
-function copings(s:Section,detail:boolean){
-  const l=copingLip,w=copingWidth-l,f=copingFace
-  const cap=(a:number,b:number,v0:number,v1:number,top:number,h=f)=>s.block(a,b,top-h,top,v0,v1,coping,ALUMINUM)
-  // West block: two long runs, both ends between them.
-  for(const [v0,v1] of [[north-l,north+w],[south-w,south+l]]){
-    cap(west-l,step+l,v0,v1,copingHigh)
-    cap(step,east+l,v0,v1,copingLow)
-  }
-  cap(west-l,west+w,north+w,south-w,copingHigh)
-  cap(step-w,step+l,north+w,south-w,copingHigh)
-  cap(east-w,east+l,north+w,south-w,copingLow)
-  for(const c of crossWalls)cap(c.u-c.w/2-.012,c.u+c.w/2+.012,north+w,south-w,c.top,.06)
+// One length of coping along an outer wall. The metal falls to the roof and
+// is mitred at the corners, capped at the step or butted against it.
+type End='mitre'|'cap'|'butt'
+function metal(t:Section,length:number,top:number,left:End,right:End,detail:boolean){
+  const l=copingLip,w=copingWidth-l,f=copingFace,y=top-copingFall,p=t.at,g=t.g
+  const a=left==='mitre'?-l:0,b=length+(right==='mitre'?l:0),c=left==='mitre'?w:0,d=length-(right==='mitre'?w:0)
+  t.face(a,b,top-f,top,l,coping,ALUMINUM)
+  g.quad(p(c,y,-w),p(a,top,l),p(b,top,l),p(d,y,-w),coping,ALUMINUM)
+  g.quad(p(c,y-copingHem,-w),p(c,y,-w),p(d,y,-w),p(d,y-copingHem,-w),shade(coping,.9),ALUMINUM)
+  g.quad(p(a,top-f,0),p(b,top-f,0),p(b,top-f,l),p(a,top-f,l),shade(coping,.6),ALUMINUM)
+  if(left==='cap')g.quad(p(a,top-f,l),p(a,top,l),p(a,y,-w),p(a,y-copingHem,-w),coping,ALUMINUM)
+  if(right==='cap')g.quad(p(b,y-copingHem,-w),p(b,y,-w),p(b,top,l),p(b,top-f,l),coping,ALUMINUM)
   if(!detail)return
-  // Standing joints of the metal, one on each ten foot length.
-  const joint=(u:number,v:number,wide:number,deep:number,top:number)=>s.box(u,top-.049,v,wide,.108,deep,shade(coping,.88),ALUMINUM)
-  for(let u=west+3.048;u<east-.6;u+=3.048){
-    if(Math.abs(u-step)<.3)continue
-    const top=u<step?copingHigh:copingLow
-    joint(u,north-l+copingWidth/2,.045,copingWidth+.008,top)
-    joint(u,south+l-copingWidth/2,.045,copingWidth+.008,top)
+  // Cover plates, one on each ten foot length.
+  const tint=shade(coping,.88),e=.004
+  for(let u=3.048;u<length-.7;u+=3.048){
+    t.face(u-.023,u+.023,top-f-e,top+e,l+e,tint,ALUMINUM)
+    g.quad(p(u-.023,y+e,-w),p(u-.023,top+e,l+e),p(u+.023,top+e,l+e),p(u+.023,y+e,-w),tint,ALUMINUM)
   }
-  for(let v=north+3.2;v<south-1;v+=3.048){
-    joint(west-l+copingWidth/2,v,copingWidth+.008,.045,copingHigh)
-    joint(step+l-copingWidth/2,v,copingWidth+.008,.045,copingHigh)
-    joint(east+l-copingWidth/2,v,copingWidth+.008,.045,copingLow)
-  }
+}
+
+function copings(s:Section,detail:boolean){
+  const l=copingLip,w=copingWidth-l,wide=step+l-west,rest=east-step,deep=south-north
+  metal(s.turn(west,south),wide,copingHigh,'mitre','cap',detail)
+  metal(s.turn(step+l,north,Math.PI),wide,copingHigh,'cap','mitre',detail)
+  metal(s.turn(west,north,Math.PI/2),deep,copingHigh,'mitre','mitre',detail)
+  metal(s.turn(step,south),rest,copingLow,'butt','mitre',detail)
+  metal(s.turn(east,north,Math.PI),rest,copingLow,'mitre','butt',detail)
+  metal(s.turn(east,south,-Math.PI/2),deep,copingLow,'mitre','mitre',detail)
+  const cap=(a:number,b:number,top:number,h:number)=>s.block(a,b,top-h,top,north+w,south-w,coping,ALUMINUM)
+  cap(step-stepCap.width,step+l,stepCap.top,copingFace)
+  for(const c of crossWalls)cap(c.u-c.w/2-.012,c.u+c.w/2+.012,c.top,.06)
+  if(detail)for(let v=north+3.2;v<south-1;v+=3.048)
+    s.box(step+l-(stepCap.width+l)/2,stepCap.top-.046,v,stepCap.width+l+.008,.1,.046,shade(coping,.88),ALUMINUM)
 }
 
 // White curb beside the second cross wall, 1.2 by 1.9 m, with a lid that
@@ -79,9 +96,9 @@ function hatch(s:Section){
 
 function fittings(s:Section){
   // Walkway pads from the curb to the ladder on the step wall.
-  deck(s,2.1,step-copingWidth-.02,2.58,3.54,true,.022,path)
-  const v=3.08,x=step+.17,foot=lowRoof(v),head=copingHigh+.2
-  s.block(step-copingWidth-.03,step+.22,copingHigh+.004,copingHigh+.034,v-.25,v+.25,galvanised,ALUMINUM)
+  deck(s,crossWalls[1].u+crossWalls[1].w/2+cant.run,step-stepCap.width-cant.run,2.58,3.54,true,.022,path)
+  const v=3.08,x=step+.17,foot=lowRoof(v),head=stepCap.top+.2
+  s.block(step-stepCap.width-.03,step+.22,stepCap.top+.006,stepCap.top+.036,v-.25,v+.25,galvanised,ALUMINUM)
   for(const side of [-.23,.23])s.pipe([x,foot,v+side],[x,head,v+side],.022,galvanised,6)
   for(let y=foot+.3;y<copingHigh;y+=.305)s.pipe([x,y,v-.23],[x,y,v+.23],.012,galvanised,5)
   // Small fittings that keep their places in the 2024 and 2026 aerials.
