@@ -72,12 +72,13 @@ export const jointLevels=[6.13,9.57,11,14.44]
 export const bandLevels=[.2032,.4064,1.3208,1.524,2.4384,2.6416,3.556,3.7592,4.6736]
 export const bandHeight=.1016
 export const louvers:Hole[]=[{a:-19.35,b:-16.36,lo:3.22,hi:4.32},{a:-13.47,b:-12.87,lo:3.41,hi:4.1}]
-export const washroom={a:-19.36,b:-16.34,hi:2.06,back:7.65,floor:-.78,door:[7.79,8.86] as P}
+// Recess paving falls outwards: floor is its rear level, edge its front level.
+export const washroom={a:-19.36,b:-16.34,hi:2.06,back:7.65,floor:-.69,edge:-.745,door:[7.79,8.86] as P}
 export const arcade={head:3.18,back:8.04,pier:.4,
   bays:[[-6.14,-3.35],...[0,1,2,3,4].map(k=>[-2.27+bay*k,1.23+bay*k])] as P[],
-  floor:[-.88,-.92,-1.01,-1.11,-1.12,-1.14]}
-export const northDoor={a:-6.1,b:-3.2,hi:2.05,back:-5.6,floor:-.87}
-export const westDoor={a:1.36,b:tower.north,hi:2.42,back:-29.2,floor:-.46}
+  floor:[-.748,-.748,-.8,-.91,-.928,-.98],edge:[-.843,-.853,-.935,-1.032,-1.05,-1.115],ends:{floor:[-.748,-1.04],edge:[-.835,-1.155]}}
+export const northDoor={a:-6.1,b:-3.2,hi:2.05,back:-5.6,floor:-.735,edge:-.83}
+export const westDoor={a:1.36,b:tower.north,hi:2.42,back:-29.2,floor:-.09,edge:-.22}
 export const towerDoor={a:-28.32,b:-27.33,hi:2.02,floor:-.6}
 
 // Steel canopies hung from rods, and the stair with its two landings.
@@ -86,6 +87,9 @@ export const towerCanopy={out:11.2,a:-29.03,b:-26.79,top:2.74,deep:.33,rods:[-28
 export const landings=[3.74,8.58],landing={west:slot.west+.02,east:-22,back:8.7,front:10.28,deep:.27}
 export const stairRoof={high:15.83,low:13.46,knee:8.75,flat:13.41,front:10.3,deep:.24}
 export const flightRun=.28,flightHead=5.06
+// Paving of the stair well, the intermediate landing and the five flights.
+export const wellFloor={west:-.34,rear:-.45,edge:-.545,rise:[6.9,7.8],fold:8.75}
+export const halfLanding=1.3,risers=[11,14,14,14,14]
 
 // Covered service yard in the south-east corner.
 export const yard={

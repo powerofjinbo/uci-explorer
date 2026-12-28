@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {ALUMINUM,CONCRETE,PERFORATED_STEEL,PLINTH_BLOCK,SANDED,shade,type Tint,type XYZ} from './mesh'
 import {ArtTechnologySide,artTechnologyBeam,artTechnologyMesh,concrete,steel,steelDark,trim} from './artTechnologySide'
 import {artTechnologyBlock} from './artTechnologyWalls'
-import {flightHead,flightRun,floors,foot,housings,landing,landings,planes,slot,stairRoof,tower,towerCanopy,westCanopy,yard} from './artTechnologyPlan'
+import {flightHead,flightRun,floors,foot,halfLanding,housings,landing,landings,planes,risers,slot,stairRoof,tower,towerCanopy,wellFloor,westCanopy,yard} from './artTechnologyPlan'
 
 type Side=ArtTechnologySide
 const deckBlue='#3d4c66'
@@ -58,8 +58,8 @@ function canopy(e:Side,q:Canopy,out:number,plateY:number){
 }
 
 // Straight flight of concrete-filled pans. dir is +1 towards the court.
-function flight(s:Section,a:number,b:number,from:number,dir:number,y0:number,y1:number,detail:boolean,open:number){
-  const n=14,r=(y1-y0)/n,g=s.g,p=(u:number,y:number,v:number)=>s.at(u,y,v)
+function flight(s:Section,a:number,b:number,from:number,dir:number,y0:number,y1:number,detail:boolean,open:number,n:number){
+  const r=(y1-y0)/n,g=s.g,p=(u:number,y:number,v:number)=>s.at(u,y,v)
   const v=(i:number)=>from+dir*flightRun*i,flip=dir>0
   for(let i=0;i<n;i++){
     const z=v(i),lo=y0+r*i,hi=lo+r
@@ -81,16 +81,19 @@ function flight(s:Section,a:number,b:number,from:number,dir:number,y0:number,y1:
 
 function stairwell(s:Section,detail:boolean){
   const w=slot.west,e=slot.eastBlock,mid=(w+e)/2,west:[number,number]=[w+.09,mid-.1],east:[number,number]=[mid+.1,e-.07]
-  const front=landing.back,rear=flightHead,[first,second]=landings,half=1.3
-  s.lid(w,e,slot.back,tower.south,-.66,concrete,CONCRETE)
-  s.face(w,e,foot,-.66,tower.south-.01,concrete,CONCRETE)
-  const up=(l:[number,number],y0:number,y1:number)=>flight(s,...l,front,-1,y0,y1,detail,l[1])
-  const down=(l:[number,number],y0:number,y1:number)=>flight(s,...l,rear,1,y0,y1,detail,l[0])
-  up(west,-.65,half)
-  down(east,half,first)
-  up(west,first,floors[1])
-  down(east,floors[1],second)
-  up(west,second,floors[2])
+  const rear=flightHead,[first,second]=landings,half=halfLanding
+  const {west:bank,rear:pad,edge,fold,rise:[r0,r1]}=wellFloor,z=tower.south-.01,q=s.at
+  // The ground rises to the west wall under the first flight.
+  s.g.quad(q(w,bank,slot.back),q(w,bank,r0),q(e,pad,r0),q(e,pad,slot.back),concrete,CONCRETE)
+  s.g.tri(q(w,bank,r0),q(w,pad,r1),q(e,pad,r0),concrete,CONCRETE)
+  s.g.tri(q(w,pad,r1),q(e,pad,r1),q(e,pad,r0),concrete,CONCRETE)
+  s.lid(w,e,r1,fold,pad,concrete,CONCRETE)
+  s.g.quad(q(w,pad,fold),q(w,edge,z),q(e,edge,z),q(e,pad,fold),concrete,CONCRETE)
+  s.face(w,e,foot,edge,z,concrete,CONCRETE)
+  const up=(l:[number,number],y0:number,y1:number,n:number)=>flight(s,...l,rear+flightRun*(n-1),-1,y0,y1,detail,l[1],n)
+  const down=(l:[number,number],y0:number,y1:number,n:number)=>flight(s,...l,rear,1,y0,y1,detail,l[0],n)
+  const levels=[pad,half,first,floors[1],second,floors[2]]
+  for(const [i,n] of risers.entries())(i%2?down:up)(i%2?east:west,levels[i],levels[i+1],n)
   // Rear landings in the covered part of the well.
   for(const y of [half,floors[1],floors[2]]){
     s.lid(w,e,slot.back,rear,y,'#918d86',CONCRETE)

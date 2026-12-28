@@ -73,28 +73,33 @@ test('the arcade and its last opening into the yard are clear in the model at ey
       close(ray([(a+b)/2,8.4,1],[0,0,1],m).point.y,art.arcade.head,m===near?.25:.004)
     }
     // The paving follows the falling court.
-    for(const [i,[a,b]] of art.arcade.bays.entries())close(ray([(a+b)/2,8.4,1],[0,0,-1],m).point.y,art.arcade.floor[i],.004)
+    const {back,floor,edge}=art.arcade,t=(8.4-back)/(art.planes.southBlock+.03-back)
+    for(const [i,[a,b]] of art.arcade.bays.entries()){
+      close(ray([(a+b)/2,8.4,1],[0,0,-1],m).point.y,floor[i]+(edge[i]-floor[i])*t,.004)
+      assert.ok(floor[i]>edge[i]&&(floor[i]-edge[i])/(art.planes.southBlock-back)<.12)
+    }
   }
 })
 test('the washroom door hangs in the east jamb and faces the tower',()=>{
   const {b,door,floor}=art.washroom,h=ray([-17.8,(door[0]+door[1])/2+.2,floor+.6],[1,0,0])
   assert.ok(b-(-17.8+h.distance)>.015&&b-(-17.8+h.distance)<.12)
   close(20-ray([-18.6,20,1],[0,-1,0]).distance,art.washroom.back,.004)
-  close(ray([-17.8,8.5,1],[0,0,-1]).point.y,floor,.004)
+  const y=ray([-17.8,8.5,1],[0,0,-1]).point.y
+  assert.ok(y<floor&&y>art.washroom.edge)
 })
-test('five stair flights rise in fourteen even risers and meet every landing',()=>{
+test('five stair flights rise in even risers and meet every landing',()=>{
   const lanes={w:(art.slot.west+art.slot.eastBlock)/2-.65,e:(art.slot.west+art.slot.eastBlock)/2+.7}
   const [first,second]=art.landings,runs=[
-    [lanes.w,-.65,1.3,-1],[lanes.e,1.3,first,1],[lanes.w,first,art.floors[1],-1],[lanes.e,art.floors[1],second,1],[lanes.w,second,art.floors[2],-1]]
-  for(const m of both)for(const [u,y0,y1,dir] of runs){
-    const rise=(y1-y0)/14
+    [lanes.w,art.wellFloor.rear,1.3,-1],[lanes.e,1.3,first,1],[lanes.w,first,art.floors[1],-1],[lanes.e,art.floors[1],second,1],[lanes.w,second,art.floors[2],-1]]
+  for(const m of both)for(const [k,[u,y0,y1,dir]] of runs.entries()){
+    const n=art.risers[k],rise=(y1-y0)/n,foot=dir<0?art.flightHead+art.flightRun*(n-1):art.flightHead
     assert.ok(rise>.13&&rise<.185,'riser '+rise)
-    for(let i=0;i<13;i++){
-      const v=(dir<0?art.landing.back:art.flightHead)+dir*art.flightRun*(i+.5),y=y0+rise*(i+1)
+    for(let i=0;i<n-1;i++){
+      const v=foot+dir*art.flightRun*(i+.5),y=y0+rise*(i+1)
       close(ray([u,v,y+.9],[0,0,-1],m).point.y,y,.004,'tread '+i)
     }
     // Clear height above the middle of each flight.
-    const v=(art.landing.back+art.flightHead)/2,y=y0+(y1-y0)*.5
+    const v=foot+dir*art.flightRun*(n-1)/2,y=y0+(y1-y0)*.5
     const over=ray([u,v,y+.6],[0,0,1],m)
     assert.ok(!over||over.distance>1.45,'headroom '+over?.distance)
   }
@@ -135,7 +140,7 @@ test('steel canopies keep their measured edges, with a line of light behind the 
     close(ray([-28.2,c.out-.5,4],[0,0,-1],m).point.y,c.top-.05,.004)
   }
   // Six feet and nine inches or more below each canopy.
-  assert.ok(c.top-c.deep-art.towerDoor.floor>2.9&&w.top-w.deep-art.westDoor.floor>2.8)
+  assert.ok(c.top-c.deep-art.towerDoor.floor>2.9&&w.top-w.deep-art.westDoor.edge>2.6)
 })
 test('the service yard is roofed but open above its low screen',()=>{
   for(const m of both){

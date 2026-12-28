@@ -211,7 +211,7 @@ function lower(s:Section,film:Section|undefined,detail:boolean){
   // Washroom lobby. The blue door stands in the east jamb.
   artTechnologyBlock(side('S',washroom.back),washroom.a,washroom.b,foot,washroom.hi)
   const J=side('W',washroom.b)
-  leaf(J,{a:washroom.door[0],b:washroom.door[1],lo:washroom.floor+.01,hi:washroom.hi-.04},.02,-1)
+  leaf(J,{a:washroom.door[0],b:washroom.door[1],lo:washroom.floor-.04,hi:washroom.hi-.04},.02,-1)
   // Arcade rear wall.
   const R=side('S',arcade.back),ceiling=ceilings[0]
   artTechnologyBlock(R,arcade.bays[0][0],planes.southEast,foot,arcade.head,[...arcadeDoors,...arcadeWindows])
@@ -250,11 +250,11 @@ function lower(s:Section,film:Section|undefined,detail:boolean){
   artTechnologyLamp(Q0,8.56,2.13,.18)
   for(let k=0;k<13;k++)artTechnologyLamp(side('N',planes.northBlock),-25.4+bay*k,4.35,.15)
   if(!detail)return
-  J.box(8.33,washroom.floor+1.62,.05,.26,.24,.012,doorBlue,ALUMINUM)
+  J.box(8.33,.84,.05,.26,.24,.012,doorBlue,ALUMINUM)
   // Triangular sign and the plate below it.
-  const [p,q,r]=[J.at(8.19,washroom.floor+1.52,.06),J.at(8.47,washroom.floor+1.52,.06),J.at(8.33,washroom.floor+1.75,.06)]
+  const [p,q,r]=[J.at(8.19,.74,.06),J.at(8.47,.74,.06),J.at(8.33,.97,.06)]
   s.g.tri(p,q,r,'#a9bed0',ALUMINUM)
-  J.box(8.33,washroom.floor+1.38,.045,.2,.1,.012,'#c7ced2',ALUMINUM)
+  J.box(8.33,.6,.045,.2,.1,.012,'#c7ced2',ALUMINUM)
   J.box(8.32,washroom.hi-.13,.1,.4,.17,.16,'#c2a36c',SANDED)
   S.box(-20.27,1.26,.03,.21,.16,.06,'#b22a22',ALUMINUM)
   T.box(-27.13,.93,.008,.13,.13,.016,'#d5d8d8',ALUMINUM)

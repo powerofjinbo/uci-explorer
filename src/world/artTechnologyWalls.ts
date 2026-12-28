@@ -149,17 +149,18 @@ export function artTechnologyWalls(s:Section,detail:boolean){
 // Jambs, soffits and paving of the recesses in the block storey.
 export function artTechnologyRecesses(s:Section,detail:boolean){
   const side=(kind:'S'|'N'|'W'|'E',plane:number)=>new ArtTechnologySide(s,kind,plane,detail)
-  const recess=(e:ArtTechnologySide,h:Hole,back:number,floor:number)=>{
+  const recess=(e:ArtTechnologySide,h:Hole,back:number,floor:number,edge:number)=>{
     artTechnologyJamb(e,h.a,1,back,0,foot,h.hi)
     artTechnologyJamb(e,h.b,-1,back,0,foot,h.hi)
     e.shelf(h.a,h.b,back,0,h.hi,cream,SANDED,false)
-    e.shelf(h.a,h.b,back,.02,floor,concrete,CONCRETE)
-    e.sheet(h.a,h.b,foot,floor,.02,concrete,CONCRETE)
+    const [l,r]=e.span(h.a,h.b),p=e.t.at
+    s.g.quad(p(l,floor,back),p(l,edge,.02),p(r,edge,.02),p(r,floor,back),concrete,CONCRETE)
+    e.sheet(h.a,h.b,foot,edge,.02,concrete,CONCRETE)
   }
   const S=side('S',planes.southBlock)
-  recess(S,southBlockHoles[louvers.length],washroom.back-planes.southBlock,washroom.floor)
-  recess(side('N',planes.northBlock),northBlockHoles[0],planes.northBlock-northDoor.back,northDoor.floor)
-  recess(side('W',planes.westBlock),westBlockHoles[0],planes.westBlock-westDoor.back,westDoor.floor)
+  recess(S,southBlockHoles[louvers.length],washroom.back-planes.southBlock,washroom.floor,washroom.edge)
+  recess(side('N',planes.northBlock),northBlockHoles[0],planes.northBlock-northDoor.back,northDoor.floor,northDoor.edge)
+  recess(side('W',planes.westBlock),westBlockHoles[0],planes.westBlock-westDoor.back,westDoor.floor,westDoor.edge)
   // Arcade: shallow piers in front of one continuous walk.
   const deep=arcade.back-planes.southBlock,west=arcade.bays[0][0],back=side('N',planes.southBlock-arcade.pier)
   artTechnologyJamb(S,west,1,deep,0,foot,arcade.head)
@@ -169,11 +170,12 @@ export function artTechnologyRecesses(s:Section,detail:boolean){
     artTechnologyBlock(back,r,arcade.bays[i+1]?.[0]??planes.southEast,foot,arcade.head)
   }
   S.shelf(west,planes.southEast,deep,0,arcade.head,cream,SANDED,false)
-  // The paving falls with the court.
-  const u=[west,...arcade.bays.map(([l,r])=>(l+r)/2),planes.southEast],y=[arcade.floor[0],...arcade.floor,arcade.floor[arcade.floor.length-1]]
+  // The paving falls with the court and out from the rear wall.
+  const u=[west,...arcade.bays.map(([l,r])=>(l+r)/2),planes.southEast]
+  const {ends}=arcade,rear=[ends.floor[0],...arcade.floor,ends.floor[1]],front=[ends.edge[0],...arcade.edge,ends.edge[1]]
   for(let i=1;i<u.length;i++){
-    const p=(k:number,off:number,level=y[k])=>S.at(u[k],level,off)
-    s.g.quad(p(i-1,deep),p(i-1,.03),p(i,.03),p(i,deep),concrete,CONCRETE)
-    s.g.quad(p(i,.03,foot),p(i,.03),p(i-1,.03),p(i-1,.03,foot),concrete,CONCRETE)
+    const p=(k:number,off:number,y:number)=>S.at(u[k],y,off)
+    s.g.quad(p(i-1,deep,rear[i-1]),p(i-1,.03,front[i-1]),p(i,.03,front[i]),p(i,deep,rear[i]),concrete,CONCRETE)
+    s.g.quad(p(i,.03,foot),p(i,.03,front[i]),p(i-1,.03,front[i-1]),p(i-1,.03,foot),concrete,CONCRETE)
   }
 }
