@@ -10,6 +10,7 @@ import {capY,chalk,cream,dark,fog,grey,grout,hallU,navy,ninety,pavement,
 
 const front=9.097,back=7.951,sill=7.91,base=4.217,brow=10.681
 const door='#51443f',jamb='#372f2c',reveal='#877e6c'
+const pocket=7.867,flat=8.307,pocketY=9.613
 const finish='#e3dfd4'
 
 // Two thin fins form the V-shaped recess at each corner. The aligned
@@ -18,10 +19,17 @@ function frame(s:Section,detail:boolean){
   const {g,at}=s
   s.block(-front,front,brow+.035,12.022,8.385,front,white,SANDSTONE)
   s.block(-front,front,brow,brow+.035,8.392,front-.009,grout)
-  g.quad(at(-back,9.439,back),at(back,9.439,back),at(front,brow,front),at(-front,brow,front),
-    '#d2cbbd',FORMED,18.194,1.692,.86,back-front)
-  // There is no broad post on the diagonal. Keep the shadow pocket
-  // between the two projections open all the way to the lower stairs.
+  g.quad(at(-pocket,9.439,back),at(pocket,9.439,back),at(pocket,brow,front),at(-pocket,brow,front),
+    '#d2cbbd',FORMED,2*pocket,1.692,.86,back-front)
+  // Each rib hides the break between the long soffit and the shorter
+  // mitred return over its own corner. The pair of returns ends at a
+  // small square flat, leaving the re-entrant joint visible below.
+  g.quad(at(pocket,pocketY,pocket),at(flat,pocketY,pocket),at(flat,pocketY,flat),
+    at(pocket,pocketY,flat),'#d3cdc2',FORMED,flat-pocket,flat-pocket)
+  g.quad(at(-flat,pocketY,flat),at(-pocket,pocketY,flat),at(-pocket,brow,front),
+    at(-front,brow,front),finish,FORMED,front-pocket,1.328,.91,flat-front)
+  g.quad(at(pocket,pocketY,flat),at(flat,pocketY,flat),at(front,brow,front),
+    at(pocket,brow,front),finish,FORMED,front-pocket,1.328,.91,flat-front)
   for(const sign of plusMinus){
     const x=7.546*sign
     s.box(x,(base+brow+.036)/2,(7.384+front)/2,.642,brow+.036-base,front-7.384,white,SANDSTONE)
@@ -123,7 +131,8 @@ function service(s:Section,text?:Inscriptions){
 export function socialHall(g:Batch,text?:Inscriptions){
   const s=new Section(g,socialHallGrid)
   s.block(-7.404,7.404,base,9.489,-7.403,7.403,cream,SANDSTONE)
-  s.block(-back,back,9.436,11.991,-back,back,cream,FORMED)
+  s.block(-back,back,pocketY+.009,11.991,-back,back,cream,FORMED)
+  s.block(-pocket+.014,pocket-.014,9.436,pocketY+.013,-pocket+.014,pocket-.014,cream,FORMED)
   s.curb(-front,front,-front,front,12.019,capY-.054,white,chalk,.635)
   for(let i=0;i<4;i++){
     const t=s.turn(0,0,i*ninety)

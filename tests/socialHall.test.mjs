@@ -60,9 +60,19 @@ test('projecting legs and mitred soffits preserve a deep opening at all four cor
     close(pier.v*j,9.097)
     const open=rays(8.387*i,10.11*j,8.131,0,-j,0)[0]
     close(open.v*j,7.867)
-    const soffit=rays(8.189*i,8.59*j,7.428,0,0,1)[0]
-    assert.equal(soffit.finish,FORMED)
-    close(soffit.y,9.439+(8.59-7.951)/(9.097-7.951)*1.242)
+    for(const mesh of [hall,distant]){
+      for(const [x,z] of [[7.908,7.936],[8.229,8.183],[8.056,8.265]]){
+        const cap=rays(x*i,z*j,7.428,0,0,1,mesh)[0]
+        assert.equal(cap.finish,FORMED)
+        close(cap.y,9.613)
+      }
+      for(const [x,z] of [[8.189,8.59],[8.59,8.189],[8.763,8.803]]){
+        const soffit=rays(x*i,z*j,7.428,0,0,1,mesh)[0]
+        assert.equal(soffit.finish,FORMED)
+        close(soffit.y,9.613+(Math.max(x,z)-8.307)/(9.097-8.307)*1.068)
+      }
+      close(rays(6.187*i,8.59*j,7.428,0,0,1,mesh)[0].y,9.439+(8.59-7.951)/(9.097-7.951)*1.242)
+    }
     assert.equal(world.obstacle(...position(8.356*i,8.502*j),.24,6),undefined)
     assert.ok(world.obstacle(...position(8.356*i,7.835*j),.24,6))
   }
