@@ -1,14 +1,15 @@
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,BUFF_BLOCK,DISPLAY_GLASS,GLASS,GLAZED_TILE,LIGHT,SANDED} from './mesh'
-import {shopReturn,hillArc,hillFloor as floor,hillLanding,hillPiers,hillThreshold,westFloor} from './studentMainPlan'
+import {shopReturn,hillArc,hillFloor as floor,hillThreshold,westFloor} from './studentMainPlan'
 import {studentHillArc} from './studentHillArc'
-import {check,baseboard,seal,ink,bronze,pale,sconce,reveal,straw} from './studentDetails'
+import {check,baseboard,seal,ink,pale,sconce,reveal,straw} from './studentDetails'
 import {shopfront} from './studentStorefront'
-import {girder} from './studentMarquees'
+import {hillGate} from './studentHillGate'
+import {hillPlate} from './studentHillSigns'
 
 const head=2.281,blue='#182a54',white='#ece8df',gold='#f5c94f'
-const steel='#202e41',sand='#d8a773',light='#ccd1d4'
+const sand='#d8a773',light='#ccd1d4'
 const cap=4.339
 const doorLeft=47.521,doorRight=49.868
 const panels=[[43.278,47.203],[doorLeft,doorRight],[50.206,53.663]] as const
@@ -31,39 +32,68 @@ function display(e:Section,a:number,b:number,detail:boolean){
     e.box(u,(head+floor)*.5,-.199,i&&i<3?.045:.083,head-floor,.086,light,ALUMINUM)
     if(i===0||i===3)e.box(u,(head+floor)*.5,-.129,.091,head-floor,.061,white,ALUMINUM)
   }
-  // The sawtooth frosting repeats along the base of the storefront.
-  for(let i=0;i<4;i++){
-    const j=a+(i+1)*w*.437,v=-.193
-    const p=e.at
-    e.g.tri(p(j,floor+.55,v),p(j+.35,floor+.55,v),p(j+.35,floor+.944,v),white)
-    e.g.tri(p(j+.05,floor+.307,v),p(j+.269,floor+.525,v),p(j+.051,floor+.525,v),i===1?gold:white)
+  // The frosting occupies the lower corner beside the door, not the
+  // whole roll-up light. Leave clear space at the first transom.
+  const start=b<doorLeft?b-1.963:a+.166
+  const tooth=(x:number,y:number,d:number,color:string)=>{
+    const p=e.at,v=-.232
+    e.g.tri(p(x,y,v),p(x+d,y,v),p(x+d,y+d,v),color)
+  }
+  for(let j=0;j<9;j++){
+    const x=start+.177*j
+    tooth(x,floor+.245,.163,j===1||j===6?gold:white)
+    if(j>0&&j<7)tooth(x+.068,floor+.415,.158,j===3?gold:white)
+    if(j>1&&j<6)tooth(x+.07,floor+.773,.146,white)
   }
 }
 
-function sign(e:Section,x:number,v:number,y:number,text:Inscriptions,small=false){
-  const k=small?.468:1
-  const fill=(a:number,h:number,w:number,d:number,col:string)=>{
-    e.box(x+a*k,y+h*k,v+.011,w*k,d*k,.026,col,ALUMINUM)
+function pair(e:Section,a:number,b:number,detail:boolean){
+  const center=(a+b)/2,z=-.721,transom=1.713
+  e.face(a,b,floor,head,z,'#263843',GLASS,2)
+  if(!detail)return
+  reveal(e,a,b,floor,head,.754,sand)
+  e.box(center,head-.041,-.392,b-a,.083,.422,'#80664e')
+  e.box(center,head-.067,-.368,.311,.049,.189,'#e8ca90',LIGHT)
+  for(const x of [a,b])e.box(x,.902,z+.035,.113,head-floor,.151,light,ALUMINUM)
+  for(const h of [head-.059,transom])e.box(center,h,z+.062,b-a,.093,.146,light,ALUMINUM)
+  e.box(center,(head+transom)*.5,z+.047,.052,head-transom,.082,light,ALUMINUM)
+  // Independent stiles meet at a narrow black gasket. Each door has
+  // its own recessed glazing, push bar, square pull and kick plate.
+  const w=(b-a)*.5
+  for(const k of [-1,1]){
+    const u=center+k*w/2
+    for(const x of [center+k*.076,center+k*(w-.119)])
+      e.box(x,(floor+transom)/2,z+.062,.132,transom-floor,.125,light,ALUMINUM)
+    for(const [h,H] of [[floor+.135,.258],[transom-.108,.129]])
+      e.box(u,h,z+.063,w-.107,H,.12,light,ALUMINUM)
+    e.box(u,floor+1.013,z+.027,w-.19,.066,.053,pale,ALUMINUM)
+    const at=center+k*.13
+    e.pipe([at,floor+.684,z+.212],[at,floor+1.231,z+.212],.015,ink,6)
+    for(const h of [.684,1.231])e.pipe([at,floor+h,z+.117],[at,floor+h,z+.218],.016,ink,6)
+    const notice=center+k*.389
+    e.face(notice-.132,notice+.132,.828,1.135,z+.012,white)
+    if(k>0){
+      e.face(notice-.126,notice+.126,.831,.9,z+.016,blue)
+      e.face(notice-.09,notice+.061,1,1.023,z+.016,blue)
+      e.g.tri(e.at(notice+.03,.946,z+.016),e.at(notice+.105,1.012,z+.016),
+        e.at(notice+.03,1.076,z+.016),blue)
+    }
   }
-  // Rectangular capitals on the two enamel plates. The recessed
-  // shadow between strokes stays visible from the near landing.
-  for(const a of [-.829,-.435,-.071,.241]){
-    const l=a-.139
-    const cl=small?white:'#e6edf0'
-    fill(l,0,.093,.558,cl)
-    if(a===-.829){
-      fill(l+.229,0,.094,.558,cl)
-      fill(l+.112,.034,.152,.078,cl)
-    }else if(a!==-.435)fill(l+.148,-.231,.203,.096,cl)
-  }
-  text.put(e.at(x-1.151*k,y,v+.027),e.grid.angle,'THE',.52*k,.171*k,white,0,Math.PI/2)
-  if(small){
-    text.put(e.at(x+2.28*k,y-.079*k,v+.027),e.grid.angle,'BOOKS   EVERYTHING UCI   MORE',3.456*k,.278*k,white)
-  }else{
-    text.put(e.at(x+.914,y+.172,v+.027),e.grid.angle,'EVERYTHING',.921,.184,white)
-    text.put(e.at(x+.919,y-.076,v+.027),e.grid.angle,'UCI',.921,.497,gold)
-  }
+  e.box(center,transom+.02,z+.149,.069,.09,.066,ink,ALUMINUM)
+  e.box(center,floor+.012,z+.138,b-a,.024,.201,pale,ALUMINUM)
 }
+
+function lantern(e:Section,detail:boolean){
+  const x=54.498
+  e.box(x,3.813,.134,2.031,2.036,.514,'#3e6269',GLASS)
+  for(const u of [53.444,55.525])e.box(u,3.81,.249,.151,2.154,.563,light,ALUMINUM)
+  for(const y of [2.813,3.518,3.951,4.404,4.831]){
+    e.box(x,y,.456,2.055,.073,.161,light,ALUMINUM)
+    if(detail)e.box(x,y-.04,.411,1.961,.029,.063,'#47504e',ALUMINUM)
+  }
+  e.box(x,4.847,.149,2.208,.072,.785,pale,ALUMINUM)
+}
+
 function entrance(t:Section,detail:boolean,text?:Inscriptions){
   const e=t.turn(0,hillThreshold)
   let last=shopReturn
@@ -73,33 +103,35 @@ function entrance(t:Section,detail:boolean,text?:Inscriptions){
     e.block(last,u,floor+.293,head,-.646,0,sand,SANDED)
   }
   e.block(last,stop,westFloor-.608,floor-.065,-.545,0,baseboard,BUFF_BLOCK)
-  e.block(last,stop,head,cap-.104,-.558,0,sand,SANDED)
   for(const [j,[a,b]] of panels.entries()){
     pier(a)
-    if(j===1){
-      if(detail){
-        reveal(e,a,b,floor,head,.754,sand)
-        for(const q of [a,b])e.box(q,.942,-.687,.118,2.835,.152,light,ALUMINUM)
-        e.box((a+b)*.5,head-.041,-.392,b-a,.083,.422,'#80664e')
-        e.box((a+b)*.5,head-.067,-.368,.311,.049,.189,'#e8ca90',LIGHT)
-      }
-      shopfront(e,a,b,floor,head,-.721,2,detail,0,light,2.207)
-    }else display(e,a,b,detail)
+    if(j===1)pair(e,a,b,detail)
+    else display(e,a,b,detail)
     last=b
   }
   pier(stop)
   const center=(doorLeft+doorRight)*.5
-  for(const [a,b] of [[shopReturn,center-.152],[center+.152,stop]]){
-    e.block(a,b,cap-.11,cap,-.413,.056,seal,ALUMINUM)
-    for(const y of [3.768,3.913])e.box((a+b)/2,y,.012,b-a,.034,.037,'#926e50')
+  const gap=.133
+  e.block(center-gap,center+gap,head,4.036,-.559,0,sand,SANDED)
+  e.block(center-gap,center+gap,4.031,4.146,-.56,.038,seal,ALUMINUM)
+  for(const [a,b] of [[shopReturn,center-gap],[center+gap,stop]]){
+    e.block(a,b,head,cap-.075,-.558,0,sand,SANDED)
+    e.block(a,b,cap-.076,cap,-.56,.056,seal,ALUMINUM)
   }
-  for(const x of [center-.353,center+.353])e.box(x,3.743,.025,.146,.147,.049,blue,GLAZED_TILE)
-  e.box(center,2.995,.072,3.154,.971,.187,blue,ALUMINUM)
-  e.box(center,2.508,.083,3.164,.071,.171,gold,ALUMINUM)
-  if(detail&&text)sign(e,center,.172,2.998,text)
-  e.box(54.498,3.813,.185,2.031,2.036,.538,'#688083',GLASS)
-  for(const x of [53.444,55.525])e.box(x,3.81,.354,.137,2.154,.287,light,ALUMINUM)
-  for(let i=0;i<=4;i++)e.box(54.498,2.813+.504*i,.493,2.05,.074,.13,light,ALUMINUM)
+  if(detail)for(const side of [-1,1]){
+    const limit=side<0?shopReturn:53.414
+    const inner=center+side*.373
+    const seam=(x:number,y:number,h:number)=>e.box(x,(y+h)*.5,.004,.014,h-y,.01,'#926e50')
+    for(const y of [3.701,3.886,4.073])e.box((limit+inner)/2,y,.004,Math.abs(limit-inner),.013,.01,'#926e50')
+    for(const x of [center+side*.159,inner])seam(x,head,4.073)
+    for(let i=1;i<=3;i++){
+      const x=inner+side*i*1.461
+      if((limit-x)*side>.1)seam(x,head,4.26)
+    }
+    e.box(inner,3.78,.024,.148,.153,.044,blue,GLAZED_TILE)
+  }
+  hillPlate(e,center,text)
+  lantern(e,detail)
   if(detail){
     e.box(50.024,.683,.045,.114,.221,.063,ink)
     e.box(50.024,.731,.079,.087,.068,.022,'#466d83',GLASS)
@@ -126,40 +158,9 @@ function back(t:Section,detail:boolean){
   shopfront(e,a,b,floor,head,-.436,3,detail,1,'#273553')
 }
 
-function gateway(t:Section,detail:boolean,text?:Inscriptions){
-  const top=2.804
-  const z=60.155,d=1.811
-  for(const [a,b,x] of hillPiers){
-    const u=(a+b)*.5,w=b-a
-    t.box(u,(top+hillLanding-.15)/2,z,w,top-hillLanding+.15,d,'#b49b80',BUFF_BLOCK)
-    for(const y of [.742,1.916])t.box(u,y,z,w+.023,.112,d+.019,'#704537',GLAZED_TILE)
-    t.box(u,top-.014,z,w+.046,.056,d+.046,'#dec59e',SANDED)
-    for(const v of [59.494,60.971]){
-      t.box(x,3.087,v,.242,.591,.211,steel,ALUMINUM)
-      t.box(x,top+.032,v,.364,.068,.344,ink,ALUMINUM)
-      if(detail)for(const i of [-1,1])for(const j of [-1,1])
-        t.post(x+i*.141,top+.058,v+j*.129,.021,.041,bronze,6)
-    }
-  }
-  const center=44.374
-  for(const v of [59.494,60.971]){
-    girder(t.turn(center,v),6.506,3.472,.357,.241,detail)
-    for(const [, ,x] of hillPiers)t.box(x,3.471,v,.137,.346,.255,steel,ALUMINUM)
-  }
-  for(let i=0;i<6;i++)girder(t.turn(42.018+i*.947,60.014,Math.PI/2),2.286,3.747,.208,.128,detail)
-  if(detail&&text){
-    sign(t,44.052,61.009,3.466,text,true)
-    for(let i=0;i<8;i++){
-      const h=3.412+.149*Math.sin(i/7*1.961)
-      const y=3.412+.149*Math.sin((i+1)/7*1.961)
-      t.pipe([42.615+.095*i,h,61.021],[42.71+.095*i,y,61.021],.012+.002*i,white,6)
-    }
-  }
-}
-
 export function studentHill(t:Section,s:Section,detail:boolean,text?:Inscriptions){
   studentHillArc(t,s,detail)
   entrance(t,detail,text)
   back(t,detail)
-  gateway(t,detail,text)
+  hillGate(t,detail,text)
 }
