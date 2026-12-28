@@ -48,6 +48,18 @@ export function timber(s:Section,a:XYZ,b:XYZ,width:number,height:number,tint:Tin
   s.g.quad(p[0],p[1],p[2],p[3],tint,finish)
   s.g.quad(q[3],q[2],q[1],q[0],tint,finish)
 }
+// A barrel tile with its lower, wider mouth closed. Overlapping tails hide
+// the other end, so only the visible disc needs faces.
+export function barrelTile(s:Section,mouth:XYZ,tail:XYZ,r:number,end:number,tint:Tint,sides:number){
+  s.pipe(mouth,tail,r,tint,sides,end)
+  const run=new Vector3(tail[0]-mouth[0],tail[1]-mouth[1],tail[2]-mouth[2]).normalize()
+  const flank=new Vector3(0,1,0).cross(run).normalize(),rise=flank.clone().cross(run)
+  const rim=(i:number)=>{
+    const a=2*Math.PI*i/sides,c=r*Math.cos(a),q=r*Math.sin(a)
+    return s.at(mouth[0]+flank.x*c+rise.x*q,mouth[1]+flank.y*c+rise.y*q,mouth[2]+flank.z*c+rise.z*q)
+  }
+  for(let i=0;i<sides;i++)s.g.tri(s.at(...mouth),rim(i),rim(i+1),'#7d4b3d')
+}
 export function octagon(y:number,flat:number,grow=0):XY[]{
   const r=(flat+grow)/Math.cos(Math.PI/8)
   return Array.from({length:8},(_,i)=>{

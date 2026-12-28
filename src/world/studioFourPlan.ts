@@ -51,8 +51,8 @@ export const studioFourWalls:XY[][]=[[
 
 // Four risers rise from the plaza to the doors. Three broader ones turn
 // round the south-east corner on a common centre.
-export const stair={south:1.33,north:-1.63,edge:22.06,tread:.34,rise:.155,count:4}
-export const curve={u:19.9,v:5.4,start:3.8,end:17.05,radii:[2.32,2.77,3.22],rise:.183}
+export const stair={south:1.33,north:-1.63,edge:22.3,tread:.3,rise:.145,count:4}
+export const curve={u:19.88,v:5.4,start:3.8,end:17.05,radii:[2.42,2.76,3.1],rise:.157}
 export const cheek=.25
 // The walk to the north falls at about 1 in 22 beside the gable.
 export const ramp={top:-2.2,end:-9,fall:.046,inner:19.45}
@@ -61,6 +61,12 @@ export const rampY=(v:number)=>ramp.fall*Math.min(0,v-ramp.top)
 // The terrace is a deck nearly four metres above the courtyard. A narrow
 // walk leaves the area beside the south-west wall open to the lower floor.
 export const terrace={edge:8.52,bay:9.76,bayStart:-7.9,bayEnd:6.2,west:-15.62,wellEnd:-8.7,wellSide:6.6,thickness:.32}
+// The middle bays drain back towards the hall; the narrow walk has a
+// raised outer edge and the eastern part is level with the doors.
+export function terraceY(u:number,v:number){
+  const out=Math.max(0,Math.min(2.4,v-7.3))
+  return u<terrace.wellEnd?-.085+.09*Math.min(1,out):u<terrace.bayEnd?.055*out:0
+}
 export const fins=[-7.6,-2.1,3.3,8.8],finStart:number=7.83,finTop=1
 export const lowerFloor=-3.72
 
@@ -82,7 +88,7 @@ export function studioFourLevel(u:number,v:number):number|undefined {
   if(u<curve.end&&u>=terrace.west){
     const outer=u>=terrace.bayStart&&u<=terrace.bayEnd?terrace.bay:terrace.edge
     const inner=u<terrace.wellEnd?terrace.wellSide:half
-    if(v>=inner&&v<=outer)return u<terrace.wellEnd?-.06:0
+    if(v>=inner&&v<=outer)return terraceY(u,v)
   }
   return undefined
 }

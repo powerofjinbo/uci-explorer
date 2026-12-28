@@ -2,8 +2,8 @@ import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,FOYER,GLASS,WOOD,type XYZ} from './mesh'
 import type {XY} from './surveySites'
-import {arch,archAt,band,beam,door,gableBatter,lean,oculus,panelFace,pierFace,pierHalf,pierInner,string,
-  studioFourMain,studioFourSoffit} from './studioFourPlan'
+import {arch,archAt,band,beam,door,gableBatter,half,lean,oculus,panelFace,pierFace,pierHalf,pierInner,string,
+  studioFourMain,studioFourRoof,studioFourSoffit} from './studioFourPlan'
 import {octagon,plate,sheet,strip,studioFourTint as tint} from './studioFourShell'
 import {courses,sconce} from './studioFourWalls'
 
@@ -26,8 +26,9 @@ function gableWall(e:Section,detail:boolean){
     strip(e,...between(jambX,inner),low,band[0],panel,tint.base)
     // Upper pier, including the small step where it widens over the string.
     strip(e,...between(pierInner,pierHalf),band[0],string[0],pierFace,tint.stucco)
-    const top=studioFourSoffit(main,pierHalf),turn=(main.ridge-.36-beam.low)/main.fall
-    const upper:XY[]=[[pierInner(string[1]),string[1]],[pierHalf,string[1]],[pierHalf,top],[turn,beam.low],[pierInner(beam.low),beam.low]]
+    const top=studioFourRoof(main,pierHalf)-.13,turn=(main.ridge-.36-beam.low)/main.fall
+    const upper:XY[]=[[pierInner(string[1]),string[1]],[pierHalf,string[1]],[pierHalf,top],[half,studioFourRoof(main,half)-.13],
+      [half,studioFourSoffit(main,half)+.07],[turn,beam.low+.07],[pierInner(beam.low),beam.low+.07]]
     plate(e,upper.map(([x,y]):XY=>[d*x,y]),[],pierFace,tint.stucco)
     // Returns between the pier and the recessed centre panel.
     const side=(y0:number,y1:number,x:(y:number)=>number,a:(y:number)=>number,b:(y:number)=>number)=>{
@@ -41,7 +42,8 @@ function gableWall(e:Section,detail:boolean){
     side(low,band[0],jambX,()=>arch.back,panel)
     side(band[0],arch.spring,()=>arch.half,()=>arch.back,()=>panelFace)
     const ends=(a:number,b:number):[number,number]=>d>0?[a,b]:[-b,-a]
-    courses(e,...ends(pierInner(band[1])-.01,pierHalf+.04),pierFace)
+    courses(e,...ends(pierInner(band[1])-.01,pierHalf+.04),pierFace,false)
+    e.block(...ends(pierInner(string[1])-.02,pierHalf+.045),...string,pierFace-.12,pierFace+.045,tint.trim)
     courses(e,...ends(arch.half+.005,pierInner(band[1])),panelFace,false)
     e.block(...ends(1.585,pierInner(string[0])),...string,panelFace-.12,panelFace+.045,tint.trim)
   }
@@ -139,7 +141,7 @@ function hall(s:Section){
   for(const d of [-1,1]){
     const t=d>0?s.turn(0,0,Math.PI):s,[l,r]=d>0?[-b,-a]:[a,b]
     t.face(l,r,0,ceiling(v),-v,'#e4d6c8',FOYER)
-    sheet(t,[l,ceiling(v),-v],[l,ceiling(0),0],[r,ceiling(0),0],[r,ceiling(v),-v],'#b99f86',FOYER)
+    sheet(t,[r,ceiling(v),-v],[r,ceiling(0),0],[l,ceiling(0),0],[l,ceiling(v),-v],'#b99f86',FOYER)
   }
   const e=s.turn(0,0,-Math.PI/2)
   plate(e,[[-v,0],[v,0],[v,ceiling(v)],[0,ceiling(0)],[-v,ceiling(v)]],[],a,'#dccbbb',FOYER)

@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {AGED_BRONZE,PANTILES,WOOD,type XYZ} from './mesh'
 import {half,lowHalf,lowWall,pierFace,studioFourLow,studioFourMain,studioFourRoof,westWall,type Gable} from './studioFourPlan'
-import {sheet,studioFourTint as tint,timber} from './studioFourShell'
+import {barrelTile,sheet,studioFourTint as tint,timber} from './studioFourShell'
 
 // Barrels near .28 m apart and .39 m exposures, read from the lidar
 // residuals and the open rake in the photograph. The shared clay finish
@@ -26,8 +26,7 @@ function longEave(t:Section,r:Gable,a:number,b:number,wall:number,detail:boolean
   const n=Math.round((b-a)/barrel)
   for(let i=0;i<n;i++){
     const u=a+(i+.5)*(b-a)/n,tail=r.eave-.34
-    t.pipe([u,y(tail)-.012,tail],[u,edge-.006,r.eave+.035],.07,i%7===3||i%11===5?tint.capClay:tint.clay,6,.077)
-    t.box(u,edge-.012,r.eave+.032,.112,.075,.008,'#6f4236')
+    barrelTile(t,[u,edge-.006,r.eave+.035],[u,y(tail)-.012,tail],.077,.07,i%7===3||i%11===5?tint.capClay:tint.clay,6)
   }
   const rafters=Math.round((b-a-.5)/.82)
   for(let i=0;i<=rafters;i++){
@@ -49,17 +48,18 @@ function openEnd(e:Section,r:Gable,wall:number,rake:number,width:number,purlins:
     if(detail)timber(e,p(0,.215,rake-.085),p(r.eave-.03,.215,rake-.085),.045,.075,'#5b433c',WOOD)
     for(let i=0;i<n;i++){
       const low=run*(1-i/n),high=Math.max(0,run*(1-(i+1)/n)-(detail?.05:0))
-      e.pipe(p(low,.072,rake-.128),p(high,.082,rake-.128),.131,i%5===2?tint.warmClay:tint.capClay,detail?8:5,.118)
+      barrelTile(e,p(low,.072,rake-.128),p(high,.082,rake-.128),.131,.118,i%5===2?tint.warmClay:tint.capClay,detail?8:5)
     }
   }
-  for(const x of detail?purlins:purlins.filter(x=>x===0))
-    e.block(x-.075,x+.075,y(x)-.47,y(x)-.29,back,rake-.16,'#33241f',WOOD)
+  // The outermost pair also closes the step between the two board levels.
+  for(const x of detail?purlins:purlins.filter(x=>x===0||Math.abs(x)>width-.1))
+    e.block(x-.075,x+.075,y(x)-.4,y(x)-(Math.abs(x)>width-.1?.12:.28),back,rake-.16,'#33241f',WOOD)
 }
 function ridge(s:Section,r:Gable,detail:boolean){
   const y=r.ridge-.184,length=r.east-r.west,n=detail?Math.round(length/.42):1
   for(let i=0;i<n;i++){
     const a=r.west+length*i/n,b=r.west+length*(i+1)/n+(detail&&i<n-1?.045:0)
-    s.pipe([a,y,0],[b,y,0],.126,i%6===4?tint.warmClay:tint.capClay,detail?10:6,.132)
+    barrelTile(s,[a,y,0],[b,y,0],.13,.126,i%6===4?tint.warmClay:tint.capClay,detail?10:6)
   }
   // Mortar bedding forms the pale line visible along the ridge from above.
   for(const t of [s,s.turn(0,0,Math.PI)]){
