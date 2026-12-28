@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,COATED_GLASS,DICHROIC,GLASS,LIGHT,WOOD,type Batch} from './mesh'
-import {arcStart,awning,coping,curtainAngles,drum,entryPanes,ground,hub,landingPanes,
+import {arcStart,awning,coping,curtainAngles,drum,entryPanes,entryStation,ground,hub,landingPanes,
   levels,lobbyGlass,polar,terrace} from './naturalPlan'
 import {panel,pane,run,steel} from './naturalFacade'
 import {glassPanel,lite} from './naturalTwoGlass'
@@ -56,7 +56,7 @@ function doors(s:Section,detail:boolean,film?:Batch){
   }
   if(!detail)return
   // Brushed steel accessible-door station to the right of the main doors.
-  const [x,z]=polar(drum+.214,curtainAngles[7]-.86)
+  const [x,z]=entryStation
   const t=s.turn(x,z,(curtainAngles[7]-90)*Math.PI/180)
   t.block(-.103,.103,ground,ground+1.139,-.066,.066,'#a9a69f',ALUMINUM)
   t.face(-.091,.091,ground+.847,ground+1.11,.071,'#385676')
@@ -73,14 +73,14 @@ function curvedGlass(s:Section,detail:boolean,film?:Batch){
         const y=levels[k],portal=k===0?main:landing
         const sill=y+(portal?(k?2.41:2.29):.052)
         const head=k===3?29.18:k===0?15.163:levels[k+1]-.771
-        const top=k===3?coping+.023:levels[k+1]+.052
+        const top=k===3?(landing?terrace:coping+.023):levels[k+1]+.052
         lite(t,film,0,d,sill,head,-.003,k===0?GLASS:COATED_GLASS,pane)
         // Folded metal covers the mullion splices at each floor. The
         // panels remain visible below the two-storey lobby opening.
         t.face(0,d,head,top,.014,panel,ALUMINUM,-1,-1)
         if(!detail)continue
         t.face(d,0,head,top,-.081,'#848585',ALUMINUM,-1,-1)
-        for(const h of [head,top])t.box(d/2,h,-.023,d+.006,.04,.119,'#797f7e',ALUMINUM)
+        for(const h of k===3&&landing?[head]:[head,top])t.box(d/2,h,-.023,d+.006,.04,.119,'#797f7e',ALUMINUM)
         for(const h of k===0?[12.553,14.062]:[y+.838,y+2.841]){
           if(h>sill+.083)t.box(d/2,h,-.028,d,.045,.118,k?dark:stile,ALUMINUM)
         }
@@ -89,6 +89,7 @@ function curvedGlass(s:Section,detail:boolean,film?:Batch){
         t.box(0,(h+top)/2,-.036,.041,top-h,.136,dark,ALUMINUM)
         t.box(0,(h+top)/2,.031,.025,top-h,.009,stile,ALUMINUM)
       }
+      if(landing)return
       t.lid(0,d,-.292,.062,coping+.026,'#b2b5b0',ALUMINUM)
       t.face(d,0,terrace,coping+.026,-.291,panel,ALUMINUM)
     })

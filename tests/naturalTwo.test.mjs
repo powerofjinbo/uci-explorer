@@ -87,3 +87,86 @@ test('the glazed and solid meshes have finite normals and no zero-area faces',()
     }
   }
 })
+
+const [grades,{naturalTwoCourt}]=await modules('world/naturalTwoSite','world/naturalTwoCourt')
+const {naturalTwoLevel:level,naturalTwoObstacle:blocked,underNaturalTwo:cut,naturalPads}=grades
+const floor=new mesh.Batch()
+naturalTwoCourt(floor)
+const paving=floor.mesh(material)
+
+function walk(path,start=p.ground,step=.071,r=.24){
+  let previous=start,worst=0
+  for(let i=1;i<path.length;i++){
+    const [a,b]=path[i-1],[u,v]=path[i]
+    const n=Math.max(1,Math.ceil(Math.hypot(u-a,v-b)/step))
+    for(let j=0;j<=n;j++){
+      const x=a+(u-a)*j/n,z=b+(v-b)*j/n,pt=plan([x,z])
+      const y=level(...pt,previous,previous+.233)
+      assert.ok(Number.isFinite(y),'gap at '+[x,z,previous])
+      assert.ok(!world.obstacle(...pt,r,y),'wall at '+[x,z,y])
+      assert.ok(!blocked(...pt,y,r),'rail at '+[x,z,y])
+      worst=Math.max(worst,Math.abs(y-previous))
+      previous=y
+    }
+  }
+  assert.ok(worst<.18,'step of '+worst)
+  return previous
+}
+const roundPath=points=>points.map(([d,t])=>p.polar(d,t))
+const flights=roundPath([[14.06,-50.8],[14.06,-58],[14.06,-63],[14.06,-68],[14.06,-74],
+  [14.06,-80.25],[15.533,-80.25],[15.533,-75],[15.533,-67],[15.533,-62],
+  [15.533,-56],[15.533,-52.13],[14.06,-52.13],[14.06,-50.8]])
+const southwest=[[20.49,26.49],[20.49,32.62],[22.57,32.62],[22.57,26.49],[20.49,26.49]]
+const repeat=row=>Array.from({length:4},()=>row).flat()
+test('both return stairs run from first floor to terrace and back, including all half-landings',()=>{
+  for(const step of [.044,.106,.207])for(const route of [repeat(flights),repeat(southwest)]){
+    close(walk(route,p.ground,step),p.terrace)
+    close(walk(route.toReversed(),p.terrace,step),p.ground)
+  }
+  close(walk([[18.883,26.32],[20.491,26.32]]),p.ground)
+  const approach=roundPath([[12.8,portal],[12.8,-30],[12.27,-38],[12.3,-45],[13.1,-48],[14.06,-51]])
+  close(walk(approach),p.ground)
+})
+
+test('each curved landing is open to its own lobby with clearance at the doors',()=>{
+  const a=p.landingAngle
+  close(walk(roundPath([[13.043,portal],[8,portal],[4,portal],[2,portal]])),p.ground)
+  for(const [index,y] of p.levels.entries()){
+    if(index===0)continue
+    close(walk(roundPath([[14.06,-51.35],[13.48,a],[11,a],[9.118,a],[index===4?9.13:5,a]]),y),y)
+    const hit=facing(room,10.67,a,y+1.25)
+    assert.ok(!hit||hit.distance>1.83,'door blocked on floor '+(index+1))
+  }
+  const station=radial(p.drum+.391,p.bearing(...p.entryStation))
+  assert.ok(blocked(...station,p.ground))
+  assert.ok(!blocked(...station,p.second))
+  assert.ok(blocked(...radial(p.drum,-5),p.ground))
+  assert.ok(blocked(...radial(p.landingR,-9),p.second))
+  assert.ok(!blocked(...radial(p.landingR,-9),p.ground))
+  assert.ok(blocked(...radial(16.38,-68),p.third))
+  assert.ok(blocked(...radial(p.stair.split,-65),p.third+1))
+  assert.ok(blocked(...plan([21.62,29]),p.third))
+})
+
+test('the four attached aprons agree with their grade field and end at the edges of the building',()=>{
+  for(const [u,v] of [[6.8,6.21],[10.23,8.2],[18.91,26.107],[-42.713,-9],p.polar(12.08,-7.6)]){
+    const [x,z]=plan([u,v]),y=level(x,z)
+    close(cast(paving,[x,z],y+1,[0,-1,0]).point.y,y,.01)
+    assert.ok(cut(x,z,22)<y-.019)
+  }
+  assert.equal(level(...radial(13.22,portal)),undefined)
+  assert.equal(level(...plan([9,8.82])),undefined)
+  assert.equal(level(0,0),undefined)
+  assert.equal(cut(0,0,4),4)
+  assert.equal(blocked(0,0,12),false)
+  // Each supporting post of the triangulated terrain stays below
+  // the corresponding finished plane, including at the stepped edges.
+  for(const {a,b,c} of naturalPads.faces){
+    const [u,y,v]=a.map((x,i)=>(x+b[i]+c[i])/3)
+    const [x,z]=plan([u,v]),i=Math.floor(x),j=Math.floor(z),dx=x-i,dz=z-j
+    const e=cut(i+1,j,20),s=cut(i,j+1,20)
+    const h=dx+dz<=1?cut(i,j,20)*(1-dx-dz)+e*dx+s*dz:
+      cut(i+1,j+1,20)*(dx+dz-1)+e*(1-dz)+s*(1-dx)
+    assert.ok(h<y-.027&&h>11.26)
+  }
+})

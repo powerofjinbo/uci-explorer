@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,CONCRETE,FORMED,GLASS,GRANITE,LIGHT,PLINTH_BLOCK,type Batch,type Tint} from './mesh'
 import type {XY} from './surveySites'
-import {arcStart,awning,blade,bladeTop,coping,curtainAngles,drum,eave,entryPanes,halfLandings,hub,levels,moduleAngle,northEast,
+import {arcStart,awning,blade,bladeTop,coping,curtainAngles,drum,eave,entryPanes,halfLandings,hub,landingPanes,levels,moduleAngle,northEast,
   officeCap,polar,rim,stair,storefront,terrace} from './naturalPlan'
 import {bronze,concrete,pane,run,sash,slate,steel} from './naturalFacade'
 import {glassAwning,rotunda} from './naturalTwoCurtain'
@@ -184,7 +184,8 @@ function terraceFront(s:Section,detail:boolean) {
 }
 export function tower(s:Section,detail:boolean,text?:Inscriptions,film?:Batch) {
   rotunda(s,detail,text,film)
-  if(detail)rail(s,mullions.filter((_,i)=>i%2===0).map(t=>polar(drum-.12,t)),()=>coping+.028,.36,1)
+  if(detail)for(const arc of [mullions.slice(0,landingPanes[0]+1),mullions.slice(landingPanes[1])])
+    rail(s,arc.filter((_,i)=>i%2===0).map(t=>polar(drum-.12,t)),()=>coping+.028,.36,1)
   glassAwning(s,detail,film)
   sector(s,awning-1.04,awning-.946,doorTo-module,arcStart-.361,16.16,16.297,'#676e68',ALUMINUM,8)
   sector(s,drum+.04,drum+.364,doorTo-module,arcStart-.361,15.138,15.513,concrete,FORMED,8)

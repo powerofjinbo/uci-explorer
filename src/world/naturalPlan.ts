@@ -83,7 +83,7 @@ export const doorAngle=paneMid(entryPanes),landingAngle=paneMid(landingPanes)
 export const landingR=6.277
 export const stepBackAngle=curtainAngles[9]
 export const interiorPoint=(u:number,v:number):XY=>[hub[0]+u,hub[1]+v]
-export const lobbyColumns:XY[]=[interiorPoint(4.696,-3.691),interiorPoint(7.473,-5.874)]
+export const lobbyColumns:[XY,XY]=[interiorPoint(4.696,-3.691),interiorPoint(7.473,-5.874)]
 // Short returns down the adjacent corridors keep the circulation visible
 // through the west and south openings. Their blind ends are inferred.
 export const lobbyReturn:XY[]=[
@@ -117,6 +117,16 @@ export const naturalWalls:XY[][]=[
   [labEdge,linkCorner,drumWest,...lobbyReturn,joint,...officeEdge.slice(0,6),
     [18.31,court],[18.31,court-.62],[5.31,court-.62],[5.31,court],[labEast,court]],
 ]
+
+// The tread origins and the collision profile share a single survey in
+// both stair towers. Thirteen runs plus the landing make fourteen rises.
+export const runs=13,halfRise=storey/2,riser=halfRise/(runs+1)
+export const stairLane=blade[0]-.08
+export const annexStairPlan={l:officeWest+.12,r:annexU,mid:21.62,near:27.62,far:31.72}
+export const annexEdge=(u:number)=>southFace(u)-.12
+export const entryStation=polar(drum+.214,curtainAngles[7]-.86)
+export const headerPosts=[polar(stair.split,stair.spring-.2),polar(stair.split,stair.far-.9)]
+export const jambPier=polar(drum+.32,stair.start-1.3)
 
 // Regular eleven-foot laboratory bays, centred on the bar.
 export const labBay=3.353
