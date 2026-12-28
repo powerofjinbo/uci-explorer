@@ -81,9 +81,9 @@ function flight(s:Section,sign:number,f:typeof eastStair){
     t.block(-half,half,base,y,v,v+f.tread,i%2?'#aaa79f':'#a5a29a',CONCRETE)
     t.face(-half,half,y-.035,y-.004,v+f.tread+.002,'#5b6064')
   }
-  // Solid cheek walls slope down beside the treads.
-  const last=end+.28,start=guardU-.14
-  const y0=guardTop,y1=f.low+1.06,knee=start+.62
+  // Solid cheek walls run level to the first riser, then fall past the last.
+  const last=end+.55,start=guardU-.14
+  const y0=guardTop,y1=f.low+1.2,knee=f.start+.05
   for(const k of [-1,1]){
     const a=k<0?-half-w:half,b=k<0?-half:half+w
     for(const [v,n,h,g] of [[start,knee,y0,y0],[knee,last,y0,y1]] as const){

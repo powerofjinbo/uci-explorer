@@ -118,7 +118,7 @@ function window(s:Section,p:Panel,detail:boolean,film?:Section){
   if(film){
     film.face(-w,w,sill,head,v,'#6d7677',SMOKED_GLASS)
     // Line the room side of the wall, seen through the opposite windows.
-    const t=s.turn(0,0,Math.PI),q=.004-v
+    const t=s.turn(0,0,Math.PI),q=.0006-v
     t.face(-half,half,deck,sill,q,'#263147')
     t.face(-half,half,head,p.low,q,'#263147')
     for(const k of [-1,1])t.face(k<0?-half:w,k<0?-w:half,sill,head,q,'#c9b896')
@@ -165,7 +165,7 @@ export function castBay(s:Section,p:Panel,b:Bay,detail:boolean,film?:Section){
   }
   if(b.kind==='open'){
     // The link abuts this bay, so only its room side is ever seen.
-    if(film)s.turn(0,0,Math.PI).face(-half,half,deck,p.low,.004-p.infill,'#c9b896')
+    if(film)s.turn(0,0,Math.PI).face(-half,half,deck,p.low,.0006-p.infill,'#c9b896')
     return
   }
   if(b.kind==='glass'){window(s,p,detail,film);return}
@@ -205,7 +205,7 @@ export function castRib(s:Section,p:Panel,lower:boolean,detail:boolean,back=eave
   tip(s,p,back)
   if(!detail){
     const y=lower?deck:p.low
-    s.face(-.04,.04,p.low,p.high,channel+.3,shadow)
+    s.face(-slit-.004,slit+.004,p.low,p.high,face(edge)+.002,shadow)
     if(lower){
       const bottom=p.low-p.flare,out=face(edge)
       sweep(s,[[y,-post,post,p.infill,p.stem],[bottom,-post,post,p.infill,p.stem],[p.low,-.25,.25,p.infill,out-.02]],buff,false)
@@ -226,7 +226,7 @@ export function castRib(s:Section,p:Panel,lower:boolean,detail:boolean,back=eave
     }
   }
   for(const k of [-1,1])soffit(s,k<0?-slit:.026,k<0?-.026:slit,channel,rows[0][2],p.high,shadow)
-  s.face(-.03,.03,p.high,p.stub-.05,back+.06,shadow)
+  s.face(-.03,.03,p.high,p.stub-.003,back+.06,shadow)
   if(!lower)return
   const at=s.at,curve=[{y:deck,v:p.stem},...flare(p,4)]
   for(let i=1;i<curve.length;i++){
@@ -268,7 +268,8 @@ export function castCorner(s:Section,p:Panel,detail:boolean){
       else strip(s,f,a,b,[p.low,p.low],[y,y])
     }
   }
-  s.face(-g,g,p.low,y,out-.24,shadow)
+  if(detail)s.face(-g,g,p.low,y,out-.24,shadow)
+  else s.face(-g-.004,g+.004,p.low,y,f.at(g)+.002,shadow)
   if(detail)for(const k of [-1,1]){
     const a=k<0?f.at(g):out-.24,b=k<0?out-.24:f.at(g)
     // The two walls of the channel face each other across the diagonal.
@@ -276,7 +277,7 @@ export function castCorner(s:Section,p:Panel,detail:boolean){
   }
   if(detail){
     soffit(s,-g,g,out-.24,f.at(g),y-.002,shadow)
-    s.face(-.03,.03,y,p.stub-.05,eaveAt*Math.SQRT2+.06,shadow)
+    s.face(-.03,.03,y,p.stub-.003,eaveAt*Math.SQRT2+.06,shadow)
   }
   const corner=eaveAt*Math.SQRT2,wall=p.infill*Math.SQRT2
   // The cove turns the corner on the grid lines of both elevations.
