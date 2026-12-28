@@ -36,7 +36,7 @@ const trailerOpenings:Schedule={
   6:[[4.505,3.79,4,'entry'],...bays(9.72,13.39,17.02,20.65,24.28),[29.64,1.89,2,'entry'],...strips(32.3)],
   8:[[-1.935,1.94,2,'entry'],...strips(-4.334,.19)],
   10:[[-8.22,1.11,1,'exit'],...bays(-11.199)],
-  11:strips(26.51,30.15,33.84),
+  11:[...strips(26.51,30.15,36.91),[33.577,1.069,1,'exit']],
 }
 
 function fixtures(t:Section,u:number,y:number,top:number) {
