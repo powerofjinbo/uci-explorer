@@ -14,7 +14,7 @@ export const brenEventsAngle=-1.02786
 
 export const brenEventsLevels={
   door:-2.06,court:-2.05,yard:-9.02,undercroft:-3.9,
-  soffit:1.69,porch:1.65,band:.43,upperBand:4.13,
+  soffit:1.69,porch:1.65,band:.46,upperBand:4.13,
   low:4.14,wing:7.16,ledge:7,tower:12.82,towerRoof:12.36,dock:.32,strip:3.745,wingRoof:6.86,
 }
 const radius=3.05

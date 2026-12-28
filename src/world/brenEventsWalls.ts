@@ -20,7 +20,7 @@ export const courtWindow={a:35.39,b:31.02,lo:-.9,hi:head}
 export const dockDoors={a:6.6,b:12.9,hi:-3.2,deep:.42}
 export const northExit={a:-34,b:-37,hi:.22,deep:.24}
 export const wingLouvre={a:45.42,b:37.85,lo:4,hi:5.92,posts:[44.19,42.04,39.87]}
-export const ticketHood={a:9.25,b:15.07,r:.65,front:50.3,lo:.43,band:1.04,cap:1.14,top:1.2}
+export const ticketHood={a:9.25,b:15.07,r:.65,front:50.3,lo:.46,band:1.04,cap:1.14,top:1.2}
 
 // Wall-mounted lamp with a tilted lens, as beside both photographed fronts.
 function lamp(e:GatewayShell,t:number,y:number){

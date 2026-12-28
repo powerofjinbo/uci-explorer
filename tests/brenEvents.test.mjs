@@ -167,8 +167,20 @@ test('rounded corners carry shared normals',()=>{
     assert.ok(k.some(x=>x.angleTo(k[0])>.02),'flat facet')
   }
 })
+const campus=createCampus(Campus)
+test('the campus record, map polygon and collisions follow the registered survey',()=>{
+  const b=campus.byNumber.get('901'),at=(u,v)=>plan(grid,u,v)
+  close(b.base+b.h,12.28)
+  close(b.base,level.yard)
+  assert.equal(b.levels,3)
+  assert.deepEqual(b.p,sites.outlineAt(grid,hall.brenEventsOutline))
+  for(const [u,v] of [[-17.6,30],[-26,28.5],[3.3,41],[23.3,45.6],[38.7,24.5],[36,-29.2],[28.2,1],[36,0]])
+    assert.ok(campus.free(...at(u,v),.3),[u,v]+' obstructed')
+  for(const [u,v] of [[0,0],[10,42],[36,38],[36,14],[36,-18],[26,-40],[-50,-6]])
+    assert.equal(campus.obstacle(...at(u,v))?.building.c,'901','no wall at '+[u,v])
+})
 test('no wall leaves a gap above the terrain',()=>{
-  const campus=createCampus(Campus),e=hall.brenEventsWing.slice(11,-2)
+  const e=hall.brenEventsWing.slice(11,-2)
   let samples=0
   for(const path of [e,hall.brenEventsSouthLobe,hall.brenEventsMiddleLobe,hall.brenEventsNorthLobe,[...hall.brenEventsNorthWing.slice(12,-1),[12.51,-37.5]],
     hall.brenEventsStrip.slice(0,2),hall.brenEventsDock])for(let i=1;i<path.length;i++){
