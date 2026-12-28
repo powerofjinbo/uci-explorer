@@ -103,8 +103,11 @@ export function informaticsRoof(s:Section,detail:boolean){
   for(let i=0;i<wells.length;i++)service(s,i,detail)
   if(!detail)return
   const [a,b,v,d]=throat
-  hip(s,[a-.081,b+.081,v-.081,d+.081],throatY+.037,
-    [a+.066,b-.066,v+.066,d-.066],throatY+.037,'#f1ead9',ALUMINUM)
+  const lip:Rectangle=[a-.081,b+.081,v-.081,d+.081]
+  const drip:Rectangle=[a+.066,b-.066,v+.066,d-.066]
+  hip(s,lip,throatY+.037,drip,throatY+.037,'#f1ead9',ALUMINUM)
+  hip(s,lip,throatY+.008,lip,throatY+.037,'#b9ae9b',ALUMINUM)
+  hip(s,drip,throatY+.037,drip,throatY-.079,'#c9bda6',ALUMINUM)
   for(const z of [v,d]){
     s.box((a+b)/2,throatY-.016,z,b-a,.092,.061,'#c9bda6',ALUMINUM)
   }

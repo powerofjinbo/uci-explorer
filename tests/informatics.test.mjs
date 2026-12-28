@@ -169,3 +169,37 @@ test('the east end inscription sits on a solid panel, the adjacent recess stays 
   const upper=hit([25,9.66,10],[17,9.66,10])
   close(upper.distance,panel.distance)
 })
+
+test('the cast classroom fronts stand six roof modules apart and leave both overhangs open',()=>{
+  close(classrooms.bay,9.144)
+  close(classrooms.front,13.716)
+  close(corner.u-2*classrooms.bay,4.664)
+  close(corner.v-classrooms.front,4.664)
+  for(const k of [-1,1]){
+    for(let j=-2;j<=2;j++){
+      const u=j*classrooms.bay
+      const pier=hit([u,9.026,17*k],[u,9.026,13*k])
+      assert.ok(pier)
+      // At the corners the perpendicular pier widens into the return.
+      close(17-pier.distance,Math.abs(j)===2?14.186:14.005,.012)
+    }
+    for(const m of [near,distant]){
+      assert.equal(hit([-22,8.632,k*15.34],[22,8.632,k*15.34],m),undefined)
+      assert.equal(hit([20.522*k,8.632,-15],[20.522*k,8.632,15],m),undefined)
+    }
+  }
+})
+
+test('the park tables stay below the coffered ceiling and outside the passage',()=>{
+  for(const x of [12.79,-5.42]){
+    const t=hit([x,9.5,-16.39],[x,7.23,-16.39])
+    close(t.point.y,plinth+.7745)
+    assert.equal(finish(t),mesh.ALUMINUM)
+  }
+  for(const m of [solid,film,far]){
+    assert.ok(m.pos.every(Number.isFinite))
+    const count=m.pos.length/3
+    assert.ok(m.idx.every(k=>k<count))
+  }
+  assert.ok(far.idx.length<solid.idx.length*.06)
+})

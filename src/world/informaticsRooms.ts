@@ -36,14 +36,22 @@ export function stem(s:Section,x:number,v:number,edge:number,detail:boolean){
 
 export function coffers(s:Section,w:number,back:number,end:number,count:number,rows:number){
   const y=shell.soffit,step=(end-back)/rows
-  s.block(-w,w,y-.149,y+.012,end-.218,end,palette.soffit,SANDED)
-  for(let i=1;i<rows;i++){
-    const z=back+i*step
-    s.block(-w,w,y-.167,y+.012,z-.043,z+.043,'#d4bea3',SANDED)
+  // The end caps project below the perimeter beam. The upper face
+  // disappears into the slab, including the ribs over the passage.
+  function rib(t:Section,a:number,b:number,z:number,depth:number,tint:string){
+    const low=y-depth,d=z+.043,v=z-.043,p=t.at
+    t.face(a,b,low,y,d,tint,SANDED)
+    t.g.quad(p(a,low,v),p(a,y,v),p(b,y,v),p(b,low,v),tint,SANDED)
+    t.g.quad(p(a,low,v),p(b,low,v),p(b,low,d),p(a,low,d),tint,SANDED)
+    t.g.quad(p(a,low,v),p(a,low,d),p(a,y,d),p(a,y,v),tint,SANDED)
+    t.g.quad(p(b,low,v),p(b,y,v),p(b,y,d),p(b,low,d),tint,SANDED)
   }
+  s.block(-w,w,y-.149,y+.012,end-.218,end,palette.soffit,SANDED)
+  for(let i=1;i<rows;i++)rib(s,-w,w,back+i*step,.167,'#d4bea3')
+  const t=s.turn(0,0,Math.PI/2)
   for(let i=0;i<=count;i++){
-    const x=w*(2*i/count-1)
-    s.block(x-.045,x+.045,y-.165,y+.011,back,end-.218,'#d1b99c',SANDED)
+    const at=i===0?.043-w:i===count?w-.043:w*(2*i/count-1)
+    rib(t,back,end-.218,at,.165,'#d1b99c')
   }
 }
 
@@ -63,14 +71,14 @@ function window(s:Section,film:Section|undefined,text:Inscriptions,id:string){
   for(let i=0;i<n;i++){
     const u=-gap+i*width,b=u+width
     glazing(s,film,u,b,sill,header,pane)
-    s.block(u,b,y,sill+.008,front-.073,front-.018,panel,ALUMINUM)
+    s.face(u,b,y,sill+.008,front-.018,panel,ALUMINUM)
     s.face(u+.066,b-.066,y+.104,sill-.068,front-.014,'#b3a48e',ALUMINUM)
     s.face(u+.066,b-.066,sill-.066,sill-.053,front-.013,'#857b6c')
     s.box(u,.5*(header+y),front+.011,.059,header-y,.103,metal,ALUMINUM)
-    s.box(u+width-.023,.5*(header+sill),front+.013,.024,header-sill,.064,frame,ALUMINUM)
+    s.face(b-.035,b-.011,sill,header,front+.045,frame,ALUMINUM)
     // A shallow track and a hanging blind at the very back of the reveal.
     const drop=[.21,.263,.142,.354,.286][i]
-    s.box(u+width/2,header-drop/2,front-.524,width-.06,drop,.026,'#9c957e')
+    s.face(u+.03,b-.03,header-drop,header,front-.511,'#9c957e')
   }
   s.box((door-gap)/2,sill,front+.014,gap+door,.069,.096,metal,ALUMINUM)
   s.box((door-gap)/2,y+.031,front+.007,gap+door,.062,.084,metal,ALUMINUM)
@@ -102,22 +110,41 @@ function window(s:Section,film:Section|undefined,text:Inscriptions,id:string){
   s.box(0,shell.soffit-.232,16.173,.224,.026,.233,'#e8deca',LIGHT)
 }
 
-function benches(s:Section){
+function parkSeating(s:Section){
   const steel='#484843',timber='#797766'
   const y=plinth
-  for(const x of [-4.92,4.66]){
-    const t=s.turn(x,front+.673)
-    for(const k of [-1,1]){
-      const a=k*.797
-      for(const z of [-.172,.192])
-        t.pipe([a,y,z*1.08],[a,y+.459,z],.027,steel)
-      t.pipe([a,y+.461,-.186],[a,y+.891,-.26],.028,steel)
-      t.pipe([a,y+.64,-.198],[a,y+.64,.179],.023,steel)
-      t.pipe([a,y+.64,.179],[a,y+.426,.191],.023,steel)
-    }
-    for(let i=0;i<4;i++){
-      t.box(0,y+.466,-.148+i*.112,1.681,.04,.095,timber,ALUMINUM)
-      t.box(0,y+.566+i*.092,-.209-i*.015,1.667,.074,.04,timber,ALUMINUM)
+  const t=s.turn(-4.92,front+.673)
+  for(const k of [-1,1]){
+    const a=k*.797
+    for(const z of [-.172,.192])
+      t.pipe([a,y,z*1.08],[a,y+.459,z],.027,steel)
+    t.pipe([a,y+.461,-.186],[a,y+.891,-.26],.028,steel)
+    t.pipe([a,y+.64,-.198],[a,y+.64,.179],.023,steel)
+    t.pipe([a,y+.64,.179],[a,y+.426,.191],.023,steel)
+  }
+  for(let i=0;i<4;i++){
+    t.box(0,y+.466,-.148+i*.112,1.681,.04,.095,timber,ALUMINUM)
+    t.box(0,y+.566+i*.092,-.209-i*.015,1.667,.074,.04,timber,ALUMINUM)
+  }
+  // Two square tables sit under the overhang, inside the separate row of
+  // round terrace tables. Their position leaves the numbered doors clear.
+  for(const [x,z,angle] of [[-12.79,16.39,-.064],[5.42,16.397,.168]]){
+    const set=s.turn(x,z,angle)
+    set.box(0,y+.742,0,1.213,.065,1.207,'#56564b',ALUMINUM)
+    for(const a of [-.476,.476])for(const b of [-.476,.476])
+      set.box(a,y+.363,b,.056,.726,.056,steel,ALUMINUM)
+    for(let j=0;j<4;j++){
+      const phi=j*Math.PI/2
+      const chair=set.turn(-Math.sin(phi)*.931,Math.cos(phi)*.932,phi+(j%2?.138:-.043))
+      chair.box(0,y+.44,0,.482,.043,.454,steel,ALUMINUM)
+      for(const k of [-1,1]){
+        chair.box(k*.207,y+.213,-.179,.031,.421,.034,steel,ALUMINUM)
+        chair.box(k*.207,y+.441,.208,.031,.879,.038,steel,ALUMINUM)
+        chair.box(k*.206,y+.634,.046,.041,.034,.339,steel,ALUMINUM)
+        chair.box(k*.206,y+.533,-.121,.031,.206,.034,steel,ALUMINUM)
+      }
+      for(let h=0;h<3;h++)
+        chair.box(0,y+.634+h*.092,.208,.442,.065,.032,'#595951',ALUMINUM)
     }
   }
 }
@@ -171,7 +198,7 @@ export function informaticsRooms(s:Section,park:boolean,text?:Inscriptions,film?
   }
   if(text){
     coffers(s,corner.u,front+.283,corner.v,40,4)
-    if(park)benches(s)
+    if(park)parkSeating(s)
   }
   courtWindows(s,detail)
 }
