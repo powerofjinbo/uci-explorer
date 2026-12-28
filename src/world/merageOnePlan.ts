@@ -78,8 +78,8 @@ for(let s=.35;s<shopEnd;s+=1.525)west.push(onArc(s,shopR))
 west.push(onArc(shopEnd,shopR))
 export const shopLine=west
 export const drumLine:P[]=[]
-for(let s=shopEnd;s<30.4;s+=2.32)drumLine.push(onArc(s,drumR))
-drumLine.push([-27.45,-3.1],[-26.5,-5.3],[-25.15,-7.15],[-23.3,-8.9],[-21.1,-10.05],[-18.7,groundNorth])
+for(let s=shopEnd;s<29;s+=2.64)drumLine.push(onArc(s,drumR))
+drumLine.push([-27.95,-.3],[-27.45,-3.1],[-26.5,-5.3],[-25.15,-7.15],[-23.3,-8.9],[-21.1,-10.05],[-18.7,groundNorth])
 
 // The auditorium drum as seen in the glazed hall, from the west end of
 // the glass wall round to the foot of the main stair.
