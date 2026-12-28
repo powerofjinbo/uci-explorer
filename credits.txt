@@ -1,0 +1,383 @@
+UC Irvine Explorer
+An unofficial, independently built campus visualization and game.
+Inspired by the idea of exploring a university by land and air in
+https://github.com/Robertboy18/caltech-explorer
+
+MAP AND MEASUREMENTS
+
+© OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+The derived campus database, including the building outlines, paths and
+land use, is available under the Open Database License 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+Use Settings > About > Download derived map data to save a machine-readable
+copy. The project also includes the data as public/data/campus.json.
+
+U.S. Geological Survey, 3D Elevation Program (3DEP), CA_CaliforniaGaps_B23.
+Terrain grids and estimates of roof heights, elevated structures and canopy
+dimensions, with simplification and gap filling.
+https://www.usgs.gov/3d-elevation-program
+https://registry.opendata.aws/usgs-lidar/
+AWS Terrain Tiles (Mapzen), Terrarium, resampled for distant relief.
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+U.S. Department of Agriculture, National Agriculture Imagery Program.
+California, May 6, 2024. Source m_3311718_sw_11_060_20240506.tif, RGB and
+near-infrared bands. Cropped and resampled for ground materials, plant
+classification and canopy colour estimates.
+https://planetarycomputer.microsoft.com/dataset/naip
+https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip
+
+WCA UC Irvine tree inventory, 2023. Used to inform placement and
+species groups in the reconstructed forest.
+https://services2.arcgis.com/zzN1kKcv4jyJtkCg/arcgis/rest/services/WCA_UCIrvine_TreeInv_072623/FeatureServer/0
+City of Irvine aerial viewer, 2026, for visual comparison.
+https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer
+
+Map reference and building numbers
+https://map.uci.edu/
+https://ce.uci.edu/uci/media/Documents/campus-map.pdf
+The campus guide includes a source link on each stop.
+Illustrative shuttle loop inspired by the geography of the M Line
+https://shuttle.uci.edu/wp-content/uploads/2025/10/all-routes.pdf#page=9
+Boarding locations and journey times are approximate.
+Furnishings, facades, trees and interiors are illustrative. The game is
+not a navigation service.
+
+ENGINEERING AND COMPUTER SCIENCE
+
+Architectural references for the models, with additional sources
+listed in docs/architecture.md. No facade photography is mapped
+onto the buildings.
+https://classrooms.uci.edu/classrooms/ics/
+https://classrooms.uci.edu/classrooms/elh/
+https://classrooms.uci.edu/classrooms/dbh/
+https://classrooms.uci.edu/classrooms/eh/
+https://commons.wikimedia.org/wiki/File:Engineering_Tower_2025.jpg
+https://www.johnsonfain.com/projects/architecture/education/cal-it2-university-of-california-irvine/
+https://lmnarchitects.com/project/interdisciplinary-science-engineering-building-university-of-california-irvine
+
+NIGHT SKY
+
+Bright Star Catalog, Fifth Revised Edition, Hoffleit & Warren.
+Filtered and transformed from the table hosted by NASA HEASARC.
+https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html
+Lunar colour map adapted from NASA/GSFC/Arizona State University.
+https://svs.gsfc.nasa.gov/4720/
+
+FLAG COURT
+
+California flag artwork by Donald Graeme Kelley, SVG by Devin Cook
+Public domain in the United States
+https://commons.wikimedia.org/wiki/File:Flag_of_California.svg
+US flag, fabric shaders, hardware and folds built for this project.
+https://studentcenter.uci.edu/wp-content/uploads/2025/09/Ring-Mall-Flag-Poles.pdf
+Aldrich Hall architecture and photographic references
+https://www.dfa.uci.edu/aldrich-hall/about/index.php
+https://evanescentlight.com/UCI/Aldrich%20Hall_Langston%20Library.html
+
+Delivery robots, built from original geometry and materials.
+Reference dimensions for a similar model from the Science Museum Group
+https://collection.sciencemuseumgroup.org.uk/objects/co8697500/starship-technologies-self-driving-delivery-robot
+https://exhibits.lib.uci.edu/sites/exhibits/files/anteater-experience/uci-60th-exhhibit-item-list.pdf#page=19
+Parking layout and decal interpretation informed by Ian Parker's photographs.
+Routes and movements are fictional.
+
+Laurel Wilkening Rose Garden and an interpretive 3D study of Form No. 2,
+the bronze by Brian R. Pellar. Hand-built surfaces, no photo textures.
+https://brianpellar.com/form-no-2-gallery
+https://evanescentlight.com/UCI/Sculptures.html
+https://newuniversity.org/2025/05/02/frozen-in-time-taking-a-tour-of-the-statues-at-uci/
+
+BRIDGE, THEATRE AND NEIGHBOURHOOD
+
+Raymond L. Watson Bridge and the approach to the rose garden
+https://newuniversity.org/2025/07/21/building-history-forty-years-of-uc-irvines-watson-bridge/
+https://www.physics.uci.edu/~silverma/build/bridgeouter.jpg
+https://www.physics.uci.edu/~silverma/build/rosebridge.jpg
+
+University Tower and University Center
+https://orionpropertypartners.com/content/uploads/2015/09/University-Tower-Brochure3.pdf
+https://commons.wikimedia.org/wiki/File:UC_Irvine_University_Tower.jpg
+https://www.irvinecompanyretail.com/leasing/overview/centers/irvine/university-center/
+https://assets.ctfassets.net/l16b5usqno44/umb-media-18825/1b0f3155b68e61da0b86be23bb7c2e7d/SitePlan_6100_UniversityCenter.pdf
+
+Irvine Barclay Theatre and plaza
+https://irvine.granicus.com/MetaViewer.php?event_id=2755&meta_id=179728&view_id=#page=44
+https://irvine.granicus.com/MetaViewer.php?event_id=1572&meta_id=102631&view_id=#page=1
+
+Site plans and photographs were consulted for proportions and appearance.
+The models are original interpretations. Windows, signs, shops, lighting,
+sculpture, lobby and furnishings are approximate. Tenant names and
+transport stops may have changed. No endorsement is implied.
+
+VISUAL REFERENCES AND EXTERNAL TOURS
+
+UCI Student Center · Outdoor Plazas and Ring Mall
+https://studentcenter.uci.edu/events/venue-information/outdoor-plazas/
+https://studentcenter.uci.edu/events/venue-information/ring-mall/
+UC Irvine Physical Design Framework
+https://planningandsustainability.uci.edu/physical/pdf/UCI-Physical-Design-Framework.pdf
+Photographic references for the library and physical sciences buildings
+https://evanescentlight.com/UCI/LangsonLibrary.html
+https://evanescentlight.com/UCI/Physical%20Sciences.html
+UCI Admissions · Campus Highlights, Residence Life, and other tours
+https://tour.admissions.uci.edu/uci/home/
+The external viewer opens on request. University imagery and audio remain
+with their providers. No tour panorama or narration is part of the release.
+
+CC0 MATERIALS AND MODELS
+
+The following assets have been adapted for real-time rendering.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Poly Haven · https://polyhaven.com/license
+Bark and branch studies for the tree and understory atlases
+  https://polyhaven.com/a/pine_bark
+  https://polyhaven.com/a/palm_tree_bark
+  https://polyhaven.com/a/pine_tree_01
+  https://polyhaven.com/a/fir_tree_01
+  https://polyhaven.com/a/island_tree_03
+  https://polyhaven.com/a/tree_small_02
+  https://polyhaven.com/a/jacaranda_tree
+  https://polyhaven.com/a/shrub_03
+eye-candy.xyz
+  https://polyhaven.com/a/wood_chips
+Amal Kumar
+  https://polyhaven.com/a/brushed_concrete_03
+  https://polyhaven.com/a/worn_asphalt
+Charlotte Baglioni
+  https://polyhaven.com/a/jolcham_oak_bark_01
+  https://polyhaven.com/a/concrete_wall_009
+  https://polyhaven.com/a/gravel_embedded_concrete_02
+Dimitrios Savva
+  https://polyhaven.com/a/bark_bluegum
+  https://polyhaven.com/a/square_brick_floor
+Greg Zaal and Jarod Guest
+  https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Greg Zaal
+  https://polyhaven.com/a/kloofendal_overcast_puresky
+Dimitrios Savva, Greg Zaal and Jarod Guest
+  https://polyhaven.com/a/belfast_sunset_puresky
+Sky panoramas depict other locations, oriented to follow the simulated sun.
+
+Lennart Demes · ambientCG Grass001
+https://ambientcg.com/view?id=Grass001
+https://docs.ambientcg.com/license/
+
+MakeHuman core data and system assets · fitted head meshes and textures
+Data Collection AB, Joel Palmius, Jonas Hauquier, Manuel Bastioni and
+MakeHuman contributors. Cropped and adapted to the project’s animated
+characters. See scripts/portraits.py for the asset selection.
+https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482
+https://static.makehumancommunity.org/about/license.html
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+
+HISTORICAL WAVEFORMS
+
+SCEDC (2013). Southern California Earthquake Center. Caltech. Dataset.
+https://doi.org/10.7909/C3WD3xH1
+California Institute of Technology (Caltech) (1926). Southern California
+Seismic Network. International Federation of Digital Seismograph Networks.
+https://doi.org/10.7914/SN/CI
+Caltech/USGS Southern California Seismic Network via SCEDC.
+CI.STG station, 40-second filtered and resampled excerpts from HNE/HNN/HNZ.
+Event metadata courtesy of the U.S. Geological Survey Earthquake Catalog.
+https://earthquake.usgs.gov/earthquakes/eventpage/ci14383980
+https://earthquake.usgs.gov/earthquakes/eventpage/ci15481673
+https://earthquake.usgs.gov/earthquakes/eventpage/ci38457511
+
+AUDIO
+
+Original instrumental music and two nature ambience loops generated with
+Sound for this project. The soundscape is illustrative.
+
+THIRD-PARTY SOFTWARE
+Astronomy library for JavaScript (browser and Node.js).
+https://github.com/cosinekitty/astronomy
+
+MIT License
+
+Copyright (c) 2019-2023 Don Cross <cosinekitty@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+three
+
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+lucide
+
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2026 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2026.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The MIT License (MIT) (for portions derived from Feather)
+
+Copyright (c) 2013-2026 Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+@fontsource-variable/manrope
+
+Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
