@@ -40,6 +40,18 @@ export const overlookHedge:HedgeSection[][]=[
   ],
 ]
 
+// Clipped divider where the path forks opposite Li Bai. The hedge top
+// follows the returns independently of the grade on either side.
+export const jaoIsland:HedgeSection[]=[
+  [-177.637,-9.894,-9.074,-5.49],[-177.288,-10.703,-8.884,-5.326],
+  [-176.944,-11.012,-8.639,-5.268],[-176.315,-11.404,-8.467,-5.213],
+  [-175.041,-11.405,-8.177,-5.157],[-174.015,-11.317,-8.265,-5.177],
+  [-172.736,-11.042,-8.226,-5.176],[-171.597,-10.795,-7.893,-5.239],
+  [-170.084,-10.455,-7.304,-5.191],[-169.459,-10.383,-7.143,-5.223],
+  [-168.912,-10.22,-7.274,-5.237],[-168.363,-9.867,-7.687,-5.277],
+  [-168.013,-9.406,-8.124,-5.391],[-167.846,-9.136,-8.622,-5.518],
+]
+
 // Low interpretive tablets along the curved western lip of the pavement.
 // The survey resolves the stones better than their lettering or exact tilt.
 export const jaoTablets=[
@@ -61,7 +73,7 @@ export function jaoObstacles() {
     }
     out.push({p,holes:[],top:s.y+s.height})
   }
-  for(const row of overlookHedge){
+  for(const row of [...overlookHedge,jaoIsland]){
     const p=row.flatMap(([z,x])=>[x,z])
     for(let j=row.length-1;j>=0;j--)p.push(row[j][2],row[j][0])
     out.push({p,holes:[],top:Math.max(...row.map(q=>q[3]))})

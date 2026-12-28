@@ -1,8 +1,9 @@
+import {jaoGround} from './jaoGround'
 import {random, type Campus} from './campus'
 import {type Inscriptions} from './craft'
 import {EXPOSED, GRANITE, MULCH, SANDED, type Batch, type XYZ, shade, local} from './mesh'
-import {jaoBases, jaoSites, type JaoSite} from './jaoPlan'
-import {jaoPlanting} from './jaoPlanting'
+import {jaoBases, jaoSites, jaoIsland, type JaoSite} from './jaoPlan'
+import {jaoPlanting,jaoHedge} from './jaoPlanting'
 import {jaoOverlook, jaoStream} from './jaoPaths'
 
 export type JaoField={
@@ -116,6 +117,7 @@ export function jaoStone({g,ground,rng}:JaoField,x:number,z:number,r:number,high
 
 export function jaoGarden(g:Batch,text:Pick<Inscriptions,'put'>|undefined,world:Pick<Campus,'ground'>){
   const f={g,ground:(x:number,z:number)=>world.ground(x,z),rng:random(200512)}
+  jaoGround(f)
   jaoStream(f,jaoStone)
   for(const s of jaoSites){
     border(f,s)
@@ -131,4 +133,5 @@ export function jaoGarden(g:Batch,text:Pick<Inscriptions,'put'>|undefined,world:
     }else jaoPlanting(f,s)
   }
   jaoOverlook(f,text)
+  jaoHedge(f,jaoIsland)
 }

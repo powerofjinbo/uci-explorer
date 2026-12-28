@@ -1,10 +1,11 @@
+import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus,inside,nearestOnLine},mesh,{jaoSites,jaoBases,jaoTablets,jaoObstacles},{jaoGarden},{jaoGrasses},{jaoChannel,supersededJaoArea}]=await modules(
-  'world/campus','world/mesh','world/jaoPlan','world/jaoGarden','world/jaoPlanting','world/jaoMap')
+const [{Campus,inside,nearestOnLine},mesh,{jaoSites,jaoBases,jaoTablets,jaoObstacles,jaoIsland},{jaoGarden},{jaoGrasses},{jaoChannel,supersededJaoArea},{reconcileJaoPaths}]=await modules(
+  'world/campus','world/mesh','world/jaoPlan','world/jaoGarden','world/jaoPlanting','world/jaoMap','world/jaoCycleway')
 const w=createCampus(Campus),g=new mesh.Batch(),labels=[]
 jaoGarden(g,{put:(...args)=>labels.push(args)},w)
 const garden=g.mesh(new MeshBasicMaterial())
@@ -138,5 +139,62 @@ test('only the old park plaza and four offset garden shapes are superseded',()=>
   for(const s of jaoSites){
     const old=w.data.areas.find(a=>a.k==='garden'&&inside(s.x,s.z,a.p))
     if(old)assert.ok(areas.includes(old))
+  }
+})
+
+test('the two asphalt shoulders share the south bridge section and follow the surveyed fork',()=>{
+  const finish=garden.geometry.getAttribute('finish')
+  function check(x,z,y,m){
+    const hit=new Raycaster(new Vector3(x,y+.022,z),new Vector3(0,-1,0),0,.045).intersectObject(garden,false)[0]
+    assert.ok(hit,'missing cover at '+[x,z])
+    close(hit.point.y,y,.00004)
+    assert.equal(finish.getX(hit.face.a),m,'surface at '+[x,z])
+  }
+  const c=Math.cos(.10005),s=Math.sin(.10005)
+  for(const u of [-2.158,-.59,-.431,.2,1.714,2.56,2.719,4.1]){
+    const x=-21.986+c*u+s*47.01,z=-254.87-s*u+c*47.01
+    check(x,z,ground(x,z)+.017,u>-.512&&u<2.622?mesh.ASPHALT:mesh.MOWN)
+  }
+  for(const [x,z] of [[-16.012,-206.725],[-13.94,-199.584],[-11.128,-190.732],
+    [-9.434,-189.76],[-12.545,-177.5],[-12.734,-174.1],[-6.056,-170.11]])
+    check(x,z,ground(x,z)+.017,mesh.ASPHALT)
+  for(const [x,z] of [[-15.195,-177.2],[-16.152,-173.62],[-8.602,-189.76]])
+    check(x,z,ground(x,z)+.017,mesh.MOWN)
+  for(const [x,z] of [[-44.91,-201],[-41.3,-185.9],[-38.41,-175.2],[-36.9,-161.3],[-50.645,-195.3]])
+    check(x,z,ground(x,z)+.012,mesh.MOWN)
+})
+
+test('measured paths rejoin at both ends of the clipped island and avoid the hedge in either direction',()=>{
+  const source=JSON.parse(readFileSync(new URL('../public/data/campus.json',import.meta.url))).paths
+  const paths=structuredClone(source).reverse(),original=paths.map(p=>p.p)
+  reconcileJaoPaths(paths)
+  const updated=paths.filter(({p},i)=>p!==original[i])
+  assert.equal(updated.length,3)
+  const snapshot=structuredClone(updated)
+  reconcileJaoPaths(paths)
+  assert.deepEqual(updated,snapshot)
+  const stem=updated.find(({p})=>p[0]===-22.7)
+  const west=updated.find(({p})=>p.at(-2)===-8.91)
+  const east=updated.find(({p})=>p[0]===-8.91)
+  assert.deepEqual(stem.p.slice(-2),west.p.slice(0,2))
+  assert.deepEqual(east.p.slice(-2),west.p.slice(0,2))
+  assert.deepEqual(east.p.slice(0,2),west.p.slice(-2))
+  const walls=jaoObstacles()
+  for(const [z,l,r,top] of jaoIsland.slice(1,-1)){
+    const x=(l+r)/2
+    assert.ok(walls.some(o=>inside(x,z,o.p)))
+    close(ray(x,z),top,.055)
+  }
+  for(const {p,widths} of updated){
+    assert.equal(widths.length,p.length/2)
+    for(let k=2;k<p.length;k+=2){
+      const n=Math.ceil(8*Math.hypot(p[k]-p[k-2],p[k+1]-p[k-1]))
+      for(let i=0;i<n;i++){
+        const x=p[k-2]+(p[k]-p[k-2])*i/n,z=p[k-1]+(p[k+1]-p[k-1])*i/n
+        if(z< -208.21)continue
+        for(const o of walls)assert.ok(!inside(x,z,o.p)&&nearestOnLine(x,z,o.p,true).distance>.97)
+        assert.ok(w.free(x,z,.47))
+      }
+    }
   }
 })
