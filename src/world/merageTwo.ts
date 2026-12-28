@@ -1,0 +1,165 @@
+import type {Inscriptions} from './craft'
+import {Section} from './construction'
+import {ALUMINUM,EXPOSED,LIGHT,SANDED,shade,type Batch} from './mesh'
+import {merageTwoGrid} from './surveySites'
+import {attic,chequer,court,east,hall,hallGlass,hallHalf,hallSide,lower,north,pierLines,recessS,roofY,shoulder,
+  soffitN,soffitS,south,terrace,title,upper,west,westGable,westLower,westUpper,yard} from './merageTwoPlan'
+import {bayLines,bayWindows,brown,course,dark,even,glazed,joints,metal,pierce,plaster,under,
+  type Opening} from './merageTwoWall'
+import {merageTwoArcade} from './merageTwoArcade'
+import {merageTwoRoof} from './merageTwoRoof'
+import {hallStair,merageTwoRooms} from './merageTwoRooms'
+import {raised} from './merageTwoLetters'
+
+const quarter=Math.PI/2,crown=shoulder.lip-.12,length=east-west,depth=south-north
+
+// Wall sheet with one level foot and a top that follows the roof.
+function slant(s:Section,a:number,b:number,y:number,left:number,right:number){
+  const p=s.at
+  s.g.quad(p(b,y,0),p(b,right,0),p(a,left,0),p(a,y,0),plaster,SANDED,b-a,1)
+}
+
+function longSides(s:Section,film:Section|undefined,detail:boolean){
+  for(const side of ['north','south'] as const){
+    const n=side==='north'
+    const face=(q:Section)=>n?q.turn(east,north,Math.PI):q.turn(west,south)
+    const t=face(s),glass=film&&face(film)
+    const rows=[...bayWindows('upper',side),...(n?bayWindows('lower',side):[])]
+    pierce(t,0,length,n?soffitN:soffitS,crown,rows)
+    for(const h of rows)glazed(t,glass,h,detail)
+    course(t,-.1,length+.1,upper.y)
+    if(n)course(t,-.1,length+.1,lower.y)
+    else course(t,-.2,length+.2,13.76,.16,.22)
+    // Both overhangs have a slightly prouder band along the lower edge.
+    t.block(-.09,length+.09,n?soffitN:soffitS,n?soffitN+.26:13.6,-.02,n?.09:.12,plaster,SANDED)
+    if(!detail)continue
+    joints(t,length,bayLines(side),n?[[upper.top+.05,crown],[lower.top+.05,upper.y-.17],[soffitN+.26,lower.y-.17]]:
+      [[upper.top+.05,crown],[13.76,upper.y-.17]],n?[upper.top,lower.top]:[upper.top],rows)
+  }
+  const n=s.turn(east,north,Math.PI)
+  if(detail){
+    for(const {text,y,w} of title.rows)raised(n.turn(east-title.u,0),text,w,y,title.h)
+    // Round floodlight below the shoulder, visible at the west end in photo 14.
+    n.pipe([east+22.05,19.33,0],[east+22.05,19.33,.2],.035,dark,8)
+    n.pipe([east+22.05,19.33,.18],[east+22.05,19.27,.36],.1,metal,14,.115)
+  }
+}
+
+function westEnd(s:Section,film:Section|undefined,detail:boolean){
+  const t=s.turn(west,north,quarter),glass=film?.turn(west,north,quarter)
+  const x=(v:number)=>v-north
+  const unit=([a,b]:[number,number],row:{y:number,top:number},rails:number):Opening=>{
+    const n=Math.max(2,Math.round((b-a)/1.05))
+    return {a:x(a),b:x(b),...row,stops:even(x(a),x(b),n),rails:even(row.y,row.top,rails),hood:true,
+      corner:a===north?'a':b===south?'b':undefined}
+  }
+  const rows=[...westUpper.map(w=>unit(w,upper,2)),...westLower.map(w=>unit(w,lower,3))]
+  const alcove:Opening={a:x(chequer.a),b:x(chequer.b),y:court-.6,top:chequer.top,stops:[],rails:[]}
+  // The arcade is open below the south-west corner. Planting covers the foot.
+  pierce(t,0,x(recessS),court-.6,crown,[...rows,alcove])
+  pierce(t,x(recessS),depth,soffitS,crown,rows)
+  for(const h of rows)glazed(t,glass,h,detail)
+  const {a,b,y,top}=westGable,end=attic.end
+  const gable:Opening={a:x(a),b:x(b),y,top,stops:even(x(a),x(b),10),rails:even(y,top,2),hood:true}
+  pierce(t,x(-end),x(end),crown,top,[gable])
+  slant(t,x(-end),x(0),top,roofY(end),roofY(0))
+  slant(t,x(0),x(end),top,roofY(0),roofY(end))
+  glazed(t,glass,gable,detail)
+  wings(s,west,1)
+  course(t,-.1,depth+.1,upper.y)
+  course(t,-.1,x(-7.7),lower.y)
+  course(t,x(5.3),depth+.2,13.76,.16,.22)
+  t.block(x(recessS),depth+.09,soffitS,13.6,-.02,.12,plaster,SANDED)
+  if(!detail)return
+  for(const {text,y,w} of title.rows)raised(t.turn(x(title.west),0),text,w,y,title.h)
+  joints(t,depth,[x(-3.47),x(0),x(3.61)],[[upper.top+.05,crown],[9.4,upper.y-.17]],[upper.top],rows)
+}
+
+// Short returns between the clerestory and the plane of the gable.
+function wings(s:Section,u:number,m:number){
+  for(const k of [-1,1]){
+    const v0=k<0?-attic.end:attic.v-.01,v1=k<0?-attic.v+.01:attic.end
+    s.block(Math.min(u+m*.01,u+m*.24),Math.max(u+m*.01,u+m*.24),shoulder.y-.02,roofY(attic.end)-.03,v0,v1,plaster,SANDED)
+  }
+}
+
+function eastEnd(s:Section,film:Section|undefined,detail:boolean){
+  const {u,v,gable}=hall
+  // Main gable, visible on both sides of the stair hall.
+  for(const k of [-1,1]){
+    const start=k<0?-v:south,w=south-v,frame=(q:Section)=>q.turn(east,start,-quarter)
+    const t=frame(s),glass=film&&frame(film)
+    const corner=k<0?'b' as const:'a' as const
+    const light=(row:{y:number,top:number},n:number):Opening=>({a:k<0?w-2.1:0,b:k<0?w:2.1,...row,
+      stops:even(k<0?w-2.1:0,k<0?w:2.1,2),rails:even(row.y,row.top,n),hood:true,corner})
+    const rows=k<0?[light(upper,2),light(lower,3)]:[light(upper,2)]
+    pierce(t,0,w,k<0?soffitN:soffitS,crown,rows)
+    for(const h of rows)glazed(t,glass,h,detail)
+    course(t,k<0?0:-.1,k<0?w+.1:w,upper.y)
+    if(k<0)course(t,0,w+.1,lower.y)
+    const top=s.turn(east,k<0?-gable:attic.end,-quarter),span=attic.end-gable
+    slant(top,0,span,shoulder.y-.05,roofY(k<0?gable:attic.end),roofY(k<0?attic.end:gable))
+  }
+  wings(s,east,-1)
+  const e=s.turn(u,v,-quarter),glass=film?.turn(u,v,-quarter),w=2*v,x=(q:number)=>v-q
+  const tiers:Opening[]=hallGlass.map(({y,top},i)=>({a:x(hallHalf),b:x(-hallHalf),y,top,
+    stops:even(x(hallHalf),x(-hallHalf),9),rails:even(y,top,i===1?3:2),hood:i!==1}))
+  const pair:Opening[]=[-1,1].map(k=>{
+    const [a,b]=k>0?[x(hallSide[1]),x(hallSide[0])]:[x(-hallSide[0]),x(-hallSide[1])]
+    return {a,b,...upper,stops:even(a,b,2),rails:even(upper.y,upper.top,2),hood:true}
+  })
+  const door:Opening={a:x(-2.2),b:x(-3.2),y:yard.grade+.03,top:yard.grade+2.18,stops:[],rails:[]}
+  // South of the arcade line the lower storey is open beneath the corner.
+  pierce(e,0,x(recessS),soffitS,crown,[...tiers,...pair])
+  pierce(e,x(recessS),w,court-.4,crown,[...tiers,...pair,door])
+  pierce(e,x(gable),x(-gable),crown,hallGlass[2].top,tiers)
+  slant(e,x(gable),x(0),hallGlass[2].top,roofY(gable),roofY(0))
+  slant(e,x(0),x(-gable),hallGlass[2].top,roofY(0),roofY(gable))
+  for(const h of [...tiers,...pair])glazed(e,glass,h,detail)
+  course(e,-.1,w+.1,upper.y)
+  // A plain service door opens onto the walled yard. Its position is inferred.
+  e.face(door.a,door.b,door.y,door.top,-.08,brown,ALUMINUM)
+  for(const k of [-1,1]){
+    const a=k>0?east:u,t=s.turn(a,k*v,k>0?0:Math.PI),d=u-east
+    pierce(t,0,d,k>0?soffitS:court-.4,crown,[])
+    course(t,0,d,upper.y)
+    const wall=s.turn(a,k*gable,k>0?0:Math.PI)
+    pierce(wall,0,d,shoulder.y-.05,roofY(gable),[])
+    // Low roof beside the tiled gable, with the same metal-capped lip.
+    const l=k>0?gable:-v,r=k>0?v:-gable
+    s.lid(east,u-.1,l+(k<0?.1:0),r-(k>0?.1:0),19.62,'#d5cbab')
+    t.block(0,d+.0,19.72,19.87,-.16,.14,dark,ALUMINUM)
+    s.block(u-.16,u+.14,19.72,19.87,l+(k<0?.16:0),r-(k>0?.16:0),dark,ALUMINUM)
+    t.block(.01,d-.01,19.6,19.73,-.15,-.01,plaster,SANDED)
+    s.block(u-.15,u-.01,19.6,19.73,l+.01,r-.01,plaster,SANDED)
+  }
+  under(s,east,u,recessS,v,soffitS,shade(plaster,.87).getStyle())
+  if(film)hallStair(s)
+}
+
+// Freestanding yard wall beside the stair hall, 2.5 m above the court.
+function serviceYard(s:Section,detail:boolean){
+  const {v,end,top,grade,back,ledge}=yard,a=hall.u-.01
+  s.block(a,end,grade-.5,top-.08,v-.1,v+.1,'#c4b498',EXPOSED)
+  s.block(a,end+.03,top-.08,top,v-.14,v+.14,'#b7a98f',EXPOSED)
+  s.block(a,end,grade-.5,ledge,back-.12,back+.08,'#b9ab93',EXPOSED)
+  if(detail)for(let u=a+3.05;u<end-1;u+=3.05){
+    s.box(u,(grade+top)/2,v-.101,.012,top-grade-.1,.004,'#96876d')
+    s.box(u,(grade+top)/2,v+.101,.012,top-grade-.1,.004,'#96876d')
+  }
+}
+
+export function merageTwo(g:Batch,text?:Inscriptions,film?:Batch){
+  const s=new Section(g,merageTwoGrid),detail=!!text
+  const glass=film?new Section(film,merageTwoGrid):undefined
+  longSides(s,glass,detail)
+  westEnd(s,glass,detail)
+  eastEnd(s,glass,detail)
+  merageTwoArcade(s,glass,detail)
+  merageTwoRoof(s,glass,detail)
+  serviceYard(s,detail)
+  if(!detail)return
+  if(film)merageTwoRooms(s)
+  // Shielded lamps between the south windows light the terrace doors.
+  for(const u of pierLines)s.box(u,terrace+2.41,south-.25,.18,.05,.18,'#ffeccb',LIGHT)
+}

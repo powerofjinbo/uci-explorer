@@ -1,0 +1,83 @@
+import type {Section} from './construction'
+import {LIGHT,SANDED,TERRAZZO,shade} from './mesh'
+import {attic,court,east,hall,pierLines as lines,shoulder,south,storeys,west} from './merageTwoPlan'
+
+// Rooms behind the real window openings. No interior photograph is available:
+// the storey levels follow the window rows, and the partitions are schematic.
+const wall='#d5cbb8',carpet='#8b8478',ceiling='#e6e2d8',corridor=5.2
+
+function room(s:Section,a:number,b:number,v:number,front:number,y:number,top:number,lamps:boolean){
+  const p=s.at
+  s.lid(a,b,v,front,y,carpet,SANDED)
+  s.g.quad(p(a,top,v),p(b,top,v),p(b,top,front),p(a,top,front),ceiling)
+  if(!lamps)return
+  for(let u=a+1.5;u<b-1;u+=3)s.box(u,top-.012,(v+front)/2,1.2,.024,.3,'#fff1d6',LIGHT)
+}
+
+export function merageTwoRooms(s:Section){
+  const inner=.2,l=west+inner,r=east-inner,end=lines[7]
+  for(const [i,y] of storeys.entries()){
+    if(!i)continue
+    const top=i===3?attic.top+.02:storeys[i+1]?storeys[i+1]-.36:y+3.6
+    const reach=i===3?attic.v-.08:south-inner
+    for(const k of [-1,1]){
+      // The court side has windows at the second level. The south does not.
+      if(i===1&&k>0)continue
+      const v0=k<0?-reach:corridor,v1=k<0?-corridor:reach
+      room(s,lines[0],end,v0,v1,y,top,true)
+      s.box((lines[0]+end)/2,(y+top)/2,k*corridor,end-lines[0],top-y,.12,wall,SANDED)
+      for(const u of lines.slice(1,7))s.box(u,(y+top)/2,(v0+v1)/2,.12,top-y,v1-v0-.13,wall,SANDED)
+    }
+    // Full-width rooms at each gable let the corner lights see through.
+    const south0=i===1?corridor:reach
+    for(const [a,b] of [[l,lines[0]],[end,r]]){
+      room(s,a,b,-reach,south0,y,top,true)
+      const u=a===l?b:a
+      s.box(u,(y+top)/2,(south0-reach)/2,.14,top-y,south0+reach,shade(wall,.97),SANDED)
+      if(i===1)s.box((a+b)/2,(y+top)/2,south0,b-a,top-y,.12,wall,SANDED)
+    }
+  }
+  // The space under each shoulder roof closes behind the clerestory sill.
+  for(const k of [-1,1])s.box(0,(18.4+shoulder.y)/2,k*(attic.v-.14),r-l,shoulder.y-18.4,.1,wall,SANDED)
+}
+
+// Switchback stair behind the three glazed tiers of the east gable. The
+// tiers fix the storey heights. Flight widths and treads are estimated.
+export function hallStair(s:Section){
+  const riser=2.045/12,tread=.29,run=12*tread,from=-run/2,mid=(east+hall.u)/2+.02
+  const p=s.at,g=s.g,concrete='#b7b0a3',rail='#77736b'
+  const flight=(u:number,y:number,dir:number)=>{
+    const w=.95,at=(k:number)=>dir>0?from+k*tread:-from-k*tread
+    for(let k=0;k<12;k++){
+      const a=Math.min(at(k),at(k+1)),b=Math.max(at(k),at(k+1)),h=y+(k+1)*riser
+      s.lid(u-w/2,u+w/2,a,b,h,concrete,TERRAZZO)
+      const v=at(k),q=[p(u-w/2,h-riser,v),p(u-w/2,h,v),p(u+w/2,h,v),p(u+w/2,h-riser,v)]
+      if(dir<0)q.reverse()
+      g.quad(q[0],q[1],q[2],q[3],shade(concrete,.86))
+    }
+    // Sloping soffit and strings.
+    const v0=at(0),v1=at(12),d=.2,top=y+12*riser
+    const under=[p(u-w/2,y-d,v0),p(u+w/2,y-d,v0),p(u+w/2,top-d,v1),p(u-w/2,top-d,v1)]
+    if(dir<0)under.reverse()
+    g.quad(under[0],under[1],under[2],under[3],shade(concrete,.7))
+    for(const m of [-1,1]){
+      const x=u+m*w/2,q=[p(x,y-d,v0),p(x,y+riser,v0),p(x,top+riser,v1),p(x,top-d,v1)]
+      if(m*dir>0)q.reverse()
+      g.quad(q[0],q[1],q[2],q[3],shade(concrete,.82))
+      s.pipe([x,y+.92+riser,v0],[x,top+.92,v1],.022,rail,6)
+      for(let k=0;k<=12;k+=3)s.pipe([x,y+k*riser,at(k)],[x,y+k*riser+.95,at(k)],.013,rail,5)
+    }
+  }
+  for(let i=0;i<3;i++){
+    const y=i?storeys[i]:court,h=y+2.045
+    flight(mid-.52,y,1)
+    flight(mid+.52,h,-1)
+    s.block(east+.05,hall.u-.2,h-.2,h,-from,hall.gable-.2,concrete,TERRAZZO)
+    s.block(east+.05,hall.u-.2,h+1.843,h+2.043,-hall.gable+.2,from,concrete,TERRAZZO)
+    s.pipe([east+.1,h+2.96,from],[mid,h+2.96,from],.022,rail,6)
+  }
+  // Inner wall of the shaft.
+  g.quad(p(east+.01,court,hall.gable-.1),p(east+.01,22,hall.gable-.1),p(east+.01,22,-hall.gable+.1),
+    p(east+.01,court,-hall.gable+.1),wall,SANDED,10,16)
+  for(const y of [13.85,17.95])s.box(mid,y,0,.2,.05,1.2,'#fff1d6',LIGHT)
+}
