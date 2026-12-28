@@ -135,3 +135,26 @@ test('the detached sail retains the survey twist and clears the rectangular cafÃ
   }
   for(const v of [.55,1.555,2.333])assert.equal(obstacle(27.224,v),false)
 })
+
+test('the planted beds follow the terrace grade and preserve the accessible approaches and the water table',async()=>{
+  const [{beallPlants}]=await modules('world/beallGarden')
+  const list=[],repeat=[]
+  beallPlants(list)
+  beallPlants(repeat)
+  assert.deepEqual(list,repeat)
+  const stations=list.map(p=>[...metric(grid,p.x,p.z),p])
+  const entrance=stations.filter(([u,v])=>u>26.66&&u<28.205&&v<0)
+  assert.ok(entrance.some(([, ,p])=>p.top>.79))
+  assert.ok(stations.some(([u,v,p])=>u>32&&v>5&&p.top>.87))
+  assert.ok(stations.some(([u,v,p])=>u<-23&&v>8&&p.top<.4))
+  for(const [u,v,p] of stations){
+    assert.equal(p.low,true)
+    close(p.base,level(u,v),.00001)
+    assert.ok(p.top>.103&&p.top<1.21)
+    assert.ok(!site.beallObstacle(p.x,p.z,p.base,.39*p.w),'bed touches fixture at '+[u,v])
+    assert.ok(u>=-31||v<0,'clear gravel under the trees')
+    if(v>16.68)assert.ok(u>25.44&&p.top<.219,'preserve the two western lawns')
+    if(u>16.68&&u<28.205)assert.ok(v<0||v>16.68,'plant in the ramp')
+    if(u>-16.78&&u<-8.56)assert.ok(v<0||v>10.84,'plant in the gallery ramp')
+  }
+})

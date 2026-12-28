@@ -11,6 +11,7 @@ import {streetFurniture} from './beallLights'
 import {beallRails} from './beallRails'
 import {beallPatio} from './beallPatio'
 import {drawingRoom} from './beallDrawing'
+import {beallGarden} from './beallGarden'
 export {beallLights} from './beallLights'
 
 const surfaces:Record<Finish,[string,number]>={
@@ -80,4 +81,5 @@ export function beallCourt(g:Batch,seats:Seat[]=[]){
   beallPatio(s)
   drawingRoom(s,seats)
   streetFurniture(s)
+  beallGarden(s)
 }
