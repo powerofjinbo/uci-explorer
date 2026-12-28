@@ -60,12 +60,12 @@ function shoulders(s:Section,detail:boolean){
     strip(attic.v-.02,back,flatV,y)
     strip(flatV,y,inner,y)
     const e=s.turn(k>0?west:east,k*south,k>0?0:Math.PI),w=east-west
-    e.block(-.15,w+.15,lip-.13,lip,-.16,.15,dark,ALUMINUM)
+    e.block(-.07,w+.07,lip-.13,lip,-.16,.07,dark,ALUMINUM)
     e.block(0,w,y-.02,lip-.12,-.15,-.01,plaster,SANDED)
     for(const u of [west,east]){
       const m=Math.sign(u),v0=k*(attic.end+.02),v1=k*(south-.14)
       const l=Math.min(v0,v1),r=Math.max(v0,v1)
-      s.block(Math.min(u-m*.15,u+m*.15),Math.max(u-m*.15,u+m*.15),lip-.13,lip,l,r,dark,ALUMINUM)
+      s.block(Math.min(u-m*.15,u+m*.07),Math.max(u-m*.15,u+m*.07),lip-.13,lip,l,r,dark,ALUMINUM)
       s.block(Math.min(u-m*.14,u-m*.01),Math.max(u-m*.14,u-m*.01),y-.02,lip-.12,l,r,plaster,SANDED)
     }
     if(!detail)continue

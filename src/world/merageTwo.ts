@@ -3,8 +3,8 @@ import {Section} from './construction'
 import {ALUMINUM,EXPOSED,LIGHT,SANDED,shade,type Batch} from './mesh'
 import {merageTwoGrid} from './surveySites'
 import {attic,chequer,court,east,hall,hallGlass,hallHalf,hallSide,lower,north,pierLines,recessS,roofY,shoulder,
-  soffitN,soffitS,south,terrace,title,upper,west,westGable,westLower,westUpper,yard} from './merageTwoPlan'
-import {bayLines,bayWindows,brown,course,dark,even,glazed,joints,lining,metal,pierce,plaster,under,
+  soffitN,soffitS,south,terrace,titles,upper,west,westGable,westLower,westUpper,yard} from './merageTwoPlan'
+import {bayLines,bayWindows,brown,course,dark,even,glazed,hoodOut,joints,lining,metal,pierce,plaster,under,
   type Opening} from './merageTwoWall'
 import {merageTwoArcade} from './merageTwoArcade'
 import {merageTwoRoof} from './merageTwoRoof'
@@ -27,19 +27,22 @@ function longSides(s:Section,film:Section|undefined,detail:boolean){
     const rows=[...bayWindows('upper',side),...(n?bayWindows('lower',side):[])]
     pierce(t,0,length,n?soffitN:soffitS,crown,rows)
     for(const h of rows)glazed(t,glass,h,detail)
-    course(t,-.1,length+.1,upper.y)
-    if(n)course(t,-.1,length+.1,lower.y)
-    else course(t,-.2,length+.2,13.76,.16,.22)
-    // Both overhangs have a slightly prouder band along the lower edge.
-    t.block(-.09,length+.09,n?soffitN:soffitS,n?soffitN+.26:13.6,-.02,n?.09:.12,plaster,SANDED)
+    course(t,-.045,length+.045,upper.y)
+    if(n)course(t,-.045,length+.045,lower.y)
+    else{
+      // The south overhang has a slightly prouder band along its lower edge.
+      course(t,-.18,length+.18,13.76,.16,.18)
+      t.block(-.1,length+.1,soffitS,13.6,-.02,.1,plaster,SANDED)
+    }
     if(!detail)continue
     lining(t,.2,length-.2,n?soffitN:soffitS,shoulder.y,rows)
-    joints(t,length,bayLines(side),n?[[upper.top+.05,crown],[lower.top+.05,upper.y-.17],[soffitN+.26,lower.y-.17]]:
-      [[upper.top+.05,crown],[13.76,upper.y-.17]],n?[upper.top,lower.top]:[upper.top],rows)
+    joints(t,length,bayLines(side),n?[[upper.top+.05,crown],[lower.top+.05,upper.y-.11],[soffitN,lower.y-.11]]:
+      [[upper.top+.05,crown],[13.76,upper.y-.11]],n?[upper.top,lower.top]:[upper.top],rows)
   }
   const n=s.turn(east,north,Math.PI)
   if(detail){
-    for(const {text,y,w} of title.rows)raised(n.turn(east-title.u,0),text,w,y,title.h)
+    const {at,h,rows}=titles.north
+    for(const {text,y,w} of rows)raised(n.turn(east-at,0),text,w,y,h)
     // Round floodlight below the shoulder, visible at the west end in photo 14.
     n.pipe([east+22.05,19.33,-.01],[east+22.05,19.33,.2],.035,dark,8)
     n.pipe([east+22.05,19.33,.16],[east+22.05,19.27,.36],.115,metal,14)
@@ -68,16 +71,16 @@ function westEnd(s:Section,film:Section|undefined,detail:boolean){
   slant(t,x(0),x(end),top,roofY(0),roofY(end))
   glazed(t,glass,gable,detail)
   wings(s,west,1)
-  course(t,-.1,depth+.1,upper.y)
-  course(t,-.1,x(-7.7),lower.y)
-  course(t,x(5.3),depth+.2,13.76,.16,.22)
-  t.block(x(recessS),depth+.09,soffitS,13.6,-.02,.12,plaster,SANDED)
+  course(t,-.045,depth+.045,upper.y)
+  course(t,-.045,x(-7.7),lower.y)
+  course(t,x(5.3),depth+.18,13.76,.16,.18)
+  t.block(x(recessS),depth+.1,soffitS,13.6,-.02,.1,plaster,SANDED)
   if(!detail)return
   lining(t,.2,x(recessS)-.16,chequer.top+.01,soffitS,rows)
   lining(t,.2,depth-.2,soffitS,shoulder.y,rows)
   lining(t,x(-attic.v),x(attic.v),shoulder.y,22.16,[gable])
-  for(const {text,y,w} of title.rows)raised(t.turn(x(title.west),0),text,w,y,title.h)
-  joints(t,depth,[x(-3.47),x(0),x(3.61)],[[upper.top+.05,crown],[9.4,upper.y-.17]],[upper.top],rows)
+  for(const {text,y,w} of titles.west.rows)raised(t.turn(x(titles.west.at),0),text,w,y,titles.west.h)
+  joints(t,depth,[x(-3.47),x(0),x(3.61)],[[upper.top+.05,crown],[9.4,upper.y-.11]],[upper.top],rows)
 }
 
 // Short returns between the clerestory and the plane of the gable.
@@ -100,15 +103,15 @@ function eastEnd(s:Section,film:Section|undefined,detail:boolean){
     const rows=k<0?[light(upper,2),light(lower,3)]:[light(upper,2)]
     pierce(t,0,w,k<0?soffitN:soffitS,crown,rows)
     for(const h of rows)glazed(t,glass,h,detail)
-    course(t,k<0?0:-.1,k<0?w+.1:w,upper.y)
-    if(k<0)course(t,0,w+.1,lower.y)
+    course(t,k<0?0:-.045,k<0?w+.045:w,upper.y)
+    if(k<0)course(t,0,w+.045,lower.y)
     else{
       // Returns at 26.39 and 7.95 show the south band turning both corners.
-      course(t,-.2,w,13.76,.16,.22)
-      t.block(-.09,w,soffitS,13.6,-.02,.12,plaster,SANDED)
+      course(t,-.18,w,13.76,.16,.18)
+      t.block(-.1,w,soffitS,13.6,-.02,.1,plaster,SANDED)
       const side=s.turn(east,v)
-      course(side,.21,u-east+.2,13.76,.16,.22)
-      side.block(.11,u-east+.09,soffitS,13.6,-.02,.12,plaster,SANDED)
+      course(side,.17,u-east+.18,13.76,.16,.18)
+      side.block(.09,u-east+.1,soffitS,13.6,-.02,.1,plaster,SANDED)
     }
     if(detail)lining(t,k<0?0:.2,k<0?w-.2:w,k<0?soffitN:soffitS,shoulder.y,rows)
     const top=s.turn(east,k<0?-gable:attic.end,-quarter),span=attic.end-gable
@@ -130,8 +133,8 @@ function eastEnd(s:Section,film:Section|undefined,detail:boolean){
   slant(e,x(gable),x(0),hallGlass[2].top,roofY(gable),roofY(0))
   slant(e,x(0),x(-gable),hallGlass[2].top,roofY(0),roofY(gable))
   for(const h of [...tiers,...pair])glazed(e,glass,h,detail)
-  course(e,-.1,w+.1,upper.y)
-  course(e,-.2,x(hallHalf)-.11,13.76,.16,.22)
+  course(e,-.045,w+.045,upper.y)
+  course(e,-.18,x(hallHalf)-hoodOut,13.76,.16,.18)
   if(detail){
     lining(e,x(recessS)+.16,w-.16,court,soffitS,[...tiers,...pair,door])
     lining(e,.16,w-.16,soffitS,19.6,[...tiers,...pair])
@@ -152,8 +155,8 @@ function eastEnd(s:Section,film:Section|undefined,detail:boolean){
     // Low roof beside the tiled gable, with the same metal-capped lip.
     const l=k>0?gable:-v,r=k>0?v:-gable
     s.lid(east,u-.1,l+(k<0?.1:0),r-(k>0?.1:0),19.62,'#d5cbab')
-    t.block(0,d+.0,19.72,19.87,-.16,.14,dark,ALUMINUM)
-    s.block(u-.16,u+.14,19.72,19.87,l+(k<0?.16:0),r-(k>0?.16:0),dark,ALUMINUM)
+    t.block(0,d,19.72,19.87,-.16,.07,dark,ALUMINUM)
+    s.block(u-.16,u+.07,19.72,19.87,l+(k<0?.16:0),r-(k>0?.16:0),dark,ALUMINUM)
     t.block(.01,d-.01,19.6,19.73,-.15,-.01,plaster,SANDED)
     s.block(u-.15,u-.01,19.6,19.73,l+.01,r-.01,plaster,SANDED)
   }

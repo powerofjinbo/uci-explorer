@@ -53,10 +53,15 @@ export const hallGlass=[{y:11.72,top:14.02},{y:15.93,top:19.05},{y:19.42,top:21.
 export const hallSide:P=[5.42,7.6]
 export const hallHalf=4.7
 
-// Building name, centred over the wall between two windows.
-export const title={u:21.45,west:-7.3,rows:[
-  {text:'THE PAUL MERAGE',y:15.21,w:4.55},{text:'SCHOOL OF BUSINESS',y:14.74,w:4.8},
-],h:.31}
+// Building name. Photo 17 fixes both rows on the north wall between the sill
+// course and the hoods below it. On the west wall only part of one row shows
+// through the trees, 0.22 m high at 15.1 m. Its upper row is inferred.
+type Title={at:number,h:number,rows:{text:string,y:number,w:number}[]}
+const words=['THE PAUL MERAGE','SCHOOL OF BUSINESS']
+export const titles:{north:Title,west:Title}={
+  north:{at:pierLines[7],h:.31,rows:[{text:words[0],y:15,w:4.35},{text:words[1],y:14.54,w:4.8}]},
+  west:{at:-7.4,h:.22,rows:[{text:words[0],y:15.43,w:3.08},{text:words[1],y:15.1,w:3.4}]},
+}
 
 // Service yard walls attached to the stair hall. The south one retains the
 // lawn and falls with it beyond u = 38.

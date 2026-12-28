@@ -73,8 +73,8 @@ test('nine windows a side repeat at 6.096 m and stay recessed behind the plaster
       for(const c of hall.pierLines)close(20-ray(c,v,y+.7,d,m).distance,10,.004)
       // Openings end 2.06 m from the bay centre.
       close(20-ray(hall.half+.08,v,y+.4,d,m).distance,10,.004)
-      assert.ok(20-(ray(hall.half-.03,v,y+.4,d,glass)?.distance??0)<9.9)
-      close(20-ray(2,v,top+.02,d,m).distance,10.33,.004,'hood on side '+k)
+      close(20-ray(hall.half-.03,v,y+.4,d,glass).distance,10-wall.reveal,.002)
+      close(20-ray(2,v,top-.01,d,m).distance,10+wall.hoodOut,.004,'hood on side '+k)
     }
   }
   // The south wall is blank at the second level.
@@ -142,7 +142,11 @@ test('the west end opens at the tiled alcove and carries the gable window',()=>{
 })
 test('the raised name is drawn twice from complete letters',()=>{
   const batch=new mesh.Batch()
-  assert.deepEqual(hall.title.rows.map(r=>r.text),['THE PAUL MERAGE','SCHOOL OF BUSINESS'])
+  const {north:sign,west:side}=hall.titles
+  for(const s of [sign,side])assert.deepEqual(s.rows.map(r=>r.text),['THE PAUL MERAGE','SCHOOL OF BUSINESS'])
+  // Both rows clear the navy course above, and the lower hood below.
+  assert.ok(side.rows[0].y+side.h<hall.upper.y-.11&&sign.rows[0].y+sign.h<hall.upper.y-.11)
+  assert.ok(sign.rows[1].y>hall.lower.top+.1)
   merageTwo(batch)
   const bronze=m=>{
     const f=m.geometry.getAttribute('finish'),p=m.geometry.getAttribute('position'),out=[]
@@ -156,10 +160,10 @@ test('the raised name is drawn twice from complete letters',()=>{
   const points=bronze(near),north=points.filter(p=>p[1]<-9.99),west=points.filter(p=>p[0]<-26.09)
   assert.equal(points.length,north.length+west.length)
   assert.equal(north.length,west.length)
-  for(const {text,y,w} of hall.title.rows){
-    const row=north.filter(p=>p[2]>y-.03&&p[2]<y+hall.title.h+.03),us=row.map(p=>p[0])
+  for(const {text,y,w} of sign.rows){
+    const row=north.filter(p=>p[2]>y-.03&&p[2]<y+sign.h+.03),us=row.map(p=>p[0])
     close(Math.max(...us)-Math.min(...us),w,.03,text)
-    close((Math.max(...us)+Math.min(...us))/2,hall.title.u,.02)
+    close((Math.max(...us)+Math.min(...us))/2,sign.at,.02)
     // Count the letters from the clear gaps between them along the wall.
     const at=[...new Set(us.map(u=>Math.round(u*1000)))].sort((a,b)=>a-b)
     const filled=new Uint8Array(6000),base=at[0]
@@ -171,7 +175,7 @@ test('the raised name is drawn twice from complete letters',()=>{
         const x=p.getX(ix[i+j])-ox,z=p.getZ(ix[i+j])-oz
         return [x*grid.c+z*grid.s,z*grid.c-x*grid.s,p.getY(ix[i+j])]
       })
-      if(q.some(a=>a[1]>-9.99||a[2]<y-.03||a[2]>y+hall.title.h+.03))continue
+      if(q.some(a=>a[1]>-9.99||a[2]<y-.03||a[2]>y+sign.h+.03))continue
       const v=q.map(a=>Math.round(a[0]*1000)-base)
       filled.fill(1,Math.max(0,Math.min(...v)),Math.max(...v)+1)
     }

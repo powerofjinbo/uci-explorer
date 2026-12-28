@@ -11,7 +11,10 @@ export const plaster='#c9b598',joint='#a28f74',navy='#2b3350',metal='#dadad4',
 // A corner light has no jamb on the side where the glass turns.
 export type Opening={a:number,b:number,y:number,top:number,stops:number[],rails:number[],
   corner?:'a'|'b',hood?:boolean}
-export const reveal=.14
+// Photo 17 was taken 4.2 m from the wall. Its window frames lie almost flush,
+// and the underside of each hood spans about 0.12 m, with its reflection in
+// the glass below. Laser footprints widen such thin edges to 0.29 m.
+export const reveal=.04,hoodOut=.12
 
 export const even=(a:number,b:number,n:number)=>Array.from({length:n-1},(_,i)=>a+(b-a)*(i+1)/n)
 
@@ -65,21 +68,20 @@ export function glazed(s:Section,film:Section|undefined,h:Opening,detail:boolean
   if(film)film.face(l,r,y,top,back,'#8c9a9a',SMOKED_GLASS,stops.length+1,rails.length+1)
   else s.face(l,r,y,top,back,tint,GLASS,stops.length+1,rails.length+1)
   if(h.hood){
-    // A thin projecting plate over each window. Laser returns at 14.0 and
-    // 18.2 m reach 0.33 m in front of the plaster.
-    const u0=corner==='a'?a-.33:a-.11,u1=corner==='b'?b+.33:b+.11
-    s.block(u0,u1,top-.02,top+.05,-.01,.33,metal,ALUMINUM)
+    // A thin projecting plate shades each window.
+    const u0=corner==='a'?a-hoodOut:a-.04,u1=corner==='b'?b+hoodOut:b+.04
+    s.block(u0,u1,top-.045,top+.015,-.01,hoodOut,metal,ALUMINUM)
   }
   if(!detail)return
-  const mid=(y+top)/2,w=r-l
-  for(const u of [l+.03,r-.03])s.box(u,mid,back+.035,.06,top-y,.09,frame,ALUMINUM)
-  for(const u of stops)s.box(u,mid,back+.035,.05,top-y,.08,frame,ALUMINUM)
-  for(const q of [y+.03,top-.05])s.box((l+r)/2,q,back+.035,w,.06,.09,frame,ALUMINUM)
-  for(const q of rails)s.box((l+r)/2,q,back+.04,w,.05,.07,frame,ALUMINUM)
+  const mid=(y+top)/2,w=r-l-.004
+  for(const u of [l+.032,r-.032])s.box(u,mid,back,.06,top-y,.085,frame,ALUMINUM)
+  for(const u of stops)s.box(u,mid,back,.05,top-y,.075,frame,ALUMINUM)
+  for(const q of [y+.03,top-.07])s.box((l+r)/2,q,back,w,.06,.085,frame,ALUMINUM)
+  for(const q of rails)s.box((l+r)/2,q,back,w,.05,.065,frame,ALUMINUM)
 }
 
 // Navy sill course and the dark metal edge at the shoulder.
-export function course(s:Section,a:number,b:number,y:number,h=.17,out=.1,c=navy){
+export function course(s:Section,a:number,b:number,y:number,h=.11,out=.045,c=navy){
   s.block(a,b,y-h,y,-.02,out,c,ALUMINUM)
 }
 
@@ -91,8 +93,8 @@ export function joints(s:Section,width:number,at:number[],bands:[number,number][
   for(const y of levels){
     let x=0
     for(const h of holes.filter(h=>Math.abs(h.top-y)<.05).sort((p,q)=>p.a-q.a)){
-      if(h.a-.11-x>.05)s.face(x,h.a-.11,y-e,y+e,v,joint)
-      x=h.b+.11
+      if(h.a-.04-x>.05)s.face(x,h.a-.04,y-e,y+e,v,joint)
+      x=h.b+.04
     }
     if(width-x>.05)s.face(x,width,y-e,y+e,v,joint)
   }
