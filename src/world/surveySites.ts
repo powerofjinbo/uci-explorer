@@ -38,6 +38,7 @@ import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEast
 import {naturalOutline,naturalWalls} from './naturalPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
+import {artTechnologyOrigin,artTechnologyOutline,artTechnologyWalls,floors as artFloors,rim as artRim,tower as artTower} from './artTechnologyPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -165,6 +166,7 @@ export const highBayGrid=axis(-235.37,256.92,-.77773)
 export const pscbGrid=axis(-68.97,279.89,-1.2363)
 export const pslhGrid=pivot(croulGrid,2.1,73.1)
 
+export const artTechnologyGrid=axis(...artTechnologyOrigin)
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
 export const socialLectureGrid=axis(269.88234,-131.55829,.64627716)
@@ -263,6 +265,10 @@ export const surveys:Record<string,Survey>={
     axis:gatewayHumanitiesGrid,base:.02,roof:15.37,top:18.3,levels:4,label:[-2,-14],
     outline:gatewayHumanitiesOutline,holes:[humanitiesNorthWell,humanitiesSouthWell],
     groundWalls:gatewayHumanitiesGroundWalls,
+  },
+  '727':{
+    axis:artTechnologyGrid,base:artFloors[0],roof:artRim.top,top:artTower.top,levels:3,
+    outline:artTechnologyOutline,groundWalls:artTechnologyWalls,
   },
   '601':{
     axis:humanitiesHallGrid,base:humanitiesFloor,roof:10.915,top:12.44,levels:3,label:[9.172,56.044],
