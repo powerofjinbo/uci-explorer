@@ -5,12 +5,13 @@ import {
 } from './mesh'
 import type {XY} from './surveySites'
 import {
-  bevelA,bevelB,bevelLength,cheek,diningEnd,diningFloor,front,gardenBack,gardenEast,
-  gardenFront,gardenStations,gardenY,glassEnd,hallPoint,lip,northAndEast,northRoof,northStudio,onBevel,
+  bevelA,bevelB,bevelLength,cheek,covered,diningEnd,diningFloor,diningRoom,front,gardenBack,gardenEast,
+  gardenFront,gardenStations,gardenY,glassEnd,hallPoint,lip,northRoof,northStudio,onBevel,
   parapet,shopA,slab,soffit,southStudio,span,terrace,upperRoof,west,westLanding,
 } from './brandywinePlan'
 import {cap,ceilingLight,cement,charcoal,faceOf,formed,graphite,guard,sheet} from './brandywineDetail'
 import {logo} from './brandywineSign'
+import {street} from './brandywineStreet'
 import {storefront} from './brandywineStorefront'
 import {interior} from './brandywineInterior'
 
@@ -83,22 +84,6 @@ function fallingRoof(s:Section,detail:boolean) {
   }
 }
 
-function lowerBlock(s:Section,detail:boolean) {
-  const edges:XY[]=[[westLanding,cheek],...northAndEast,[gardenEast,gardenBack(gardenEast)]]
-  for(let i=1;i<edges.length;i++) {
-    const a=edges[i],b=edges[i-1],l=span(a,b)
-    const e=faceOf(s,a,b)
-    formed(e,l,9.182,terrace,Math.max(1,Math.round(l/4.371)),detail,i===2||i===3?'#bab19e':cement,3)
-    if(!detail||l<9.021)continue
-    const x=l*.44,base=(a[0]+b[0])/2>20?12.419:10.246
-    if(i===3||i===4||i===11||i===14||i===18) {
-      e.box(x,(base+14.916)/2,.061,2.237,14.916-base,.165,graphite,ALUMINUM)
-      e.face(x-.984,x+.984,base+.113,14.769,.149,'#726f67',LOUVER,2,13)
-      e.box(x,14.962,.312,2.593,.113,.818,'#817e76',ALUMINUM)
-    }
-  }
-}
-
 function studio(s:Section,film:Section|undefined,p:XY[],detail:boolean) {
   cap(s,p,upperRoof,'#b1b0a7',MEMBRANE)
   cap(s,p,upperRoof-.867,'#827d70',ALUMINUM,true)
@@ -128,13 +113,13 @@ function studio(s:Section,film:Section|undefined,p:XY[],detail:boolean) {
 }
 export function podium(s:Section,film:Section|undefined,detail:boolean,text?:Inscriptions) {
   cap(s,slab,terrace,'#b6afa3',TERRAZZO)
-  cap(s,slab,soffit,'#777169',SANDED,true)
+  cap(s,covered,soffit,'#777169',SANDED,true)
   canopy(s,detail)
   fallingRoof(s,detail)
-  lowerBlock(s,detail)
+  street(s,film,detail)
   storefront(s,film,detail,text)
   if(detail)interior(s,text)
-  else cap(s,slab,diningFloor,'#b9b1a3')
+  else cap(s,diningRoom,diningFloor,'#b9b1a3')
   for(const p of [northStudio,southStudio])studio(s,film,p,detail)
   cap(s,northRoof,upperRoof,'#a09977',MULCH)
   s.edges(northRoof,(e,_,l)=>{

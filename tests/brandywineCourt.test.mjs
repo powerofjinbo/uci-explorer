@@ -95,3 +95,33 @@ test('terrain excavation remains local and never lifts the raw mesh',()=>{
   assert.equal(cut(102,0,12.42),12.42)
   assert.equal(blocked(102,0,12.42),false)
 })
+
+test('the upper commons connects to the east entries and the stair beside the sloping roof',()=>{
+  for(const b of [-7.81,-3.441,19.102]){
+    const back=b>0?26.6:20.23
+    let last=p.terrace,steps=0
+    for(let i=0;i<405;i++){
+      const a=back+i*.043
+      if(a>(b>0?33.061:34.311))break
+      const at=pos(a,b),y=level(...at,last,last+.16)
+      assert.ok(Number.isFinite(y),'missing grade at '+a+', '+b)
+      assert.ok(!blocked(...at,y),'blocked east approach at '+a+', '+b)
+      assert.ok(Math.abs(y-last)<.179,'floor skip at '+a+', '+b)
+      if(last-y>.107)steps++
+      last=y
+    }
+    assert.equal(steps,b>0?18:16)
+  }
+  for(const {from,to,y} of p.streetEntries){
+    const arm=p.span(from,to)
+    const a=(from[0]+to[0])/2-.437*(to[1]-from[1])/arm
+    const b=(from[1]+to[1])/2+.437*(to[0]-from[0])/arm
+    close(level(...pos(a,b)),y,.083)
+    close(down(a,b,y+.5),y,.083)
+  }
+})
+
+test('the lower terrain has exactly one horizontal face at every west and east stair centre',()=>{
+  const numbers=[[-38.757,0],[-29.77,1.237],[21.148,-5.04],[29.777,-4.05],[30.35,19.10],[32.39,19.17]]
+  for(const [a,b] of numbers)close(down(a,b),level(...pos(a,b)),.01)
+})

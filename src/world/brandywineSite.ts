@@ -1,8 +1,9 @@
 import {courtSurface} from './highBayGrade'
 import {brandywineGrid,metric,pivot,type XY} from './surveySites'
+import {commonsStairs,onEastStair} from './brandywineApproach'
 import {lowerGrade,shortFlight,southPlanter,stepLine} from './brandywineForecourt'
 import {
-  diningFloor,flightY,flights,gardenBack,gardenEast,gardenFront,gardenY,hallCos,hallDoor,hallSin,
+  brow,diningFloor,eastCut,eastPorch,flightY,flights,gardenBack,gardenEast,gardenFront,gardenY,hallCos,hallDoor,hallSin,
   lowerWalls,marketDoor,northRoof,northStudio,outerLine,pierEnd,pillars,podiumTurn,
   shopA,shopB,slab,southStudio,stairLeft,stairRight,terrace,wells,westLanding,
 } from './brandywinePlan'
@@ -32,7 +33,7 @@ function stairs(a:number,b:number) {
   return a>=stairA&&a<westLanding&&b>=stairLeft&&b<=stairRight
 }
 function upper(a:number,b:number) {
-  if(a>=-13.82&&a<=gardenEast&&b>=gardenBack(a)&&b<=gardenFront(a))return gardenY(a)
+  if(a>=brow&&a<=gardenEast&&b>=gardenBack(a)&&b<=gardenFront(a))return gardenY(a)
   if(inside(a,b,slab))return terrace
 }
 // Resolve a position underneath the cantilever from the previous eye level.
@@ -77,7 +78,12 @@ export function brandywineObstacle(x:number,z:number,y:number,r=.24) {
   }
   if(a>shortFlight.left-r&&a<shortFlight.right+r&&b>stepLine(a)-.42-r&&b<stepLine(a)+shortFlight.run+.39+r&&
     (Math.abs(a-shortFlight.left-.081)<.064+r||Math.abs(a-shortFlight.right+.081)<.064+r))return true
-  if(stairs(a,b))return false
+  for(const f of commonsStairs){
+    if(a<f.left(b)-r-.342||a>f.left(b)+f.width+r+.342)continue
+    for(const v of [f.north+.087,f.south-.087])if(Math.abs(b-v)<r+.042)return true
+    if(f!==commonsStairs[2]&&Math.abs(b+5.841)<r+.042)return true
+  }
+  if(stairs(a,b)||onEastStair(a,b))return false
   const planter=southPlanter
   if(y<13.88&&a>planter.start-r&&a<planter.end+r&&b>planter.back-r&&b<planter.edge+r)return true
   const top=upper(a,b)
@@ -87,8 +93,9 @@ export function brandywineObstacle(x:number,z:number,y:number,r=.24) {
     for(const [x,z] of wells)if((a-x)**2+(b-z)**2<(r+1.074)**2)return true
     // Leave both the western flight and the descending garden exit open.
     const flight=a<westLanding+1.336&&b>=stairLeft&&b<=stairRight
-    const end=a>gardenEast-1.34&&b>23.107&&b<26.616
-    if(!flight&&!end&&fencing(a,b,r+.397,outerLine))return true
+    const end=a>gardenEast-1.34&&b>23.107&&b<28.283
+    const passage=a>eastCut[0]-1.137&&b>eastCut[1]&&b<eastPorch[1]
+    if(!flight&&!passage&&!end&&fencing(a,b,r+.397,outerLine))return true
     return false
   }
   if(foyer(a,b,r))return false

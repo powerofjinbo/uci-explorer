@@ -1,8 +1,9 @@
+import {towerAprons} from './brandywineApproach'
 import {stations,triangulate} from './bonneyGrade'
 import {CourtGrade,profile} from './highBayGrade'
 import type {Ground} from './studentGradeField'
 import type {XY} from './surveySites'
-import {cheek,flights,front,frontage,gardenFront,hallPoint,stairLeft,stairRight,westLanding} from './brandywinePlan'
+import {cheek,flights,front,frontage,gardenFront,hallPoint,stairLeft,stairRight,westLanding,westNook,northWest} from './brandywinePlan'
 
 export const lowerGrade=new CourtGrade()
 const field=lowerGrade
@@ -111,7 +112,7 @@ flights.forEach(({a,end,steps,lo,hi},i)=>{
     field.pad([end,start],[stairLeft,stairRight],()=>hi,'step',0)
   }
 })
-const topApron:XY[]=[[-44.288,-11.99],[westLanding,-11.99],[westLanding,-8.127],[-35.421,-8.127],
+const topApron:XY[]=[[-44.288,northWest[1]],northWest,westNook,[westLanding,-8.127],[-35.421,-8.127],
   [-35.421,-7.12],[first.a,-7.12],[first.a,stairLeft],[first.a,stairRight],[-44.322,stairRight]]
 const crossing:Ground=(a,b)=>{
   const fall=clamp((-b-2.21)/6.532)*.262
@@ -127,3 +128,4 @@ const sideY:Ground=(a,b)=>{
 triangulate(field,stations(sideBed),[],sideY,'earth')
 field.slab([[-35.778,cheek],[frontage[0][0],cheek],[frontage[0][0],stairRight],[-35.778,stairRight]],
   ()=>apronY(-35.778,cheek),'curb',.92)
+towerAprons(field)

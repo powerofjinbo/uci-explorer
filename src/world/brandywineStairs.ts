@@ -1,6 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,FORMED,LIGHT,MULCH,SANDED,WOOD,type XYZ} from './mesh'
 import {cement,graphite} from './brandywineDetail'
+import {atTread,axisCuts,commonsStairs,drop} from './brandywineApproach'
 import {entryStep,shortFlight,stepLine} from './brandywineForecourt'
 import {flights,stairLeft,stairRight,westLanding} from './brandywinePlan'
 
@@ -96,6 +97,7 @@ function seating(s:Section) {
 }
 export function stairs(s:Section) {
   principalStair(s)
+  secondary(s)
   seating(s)
   const {left,right,run,lo,hi}=shortFlight
   const point=(a:number,t:number,h:number)=>s.at(a,h,stepLine(a)+t)
@@ -110,5 +112,42 @@ export function stairs(s:Section) {
   for(const a of [left+.081,right-.081]) {
     const b=stepLine(a)
     rail(s,[[a,lo,b-.425],[a,lo,b-.228],[a,lo,b],[a,hi,b+run],[a,hi,b+run+.221],[a,hi,b+run+.394]],[1,4])
+  }
+}
+
+
+// Follow each segment of the angled second run. A tread is horizontal
+// across the change in bearing, so the triangular landing meets it flush.
+function secondary(s:Section) {
+  for(const f of commonsStairs) {
+    const cuts=axisCuts(f)
+    const pos=(i:number,b:number,y:number,delta=0)=>s.at(atTread(f,i,b)+delta,y,b)
+    for(let i=0;i<f.steps;i++){
+      const y=drop(f,i+1),high=drop(f,i)
+      for(let j=1;j<cuts.length;j++){
+        const n=cuts[j-1],b=cuts[j]
+        const a=pos(i,n,y),c=pos(i,b,y),d=pos(i+1,b,y),e=pos(i+1,n,y)
+        s.g.quad(a,c,d,e,cast,SANDED)
+        s.g.quad(a,pos(i,n,high),pos(i,b,high),c,'#b1a797',FORMED)
+        s.g.quad(pos(i+1,n,y+.003,-.072),pos(i+1,b,y+.003,-.072),
+          pos(i+1,b,y+.003,-.012),pos(i+1,n,y+.003,-.012),lip,SANDED)
+      }
+      for(const b of [f.north,f.south]) {
+        const [p,q]=b===f.south?[i,i+1]:[i+1,i]
+        s.g.quad(pos(p,b,11.77),pos(q,b,11.77),pos(q,b,y),pos(p,b,y),cement,FORMED)
+      }
+    }
+    const lines=[f.north+.087,f.south-.087]
+    if(f!==commonsStairs[2])lines.push(-5.841)
+    for(const b of lines){
+      const path:XYZ[]=[[f.left(b)-.267,f.hi,b]]
+      const n=Math.ceil(f.width/1.628),posts=[]
+      for(let i=0;i<=n;i++){
+        posts.push(path.length)
+        path.push([f.left(b)+f.width*i/n,f.hi+(f.lo-f.hi)*i/n,b])
+      }
+      path.push([f.left(b)+f.width+.301,f.lo,b])
+      rail(s,path,posts)
+    }
   }
 }

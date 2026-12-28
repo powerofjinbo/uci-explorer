@@ -31,17 +31,41 @@ export function hallPoint(t:number,n:number):XY {
 }
 export const frontage:XY[]=[[shopA[0],cheek],shopA,shopB,pierEnd,glassEnd,[diningEnd,front]]
 export const westLanding=-25.785
-export const westNook:XY=[westLanding,-11.99]
-export const northWest:XY=[-32.54,-11.99]
-export const northFace:XY[]=[northWest,[-32.54,-29.79],[-13.518,-29.79],[25.61,-43.81],
-  [29.642,-33.128],[32.36,-34.099],[35.347,-25.523],[32.21,-24.388],[34.238,-18.855],
-  [23.736,-15.055],[24.97,-11.63],[21.025,-10.147]]
-export const eastPassage:XY[]=[[21.025,-2.78],[25.863,-2.78],[25.863,1.701],[36.128,1.701],
-  [36.128,11.745],[32.733,11.745]]
+// The two dormitory wings bend by 20°. These are the surveyed bearing
+// faces of the precast, not the noses of the glass sunshades above them.
+function support(angle:number){
+  const c=Math.cos(angle-podiumTurn),s=Math.sin(angle-podiumTurn)
+  return (u:number,v:number):XY=>[u*c-v*s,u*s+v*c]
+}
+const A=support(.2133),B=support(.2133-Math.PI/9)
+export const westNook:XY=[westLanding,-11.871]
+export const northWest=A(-32.938,-11.889)
+export const nwJoin=A(-32.938,-19.24)
+export const nwCanopy:XY=[-32.958,-29.79]
+export const shopGrade=10.161
+export const shopTurn:XY[]=[nwJoin,[-31.729,nwJoin[1]],[-31.729,-28.624],[-23.401,-28.624],[-23.401,-29.79]]
+export const eastCut:XY=[21.025,-10.725]
+export const northFace:XY[]=[northWest,nwCanopy,[-13.518,-29.79],[25.61,-43.81],
+  B(38.96,-21.656),B(42.688,-21.656),B(42.688,-15.3),B(39.928,-15.3),B(39.928,-5.916),
+  B(28.35,-5.916),B(28.35,-2.85),eastCut]
+export const southStep=A(34.489,8.755),southNotch=A(38.005,8.755)
+export const southCorner=A(34.489,18.198),eastLobby=A(38.005,2.44)
+export const eastPorch:XY=[21.025,A(26.6,-1.05)[1]]
+export const lobbyJoint=A(26.6,2.44)
+export const eastPassage:XY[]=[eastPorch,A(26.6,-1.05),lobbyJoint,eastLobby,southNotch,southStep,southCorner]
+export const northLobbyA=northFace[5],northLobbyB=northFace[6]
+export const streetEntries=[
+  {from:northLobbyB,to:northLobbyA,y:12.438},
+  {from:southNotch,to:eastLobby,y:13.143},
+  {from:shopTurn[2],to:shopTurn[1],y:shopGrade},
+]
+export const stairToe:XY=[32.733,20.121]
+export const sideStair={a:27.3,end:32.733,lo:12.624,hi:terrace,steps:18,north:18.187,south:stairToe[1]}
+const stepNotch:XY[]=[[sideStair.end,sideStair.north],[sideStair.a,sideStair.north]]
 export const northAndEast:XY[]=[westNook,...northFace,...eastPassage]
 export const brow=-13.82,gardenEast=32.733
 export const gardenStations=[brow,diningEnd,-4,2,7,11.4,14.48,18.06,22.5,27.3,gardenEast]
-export function gardenBack(a:number) {return Math.max(19.47,23.547-.35762*a)}
+export function gardenBack(a:number) {return Math.max(19.47,23.547-.35762*a)+.651*Math.max(0,Math.min(1,(a-22.5)/4.8))}
 export function gardenFront(a:number) {return front-Math.max(0,a-18.06)*.33297}
 export function gardenY(a:number) {
   return terrace-Math.max(0,a-brow)*.0667
@@ -49,21 +73,24 @@ export function gardenY(a:number) {
 export const gardenEnd:XY=[gardenEast,gardenFront(gardenEast)]
 export const gardenOuter:XY=[18.06,front]
 export const lip:XY=[brow,front]
-export const outerLine:XY[]=[[westLanding,cheek],...northAndEast,gardenEnd,gardenOuter,bevelB,bevelA,[west,cheek]]
+export const outerLine:XY[]=[[westLanding,cheek],...northAndEast,stairToe,gardenEnd,gardenOuter,bevelB,bevelA,[west,cheek]]
 export const brandywineOutline:XY[]=outerLine.map(localPoint)
-export const slab:XY[]=[[westLanding,cheek],...northAndEast,...[...gardenStations].reverse().map((a):XY=>[a,gardenBack(a)]),
+export const slab:XY[]=[[westLanding,cheek],...northAndEast,...stepNotch,...gardenStations.slice(0,-1).reverse().map((a):XY=>[a,gardenBack(a)]),
   lip,bevelB,bevelA,[west,cheek]]
-export const lowerWalls:XY[]=[...frontage,gardenOuter,gardenEnd,...[...northAndEast].reverse(),[westLanding,cheek]]
+const rearLine:XY[]=[westNook,northWest,...shopTurn,...northFace.slice(2),...eastPassage]
+export const lowerWalls:XY[]=[...frontage,gardenOuter,gardenEnd,stairToe,[sideStair.a,sideStair.south],...[...stepNotch].reverse(),...[...rearLine].reverse(),[westLanding,cheek]]
+export const covered:XY[]=[[west,cheek],bevelA,bevelB,...[...frontage].reverse()]
+export const diningRoom:XY[]=[...frontage,[-6.197,front],[-6.197,-6.663],[westLanding,-6.663],[westLanding,cheek]]
 // Only these enclosed cores occupy both levels. The glass walls below the
 // upper terrace are resolved by height, keeping the landing traversable.
-export const northCore:XY[]=[[-29.91,-12.668],[-29.91,-28.91],[-13.654,-28.91],[25.11,-43.035],
+export const northCore:XY[]=[[-29.91,-12.668],[-29.91,-28.502],[-13.654,-28.502],[25.11,-43.035],
   [33.68,-19.72],[20.481,-14.948],[21.614,-11.665],[16.289,-9.742],[15.626,-11.918]]
 export const southCore:XY[]=[[-29.416,15.03],[11.226,.365],[14.736,2.644],[31.357,2.644],
   [31.357,17.412],[12.664,17.412],[-19.853,28.99],[-27.915,23.548]]
 export const brandywineWalls=[northCore.map(localPoint),southCore.map(localPoint)]
 export const northRoof:XY[]=[northFace[2],northFace[3],northFace[4],[12.668,-28.34],[-13.518,-28.34]]
-export const northStudio:XY[]=[[-10.28,-14.06],[5.874,-10.305],[5.917,-9.497],[-10.334,-7.201],[-11.176,-13.859]].map(p=>podiumPoint(p as XY))
-export const southStudio:XY[]=[[-23.305,5.043],[-6.68,5.043],[-6.68,7.588],[-22.93,13.245],[-23.305,13.245]]
+export const northStudio:XY[]=[A(-12.56,-11.886),A(5.38,-11.886),B(-8.94,-8.75)]
+export const southStudio:XY[]=[[-23.305,5.043],[-6.68,5.043],[-6.68,6.80],[-23.305,12.872]]
 export const wells:XY[]=[[-21.08,-5.65],[-16.147,-3.102],[-8.607,-4.761],[-2.165,-2.19],[-8.58,.074],[-17.339,3.564]]
 export const pillars:XY[]=[[7.1943,-9.6922],[9.9837,-2.045],[17.4779,-2.2772],[17.8945,-7.9125]]
 export const flights=[
