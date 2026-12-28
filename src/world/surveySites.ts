@@ -14,6 +14,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import {croulOutline} from './croulPlan'
+import {engineeringGatewayOutline,engineeringGatewayWalls} from './engineeringGatewayPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -77,6 +78,7 @@ export const calOutline:XY[]=[
 export const engineeringGrid = axis(151.14,135.18,-.66118)
 
 export const ehGrid=axis(143.54,250.5,-.66193)
+export const engineeringGatewayGrid=axis(287.913,238.311,-.66176)
 // The two concrete bars of Engineering Hall meet over a tall portal.
 // The glass tower to the north-east projects past both wall planes.
 export const ehShell:XY[]=[
@@ -201,6 +203,10 @@ export const surveys:Record<string,Survey>={
     axis:isebGrid,base:14.372,roof:40.314,top:46.46,levels:6,label:[-1.369,3.184],
     outline:isebOutline,holes:[innerCourt],
     groundWalls:[groundEnvelope, rect(-43.872,12.638,-41.399,19.95)],
+  },
+  '321':{
+    axis:engineeringGatewayGrid,base:12.608,roof:31.297,top:33.932,levels:4,label:[-80.705,30.185],
+    outline:engineeringGatewayOutline,groundWalls:engineeringGatewayWalls,
   },
   '325':{
     axis:calGrid,base:15.172,roof:40.522,top:42.331,levels:4,label:[2.861,2.14],
