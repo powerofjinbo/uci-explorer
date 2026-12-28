@@ -1,6 +1,6 @@
 import { Section } from './construction'
 import { pier, type Inscriptions } from './craft'
-import { GLASS, LIGHT, PRECAST, READING_GLASS, SMOKED_GLASS } from './mesh'
+import { GLASS, LIGHT, READING_GLASS, SMOKED_GLASS, type XYZ } from './mesh'
 
 const chalk='#eee8df',trim='#f4efe7',bronze='#433e39'
 
@@ -8,26 +8,40 @@ const chalk='#eee8df',trim='#f4efe7',bronze='#433e39'
 // cantilever out from the glazing increase as the head sweeps forwards.
 export function arcadePier(s:Section,x:number,pitch:number,base:number,top:number,back:number,
   face:number,nose:number,near:boolean,small=false) {
-  const spring=top-(small?.886:1.31)
-  const stem=small?.199:.256,n=near?(small?4:7):2
+  const spring=top-(small ? .886 : 1.244)
+  const stem=small ? .199 : .245,n=near?(small?5:9):2
   const levels:Parameters<typeof pier>[3]=[[base,stem,back,face],[spring,stem,back,face]]
   for(let i=1;i<=n;i++){
     const t=i*Math.PI/(2*n),f=1-Math.cos(t)
     levels.push([spring+(top-spring)*Math.sin(t),stem+(pitch-stem)*f,back,face+(nose-face)*f])
   }
   const {at,g}=s
+  // Derivatives of the swept ellipse give the actual normals at the
+  // spring and the soffit. Smoothing is restricted to each cast face.
+  const normal=(i:number,side:number):XYZ=>{
+    const a=Math.max(0,i-1)*Math.PI/(2*n)
+    const dx=side*Math.cos(a)*(top-spring)
+    const dy=-(side?(pitch-stem)/2:nose-face)*Math.sin(a)
+    const dz=side?0:Math.cos(a)*(top-spring)
+    const k=1/Math.hypot(dx,dy,dz)
+    return [k*(s.grid.c*dx-s.grid.s*dz),k*dy,k*(s.grid.s*dx+s.grid.c*dz)]
+  }
   for(let i=1;i<levels.length;i++){
     const [y,w,d,b]=levels[i-1],[h,k,a,c]=levels[i]
     const l=x-w/2,r=x+w/2,u=x-k/2,v=x+k/2
-    g.quad(at(l,y,d),at(l,y,b),at(u,h,c),at(u,h,a),chalk)
-    g.quad(at(r,y,b),at(r,y,d),at(v,h,a),at(v,h,c),chalk)
-    g.quad(at(l,y,b),at(r,y,b),at(v,h,c),at(u,h,c),near?'#cbbda9':chalk)
+    const strip=(points:XYZ[],side:number,color:string)=>{
+      const lower=normal(i-1,side),upper=normal(i,side)
+      g.smoothPanel(points,[lower,lower,upper,upper],color,0,0,y,1,h-y)
+    }
+    strip([at(l,y,d),at(l,y,b),at(u,h,c),at(u,h,a)],-1,chalk)
+    strip([at(r,y,b),at(r,y,d),at(v,h,a),at(v,h,c)],1,chalk)
+    strip([at(l,y,b),at(r,y,b),at(v,h,c),at(u,h,c)],0,near?'#c6b69f':chalk)
     if(near&&!small){
       // A dark centre flute runs uninterrupted into the soffit.
-      g.quad(at(l,y,b),at(l+.053,y,b+.031),at(u+.053,h,c+.031),at(u,h,c),trim)
-      g.quad(at(l+.053,y,b+.031),at(l+.063,y,b),at(u+.063,h,c),at(u+.053,h,c+.031),'#c5b6a4')
-      g.quad(at(r-.053,y,b+.031),at(r,y,b),at(v,h,c),at(v-.053,h,c+.031),trim)
-      g.quad(at(r-.063,y,b),at(r-.053,y,b+.031),at(v-.053,h,c+.031),at(v-.063,h,c),'#c5b6a4')
+      strip([at(l,y,b),at(l+.059,y,b+.039),at(u+.059,h,c+.039),at(u,h,c)],0,trim)
+      g.quad(at(l+.059,y,b+.039),at(l+.063,y,b),at(u+.063,h,c),at(u+.059,h,c+.039),'#c5b6a4')
+      strip([at(r-.059,y,b+.039),at(r,y,b),at(v,h,c),at(v-.059,h,c+.039)],0,trim)
+      g.quad(at(r-.063,y,b),at(r-.059,y,b+.039),at(v-.059,h,c+.039),at(v-.063,h,c),'#c5b6a4')
     }
   }
 }
@@ -38,7 +52,13 @@ export function scallop(s:Section,x:number,pitch:number,back:number,nose:number,
   const point=(t:number,y:number,b=false)=>at(x+pitch*(t/n-.5),y,b?back:nose+rise*4*t*(n-t)/(n*n))
   for(let i=0;i<n;i++){
     const a=point(i,bottom),b=point(i+1,bottom),c=point(i+1,top),d=point(i,top)
-    g.quad(a,b,c,d,chalk)
+    const normal=(j:number):XYZ=>{
+      const slope=rise*4*(1-2*j/n)/pitch
+      const f=1/Math.hypot(1,slope)
+      return [f*(-s.grid.s-slope*s.grid.c),0,f*(s.grid.c-slope*s.grid.s)]
+    }
+    const m=normal(i),r=normal(i+1)
+    g.smoothPanel([a,b,c,d],[m,r,r,m],chalk,0,0,0,1,1)
     g.quad(d,c,point(i+1,top,true),point(i,top,true),'#e2d8c7')
     g.quad(point(i,bottom,true),point(i+1,bottom,true),b,a,'#dbccb6')
   }
@@ -54,8 +74,8 @@ export function galleryGuard(s:Section,a:number,b:number,z:number,y:number,
   pitch:number,near:boolean){
   if(b-a<.05)return
   const n=Math.max(1,Math.round((b-a)/pitch)),step=(b-a)/n
-  s.block(a,b,y-.033,y+.624,z-.218,z,chalk,PRECAST)
-  s.block(a,b,y+.934,y+1.079,z-.271,z+.03,trim,PRECAST)
+  s.block(a,b,y-.033,y+.624,z-.218,z,chalk)
+  s.block(a,b,y+.934,y+1.079,z-.271,z+.03,trim)
   if(near)s.block(a,b,y+.603,y+.633,z-.231,z+.015,'#e1d8cb')
   for(let i=0;i<=n;i++){
     const x=a+i*step

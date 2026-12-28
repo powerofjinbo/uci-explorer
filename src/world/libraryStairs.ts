@@ -4,7 +4,7 @@ import { balcony, gateway, approachGrade } from './terraces'
 import { langsonEntries, type libraryEntries, langsonSlope, slopeFaces } from './libraryPlan'
 import { Batch, TILES, PRECAST, SANDED, EXPOSED, type XYZ, type Tint } from './mesh'
 
-const stone='#e8e1d6',clay='#ac745e',bronze='#53433d'
+const stone='#e8e1d6',clay='#bc806b',bronze='#674f43'
 export function plazaFrame(g:Batch){
   return new Section(g,axis(gateway.x,gateway.z,Math.atan2(gateway.s,gateway.c)))
 }
@@ -31,11 +31,11 @@ export function libraryStairs(p:Section,e:(typeof libraryEntries)[number],near:b
   for(let i=0;i<n;i++){
     const z=a+run*i,k=y+(i+1)*rise
     s.block(-step,step,y-1.36,k-.037,z,z+run,stone)
-    s.block(-step,step,k-.037,k,z-.022,z+run,clay,TILES)
+    s.block(-step,step,k-.037,k,z-.022,z+run,e.sign>0?clay:'#c69276',TILES)
     if(near){
       s.lid(-half+.013,half-.013,z+.008,z+.05,k+.002,'#514038')
       s.lid(-half+.013,half-.013,z+.071,z+.087,k+.002,'#805a48')
-      s.turn(0,z,Math.PI).face(-step,step,k-rise,k-.037,.002,'#985e49',TILES)
+      s.turn(0,z,Math.PI).face(-step,step,k-rise,k-.037,.002,e.sign>0?'#a36a53':'#ba816b',TILES)
     }
   }
   s.block(-step,step,y-1.35,h-.03,b,end,stone)
@@ -54,8 +54,8 @@ export function libraryStairs(p:Section,e:(typeof libraryEntries)[number],near:b
     if(near){
       // Two third-point rails, leaving the centre and aisle edges clear.
       const rail=side*half*(e.sign < 0 ? .486 : .413)
-      tilt(s,rail,.084,a-.133,b-.21,y+.965,h+.965,.122,bronze)
-      s.box(rail,h+.904,b-.066,.084,.122,.288,bronze)
+      tilt(s,rail,.067,a-.133,b-.21,y+.965,h+.965,.101,bronze)
+      s.box(rail,h+.914,b-.066,.067,.101,.288,bronze)
       tilt(s,side*(half-.107),.052,a-.126,b-.21,y+.897,h+.897,.083,bronze)
       for(let i=0;i<=3;i++){
         const f=i/3

@@ -57,8 +57,19 @@ test('the two hipped tile roofs have the measured ridges, slope and eaves at bot
       assert.equal(h.m,PANTILES)
       close(h.y,22.98338-.168631*Math.max(Math.abs(x),Math.abs(z)-6.93904))
     }
-    close(top(mesh,...place(0,12.09)).y,21.065)
-    close(top(mesh,...place(0,11.35)).y,17.852,.002)
+    close(top(mesh,...place(0,12.09)).y,20.774)
+    close(top(mesh,...place(0,11.35)).y,17.7845,.002)
+  }
+})
+
+test('the recessed upper windows leave the cast fourth-storey piers visible on all sides',()=>{
+  for(const mesh of [hall,distant])for(const side of [0,1,2,3]){
+    const depth=x=>Math.abs(panel(mesh,side,x,19.293).uv[1-side%2])
+    const nose=side%2?25.998:19.102
+    close(depth(.012),nose-.817)
+    close(depth(.5*l.pitch),nose-1.574)
+    const h=panel(mesh,side,.277,18.789)
+    close(Math.abs(h.uv[1-side%2]),side%2?31.536:21.222)
   }
 })
 

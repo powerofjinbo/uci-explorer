@@ -73,22 +73,26 @@ function gallery(s:Section,film:Section|undefined,side:number,count:number,z:num
 function roofGallery(s:Section,count:number,depth:number,width:number,long:boolean,near:boolean){
   // The upper guard is behind the eave, in front of the recessed row of
   // reading rooms. A through-slot beneath the coping carries a metal rail.
-  s.box(0,18.597,depth-.397,width-.579,.639,.306,ivory)
-  s.box(0,17.939,depth-.371,width-.579,.211,.376,'#ccbeaa')
-  s.box(0,18.142,depth-.359,width-.579,.066,.131,'#af9d84')
+  // The terrace curb flares to a wider coping. The median return at
+  // the side is 31.23 m, and 20.92 m on the longitudinal facades.
+  const edgeDepth=depth-(long ? .449 : .498)
+  s.box(0,18.487,edgeDepth,width-.664,.516,.322,ivory)
+  s.box(0,18.793,edgeDepth,width-.326,.116,.612,bone)
+  s.box(0,17.871,edgeDepth,width-.579,.211,.376,'#ccbeaa')
+  s.box(0,18.108,edgeDepth,width-.579,.066,.131,'#af9d84')
   for(let i=0;i<=count;i++){
     const x=(i-count/2)*pitch
-    s.box(x,18.437,depth-.345,.225,1.289,.535,bone)
+    s.box(x,18.394,edgeDepth+.044,.225,1.268,.632,bone)
   }
   const n=long?28:20,nose=long?19.102:25.998
   const edge=n*pitch/2,back=nose-1.574
   for(let i=0;i<=n;i++){
     const x=i*pitch-edge
-    arcadePier(s,x,pitch,17.849,20.48,back-.056,nose-.817,nose,near,true)
+    arcadePier(s,x,pitch,17.777,20.48,back-.056,nose-.817,nose,near,true)
     s.box(x,20.756,nose-.212,.246,.586,.564,bone)
     if(i<n)scallop(s,x+pitch/2,pitch,nose-.739,nose,.197,20.48,20.843,near)
   }
-  s.face(-edge,edge,17.852,20.551,back,'#464a46',GLASS,n)
+  s.face(-edge,edge,17.764,20.551,back,'#464a46',GLASS,n)
   if(near)s.box(0,19.94,back+.019,2*edge,.058,.074,'#554943')
 }
 
@@ -101,12 +105,12 @@ export function langsonLibrary(g:Batch,text?:Inscriptions,film?:Batch){
   b(0,7.221,0,w-7.074,2.633,d-7.068,'#242723')
   b(0,soffit-.24,0,w+.012,.478,d+.012,ivory)
   b(0,13.287,0,w-1.62,8.79,d-1.62,'#474038')
-  b(0,top-.111,0,w+1.181,.257,d+1.183,bone)
-  b(0,top+.059,0,w-.244,.093,d-.244,'#b2957e',TILES)
+  b(0,top-.114,0,w+1.181,.231,d+1.183,bone)
+  b(0,top+.018,0,w-.244,.041,d-.244,'#b2957e',TILES)
   for(const sign of [-1,1])for(const other of [-1,1]){
-    b(sign*(w/2-.338),13.337,other*(d/2-.338),.641,8.642,.641,ivory)
-    b(sign*(w/2-.324),8.833,other*(d/2-.324),2.06,.443,2.06,ivory)
-    b(sign*(w/2-.443),7.215,other*(d/2-.443),.628,2.813,.627,ivory)
+    b(sign*(w/2-.338),13.337,other*(d/2-.338),.682,8.642,.682,ivory)
+    b(sign*(w/2-.146),8.863,other*(d/2-.146),1.964,.408,1.964,ivory)
+    b(sign*(w/2-.431),7.229,other*(d/2-.431),.896,2.848,.896,ivory)
   }
   for(let i=0;i<4;i++){
     const long=i%2===0,z=(long?d:w)/2

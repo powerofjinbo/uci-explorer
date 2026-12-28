@@ -4,7 +4,7 @@ import type { Placement } from './craft'
 type Frame = ReturnType<Batch['frame']>
 const flashing = '#e5e2da',
   pale = '#ded8cb'
-const oldClay = '#947164'
+const oldClay = '#806256'
 
 // Both of the library ridges run perpendicular to Gateway. The middle
 // bay is open to the terrace, with a pale lattice spanning the slot.
@@ -57,28 +57,27 @@ function roofWing(g: Batch, p: Placement, b: Frame, u: number) {
 export function langsonRoof(g: Batch, p: Placement, b: Frame) {
   for (const s of [-1, 1]) {
     const u = s * 13.77687
-    b(u, 19.257, 0, 23.47, 3.052, 35.43, '#495351', GLASS, 13)
-    b(u, 20.67, 0, 24.536, 0.313, 38.27, pale)
-    b(u, 20.819, 0, 24.19, 0.076, 37.88, '#cec6b4', TILES)
+    b(s * 13.45, 19.257, 0, 21.56, 3.052, 34.652, '#495351', GLASS, 13)
+    b(u, 20.592, 0, 22.954, 0.268, 36.735, pale)
+    b(u, 20.732, 0, 22.97, 0.058, 36.717, '#cec6b4', TILES)
     roofWing(g, p, b, u)
     b(s * 17.928, 20.596, 0, 0.083, 0.081, 35.65, '#c0b5a5')
     // Two lips return along the centre, over the dark open passage.
-    b(s * 2.39, 20.935, 0, 1.612, 0.243, 34.814, flashing)
-    b(s * 1.692, 20.754, 0, 0.141, 0.393, 34.572, '#cec6b7')
-    b(s * 3.096, 21.081, 0, 0.196, 0.347, 34.67, '#e6e0d6')
+    b(s * 2.514, 20.65, 0, 1.527, 0.216, 34.816, flashing)
+    b(s * 1.78, 20.576, 0, 0.109, 0.414, 34.58, '#cec6b7')
+    b(s * 3.134, 20.87, 0, 0.187, 0.269, 34.67, '#e6e0d6')
     b(0, 20.711, s * 17.335, 4.038, 0.441, 3.442, pale)
-    b(0, 20.998, s * 16.588, 6.131, 0.162, 2.178, flashing)
+    b(0, 20.69, s * 16.588, 6.131, 0.162, 2.178, flashing)
     b(0, 19.289, s * 16.153, 4.025, 2.628, 0.103, '#44433e')
   }
   const count = 18,
     step = 1.7272
   for (let i = 0; i <= count; i++) {
     const z = (i - count / 2) * step
-    b(0, 20.79, z, 3.581, 0.489, 0.249, pale)
-    b(0, 21.039, z, 3.652, 0.052, 0.292, flashing)
+    b(0, 20.518, z, 3.581, 0.422, 0.271, pale)
+    b(0, 20.748, z, 3.652, 0.052, 0.317, flashing)
   }
-  for (const u of [-29.254, 29.254]) {
-    b(u, 17.985, -15.77, 1.427, 0.341, 1.395, '#a59385', LOUVER)
-    b(u, 18.184, -15.77, 1.632, 0.092, 1.626, flashing)
-  }
+  // Only the park-side hatch breaks the low terrace here.
+  b(-29.254, 17.978, -15.77, .931, .405, .829, '#a59385', LOUVER)
+  b(-29.254, 18.222, -15.77, 1.012, .097, .911, flashing)
 }
