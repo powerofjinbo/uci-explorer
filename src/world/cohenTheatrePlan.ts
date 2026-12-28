@@ -1,5 +1,5 @@
 // Robert Cohen Theatre & Dance Studios in its own building grid, in
-// metres. +u runs along the street front and +v faces West Peltason.
+// metres. +u runs along the street front and +v faces Mesa Road.
 // Wall planes, roof plates and floors are fitted to 3DEP returns. The
 // entrance photograph was resected on the same laser corners.
 export type P=[number,number]
