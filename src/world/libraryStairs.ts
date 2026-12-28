@@ -27,7 +27,7 @@ function tilt(s:Section,x:number,w:number,z:number,v:number,h:number,k:number,t:
 export function libraryStairs(p:Section,e:(typeof libraryEntries)[number],near:boolean) {
   const s=p.turn(e.u,0,e.sign>0?0:Math.PI)
   const [a,b,y,h,n,half]=approachGrade(e),run=(b-a)/n,rise=(h-y)/n
-  const end=b+.57,step=half+.012
+  const end=b+(e.sign<0?1.035:.57),step=half+.012
   for(let i=0;i<n;i++){
     const z=a+run*i,k=y+(i+1)*rise
     s.block(-step,step,y-1.36,k-.037,z,z+run,stone)
@@ -52,22 +52,17 @@ export function libraryStairs(p:Section,e:(typeof libraryEntries)[number],near:b
     s.block(x-.109,x+.109,y-1.17,h+.58,b-.255,end,stone)
     s.block(x-.148,x+.148,h+.934,h+1.077,b-.255,end,stone)
     if(near){
-      for(const shift of [-.1,.1]){
-        const base=side*.154+shift*.34
-        tilt(s,base,.054,a-.133,b-.21,y+.965,h+.965,.149,bronze)
-        s.box(base,h+.89,b-.066,.054,.149,.288,bronze)
-      }
+      // Two third-point rails, leaving the centre and aisle edges clear.
+      const rail=side*half*(e.sign<0?.486:.413)
+      tilt(s,rail,.084,a-.133,b-.21,y+.965,h+.965,.122,bronze)
+      s.box(rail,h+.904,b-.066,.084,.122,.288,bronze)
       tilt(s,side*(half-.107),.052,a-.126,b-.21,y+.897,h+.897,.083,bronze)
       for(let i=0;i<=3;i++){
         const f=i/3
-        s.box(side*.154,y+.467+rise*(n*f),a+.1+f*(b-.37-a),.058,.91,.063,bronze)
+        s.box(rail,y+.467+rise*(n*f),a+.1+f*(b-.37-a),.054,.91,.056,bronze)
       }
       s.box(x,y+.266,a-.228,.164,.121,.017,'#6c5f4e')
     }
-  }
-  if(near){
-    s.box(0,h+.891,b-.06,.371,.051,.058,bronze)
-    s.box(0,y+.896,a-.102,.371,.051,.058,bronze)
   }
 }
 
