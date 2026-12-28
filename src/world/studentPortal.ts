@@ -1,15 +1,14 @@
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
-import {ALUMINUM,BUFF_BLOCK,GLASS,LIGHT,MEMBRANE,SANDED} from './mesh'
+import {ALUMINUM,type Batch,BUFF_BLOCK,GLASS,LIGHT,MEMBRANE,SANDED} from './mesh'
 import {terraceY as ground} from './studentSouthPlan'
-import {ink,graphite,straw,capstone,pale,steelRail,cream,bronze,check,sconce} from './studentDetails'
-import {shopfront} from './studentStorefront'
+import {ink,graphite,straw,capstone,pale,steelRail,bronze} from './studentDetails'
+import {portalDoors} from './studentPortalDoors'
 import {bronzeAnteater} from './studentBronze'
 import {lobbyGarden} from './studentLobbyGarden'
 import {lobbyFront} from './studentLanding'
-import {centralDoor} from './studentMainPlan'
 
-const canopy='#393f4b',paint='#223352',link='#969490'
+const canopy='#393f4b',link='#969490'
 export const entrance={width:11.15,depth:10.99,crown:10.238,lip:.293,lower:6.014,upper:9.079}
 
 function overhead(s:Section,detail:boolean){
@@ -52,6 +51,10 @@ function columns(s:Section,detail:boolean){
     f.pipe([0,9.147,1.902],[0,9.508,2.054],.081,link,10)
     for(const z of [-.097,.097])f.box(z,9.397,2.069,.056,.291,.322,pale,ALUMINUM)
     if(detail){
+      for(const [y,z] of [[5.079,.192],[9.423,2.037]]){
+        f.pipe([-.162,y,z],[.162,y,z],.047,pale,10)
+        for(const side of [-1,1])f.pipe([side*.106,y,z],[side*.149,y,z],.076,link,8)
+      }
       for(const u of [-.132,.132])for(const y of [4.624,5.158])
         f.pipe([u,y,.028],[u,y,.087],.026,ink,6)
       for(const y of [.085,2.988])f.box(0,y,.013,1.361,.043,.031,capstone)
@@ -74,7 +77,12 @@ function gantry(s:Section,detail:boolean){
     for(let i=0;i<12;i++)s.box(.173+.305*i,h+.117,0,.051,.045,9.047,canopy,ALUMINUM)
     for(const x of [-1,1]){
       s.box(1.919,2.605,x*2.316,.36,.059,.308,'#ecd3ad',LIGHT)
-      s.box(2.211,2.926,x*3.444,.198,.119,.217,ink)
+      // Two small floodlights on the fascia point back to the casting.
+      const u=3.463,v=x*2.551
+      s.box(u,2.948,v,.224,.083,.164,ink,ALUMINUM)
+      s.pipe([u,2.946,v],[u,3.091,v],.033,graphite,8)
+      s.pipe([u+.054,3.026,v+x*.056],[u-.086,3.169,v-x*.087],.092,graphite,10)
+      s.pipe([u-.086,3.169,v-x*.087],[u-.094,3.177,v-x*.095],.075,'#d1cab4',10)
     }
   }
   // Five rods remain visible through the air between the portico and
@@ -93,36 +101,11 @@ function gantry(s:Section,detail:boolean){
   bronzeAnteater(s,detail)
 }
 
-function kiosk(s:Section,detail:boolean,text?:Inscriptions){
-  const door=s.turn(centralDoor,0,-Math.PI/2)
-  shopfront(door,-2.486,2.486,ground,1.749,-.293,6,detail,2,paint,1.995)
-  door.block(-2.52,2.52,1.738,3.617,-.596,0,straw,BUFF_BLOCK)
-  for(const sign of [-1,1]){
-    door.box(sign*2.696,1.496,-.124,.458,4.091,.327,capstone)
-    if(detail){
-      const x=sign*.415
-      for(const u of [x-.326,x+.326])door.box(u,.465,-.212,.151,1.986,.073,paint,ALUMINUM)
-      door.box(x,-.057,-.21,.731,.868,.093,paint,ALUMINUM)
-      door.box(x,1.332,-.21,.688,.209,.093,paint,ALUMINUM)
-      door.box(x-sign*.237,.565,-.124,.044,.357,.053,pale,ALUMINUM)
-      door.box(x*2.026,.611,-.172,.145,2.195,.118,paint)
-      door.box(sign*1.688,.479,-.194,.166,2.191,.087,paint)
-      door.box(sign*2.189,1.458,-.181,.662,.206,.092,paint)
-    }
-  }
-  check(door,-2.524,2.524,1.827,0,2)
-  door.box(0,1.827,.041,4.063,.193,.143,paint)
-  door.box(0,2.042,.027,3.118,.174,.089,'#e3b457')
-  text?.put(door.at(0,2.047,.093),door.grid.angle,'WEST FOOD COURT',2.269,.147,'#292944')
-  text?.put(door.at(0,1.831,.144),door.grid.angle,'TERRACE LOBBY     CRYSTAL COVE AUDITORIUM',3.786,.136,cream)
-  if(detail)for(const x of [-5.441,5.45])sconce(door,x,2.132,.166)
-}
-
-export function studentPortal(s:Section,detail:boolean,text?:Inscriptions){
+export function studentPortal(s:Section,detail:boolean,text?:Inscriptions,film?:Batch){
   lobbyFront(s,detail,text)
   overhead(s,detail)
   columns(s,detail)
   gantry(s,detail)
-  kiosk(s,detail,text)
+  portalDoors(s,detail,text,film)
   if(detail)lobbyGarden(s)
 }
