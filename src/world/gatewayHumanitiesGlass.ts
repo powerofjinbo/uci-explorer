@@ -1,7 +1,7 @@
 import type {Section} from './construction'
-import {ALUMINUM,EXPOSED,LIGHT,RAIL_GLASS,SANDED,shade,type Tint} from './mesh'
+import {ALUMINUM,EXPOSED,LIGHT,RAIL_GLASS,SANDED,type Tint} from './mesh'
 import {GatewayLine,GatewayShell} from './gatewayHumanitiesShell'
-import {floors,fourthGlass,fourthLip,glazing,lowColumns,parapet,plazaStation,roofLip,roofs,secondLip,secondNorth,
+import {bayTips,floors,fourthGlass,fourthLip,glazing,lowColumns,parapet,plazaStation,roofLip,roofs,secondLip,secondNorth,
   secondSouth,soffits,tallColumns,thirdLipNorth,thirdLipSouth,thirdNorth,thirdSouth,type GatewayPoint} from './gatewayHumanitiesPlan'
 import {fourthPanes,opening,panesOf,secondNorthPanes,secondSouthPanes,thirdNorthPanes,thirdSouthPanes,type Panes} from './gatewayHumanitiesRhythm'
 import {cream,frame,gatewayPane,rooms,upstand,white} from './gatewayHumanitiesStone'
@@ -11,13 +11,14 @@ type P=GatewayPoint
 export const slab='#a49a8d',under='#94897c'
 const seam='#9fa3a8',post='#a7a49d'
 
-export type Wall={path:P[],panes:Panes[],level:number,depth?:number}
+// Rooms stay clear of the sharp returns: there one looks through both faces.
+export type Wall={path:P[],panes:Panes[],level:number,rooms:[number,number,number][]}
 export const curtainWalls:Wall[]=[
-  {path:secondNorth,panes:panesOf(secondNorthPanes),level:1},
-  {path:secondSouth,panes:panesOf(secondSouthPanes),level:1},
-  {path:thirdNorth,panes:panesOf(thirdNorthPanes),level:2,depth:3.8},
-  {path:thirdSouth,panes:panesOf(thirdSouthPanes),level:2},
-  {path:fourthGlass,panes:panesOf(fourthPanes),level:3},
+  {path:secondNorth,panes:panesOf(secondNorthPanes),level:1,rooms:[[0,44.2,4.4],[44.2,49.6,2.1]]},
+  {path:secondSouth,panes:panesOf(secondSouthPanes),level:1,rooms:[[3.15,bayTips.second-3.3,4.4]]},
+  {path:thirdNorth,panes:panesOf(thirdNorthPanes),level:2,rooms:[[5.31,48.4,3.8]]},
+  {path:thirdSouth,panes:panesOf(thirdSouthPanes),level:2,rooms:[[9.1,bayTips.third-3.3,4.4]]},
+  {path:fourthGlass,panes:panesOf(fourthPanes),level:3,rooms:[[3.3,60,4.4],[60,74.4,3]]},
 ]
 
 // Enamelled panels between two groups of panes. Wide stretches carry the
@@ -70,15 +71,15 @@ function storeys(s:Section,film:Section|undefined,detail:boolean){
     let last=0
     for(let i=1;i<w.panes.length;i++){
       const a=w.panes[i-1][w.panes[i-1].length-1],b=w.panes[i][0],m=(a+b)/2
-      if(b-a>.55&&m-last>4&&l.length-m>3){walls.push(m);last=m}
+      if(b-a>.55&&m-last>4&&l.length-m>3&&w.rooms.some(([x,y])=>m>x+1&&m<y-1)){walls.push(m);last=m}
     }
-    rooms(e,0,l.length,w.level,w.depth??4.4,walls,k*13+3,-.12)
+    for(const [x,y,depth] of w.rooms)rooms(e,x,y,w.level,depth,walls.filter(t=>t>x&&t<y),k*13+3,-.12)
     for(const t of walls){
       // Columns and the round supply duct below the exposed ceiling.
       const c=e.station(t+.75,-.95)
       c.post(0,floors[w.level],0,.2,soffits[w.level]-floors[w.level],post,12,.2,EXPOSED)
     }
-    const x=l.cuts(0,l.length,1.6),y=soffits[w.level]-.42
+    const x=l.cuts(w.rooms[0][0],w.rooms[0][1],1.6),y=soffits[w.level]-.42
     for(let i=1;i<x.length;i++){
       const [a,b]=[l.point(x[i-1],-2.35),l.point(x[i],-2.35)]
       if(Math.hypot(a[0]-b[0],a[1]-b[1])>.2)s.pipe([a[0],y,a[1]],[b[0],y,b[1]],.19,'#bcc0c1',8)
@@ -95,6 +96,7 @@ function edge(e:GatewayShell,a:number,b:number,top:number,groove:number,bottom:n
   e.face(a,b,groove+.02,top,-.09,c,EXPOSED)
   e.face(a,b,groove-.01,groove+.02,-.13,'#554e46')
   e.deck(a,b,-.13,0,groove-.01,c)
+  e.deck(a,b,-.13,-.09,groove+.02,under,SANDED,false)
   e.deck(a,b,inner,-.09,top,c,EXPOSED)
   e.face(a,b,bottom,groove-.01,0,c,EXPOSED)
   e.deck(a,b,-.45,0,bottom,under,SANDED,false)
@@ -114,16 +116,25 @@ function edges(s:Section,detail:boolean){
   edge(top,0,top.line.length,parapet+.02,15.34,soffits[3]-.02,-.45)
   upstand(top,0,top.line.length,roofs.main,parapet+.02)
   // Inner faces along the two third-floor roofs and the west terrace.
-  upstand(fourth,0,13.6,roofs.fourth,12.08)
-  upstand(fourth,60.8,fourth.line.length,roofs.fourth,12.08)
+  upstand(fourth,0,17.2,roofs.fourth,12.08)
+  upstand(fourth,near(fourth.line,[14.2,13.2]),fourth.line.length,roofs.fourth,12.08)
   upstand(second,0,1,roofs.third,8.4)
 }
 
 // Glass guard along the balcony that opens beside the third-floor box.
-export const balcony={a:36.9,b:48.7}
+function near(l:GatewayLine,[u,v]:P){
+  let best=0,d=Infinity
+  for(const [i,p] of l.path.entries()){
+    const k=Math.hypot(p[0]-u,p[1]-v)
+    if(k<d){d=k;best=l.s[i]}
+  }
+  return best
+}
+// The ledge starts where the third-floor glass leaves the slab edge.
+export const balcony={from:[-3,-6.6] as P,to:[3.7,-5.45] as P}
 function guard(s:Section,film:Section|undefined){
   const l=new GatewayLine(thirdLipNorth),e=new GatewayShell(s,l,true),f=film&&new GatewayShell(film,l,true)
-  const {a,b}=balcony,n=Math.round((b-a)/1.2),w=(b-a)/n
+  const a=near(l,balcony.from),b=near(l,balcony.to),n=Math.round((b-a)/1.2),w=(b-a)/n
   for(let i=0;i<n;i++){
     const x=a+w*i
     f?.chord(x+.015,x+w-.015,8.5,9.5,-.3,'#9fb8b4',RAIL_GLASS)
@@ -194,8 +205,8 @@ function openBay(s:Section,film:Section|undefined,detail:boolean){
   const p=(q:P,y:number)=>s.at(q[0],y,q[1])
   for(let i=0;i<n;i++){
     const [k,l,m,o]=[inner[i],outer[i],outer[i+1],inner[i+1]],y=c.y,t=.11
-    s.g.quad(p(o,y),p(m,y),p(l,y),p(k,y),'#8d9091',ALUMINUM)
-    s.g.quad(p(k,y-t-.1),p(l,y-t),p(m,y-t),p(o,y-t-.1),'#6f6a62',ALUMINUM)
+    s.g.quad(p(k,y),p(l,y),p(m,y),p(o,y),'#8d9091',ALUMINUM)
+    s.g.quad(p(o,y-t-.1),p(m,y-t),p(l,y-t),p(k,y-t-.1),'#6f6a62',ALUMINUM)
     s.g.quad(p(m,y-t),p(m,y),p(l,y),p(l,y-t),'#a5a7a6',ALUMINUM)
     if(detail&&i%3===0){
       // Tapered brackets on the underside.
@@ -216,6 +227,5 @@ export function gatewayGlass(s:Section,film:Section|undefined,detail:boolean){
     const [u,v]=thirdSouth[0],t=s.turn(u,v,Math.atan2(-8.35-v,8.9-u))
     t.face(0,3,floors[2],soffits[2],0,cream)
     t.box(1.1,floors[2]+1.05,.04,.95,2.1,.06,'#4a4f50',ALUMINUM)
-    s.lid(-6,9,-8.9,-6,floors[2]+.008,shade(slab,.82))
   }
 }

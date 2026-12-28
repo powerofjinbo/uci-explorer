@@ -1,4 +1,4 @@
-import {westReturn} from './gatewayHumanitiesPlan'
+import {bayTips,westReturn} from './gatewayHumanitiesPlan'
 
 // Every entry is one group of panes: left edge, mullions, right edge, in
 // metres along its storey line. They were read from unrolled photographs
@@ -20,22 +20,24 @@ const south2=3.1
 export const secondSouthPanes:Rhythm={
   seen:[[.1,1.35,2.35],...shift(south2,[[.6,1.2,2.1,2.65],[3.65,4.2,5.35,6],[6.65,6.9],[8.15,8.7,9.25],[9.6,10.55,10.75],
     [11.65,13.1,13.4,13.95],[16.1,16.98],[17.6,18.75,19.65,20.2],[21.75,22.65,23.55,24.2,25.7,25.95],[28,28.75,29.85],
-    [30.9,31.85],[35.3,35.8],[37.1,38.3]])],
-  inferred:shift(south2,[[40,40.7,41.4],[42.3,43.3],[43.95,45.1,46.1],[46.75,47.75]]),
+    [30.9,31.85],[35.3,35.8],[37.1,38.3]]),
+    ...shift(bayTips.second,[[-.42,-.05],[.62,1.35,1.95,2.75],[3.35,3.95,4.75]])],
+  inferred:shift(south2,[[40,40.7,41.4],[42.3,43.3],[44.1,45.2]]),
 }
-const third=3.61
+const third=5.31
 export const thirdNorthPanes:Rhythm={
   seen:shift(third,[[2.6,4.2,6.1,7.7],[10.3,11.2,12.05],[13.3,14.8,15.35],[17,18.5,19.4],[21,22.6,23.25],[24.2,25],[25.25,26.4],
     [26.89,27.49],[27.79,28.19,29.04,29.61],[31.05,31.61,32.47,33.01],[33.71,34.15],[34.77,35.67],[36.81,38.13,38.37],
     [40.55,41.4,42.3,43.35]]),
-  inferred:[[.6,1.8,3],[3.95,5.05]],
+  inferred:[[.2,1.2],[2.55,3.3,4.05],[4.4,5.2]],
 }
-const south3=5.36
+const south3=5.9
 export const thirdSouthPanes:Rhythm={
-  seen:[[.6,1.6,2.55,3.5,4.4,5.3],...shift(south3,[[.06,.75],[2.65,3.25,4.18],[4.82,5.45],[5.75,6.1,6.65],[8.8,9.75,10],
+  seen:[[.6,1.6,2.55,3.5,4.4,5.3],...shift(south3,[[-.27,.75],[2.65,3.25,4.18],[4.82,5.45],[5.75,6.1,6.65],[8.8,9.75,10],
     [11.55,12.7,12.95],[13.95,14.45],[15.1,16.25],[17.1,18.6,18.9],[20.3,21.05,22,22.6],[23.9,25.05],[26.65,27.6,28.8],
-    [29.75,30.3,30.6,31.85],[33.8,35.4],[37.1,37.6]])],
-  inferred:shift(south3,[[38.6,39.4],[40.4,41.2,42],[43.1,44.2,45],[45.45,46.5,47.55],[48.1,49.15]]),
+    [29.75,30.3,30.6,31.85],[33.8,35.4],[37.1,37.6]]),
+    ...shift(bayTips.third,[[.04,.6],[.7,1.3,1.95],[3.75,4.55]])],
+  inferred:shift(south3,[[38.6,39.4],[40.4,41.2,42],[43.1,44.2,45]]),
 }
 const roof=3.26
 export const fourthPanes:Rhythm={
@@ -51,11 +53,19 @@ export const lobbyPanes:Panes[]=[[21.95,22.7,23.1],[23.95,24.9,25.8]]
 export const lobbyDoors={a:9.85,first:10.45,b:16.75,leaves:7,end:17.25,
   clerestory:[[9.9,10.6],[11.45,12.35,13.2],[14.1,15,15.85],[16.3,16.8,17.2]] as Panes[]}
 export const courtPanes:Panes[]=[[1.5,2.45,3.35],[9.72,10.95]]
-export const terracePanes:Panes[]=[[3.9,4.35],[7.65,8.4],[9.8,10.4],[13.65,14.45],[15.4,16.5],[19.2,19.65],[22.2,23.4,24.4]]
+export const terracePanes:Panes[]=[[3.9,4.35],[7.65,8.4],[9.8,10.4],[13.65,14.45],[15.4,16.5],[19.2,19.65],[22.3,23.5,24.7]]
 export const terraceDoors=[4.45,6.05,10.5,12.45,16.65,18.05]
 // Ground floor below the south bay, measured on the second-floor line.
-export const bayPanes:Panes[]=[[34.6,35.9],[36.1,37.2],[37.8,39],[39.45,40]]
-export const bayPanesInferred:Panes[]=[[41,42.4],[43.6,44.8,45.9],[46.9,48,49.1],[49.8,50.9]]
+export const bayPanes:Panes[]=[[35.75,36.9],[37.15,38.2],[38.8,40],[40.4,40.9]]
+export const bayPanesInferred:Panes[]=[[42,43.4],[44.4,45.6],[46.4,47.6],...shift(bayTips.second,[[.62,1.3,1.95,2.75],[3.35,3.95,4.75]])]
+// Plaza loggia of the north wing, read from photograph 1.
+export const loungePanes:Panes[]=[[.08,.93],[1.61,2.45,3.35],[3.45,4.4,5.47],[6.3,7.05,7.91],[8.9,9.75,10.6]]
+export const loggiaPanes:Panes[]=[[2.1,3],[4.4,5.6]]
+// Second face of the passage corner, from photograph 7: side light, posts,
+// the two leaves and the light beside the corner.
+export const passageDoors={side:[3.6,4.05],leaves:[[4.3,5.12],[5.18,6]],light:[6.45,6.84],plate:3.28}
+// Both faces carry display boards below the letters of the school.
+export const directory={first:[[.95,1.78],[1.92,2.79]],second:[[.08,.95],[1.1,2.1]],head:2.27,low:.95,rack:.58,foot:.36}
 
 // Stone elevations: window centres from the left end of each face.
 const series=(first:number,step:number,n:number)=>Array.from({length:n},(_,i)=>first+step*i)

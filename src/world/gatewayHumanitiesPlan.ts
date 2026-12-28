@@ -36,14 +36,14 @@ export const roofSweep:Sweep={at:[-20.588,-.759],heading:10.34*deg,
   arcs:[[11.617,-16.223],[21.15,12.252],[20.919,-23.309]]}
 export const fourthSweep:Sweep={at:[-32.044,-.475],heading:25.98*deg,
   arcs:[[23.5,-21.96],[21.475,11.785],[5.122,-16.569]]}
-export const bayFourth:Sweep={at:[14.189,13.174],heading:94.08*deg,arcs:[[4.478,23.684],[16.981,-13.643]]}
+export const bayFourth:Sweep={at:[14.189,13.174],heading:94.08*deg,arcs:[[4.478,23.684],[18.75,-13.643]]}
 // Outer lips of the lower slabs. The western part of the north edge and
 // the whole south bay have laser returns; the rest is traced from plan.
 export const northSweep:Sweep={at:[-38.035,-.435],heading:18.39*deg,
   arcs:[[17.356,-45.463],[2.6,-20.1],[14.43,-25.263],[6.551,7.308],[6.968,6.184]]}
 export const southSecond:Sweep={at:[7.627,-4.112],heading:34.89*deg,arcs:[[18,16.64],[8.81,220],[16.703,-13]]}
-export const southThird:Sweep={at:[2.253,-3.09],heading:15.968*deg,
-  arcs:[[20.27,16.386],[1.539,8.54],[4.448,42.517],[18.869,-14.297]]}
+export const southThird:Sweep={at:[1.935,-3.178],heading:14.814*deg,
+  arcs:[[20.6,16.386],[1.539,8.54],[4.448,42.517],[18.869,-14.297]]}
 
 // The concave sandstone elevation belongs to one circle.
 export const plaza={u:41,v:-36.8,r:31.75}
@@ -74,9 +74,9 @@ export const west=-45.78,hallNorth=-9.52,notch=-19.92,arcade=-23.17
 const back=(s:Sweep,d:number)=>sweep(s,d).reverse()
 export const mainRoof:P[]=[
   [-20.18,-29.02],...plazaArc(31.5,-29.02,-34.82),southPoint(28.85,-34.82),
-  [33.53,24.89],[33.35,23.8],[31.8,24],[31.6,24.72],[29.3,24.76],[26.6,24.55],[24,23.95],[20.35,22.72],
-  [21.95,18],[22.85,18.1],...back(roofSweep,.2),[-19.6,-3.9],[-19.3,-4.45],
-  [-23.4,-4.45],[-23.4,-11.2],[-20.18,-11.2],
+  [33.53,24.89],[33.35,23.8],[31.8,24],[31.6,24.72],[29.3,24.76],[26.6,24.55],[24,23.95],[20.7,22.6],
+  [22.05,18],[22.85,18.1],...back(roofSweep,.2),[-19.6,-3.9],[-19.3,-4.75],
+  [-23.4,-4.75],[-23.4,-11.2],[-20.18,-11.2],
 ]
 export const fourthNorth:P[]=[
   [-32.75,-9.72],[-23.3,-9.72],[-23.3,-4.5],[-19.3,-4.5],[-12,-3.4],
@@ -117,29 +117,38 @@ export const longFace:P[]=[southPoint(southEnd,long),plazaSouth]
 export const slot={a:-29.54,b:-28.02,deep:.95}
 export const southBlock:P[]=[southPoint(southEnd,-18.72),southPoint(southEnd,slot.b)]
 export const southCorner:P[]=[southPoint(southEnd,slot.a),southPoint(southEnd,long)]
-export const longFourth=28.5
+export const longFourth=28.35
 
 // Glass storeys, each one line with its corners. The third floor leaves
 // its ledge behind the balcony and ends at the box. Those points were
 // triangulated between photographs.
 const between=(path:P[],a:number,b:number)=>path.filter(([u])=>u>a&&u<b)
 const recess:P[]=[[-3.41,-6.9],[-2.08,-7.42],[-.91,-7.82],[.1,-8.12],[.98,-8.36],[2.08,-8.62],[3.5,-8.8],[8.9,-8.35]]
-const bayReturn:P[]=[[21.25,30.85],[22.8,30.85]]
 export const westReturn=3.603
+// The south bay ends in a short flat tip and steps back beside the stone
+// block (photograph 13 and the laser returns at 12 m).
+const tip=(v:number):P[]=>[[21.2,v],[21.25,30.95],[22.8,30.95]]
+const lengthOf=(path:P[])=>path.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-path[i][0],p[1]-path[i][1]),0)
 export const secondNorth:P[]=[[-37.35,-4.3],...sweep(northSweep,-.3)]
-export const secondSouth:P[]=[[5.08,-2.86],...sweep(southSecond,-.3),...bayReturn]
-export const thirdNorth:P[]=[[-31.75,-4.35],...between(sweep(fourthSweep,-.3),-40,-7.9),...between(sweep(northSweep,-.3),-7.8,-3.9),...recess]
-export const thirdSouth:P[]=[[6.55,-6.5],...sweep(southThird,-.15),...bayReturn]
-export const fourthGlass:P[]=[[-19.55,-3.95],...sweep(roofSweep,-.1),[21.75,18.35],[20.62,22.52],[22.2,23.2],[24,23.72],
+const bay=(first:P,s:Sweep,off:number,v:number)=>{
+  const front:P[]=[first,...sweep(s,off)]
+  return {path:[...front,...tip(v)],tip:lengthOf(front)}
+}
+const second=bay([5.08,-2.86],southSecond,-.3,33.75),thirdBay=bay([6.55,-6.5],southThird,-.15,33.45)
+export const secondSouth=second.path,thirdSouth=thirdBay.path
+export const bayTips={second:second.tip,third:thirdBay.tip}
+const westNotch:P[]=[[-32,-4.35],[-32,-2.95],[-33,-2.95],[-32.95,-1.15]]
+export const thirdNorth:P[]=[...westNotch,...between(sweep(fourthSweep,-.3),-40,-7.9),...between(sweep(northSweep,-.3),-7.8,-3.9),...recess]
+export const fourthGlass:P[]=[[-19.55,-3.95],...sweep(roofSweep,-.1),[22.05,18.35],[20.95,22.4],[22.2,23.1],[24,23.72],
   [25.3,24.07],[26.6,24.31],[27.95,24.45],[29.3,24.52],[30.45,24.51],[31.45,24.46]]
 // Outer lips of the exposed slabs and the glass-side parapet.
-const lipReturn:P[]=[[21.1,31.15],[22.8,31.15]]
-export const secondLip:P[]=[[-37.6,-4.45],...sweep(northSweep,.02),...sweep(southSecond,.1),...lipReturn]
+const lipReturn=(v:number):P[]=>[[21.4,v],[21.45,31.2],[22.8,31.2]]
+export const secondLip:P[]=[[-37.6,-4.45],...sweep(northSweep,.02),...sweep(southSecond,.1),...lipReturn(34.05)]
 export const thirdLipNorth:P[]=[[-37.6,-4.45],...sweep(northSweep,.02).filter(([u,v])=>u<4.4&&!(u>2.4&&v>-4.7))]
-export const thirdLipSouth:P[]=[[4.3,-4.74],...sweep(southThird,.2),...lipReturn]
-export const fourthLip:P[]=[[-32,-4.5],...between(sweep(fourthSweep,.3),-40,-7.6),...between(sweep(roofSweep,.33),-7.4,13.62),
-  ...sweep(bayFourth,.28),...lipReturn]
-export const roofLip:P[]=[[-19.35,-4.15],...sweep(roofSweep,.22),[21.6,18.05],[20.35,22.72],[24,23.95],[26.6,24.55],[29.3,24.76],[31.6,24.72]]
+export const thirdLipSouth:P[]=[[4.3,-4.74],...sweep(southThird,.2),...lipReturn(33.7)]
+export const fourthLip:P[]=[[-32.3,-4.5],[-32.3,-3.2],[-33.3,-3.2],[-33.25,-1.05],...between(sweep(fourthSweep,.3),-40,-7.6),...between(sweep(roofSweep,.33),-7.4,13.62),
+  ...sweep(bayFourth,.28),...lipReturn(33.7)]
+export const roofLip:P[]=[[-19.35,-4.15],...sweep(roofSweep,.22),[21.95,18.05],[20.7,22.6],[24,23.95],[26.6,24.55],[29.3,24.76],[31.6,24.72]]
 
 // Round columns: two storeys high below the third-floor bay, one storey
 // below the second floor.
@@ -155,7 +164,7 @@ export const loungeFace:P[]=[[11.35,-18.75],[10.35,-20.6],[9.45,-22.6],[8.65,-24
 export const coreFace:P[]=[[24.75,-8.95],[23.15,-8.3],[18.45,-10.5],[15.4,-6.8],[13.25,-4.45],[11.1,-1.95]]
 export const courtFace:P[]=[[11.1,-1.95],[12,-.75],[12.75,.6],[13.4,1.9],[14.04,3.1],[14.7,4.3],[15.3,5.5],[15.85,6.75],[16.4,8.02]]
 export const terraceFace:P[]=[[16.4,8.02],[20.25,8.3],[20.36,10.07],[20.53,11.63],[20.74,13.21],[21.1,16.44],[21.4,18.1],
-  [21.62,19.9],[21.87,21.76],[22.06,23.72],[22.1,25.35],[14.25,26.4]]
+  [21.62,19.9],[21.87,21.76],[22.06,23.72],[22.08,24.8],[14.05,25.8]]
 export const hallFace=-22.6
 export const hallPiers=[.9,4.1,7.3,10.5,13.45]
 export const arcadePiers=[-28.4,-25.2,-22,-18.8,-15.6,-12.4]
@@ -165,14 +174,14 @@ export const plazaPiers=[12.62,15.72,25.3,28.42,31.54,34.42]
 // Slab plates below the sky: second, third and fourth floors.
 const head:P[]=[[arcade,hallNorth],[arcade,-11.05],[notch,-11.05],[notch,north],...arcFace.slice().reverse()]
 const tail:P[]=[southPoint(southEnd,long),southPoint(southEnd,slot.a),southPoint(southEnd-slot.deep,slot.a),
-  southPoint(southEnd-slot.deep,slot.b),southPoint(southEnd,slot.b),southPoint(southEnd,-18.72),[22.8,30.85],[21.2,30.85]]
-export const secondPlate:P[]=[[-38.1,hallNorth],...head,...tail,...back(southSecond,-.1),...back(northSweep,-.15),
+  southPoint(southEnd-slot.deep,slot.b),southPoint(southEnd,slot.b),southPoint(southEnd,-18.72),[22.8,31.1],[21.35,31.1]]
+export const secondPlate:P[]=[[-38.1,hallNorth],...head,...tail,[21.3,33.95],...back(southSecond,-.1),...back(northSweep,-.15),
   [-37.35,-4.4],[-38.1,-4.75]]
-export const thirdPlate:P[]=[[-38.1,hallNorth],...head,...tail,...back(southThird,.05),
+export const thirdPlate:P[]=[[-38.1,hallNorth],...head,...tail,[21.3,33.6],...back(southThird,.05),
   ...back(northSweep,-.15).filter(([u,v])=>u<4.1&&!(u>2.4&&v>-4.9)),[-37.35,-4.4],[-38.1,-4.75]]
-export const fourthPlate:P[]=[[-32.55,hallNorth],...head,...tail,...back(bayFourth,.1),
+export const fourthPlate:P[]=[[-32.85,hallNorth],...head,...tail,[21.3,33.6],...back(bayFourth,.1),
   ...back(roofSweep,.2).filter(([u])=>u<13.6&&u>-7.4),...back(fourthSweep,.2).filter(([u])=>u<-7.4),
-  [-31.8,-4.4],[-32.55,-4.7]]
+  [-33.15,-1.1],[-33.2,-3.1],[-32.2,-3.1],[-32.2,-4.4],[-32.85,-4.7]]
 
 // Collision outlines at ground level. The arcade, the passage through the
 // building, the loggias and the covered terrace remain open.
@@ -185,7 +194,7 @@ export const plazaStation=(t:number,off=0):P=>{
 export const gatewayHumanitiesGroundWalls:P[][]=[
   [[notch,north],[7.55,north],...loungeFace.slice(0,-1).reverse(),...lobbySide.slice(0,-1).reverse(),...lobbyFace.slice(0,-1).reverse(),[notch,-3]],
   [[west,hallNorth],[hallFace,hallNorth],[hallFace,13.5],[-24.5,13.6],[-28.2,13.35],[-32.3,12.9],[-35.8,12.05],[-39.4,10.85],[-37.8,8.1],[-37.8,7.4],[west,7.4]],
-  [...coreFace,...courtFace.slice(1),...terraceFace.slice(1),...sweep(southSecond,-.35).filter(([,v])=>v>26.6),[21.2,30.85],[22.8,30.85],
+  [...coreFace,...courtFace.slice(1),...terraceFace.slice(1),...sweep(southSecond,-.35).filter(([,v])=>v>26),[21.2,33.7],[21.3,31.1],[22.8,31.1],
     southPoint(southEnd,-18.72),southPoint(southEnd,long),...arcFace.filter((_,i)=>i*.5975<9.1),plazaStation(9.35,-.1)],
   ...tallColumns.map(p=>disc(p,.23)),...lowColumns.map(p=>disc(p,.23)),
   ...hallPiers.map(v=>square([-19.62,v],.42,.42)),...arcadePiers.map(v=>square([arcade+.3,v],.3,.42)),

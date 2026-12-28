@@ -82,9 +82,9 @@ export const plant={north:17.29,middle:17.3,rim:18.17,deck:17.93,pit:16.6}
 function rooftop(s:Section,detail:boolean){
   const base=roofs.main-.02
   prism(s,[[4.2,-17.3],[7.75,-17],[8.55,-17.75],[5.95,-22.3],[4.45,-22.4]],base,plant.north,screen,SANDED,plant.north)
-  prism(s,[[9.75,-6.55],[11.75,-5.1],[15.25,-9.15],[13.65,-10.95]],base,plant.middle,screen,SANDED,plant.middle)
+  prism(s,[[9.15,-6.55],[11.55,-4.8],[15.25,-9.15],[13.3,-11.25]],base,plant.middle,screen,SANDED,plant.middle)
   // The large enclosure is open over its southern corner.
-  const outer:P[]=[[11.05,-2.15],[15.7,2.2],[21.5,-4.35],[16.4,-8.25]]
+  const outer:P[]=[[10.8,-2.35],[15.55,2.1],[21.2,-4.2],[16.1,-8.4]]
   const pit:P[]=[[12.3,-1.2],[13.45,-1.75],[17.2,.05],[15.7,1.75]]
   const l=new GatewayLine(ring(outer)),e=new GatewayShell(s,l,detail)
   e.face(0,l.length,base,plant.rim,0,screen,SANDED)
@@ -106,8 +106,8 @@ function rooftop(s:Section,detail:boolean){
     k.box(.36,base+1,.06,.03,.16,.05,'#6d6f6e',ALUMINUM)
   }
   door(5.6,-17.18,.085)
-  door(10.75,-5.83,.627)
-  const f=new GatewayLine([[11.05,-2.15],[15.7,2.2]]),g=new GatewayShell(s,f,true)
+  door(10.35,-5.68,.63)
+  const f=new GatewayLine([[10.8,-2.35],[15.55,2.1]]),g=new GatewayShell(s,f,true)
   g.face(.7,2.9,base+.35,plant.rim-.5,.012,'#a7a9a4',LOUVER)
   for(const [u,v] of [[-12.7,-20.5],[-5.6,-19.3],[2.6,-12.8],[12.4,-20.2],[21.9,-9.8],[17.8,6.8],[25.2,14.2],[29.3,-1.3],[-13.4,-3.2]]){
     s.box(u,roofs.main+.08,v,.5,.16,.5,'#cdcbc3',SANDED)

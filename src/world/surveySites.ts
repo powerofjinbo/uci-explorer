@@ -14,7 +14,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import {croulOutline} from './croulPlan'
-import {gatewayHumanitiesOutline,wellNorth as humanitiesNorthWell,wellSouth as humanitiesSouthWell} from './gatewayHumanitiesPlan'
+import {gatewayHumanitiesGroundWalls,gatewayHumanitiesOutline,wellNorth as humanitiesNorthWell,wellSouth as humanitiesSouthWell} from './gatewayHumanitiesPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -194,6 +194,7 @@ export const surveys:Record<string,Survey>={
   '611':{
     axis:gatewayHumanitiesGrid,base:.02,roof:15.37,top:18.3,levels:4,label:[-2,-14],
     outline:gatewayHumanitiesOutline,holes:[humanitiesNorthWell,humanitiesSouthWell],
+    groundWalls:gatewayHumanitiesGroundWalls,
   },
   '520':{
     axis:scienceGrid,base:3.815,roof:30.434,top:36.044,levels:6,label:[4.112,0],

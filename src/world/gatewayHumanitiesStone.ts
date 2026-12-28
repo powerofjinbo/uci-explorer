@@ -96,18 +96,20 @@ function storey(e:GatewayShell,film:GatewayShell|undefined,a:number,b:number,q:S
 
 // The strip of rooms behind an elevation: carpet, ceiling, corridor wall,
 // cross walls and enough furniture to give the lit windows a depth.
-export function rooms(e:GatewayShell,a:number,b:number,level:number,depth:number,walls:number[],seed:number,front=-.24){
+export function rooms(e:GatewayShell,a:number,b:number,level:number,depth:number,walls:number[],seed:number,front=-.24,ends=3){
   const lo=floors[level]+.012,hi=soffits[level]-.02,back=-depth
   e.deck(a,b,back,front,lo,carpet)
   e.deck(a,b,back,front,hi,soffit,EXPOSED,false)
   e.face(a,b,lo,hi,back,cream)
+  // Partitions are also seen from the rooms of an adjoining elevation.
+  const rear=e.line.cuts(a,b,1.2)
+  for(let i=1;i<rear.length;i++)e.s.g.quad(e.at(rear[i-1],lo,back),e.at(rear[i-1],hi,back),e.at(rear[i],hi,back),e.at(rear[i],lo,back),cream)
   const stops=[a,...walls,b]
   for(const t of walls){
     e.cheek(t-.05,back,front,lo,hi,-1,cream)
     e.cheek(t+.05,back,front,lo,hi,1,cream)
   }
-  e.cheek(a+.01,back,front,lo,hi,1,cream)
-  e.cheek(b-.01,back,front,lo,hi,-1,cream)
+  for(const [t,bit] of [[a+.01,1],[b-.01,2]])if(ends&bit)for(const side of [-1,1])e.cheek(t,back,front,lo,hi,side,cream)
   for(let i=1;i<stops.length;i++){
     const c=(stops[i]+stops[i-1])/2,w=stops[i]-stops[i-1],k=(seed*31+i*17+level*5)%7
     if(w<1.6)continue
@@ -223,7 +225,7 @@ function longFront(s:Section,film:Section|undefined,detail:boolean){
   storey(g,h,0,g.line.length,fourth([1.35,3.05]),71)
   crowning(g,0,g.line.length)
   upstand(g,0,g.line.length,roofs.main,crown.hi)
-  const [k]=line(s,undefined,[[31.6,24.1],southPoint(27.8,-30.35),southPoint(longFourth,-30.35)],detail)
+  const [k]=line(s,undefined,[[31.6,24.1],southPoint(27.65,-30.35),southPoint(longFourth,-30.35)],detail)
   k.face(0,k.line.length,roofs.fourth,crown.lo,0,white,ALUMINUM)
   k.bar(0,k.line.length,crown.lo,crown.hi,-.45,.05,cast,EXPOSED)
 }
@@ -242,6 +244,10 @@ function southFront(s:Section,film:Section|undefined,detail:boolean){
     e.bar(0,w,rowOf[4]-.19,rowOf[4],-.45,.03,warm)
     upstand(e,0,w,roofs.fourth,rowOf[4])
   }
+  const [r]=line(s,undefined,[[22.8,30.95],southPoint(southEnd,-18.72)],detail),k=r.line.length
+  r.chord(0,k,-.55,belt.lo+.01,0,brick,BOND)
+  gatewayBelt(r,.25,k,false)
+  r.face(0,k,belt.hi,rowOf[4],0,warm)
   // Glass slot between the two castings, with the south exit at its foot.
   const [e,f]=line(s,film,[southPoint(southEnd,slot.b),southPoint(southEnd-slot.deep,slot.b),southPoint(southEnd-slot.deep,slot.a),southPoint(southEnd,slot.a)],detail)
   const w=e.line.length,d=slot.deep
@@ -249,7 +255,7 @@ function southFront(s:Section,film:Section|undefined,detail:boolean){
     e.chord(l,r,-.55,4.1,0,brick,BOND)
     e.face(l,r,4.1,rowOf[4],0,warm)
   }
-  const [a,b]=[d,w-d],m=(a+b)/2
+  const [a,b]=[d,w-d]
   for(const [lo,hi] of [[4.95,7.55],[8.55,11.6]]){
     gatewayPane(e,f,a,b,lo,hi,-.03,3,false)
     if(detail)for(const t of [a+.03,b-.03])e.stud(t,.06,lo,hi,-.08,.03,frame,ALUMINUM)
@@ -258,9 +264,14 @@ function southFront(s:Section,film:Section|undefined,detail:boolean){
   gatewayPane(e,f,a,b,2.3,3.95,-.03,4,false)
   gatewayPane(e,f,a,b,.05,2.24,-.03,4,false)
   if(!detail)return
-  for(const t of [a+.03,m-.33,b-.03])e.stud(t,.06,0,3.95,-.07,.03,frame,ALUMINUM)
-  for(const y of [.06,1.02,2.27,3.92])e.bar(a,b,y-.03,y+.03,-.07,.03,frame,ALUMINUM,false)
-  e.stud(m-.22,.03,.85,1.3,.03,.09,'#d5d6d4',ALUMINUM)
+  for(const t of [a+.03,a+1.02,b-.03])e.stud(t,.06,0,3.95,-.07,.03,frame,ALUMINUM)
+  for(const y of [.06,2.27,3.92])e.bar(a,b,y-.03,y+.03,-.07,.03,frame,ALUMINUM,false)
+  // One leaf with a deep foot rail, its long pull and the bar behind it.
+  for(const [t,w] of [[a+.11,.1],[a+.95,.1]])e.stud(t,w,.05,2.24,-.06,.02,frame,ALUMINUM)
+  e.bar(a+.06,a+.99,.05,.3,-.06,.02,frame,ALUMINUM,false)
+  e.bar(a+.06,a+.99,2.12,2.24,-.06,.02,frame,ALUMINUM,false)
+  e.stud(a+.91,.03,.95,1.75,.05,.085,'#d5d6d4',ALUMINUM)
+  e.bar(a+.16,a+.9,.99,1.06,-.14,-.09,'#cfd2d0',ALUMINUM)
   for(const lvl of [0,1,2]){
     e.deck(a,b,-3,-.08,floors[lvl]+.02,carpet)
     e.face(a,b,floors[lvl],soffits[lvl],-3,cream)
@@ -303,7 +314,7 @@ function hiddenFronts(s:Section,film:Section|undefined,detail:boolean){
   crowning(n,0,l)
   upstand(n,0,l,roofs.main,crown.hi)
   // Stair tower beside the arcade, up to the main roof.
-  const [t]=line(s,undefined,[[-19.92,-11.05],[arcade,-11.05],[arcade,-4.7],[-19.45,-4.7]],detail),k=t.line.length
+  const [t]=line(s,undefined,[[-19.92,-11.05],[arcade,-11.05],[arcade,-5],[-19.45,-5]],detail),k=t.line.length
   t.face(0,3.25,belt.hi,crown.lo,0,warm,TIED_PANEL,.77,5)
   t.face(3.25,4.78,belt.hi,crown.lo,0,warm,TIED_PANEL,.77,5)
   t.face(4.78,k,roofs.fourth,crown.lo,0,warm,TIED_PANEL,.77,2)
@@ -311,7 +322,7 @@ function hiddenFronts(s:Section,film:Section|undefined,detail:boolean){
   upstand(t,0,k,roofs.main,crown.hi)
   // North side above the lecture hall, then the short west wall.
   const [h,i]=line(s,film,[[arcade,hallNorth],[-38.1,hallNorth],[-38.1,-4.6]],detail)
-  const edge=arcade+32.55
+  const edge=arcade+32.85
   storey(h,i,0,arcade+38.1,second(hallSideWindows),109)
   storey(h,i,0,edge,third(hallSideWindows),113)
   h.face(arcade+38.1,h.line.length,belt.hi,8.4,0,warm,TIED_PANEL,.77,2)
@@ -319,7 +330,7 @@ function hiddenFronts(s:Section,film:Section|undefined,detail:boolean){
   upstand(h,edge,h.line.length,roofs.third,8.55)
   h.bar(0,edge,rowOf[4]-.19,rowOf[4],-.45,.03,warm)
   upstand(h,0,edge,roofs.fourth,rowOf[4])
-  const [r]=line(s,undefined,[[-32.55,hallNorth],[-32.55,-4.6],[-31.75,-4.45]],detail)
+  const [r]=line(s,undefined,[[-32.85,hallNorth],[-32.85,-4.65],[-32.05,-4.5]],detail)
   r.face(0,r.line.length,roofs.third,rowOf[4],0,warm,TIED_PANEL,.77,2)
   r.bar(0,r.line.length,rowOf[4]-.19,rowOf[4]+.001,-.45,.03,warm)
 }

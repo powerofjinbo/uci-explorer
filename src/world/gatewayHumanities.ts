@@ -2,6 +2,8 @@ import type {Inscriptions} from './craft'
 import {Section} from './construction'
 import type {Batch} from './mesh'
 import {gatewayGlass} from './gatewayHumanitiesGlass'
+import {gatewayGround} from './gatewayHumanitiesGround'
+import {gatewayLetters} from './gatewayHumanitiesLetters'
 import {gatewayRoof} from './gatewayHumanitiesRoof'
 import {gatewayStone} from './gatewayHumanitiesStone'
 import {gatewayHumanitiesGrid} from './surveySites'
@@ -15,4 +17,6 @@ export function gatewayHumanities(g:Batch,text?:Inscriptions,film?:Batch){
   gatewayRoof(s,f,detail)
   gatewayStone(s,f,detail)
   gatewayGlass(s,f,detail)
+  gatewayGround(s,f,detail)
+  if(detail)gatewayLetters(s)
 }
