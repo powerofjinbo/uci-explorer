@@ -125,11 +125,17 @@ const eastToe=eastFlight.to
 grid.pad([eastFlight.u0,30.88,eastFlight.u1],[eastToe,eastToe+.19,eastToe+.731],
   (u,v)=>mix(eastFlight.low,crossY(u),(v-eastToe-.19)/.541),'walk',.23)
 
-// Ground landing of the external escape stair. Its upper returns share
-// these horizontal coordinates but must not capture a pedestrian below.
-const exitToe=exitStair.floors[0]
-grid.slab([[steelInner,.02],[steelInner,2.78],[steelHalf,2.78],[steelHalf,.02]].map(
-  ([x,z])=>steelPlan(x,z)),()=>exitToe,'stone',.45)
+// The escape stair is below the adjoining path. Sparse returns put the
+// landing near 11.7 and the path at 12.0–12.05. Divide that rise into
+// two short steps under the canopy of the adjacent trees.
+const exitToe=exitStair.floors[0],exitPath=12.025
+function exitPad(a:number,b:number,y:number){
+  grid.slab([[steelInner,a],[steelInner,b],[steelHalf,b],[steelHalf,a]].map(
+    ([x,z])=>steelPlan(x,z)),()=>y,'stone',.45)
+}
+exitPad(.02,2.78,exitToe)
+exitPad(2.78,3.126,(exitToe+exitPath)/2)
+exitPad(3.126,4.16,exitPath)
 
 export const underHallGrade=courtSurface(grid,ehGrid,65).under
 

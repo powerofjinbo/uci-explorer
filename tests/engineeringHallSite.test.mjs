@@ -145,7 +145,10 @@ test('both terrace staircases meet the 321 crossing without walking through a br
 test('the rotated steel exit stair takes the correct landing up and down five storeys',()=>{
   const xy=bounds.steelPlan,at=(x,z)=>xy(x,z)
   const route=[at(2.58,2.427)]
-  let h=plan.exitStair.floors[0]
+  const path=[at(2.58,5.33),route[0]]
+  let h=walk(path)
+  close(h,plan.exitStair.floors[0])
+  for(const z of [2.47,2.93,3.49,4.08])surface(...at(2.58,z),level(...at(2.58,z),h))
   for(const target of plan.exitStair.floors.slice(1)){
     const run=[route.at(-1),at(2.58,.938),at(-2.551,.938),at(-2.551,-.953),at(2.58,-.953)]
     h=walk(run,h,.195,.046)
@@ -153,7 +156,9 @@ test('the rotated steel exit stair takes the correct landing up and down five st
     surface(...run.at(-1),h)
     route.push(...run.slice(1))
   }
-  close(walk([...route].reverse(),h,.195,.046),plan.exitStair.floors[0])
+  h=walk([...route].reverse(),h,.195,.046)
+  close(h,plan.exitStair.floors[0])
+  close(walk([...path].reverse(),h),level(...path[0]))
   assert.equal(building(...at(0,0)),'308')
   const [x,z]=point(...at(2.58,-.953))
   close(world.deck(x,z,undefined,16.2),15.71)
