@@ -1,11 +1,11 @@
 import {Section} from './construction'
 import type {Inscriptions} from './craft'
-import {ALUMINUM,FORMED,LOUVER,SANDSTONE,type Batch} from './mesh'
+import {ALUMINUM,CONCRETE,FORMED,LOUVER,SANDSTONE,type Batch} from './mesh'
 import {labGrid} from './surveySites'
 import {labCrown} from './socialRoofs'
 import {downlight,lowerDoor,roomDoor,upperFoyer} from './socialLabDoors'
 import {chalk,cream,floor,fog,grey,grout,labBase,labCheek,labEnd,labFloors,labJamb,
-  labLowerDoor,labRoof,labSide,labWall,labZ,ninety,pavement,plusMinus,shade,white} from './socialPlan'
+  labEntryEdge,labLowerDoor,labRoof,labSide,labU,labV,labWalkEdge,labWall,labZ,ninety,pavement,plusMinus,shade,white} from './socialPlan'
 
 const deckSoffit=floor-.362,coreBottom=pavement-2.12
 const panel='#dedbcc',joint='#aba594',cast='#d4cdbc'
@@ -90,6 +90,11 @@ function end(s:Section,north:boolean,text?:Inscriptions,film?:Batch){
   s.block(-labCheek,labCheek,coreBottom,deckSoffit,11.961,labZ,panel,SANDSTONE)
   for(const sign of plusMinus){
     const x=(labCheek+w)*.5*sign
+    const l=sign<0?-w:labCheek,r=sign<0?-labCheek:labU-labWalkEdge
+    const edge=labV-labEntryEdge
+    s.lid(l,r,labLowerDoor,edge,pavement,'#bdb4a2',CONCRETE)
+    s.g.mapUV(labU-l,labV-labLowerDoor,labU-l,labEntryEdge,
+      labU-r,labEntryEdge,labU-r,labV-labLowerDoor)
     lowerDoor(s.turn(x),pavement,labLowerDoor,(w-labCheek)*.5,text,film)
     if(!text)continue
     for(const a of [3.048,6.096])s.face(sign*a-.009,sign*a+.009,pavement,deckSoffit,labZ+.006,joint)

@@ -52,6 +52,14 @@ export const labGlass=15.466,labJamb=9.754,labWall=12.19
 export const labBase=17.96,labCheek=9.162,labLowerDoor=14.594
 export const labWalls=reentrant(labX,labZ,12.218,labLowerDoor,labWall,12.217)
 
+// Inside the two first-floor recesses, carry the court to the door.
+// The west landing meets the covered walk slightly before the stair core.
+export const labEntryEdge=46.857,labWalkEdge=3.406
+export function onLabLanding(u:number,v:number,r=0){
+  const x=Math.abs(u-labU)
+  return v>=labEntryEdge-r&&v<=labV-labLowerDoor+r&&x>=labCheek-r&&x<=12.218+r
+}
+
 // SSL 105–119 and 155–171 occupy the entire depth beneath both outdoor
 // galleries. Their walls must not block the upper promenade. The north
 // entrance pair at grade sits to either side of rooms 129 and 145.

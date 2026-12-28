@@ -110,7 +110,7 @@ export function upperFoyer(s:Section,north:boolean,text?:Inscriptions,film?:Batc
 export function lowerDoor(s:Section,y:number,d:number,w:number,text?:Inscriptions,film?:Batch){
   s.block(-w,w,y-.185,10.433,d-2.438,d-2.262,'#8c8475')
   s.block(-w,w,10.021,10.415,d-2.291,d+.175,cream,FORMED)
-  s.block(-w,w,y-.251,y,d-2.295,d+.023,'#a19886',TERRAZZO)
+  s.block(-w,w,y-.251,y,d-2.295,d,'#a19886',TERRAZZO)
   glassWall(s.turn(0,d),w,y,10.022,4,[2],!!text,film)
   if(!text)return
   downlight(s,0,d+1.588,10.404,true)
