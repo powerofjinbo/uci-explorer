@@ -80,7 +80,7 @@ function ground(s:Section,detail:boolean){
     t.face(0,l,foot,ledgeY+.02,0,stucco,SANDED,l,4.3)
     if(openings==='none')return
     windows(l).forEach(([p,q],i)=>{
-      if(openings==='door'&&i===1)doorway(t,p,q,-.98,1.25,0,2,detail)
+      if(openings==='door'&&i===1)doorway(t,p,q,-.62,1.58,0,2,detail)
       else glazed(t,undefined,p,q,.02,1.72,.03,2,detail)
     })
   }
