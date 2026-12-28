@@ -1,101 +1,101 @@
-# 地图制作与资料
+# Campus map and source data
 
-[项目说明](../README.md) · [地点目录](directory.md) · [完整署名](../public/credits.txt)
+[Project overview](../README.md) · [Campus directory](directory.md) · [Full credits](../public/credits.txt)
 
-## 这张地图覆盖什么
+## Coverage
 
-游戏以 Aldrich Park 附近的 `33.64593, −117.84274` 为本地坐标原点。东西约 3.07 公里，南北约 2.30 公里。核心包括 Ring Road、各学院和学生中心，也向东延伸至宿舍区与 ARC，向北包含 University Center 一带。为了避免玩家从模型边缘掉出去，活动边界比地形网格略小。
+The local coordinate origin is `33.64593, −117.84274` near Aldrich Park. The map spans about 3.07 km east to west and 2.30 km north to south. It covers Ring Road, the schools and the Student Center, extending east to the residence halls and ARC and north to University Center. The playable area ends just inside the terrain mesh to keep players from falling off its edges.
 
-| 文件 | 当前版本的内容 |
+| File | Contents |
 | --- | --- |
-| `public/data/campus.json` | 校园和周边共 1,804 个建筑轮廓、4,464 段道路与步道、1,213 块地表区域、17,332 条树冠模型记录、110 个长椅位置及校车数据 |
-| `public/data/contours.bin` | 3,073 × 2,305 个高程样本，间隔 1 米，以厘米为单位的二维差分，分字节平面做 DEFLATE 压缩 |
-| `public/data/relief.bin` | 兼容网格，769 × 577 个高程样本，间隔 4 米，小端有符号 16 位整数，每单位 1 厘米，零点取 NAVD88 以上 24 米 |
-| `public/data/horizon.bin` | 601 × 601 个远景样本，间隔 100 米，小端有符号 16 位整数，每单位 1 米 |
-| `public/data/aerial.webp` | 4096 × 3072 航摄颜色网格，间隔 0.75 米，与高程数据同向 |
-| `public/data/meadow.webp` | 树下地表与草坪的明暗变化，上半张覆盖公园中心的 384 米见方区域，下半张覆盖 1,920 米见方区域 |
-| `public/data/basepaths.webp` · `subsoil.webp` | 远景路面与近景地块。近景底图的透明度通道记录草地覆盖比例，绘制前分别还原混凝土与草地的底色。更改地块、遮阴或草地编码后，运行 `node scripts/bake.mjs` 同步更新两张图。 |
-| `public/data/skylight-*.bin` | 4096 × 4096 天空可见度、2048 × 2048 的可见天空方向系数与两次漫反射数据、八个太阳方向的反射系数、分块索引和表面采样坐标 |
-| `public/data/union.webp` · `bear.webp` | 室外两面旗帜使用的图案 |
-| `public/data/portraits.bin` · `portraits.webp` | 六种行人头部的压缩几何和纹理 |
-| `src/content/stops.json` | 61 个打卡点的中英文说明、入口位置、出处和检索别名 |
-| `src/content/stars.json` · `public/data/moon.webp` | 2,370 颗亮星的天球坐标、星等与色指数，以及月面颜色贴图 |
-| `src/content/waves.json` | 三个事件各 40 秒的三分量历史波形及其时间和缩放信息 |
+| `public/data/campus.json` | 1,804 building outlines, 4,464 road and path segments, 1,213 surface areas, 17,332 canopy records, 110 bench locations and shuttle data for the campus and nearby areas |
+| `public/data/contours.bin` | 3,073 × 2,305 elevations at 1 m spacing, with 2D differences in centimeters and DEFLATE compression by byte plane |
+| `public/data/relief.bin` | Compatibility grid of 769 × 577 elevations at 4 m spacing. Little-endian signed 16-bit integers in centimeters relative to 24 m above NAVD88 |
+| `public/data/horizon.bin` | 601 × 601 distant elevations at 100 m spacing, in little-endian signed 16-bit meters |
+| `public/data/aerial.webp` | 4096 × 3072 aerial color grid at 0.75 m spacing, aligned with elevation data |
+| `public/data/meadow.webp` | Understory and lawn shading. The upper half covers a 384 m square at the center of the park and the lower half covers a 1,920 m square |
+| `public/data/basepaths.webp` · `subsoil.webp` | Distant paving and close-up ground. The latter stores grass coverage in the alpha channel so the renderer can recover concrete and lawn colors separately. After changing plots, shade or grass encoding, run `node scripts/bake.mjs` to rebuild both maps. |
+| `public/data/skylight-*.bin` | 4096 × 4096 sky visibility, 2048 × 2048 directional sky coefficients and two diffuse bounces, reflection coefficients for eight sun directions, tile indices and sample coordinates |
+| `public/data/union.webp` · `bear.webp` | Designs for two outdoor flags |
+| `public/data/portraits.bin` · `portraits.webp` | Compressed geometry and textures for six pedestrian heads |
+| `src/content/stops.json` | English descriptions, entrances, sources and search aliases for 61 passport stops |
+| `src/content/stars.json` · `public/data/moon.webp` | Celestial coordinates, magnitudes and color indices of 2,370 bright stars, plus a lunar color map |
+| `src/content/waves.json` | Three historical events, each with 40 seconds of three-component waveforms, timing and scale |
 
-`x` 朝东，`z` 朝南，`y` 向上，单位是米。经纬度到本地平面的近似变换为 `x = (lon + 117.84274) × 92767`，`z = (33.64593 − lat) × 110917`。地面网格从 `(−1280, −1152)` 开始，行内向东，逐行向南。建筑的 `p` 是外轮廓平铺坐标，`holes` 是中庭，`h` 是处理后的高度，`base` 是地面基准，`c` 是楼号。楼号和邮寄地址的数字含义不同。
+Coordinates are in meters, with `x` east, `z` south and `y` up. The approximate local projection uses `x = (lon + 117.84274) × 92767` and `z = (33.64593 − lat) × 110917`. The ground grid starts at `(−1280, −1152)` and runs east within each row and south from row to row. Each building stores a flattened outline in `p`, courtyard cutouts in `holes`, processed height in `h`, ground reference in `base` and building number in `c`. Campus building numbers can differ from street addresses.
 
-### 平面、道路与站点
+### Footprints, roads and stops
 
-- 建筑轮廓、路网、地表和部分设施来自 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。五个小区域的范围写在 [fetch.py](../scripts/fetch.py) 中。衍生校园数据库按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供，可在游戏的「设置 → 关于」下载，也可直接使用 [campus.json](../public/data/campus.json)。
-- 名称、简称与楼号参考 [UCI 校园地图](https://map.uci.edu/) 和 [校园地图 PDF](https://ce.uci.edu/uci/media/Documents/campus-map.pdf)。[地点目录](directory.md) 中每个打卡点的英文名称均链接至相应资料。入口坐标经过游戏内碰撞校验。
-- 游戏巴士参考 [Anteater Express 线路图中的 M Line](https://shuttle.uci.edu/wp-content/uploads/2025/10/all-routes.pdf#page=9)。地图显示 20 个站点，其中 11 站组成游戏环线。Puerta del Sol South 为估算位置。构建时在有向道路上连接各段，运行时沿平滑曲线行驶，转弯前减速。线路、车道、停站点、车速和发车方式为模拟，实际信息请查 [校车官网](https://shuttle.uci.edu/)。
-- 步行导航在 1.6 米网格上做 A* 搜索，优先走步道，避开建筑、水面和桥栏等障碍。沉浸步行另有近距离选点寻路，会检查树干、路灯、长椅、扶手与路面高度变化。游戏有跨路天桥、台阶和坡地。路线不包含实时施工、门禁和无障碍通行信息。
+- Building footprints, the path network, surface areas and some amenities come from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [fetch.py](../scripts/fetch.py) defines the five query areas. The derived campus database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) through Settings → About or directly as [campus.json](../public/data/campus.json).
+- Names, abbreviations and building numbers follow the [UCI campus map](https://map.uci.edu/) and [map PDF](https://ce.uci.edu/uci/media/Documents/campus-map.pdf). Each passport stop in the [directory](directory.md) links to a source. Entrance coordinates undergo in-game collision checks.
+- The bus draws on the [Anteater Express M Line map](https://shuttle.uci.edu/wp-content/uploads/2025/10/all-routes.pdf#page=9). The map displays 20 stops, 11 on the simulated loop. Puerta del Sol South is approximate. The build connects segments along directed roads. Buses follow smooth curves and slow before turns. Routes, lanes, stops, speeds and dispatch are simulated. For actual service see [Anteater Express](https://shuttle.uci.edu/).
+- Walking directions use A* on a 1.6 m grid, favoring paths and avoiding buildings, water and bridge railings. Immersive walking adds local checks for tree trunks, lamps, benches, rails and changes in grade. The game includes overpasses, stairs and slopes. Routing lacks live construction, access restrictions and accessibility information.
 
-### 地形和外观
+### Terrain and appearance
 
-[USGS 3DEP](https://www.usgs.gov/3d-elevation-program) 的 `CA_CaliforniaGaps_B23` 项目提供了地面高程和[激光点云](https://registry.opendata.aws/usgs-lidar/)。脚本从 1 米 DEM `USGS_1M_11_x42y373_CA_CaliforniaGaps_B23` 截取校园，滤去孤立尖峰后保留 1 米网格，另存 4 米网格供兼容模式使用。West Peltason 一处人行天桥下的道路做了局部插值，避免原始高程把道路抬到桥面。桥面另行建模。
+The [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) project `CA_CaliforniaGaps_B23` provides elevations and [lidar points](https://registry.opendata.aws/usgs-lidar/). A script crops the campus from the 1 m DEM `USGS_1M_11_x42y373_CA_CaliforniaGaps_B23`, removes isolated spikes and saves both a 1 m grid and a 4 m compatibility grid. Local interpolation keeps the road under a West Peltason footbridge at street level. The bridge deck is modeled separately.
 
-12 个 LAZ 瓦片用于估计树冠和屋顶。以建筑轮廓内缩 0.8 米后的点为样本，从点云表面估算屋顶高度，同时参考地面高程。当前数据中 1,755 个建筑轮廓使用了点云高度，其余结合楼层数、地图标签或人工估算。近处对部分建筑单独建模，远处减小几何细节。立面、窗户、楼层、屋顶设备和入口有简化。
+Twelve LAZ tiles support canopy and roof estimates. Points inside building footprints inset by 0.8 m provide roof heights relative to ground elevation. Of the footprints, 1,755 use point cloud heights and the rest use floor counts, map tags or manual estimates. Selected buildings have custom models at close range and reduced detail at a distance. Facades, windows, floors, rooftop equipment and entrances contain simplifications.
 
-远山使用 [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 的 Terrarium 瓦片，按 100 米间距重采样，详见 [Mapzen 地形来源](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)。树木位置结合地图库、点云的局部极大值和程序化补植。树种、开花状态、行人、声音、天气和室内陈设都是游戏表现。18 个可进入地点使用 13 类示意室内场景，未按楼层图复刻。
+The distant terrain uses Terrarium tiles from [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), resampled at 100 m spacing. See the [Mapzen sources](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Tree locations combine map data, local peaks in the point cloud and procedural additions. Species, flowers, pedestrians, sound, weather and room contents are simulations. The 18 enterable locations use 13 illustrative interior types with approximate layouts.
 
-### 近景建模与实拍对照
+### Close views and photo references
 
-[USDA NAIP](https://planetarycomputer.microsoft.com/dataset/naip) 在 2024 年 5 月 6 日拍摄的 [60 厘米原始影像](https://naipeuwest.blob.core.windows.net/naip/v002/ca/2024/ca_060cm_2024/33117/m_3311718_sw_11_060_20240506.tif) 经 `scripts/aerial.py` 重采样。屋顶、绿地和地面在着色时读取局部颜色。路面近景独立绘制步道边缘、接缝和材质。航摄影像只提供俯视信息。
+`scripts/aerial.py` resamples the May 6, 2024 [USDA NAIP](https://planetarycomputer.microsoft.com/dataset/naip) [60 cm imagery](https://naipeuwest.blob.core.windows.net/naip/v002/ca/2024/ca_060cm_2024/33117/m_3311718_sw_11_060_20240506.tif). Roofs, greenery and terrain sample local colors during shading. At close range, the renderer draws paths with separate edges, joints and materials. The imagery provides an overhead view only.
 
-`scripts/details.py` 从地表高程网格和航摄影像提取 214 幢建筑上的 713 组屋顶凸起，并对部分树冠估算长短轴和方位。地形、航片、地图和照片的时间不同，树冠尺度、设备用途和建筑细节都可能与今天的现场有差异。
+`scripts/details.py` extracts 713 groups of rooftop projections on 214 buildings from the surface elevation grid and aerial imagery. It also estimates long and short axes and orientation for some tree crowns. Different capture dates for terrain, imagery, maps and photos can affect crown sizes, equipment identification and building details.
 
-[学生中心建模记录](student-center.md)列出 113 号楼的楼层图、露台布置、设备层与桥面测量。局部位置参考尔湾市 [2024](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2024/ImageServer)、[2025](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2025/ImageServer) 和 [2026](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer) 航片的地面控制点。航片用于辨认边界和植被，立面按实景照片和可见测点手工建模。西庭、书店入口和咖啡店附近的一部分树木被重新定位或补植，因此场景加载后有 17,375 条乔木记录。灌木、花带和独立建模的庭院树不计入文件内的原始树木总数。
+The [Student Center notes](student-center.md) cover floor plans for 113, terrace layouts and measurements of the equipment level and bridge. Ground control points in City of Irvine [2024](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2024/ImageServer), [2025](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2025/ImageServer) and [2026](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer) imagery help locate features. Aerial images show boundaries and vegetation. Facades are hand-modeled from ground photos and visible returns. Some trees near the west courtyard, bookstore entrance and café moved or were added, bringing the loaded scene to 17,375 tree records. The file count excludes shrubs, flower beds and custom courtyard trees.
 
-[克劳尔楼、跨文化中心和学生服务楼](campus-entrances.md)列出入口照片、场地资料、校准方法和前后误差。参考照片用于辨认构件、尺度与方位。文档中的对照图均来自本项目的三维场景。
+The [Croul Hall, Cross-Cultural Center and Student Services notes](campus-entrances.md) document entrance photographs, site data, calibration and before-and-after errors. Reference photographs guide component identification, size and orientation. All comparison images show the project’s 3D scene.
 
-[环路桥洞与广场](ring-mall.md)记录上下两层走面、雕塑人物和位置、两处台阶、Gateway 坡道与餐厅入口。附表把同一批屋顶回波用于两个版本，分别报告固定墙线以内和原始轮廓周围的结果。
+The [Ring Mall underpass and plaza notes](ring-mall.md) cover both walking levels, sculpture identities and locations, two stairways, the Gateway ramp and dining entrances. The tables use the same roof returns for two versions and report results inside fixed wall outlines and around the original footprints separately.
 
-### Aldrich Park 与树木
+### Aldrich Park and trees
 
-`scripts/park-survey.json` 保存内环与公园中 19 段路径的线位和宽度拟合值。重建时，`park.py` 按两端点匹配路段，同步调整邻接小径。绘图、寻路与碰撞检测使用同一份几何。路边的长椅、花丛和灌木有独立的近景模型。
+`scripts/park-survey.json` stores fitted centerlines and widths for 19 stretches of the Inner Ring and park paths. During rebuilds, `park.py` matches segments by their endpoints and adjusts adjoining trails. Rendering, routing and collisions share the geometry. Benches, flowers and shrubs along paths have separate close-up models.
 
-`scripts/forest.py` 把点云中的树冠与 [WCA 的 UC Irvine 树木清查图层](https://services2.arcgis.com/zzN1kKcv4jyJtkCg/arcgis/rest/services/WCA_UCIrvine_TreeInv_072623/FeatureServer/0) 作局部匹配，结合航片、冠幅、株高与树干估计值分成 22 组外形。`growth.py` 和 `crowns.py` 将分布与冠层剖面编码成建模参数。画面中的枝干与叶片由这些参数生成。17,332 条记录涵盖整个游戏区域，包含周边街道和社区，不能当作校内树木总数或逐株树种鉴定。
+`scripts/forest.py` matches lidar crowns locally with [WCA’s UC Irvine tree inventory](https://services2.arcgis.com/zzN1kKcv4jyJtkCg/arcgis/rest/services/WCA_UCIrvine_TreeInv_072623/FeatureServer/0). Imagery, crown spread, height and trunk estimates inform 22 shape groups. `growth.py` and `crowns.py` encode distribution and crown profiles for procedural branches and leaves. The 17,332 records span the full game area, including nearby streets and neighborhoods. They cannot establish a campus tree count or individual species.
 
-`scripts/understory.py` 结合近地面点云的反射强度、航片中的红光与近红外信息，推算树荫下的地表差异。着色器在草地范围内混合裸土、落叶和草叶，用同一位置的值控制草叶长度。反射强度受遮挡与扫描角度影响，颜色、草地干湿与各类花期均为视觉模拟。
+`scripts/understory.py` estimates variations under trees from near-ground return intensity and the red and near-infrared bands of aerial imagery. Within lawns, the shader blends bare soil, litter and grass. The same local value controls blade length. Occlusion and scanning angle affect return intensity. Color, moisture and bloom periods are visual approximations.
 
-### 建筑和参考照片
+### Buildings and reference photographs
 
-[UCI 广场平面](https://studentcenter.uci.edu/events/venue-information/outdoor-plazas/)、[Ring Mall 资料](https://studentcenter.uci.edu/events/venue-information/ring-mall/)、[校园设计文件](https://planningandsustainability.uci.edu/physical/pdf/UCI-Physical-Design-Framework.pdf)、[Langson Library](https://evanescentlight.com/UCI/LangsonLibrary.html) 与[物理科学区照片](https://evanescentlight.com/UCI/Physical%20Sciences.html)用于比对广场、楼体轮廓、柱距和铺装。台阶和露台的可行走面与模型共享标高。天气、光照和天空均为模拟。天空和表面素材来自 [Poly Haven](https://polyhaven.com/license) 与 [ambientCG](https://docs.ambientcg.com/license/)。行人的面部使用 [MakeHuman 核心资源](https://static.makehumancommunity.org/about/license.html)，服饰、步态和校园角色由应用生成。
+The [UCI plaza plan](https://studentcenter.uci.edu/events/venue-information/outdoor-plazas/), [Ring Mall materials](https://studentcenter.uci.edu/events/venue-information/ring-mall/), [campus design documents](https://planningandsustainability.uci.edu/physical/pdf/UCI-Physical-Design-Framework.pdf), [Langson Library](https://evanescentlight.com/UCI/LangsonLibrary.html) and [Physical Sciences photographs](https://evanescentlight.com/UCI/Physical%20Sciences.html) inform plaza shapes, building outlines, column spacing and paving. Steps and terraces share elevations with their walkable surfaces. Weather, sky and lighting are simulated. Sky and surface resources come from [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://docs.ambientcg.com/license/). Pedestrian faces use [MakeHuman core assets](https://static.makehumancommunity.org/about/license.html). The application generates clothing, gaits and campus characters.
 
-[UCI Admissions 的虚拟导览](https://tour.admissions.uci.edu/uci/home/)按需在独立面板中打开。`src/content/panoramas.ts` 保存 44 个可切换的站点链接，按地点匹配到附近的三维区域。各站实际镜位与三维镜头可能不同。实景和讲解由原服务提供，离线包不含校方播放器的素材。
+The [UCI Admissions virtual tour](https://tour.admissions.uci.edu/uci/home/) opens on demand in a separate panel. `src/content/panoramas.ts` associates 44 selectable tour links with nearby 3D areas. Station cameras can differ from the simulated views. The original service provides the imagery and narration. The offline package omits the UCI player’s content.
 
-### 从旗杆广场到 University Center
+### From the flagpoles to University Center
 
-[Aldrich Hall](https://www.dfa.uci.edu/aldrich-hall/about/index.php) 的体量、钟面和架空走廊参照[校园照片](https://evanescentlight.com/UCI/Aldrich%20Hall_Langston%20Library.html)与点云搭建。[旗杆场地平面图](https://studentcenter.uci.edu/wp-content/uploads/2025/09/Ring-Mall-Flag-Poles.pdf)用于放置旗杆。加州旗的图案取自[公有领域矢量图](https://commons.wikimedia.org/wiki/File:Flag_of_California.svg)。配送机器人的外形参考[设备尺寸](https://collection.sciencemuseumgroup.org.uk/objects/co8697500/starship-technologies-self-driving-delivery-robot)，路线与让行逻辑为模拟。玫瑰园中央的青铜造型是对 [Form No. 2](https://brianpellar.com/form-no-2-gallery) 的简化表现。剧院入口、玻璃幕墙和广场参照[市政资料](https://irvine.granicus.com/MetaViewer.php?event_id=2755&meta_id=179728&view_id=#page=44)，透过门窗看到的厅内陈设为推测。
+[Aldrich Hall](https://www.dfa.uci.edu/aldrich-hall/about/index.php) uses [campus photographs](https://evanescentlight.com/UCI/Aldrich%20Hall_Langston%20Library.html) and point cloud data for its massing, clock and elevated walkways. The [plaza plan](https://studentcenter.uci.edu/wp-content/uploads/2025/09/Ring-Mall-Flag-Poles.pdf) locates the flagpoles. The California flag uses a [public-domain vector](https://commons.wikimedia.org/wiki/File:Flag_of_California.svg). Delivery robots approximate [published dimensions](https://collection.sciencemuseumgroup.org.uk/objects/co8697500/starship-technologies-self-driving-delivery-robot) with simulated routes and yielding behavior. The rose garden bronze is a simplified interpretation of [Form No. 2](https://brianpellar.com/form-no-2-gallery). The theater entrance, curtain wall and plaza follow [city records](https://irvine.granicus.com/MetaViewer.php?event_id=2755&meta_id=179728&view_id=#page=44). Furnishings visible through the doors are estimates.
 
-[Watson Bridge](https://newuniversity.org/2025/07/21/building-history-forty-years-of-uc-irvines-watson-bridge/) 的桥面、折返梯和螺旋坡道从激光点云拟合，用[桥头照片](https://www.physics.uci.edu/~silverma/build/bridgeouter.jpg)比对。两端接入地面路网，同一平面位置可能有不同高度的通路。选点和自动步行用所在层区分桥下、桥上和坡道。对岸的办公塔楼和临街店铺分别参考[塔楼资料](https://orionpropertypartners.com/content/uploads/2015/09/University-Tower-Brochure3.pdf)与[商场总平面图](https://assets.ctfassets.net/l16b5usqno44/umb-media-18825/1b0f3155b68e61da0b86be23bb7c2e7d/SitePlan_6100_UniversityCenter.pdf)。沿街业态、门牌和铺装存在简化。
+The [Watson Bridge](https://newuniversity.org/2025/07/21/building-history-forty-years-of-uc-irvines-watson-bridge/) deck, switchback stairs and spiral ramp follow lidar fits checked against [bridge approach photographs](https://www.physics.uci.edu/~silverma/build/bridgeouter.jpg). Both ends connect to ground paths. Multiple levels can share a horizontal position, so picking and walking distinguish the lower road, bridge and ramp. The opposite office tower and stores use [tower information](https://orionpropertypartners.com/content/uploads/2015/09/University-Tower-Brochure3.pdf) and a [shopping center plan](https://assets.ctfassets.net/l16b5usqno44/umb-media-18825/1b0f3155b68e61da0b86be23bb7c2e7d/SitePlan_6100_UniversityCenter.pdf). Storefronts, signage and paving are simplified.
 
-### 光影
+### Lighting
 
-时间以 `America/Los_Angeles` 计算，含加州夏令时。默认日期为 2026 年 5 月 6 日。太阳和月亮的位置、月相及日出日落由 [Astronomy Engine](https://github.com/cosinekitty/astronomy) 根据校区坐标计算。地平线时间不计附近楼群和树木遮挡。夜空取自 [HEASARC 亮星表](https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html)，月面使用 [NASA CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) 的 LROC 彩色图。星光亮度、云层、雨和地面积水均作了艺术处理。
+The clock follows `America/Los_Angeles` with daylight saving time. The default date is May 6, 2026. [Astronomy Engine](https://github.com/cosinekitty/astronomy) calculates sun and moon positions, phase, sunrise and sunset for the campus. Horizon times exclude local obstructions. The night sky uses the [HEASARC Bright Star Catalog](https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html) and the lunar surface uses LROC color imagery from the [NASA CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/). Star brightness, clouds, rain and puddles use artistic adjustments.
 
-固定建筑和广场的漫射天光用 Embree 预计算。每个面按实际尺寸分配采样点，对法线一侧的半球做遮挡测试。地面使用独立的 1,024 × 1,024 米区域。运行时按网格校验数据，叠加动态阳光、树影和近处的屏幕空间遮蔽。玻璃反射会依据可见性选择最多三个主要平面，用裁切过的镜像相机重绘街景。其余玻璃仍使用近似的环境反射。分块拍照时各块沿用同一镜面和投影。
+Embree precomputes diffuse skylight for fixed buildings and plazas. Each surface receives samples by physical size, with occlusion tests over the hemisphere facing its normal. The ground has a separate 1,024 × 1,024 m region. At runtime the renderer validates data against meshes and adds direct sunlight, tree shadows and nearby screen-space occlusion. Up to three visible glass planes use clipped mirror cameras to redraw the scene. Other panes use approximate environment reflections. Tiled photos retain the same mirrors and projections across tiles.
 
-可见天空按方位、仰角和地平线附近的亮度分布做积分。用 `python scripts/project_sky.py` 可从项目自带的日间和黄昏全景重新算出六组 RGB 系数。离线积分的四个分量写入 `UCI7` 格式的光照数据，每个分量用 4 位带符号数表示。绘制时按太阳高度和云量插值，区分同一栋楼朝向天空不同区域的墙面、挑檐和窗洞。日光的硬阴影由单独的阴影贴图处理。
+Integration accounts for azimuth, elevation and sky brightness near the horizon. `python scripts/project_sky.py` recomputes six sets of RGB coefficients from the included daylight and dusk panoramas. Four integrated components use signed four-bit values in the `UCI7` lighting format. The renderer interpolates by solar altitude and cloud cover, distinguishing walls, overhangs and window recesses facing different parts of the sky. A separate shadow map handles hard sunlight shadows.
 
-第一轮漫反射保留受光面的颜色和太阳方向。第二轮由另一个采样序列追踪到已计算的表面，叠加其反射光。没有对应坐标的表面、背面和植被不传递第二轮光。树冠本身用光线穿过椭球的长度近似叶片遮挡与透光。画面曝光依据中心加权的对数亮度和高光范围调整。这些计算以实时浏览为目标，不能用于建筑采光分析。
+The first diffuse bounce preserves the lit surface color and sun direction. A second sampling sequence traces back to previously evaluated surfaces to add reflected light. Surfaces without coordinates, back faces and vegetation contribute no second bounce. Path length through canopy ellipsoids approximates leaf occlusion and transmission. Exposure follows center-weighted log luminance and highlights. These real-time approximations are unsuitable for architectural daylight analysis.
 
-### 历史波形
+### Historical seismic traces
 
-回放使用 [SCEDC](https://doi.org/10.7909/C3WD3xH1) 存档的 [Southern California Seismic Network](https://doi.org/10.7914/SN/CI) 数据。选取 CI.STG 台站的 HNE、HNN 和 HNZ 三个通道，事件资料来自 USGS。
+Replays use [SCEDC](https://doi.org/10.7909/C3WD3xH1) archives of [Southern California Seismic Network](https://doi.org/10.7914/SN/CI) channels HNE, HNN and HNZ at station CI.STG. USGS supplies the event metadata.
 
-| 事件 | 数据入口 |
+| Event | Data |
 | --- | --- |
-| [2008 Chino Hills](https://earthquake.usgs.gov/earthquakes/eventpage/ci14383980) | [SCEDC 事件存档](https://scedc-pds.s3.amazonaws.com/event_waveforms/2008/2008_211/14383980.ms) |
+| [2008 Chino Hills](https://earthquake.usgs.gov/earthquakes/eventpage/ci14383980) | [SCEDC event archive](https://scedc-pds.s3.amazonaws.com/event_waveforms/2008/2008_211/14383980.ms) |
 | [2014 Brea / La Habra](https://earthquake.usgs.gov/earthquakes/eventpage/ci15481673) | [SCEDC FDSN](https://service.scedc.caltech.edu/fdsnws/dataselect/1/) |
 | [2019 Ridgecrest](https://earthquake.usgs.gov/earthquakes/eventpage/ci38457511) | [SCEDC FDSN](https://service.scedc.caltech.edu/fdsnws/dataselect/1/) |
 
-按当时的通道灵敏度换算 100 Hz 记录，使用 0.28–8 Hz 四阶巴特沃斯带通滤波与双向零相位处理，降到 25 Hz，再截取包含强振动的 40 秒。各事件分别按峰值归一化。回放没有完整反演仪器响应，画面摇动仅供体验，不能据此比较建筑安全性或推算校园实际震动。应用不提供实时监测或预警。
+Processing applies the channel sensitivities at the time of recording, a fourth-order 0.28–8 Hz Butterworth bandpass with forward and reverse zero-phase filtering and downsampling from 100 Hz to 25 Hz. It keeps 40 seconds around the strongest motion and normalizes each event to its own peak. The processing omits full instrument response correction. On-screen motion cannot establish building safety or actual campus shaking. The application provides no live monitoring or warnings.
 
-## 可选的数据重建
+## Optional data rebuild
 
-正常开发、构建和游玩都可以使用现成文件。只在需要更新原始地图时运行以下命令。请先保留当前数据副本。建议使用 Python 3.11 或更高版本和 `curl`，将原始文件与点云中间结果放在空间充足的磁盘上。可先设置 `UCI_DATA_CACHE` 为大容量目录的绝对路径，默认保存在项目的 `.cache/` 内。所有命令在项目根目录执行。
+Development, builds and gameplay use the supplied files. Run these commands only when refreshing the source map. Back up the existing data first. Use Python 3.11 or newer and `curl`, with ample storage for raw files and intermediate point cloud data. Set `UCI_DATA_CACHE` to an absolute directory on that disk or use the default project `.cache/`. Run all commands from the repository root.
 
 ```bash
 python3 -m venv .venv
@@ -117,13 +117,13 @@ node scripts/directory.mjs
 npm test
 ```
 
-烘焙脚本将同一条压缩流分成不超过 16 MiB 的文件，保存在 `public/data/skylight-<摘要>-<序号>.bin`。开发服务器和网页构建会校验完整数据的摘要及顺序。浏览器并行读取各段，按原顺序交给同一个解压器。离线 HTML 内嵌相同的各段。可在构建后执行 `node tests/daylightBuild.mjs`，逐字节比较构建产物和原文件，并检查实景加载的光照批次数。
+The bake splits a single compressed stream into files of at most 16 MiB named `public/data/skylight-<digest>-<part>.bin`. Development and web builds check the digest and sequence of the full data. The browser loads parts in parallel and feeds them in order to one decoder. The offline HTML embeds the same parts. After a build, `node tests/daylightBuild.mjs` compares each part with the source byte for byte and checks the count of lighting batches loaded in the scene.
 
-运行 `node` 命令前先执行 `npm ci`。`bake.mjs` 和预览图脚本调用 ImageMagick 的 `convert`，需要 WebP 编码支持。修改街道、树木、地块或 `src/world/paint.ts` 后运行 `node scripts/bake.mjs`。修改固定建筑或广场网格后重新运行 `node scripts/skylight.mjs`。默认每个采样点使用 64 条天空可见度射线和 96 条间接光射线，每个太阳方向使用 48 个反射样本，第二次漫反射另取最多 72 条射线。发布版使用 144 条天空可见度射线、192 条间接光射线，每个太阳方向上抽取 72 个反射样本，并用另 72 条射线计算第二次漫反射。通过 `SKY_JOBS` 限制进程数，用 `SKY_CACHE` 指定可恢复的计算缓存目录。原始数据以及预览图可放到 `UCI_DATA_CACHE`。建筑坐标、精度对照和复核方法见[建筑校核记录](architecture.md)。`node scripts/flags.mjs <加州旗.svg>` 生成旗帜纹理。修改近景外观后可运行 `node scripts/views.mjs` 重拍所有起点，或用 `node scripts/views.mjs langson infinity` 指定场景。树皮和树叶素材用 `python scripts/nursery.py` 下载和处理，随后执行 `node scripts/foliage.mjs` 生成树叶图集。可选的 `python scripts/portraits.py` 从 CC0 素材重建行人头像。这些资源都已随源码提供。
+Run `npm ci` before any Node commands. `bake.mjs` and the preview scripts need ImageMagick’s `convert` with WebP support. Run `node scripts/bake.mjs` after changes to streets, trees, plots or `src/world/paint.ts`. Run `node scripts/skylight.mjs` after changing fixed building or plaza meshes. Defaults per sample are 64 sky visibility rays, 96 indirect rays, 48 reflection samples per sun direction and up to 72 additional second-bounce rays. Release settings use 144, 192, 72 and 72 respectively. Set `SKY_JOBS` to limit processes and `SKY_CACHE` for a resumable cache. Raw data and previews can use `UCI_DATA_CACHE`. See [building checks](architecture.md) for coordinates, measurements and methods. `node scripts/flags.mjs <california-flag.svg>` generates flag textures. After close-up changes, run `node scripts/views.mjs` to recapture all views or `node scripts/views.mjs langson infinity` to select scenes. `python scripts/nursery.py` downloads and processes bark and leaf materials, then `node scripts/foliage.mjs` builds the leaf atlas. The optional `python scripts/portraits.py` rebuilds pedestrian heads from CC0 assets. These resources ship with the source.
 
-缓存包括原始数据和派生的点云网格。重建已更新的瓦片时，使用一个新的工作目录或同时更新对应网格缓存。`campus.py` 会调用 `terrain.py` 和 `shuttle.py`。OSM 会随时间变化，重新抓取时标识符、建筑和道路连接可能改变。若站点或楼号失配，请检查 `scripts/campus.py`、`scripts/shuttle.py` 与 `src/content/` 中的对应关系并重跑测试。
+The cache includes raw data and derived point cloud grids. When rebuilding changed tiles, use a fresh working directory or update the matching grid cache. `campus.py` calls `terrain.py` and `shuttle.py`. As OSM changes, a refresh may change IDs, buildings and road connectivity. For stop or building number mismatches, check mappings in `scripts/campus.py`, `scripts/shuttle.py` and `src/content/`, then rerun the tests.
 
-单独更新历史波形需要 ObsPy。
+Updating the historical waveforms separately requires ObsPy.
 
 ```bash
 python -m pip install 'obspy>=1.4'
@@ -131,4 +131,4 @@ python scripts/seismograms.py
 npm test
 ```
 
-制作后的三维场景、地图与声音资源均在本地运行。音乐和两条环境声为本项目生成。随包提供 Astronomy Engine、Three.js、Lucide 和 Manrope 的[署名与许可](../public/credits.txt)。
+The built 3D scene, map and sound assets run locally. Music and two ambience tracks were generated for this project. [Credits and licenses](../public/credits.txt) for Astronomy Engine, Three.js, Lucide and Manrope are included.

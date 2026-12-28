@@ -1143,8 +1143,7 @@ input[type='range'] {
 .flat .map-panel header h2 {
   font-size: 16px;
 }
-.flat-retry,
-.flat-lang {
+.flat-retry {
   background: #ffffff19;
   border-radius: 10px;
   min-height: 34px;
@@ -1172,8 +1171,7 @@ input[type='range'] {
   .flat .map-panel header h2 {
     font-size: 13px;
   }
-  .flat-retry,
-  .flat-lang {
+  .flat-retry {
     padding: 0 7px;
     font-size: 12px;
   }

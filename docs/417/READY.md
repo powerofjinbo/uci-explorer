@@ -1,87 +1,87 @@
-# 417 · John V. Croul Hall 复核记录
+# 417 · John V. Croul Hall model review
 
-[三栋楼的同机位对照](../campus-entrances.md) · [楼体平面](../../src/world/croulPlan.ts) · [露台与广场](../../src/world/croulMall.ts) · [项目首页](../../README.md)
+[Three entrances compared](../campus-entrances.md) · [Building plan](../../src/world/croulPlan.ts) · [Terrace and plaza](../../src/world/croulMall.ts) · [Project overview](../../README.md)
 
-## 从第一版回到同一机位
+## Returning to the original cameras
 
-| 第一版 `8d68018` | 合入校园的版本 |
+| First draft `8d68018` | Integrated campus model |
 | --- | --- |
-| ![原来的中庭和草地边缘](cr-quad-first.jpg) | ![中庭前的圆形铺装、矮花池和楼名](cr-quad-final.jpg) |
-| ![原来翼楼下的草坪](cr-court-first.jpg) | ![改过颜色的砌块、花池和步道](cr-court-final.jpg) |
+| ![Original atrium and lawn edge](cr-quad-first.jpg) | ![Circular paving, low planter and building name in front of the atrium](cr-quad-final.jpg) |
+| ![Original lawn below the wing](cr-court-first.jpg) | ![Revised masonry colors, planting bed and walk](cr-court-final.jpg) |
 
-两列使用相同的相机位置、朝向、日期、时间、天气、视场角和 880 × 546 分辨率。2026 年 5 月 6 日是模拟日期。真实照片来自不同年份，太阳位置和曝光无法完全复原。第一版之后还更新了全校光照和植物，所以表中的差异包括模型以外的变化。
+Both columns use the same camera position, orientation, date, time, weather, field of view and 880 × 546 resolution. The simulated date is May 6, 2026. Reference photographs span several years, so sunlight and exposure differ. Campus lighting and vegetation also changed after the first draft.
 
-## 入口、两翼和地面
+## Entrance, wings and grounds
 
-| 参照 | 校核内容 | 浏览器实景 |
+| Reference | Detail checked | Browser view |
 | --- | --- | --- |
-| [照片 0 · UCI 物理系](https://www.physics.uci.edu/~silverma/build/croulhall.jpg) | 两侧墙垛、幕墙折角、深灰色圆弧收边和矮花池 | [正面](cr-photo0.jpg) |
-| [照片 6 · Cannon](https://cannoncorp.us/wp-content/uploads/2022/10/IMG_0035-scaled-2.jpg) | 露台桌伞、环路红褐色方块、成对的小砖、分缝与观赏草 | [广角](cr-photo6.jpg) |
-| [照片 10 · Cannon](https://cannoncorp.us/wp-content/uploads/2022/10/IMG_0046-scaled-2.jpg) | 西翼的深古铜色衬线字、砌块孔隙、窗台和弯垂的花穗 | [低机位](cr-photo10.jpg) |
+| [Photo 0 · UCI Physics](https://www.physics.uci.edu/~silverma/build/croulhall.jpg) | Flanking piers, curtain wall corner, dark gray curved trim and low planter | [Front](cr-photo0.jpg) |
+| [Photo 6 · Cannon](https://cannoncorp.us/wp-content/uploads/2022/10/IMG_0035-scaled-2.jpg) | Patio tables and umbrellas, reddish-brown squares along the loop, paired small bricks, joints and ornamental grasses | [Wide](cr-photo6.jpg) |
+| [Photo 10 · Cannon](https://cannoncorp.us/wp-content/uploads/2022/10/IMG_0046-scaled-2.jpg) | Dark bronze serif lettering on the west wing, pores in the masonry, sills and arching flower spikes | [Low angle](cr-photo10.jpg) |
 
-用文件内容核对了这三张照片和本地参考编号，三份原图都逐字节相同。照片 0 未摆桌伞，照片 6 有桌伞，保留了后者的布置。照片与航片只用来校准模型，仓库里的对照图来自浏览器。
+Each of the three original files matched the numbered local reference byte for byte. The patio uses the umbrellas visible in photo 6, which were absent in photo 0. Photos and orthophotos informed the model. All comparison images in this repository are browser renders.
 
-- [圆形铺装](../../src/world/croulCourt.ts)半径约 12.2 米，外圈宽 0.46 米。矮墙、花池和铺面分别建模。花池内有 22 丛莲座状植物。[旧广场](../../src/world/croulFinish.ts)的大方块按 6.096 米重复，伸缩缝落在两块之间。新铺步道沿用 3.048 米分格。
-- [草地与铺装](../../src/world/soilLayers.ts)的覆盖比例在压缩前写进地表贴图的透明度通道。草地季节色和草叶的分布都读取这份数据，防止水泥面被染粉。[狼尾草的花穗](../../src/world/fountainGrass.ts)沿弯曲的穗轴向外生长，近看能看见细芒。
-- 玻璃中庭旁的楼名宽 4.53 米、字高约 29 厘米。西翼窗下的楼名宽约 2.50 米、字高约 18 厘米。[独立铜字](../../src/world/croulPiers.ts)带有衬线、倒角和侧壁。`V.` 的句点收进斜笔下方。字形按照片的字宽和衬线重绘，原字体名称无法从照片确定。
+- The [round terrace](../../src/world/croulCourt.ts) has a radius of about 12.2 m and a 0.46 m outer band. The low wall, planting beds and paving are separate objects. A bed holds 22 rosette plants. Large squares on the [older plaza](../../src/world/croulFinish.ts) repeat every 6.096 m with expansion joints between them. The newer path follows a 3.048 m grid.
+- Before compression, the ground texture stores [lawn and paving coverage](../../src/world/soilLayers.ts) in its alpha channel. Seasonal color and grass placement both use that coverage to keep pink fringes off the concrete. The [fountain grass spikes](../../src/world/fountainGrass.ts) fan out from a curved stem with fine bristles visible at close range.
+- The name beside the glazed atrium spans 4.53 m with letters about 29 cm tall. Beneath the west wing windows it spans about 2.50 m with 18 cm letters. The [individual bronze letters](../../src/world/croulPiers.ts) have serifs, bevels and side faces. The period in `V.` tucks under the diagonal. The letter widths and serifs follow the photos. The original typeface could not be identified.
 
 <details>
-<summary>三个复核机位和地砖取样</summary>
+<summary>Three camera setups and pavement sampling</summary>
 
-使用浏览器高画质，图像大小为 1080 × 810，时间为模拟日期 2026 年 5 月 6 日的当地时间，天气设为晴。位置与注视点按 Three.js 的 `(x, y, z)` 顺序记录，单位为米，视场角为垂直角。机位通过校准照片可辨认的角点、窗框与幕墙边线估算。照片 10 的机位在拟合值附近稍作移动，避开近处的花穗。
+These views use high quality at 1080 × 810, clear weather and simulated local time on May 6, 2026. Camera and target positions use Three.js `(x, y, z)` in meters and a vertical field of view. Visible corners, frames and curtain wall edges provided the camera estimates. The camera for photo 10 moved slightly to clear the nearby flower spikes.
 
-| 照片 | 相机 | 注视点 | 垂直视场角 | 当地时间 |
+| Photo | Camera | Target | Vertical field of view | Local time |
 | --- | --- | --- | ---: | --- |
 | 0 | −116.43625, 16.44687, 229.20591 | −120.34725, 16.75610, 230.04501 | 36.346° | 12:14 |
 | 6 | −115.60120, 16.58730, 231.11830 | −127.38040, 18.69290, 233.40950 | 52.484° | 13:38 |
 | 10 | −173.80097, 15.51800, 279.70187 | −174.41001, 18.13459, 275.69764 | 50.037° | 12:13 |
 
-在照片 6 及同机位画面前景取一块红褐色方砖，中心坐标为图宽的 52.2%、图高的 91.2%，方形取样半径为图宽的 1.2%。中心和半径均向下取整，包含边界。各通道取中位数后转换至线性光。实拍的红绿比、蓝绿比分别为 1.263、0.808，画面为 1.260、0.774。画面中的蓝色略少，且晴空下的铺面整体更亮。两条细裂缝的走向根据砖角位置估计，碎石粒度和缺口由程序生成。
+A square sample on a reddish-brown paver in photo 6 and its matching render is centered at 52.2% of image width and 91.2% of height. Its radius is 1.2% of width. Center and radius round down, with the boundary included. After conversion of channel medians to linear light, the red/green and blue/green ratios were 1.263 and 0.808 in the photograph and 1.260 and 0.774 in the render. The render has slightly less blue and brighter paving under its clear sky. Two hairline cracks follow positions estimated from brick corners. Aggregate sizes and chips are procedural.
 
 </details>
 
-## 树位
+## Tree locations
 
-对照尔湾市 [2026 年航片](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer/exportImage?bbox=6076137.0318%2C2181344.3341%2C6076563.5401%2C2181770.8424&size=1706%2C1706&format=jpg&f=image&compressionQuality=95)和[2024 年航片](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2024/ImageServer/exportImage?bbox=6076137.0318%2C2181344.3341%2C6076563.5401%2C2181770.8424&size=1706%2C1706&format=jpg&f=image&compressionQuality=95)，再检查屋檐附近激光回波的高度。下表使用[建筑局部坐标](../../src/world/surveySites.ts)，单位为米。坐标源点位于校园模型的 `(-178.68, 247.15)`，旋转角为 `-1.0633` 弧度。
+The comparison uses City of Irvine [2026 imagery](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer/exportImage?bbox=6076137.0318%2C2181344.3341%2C6076563.5401%2C2181770.8424&size=1706%2C1706&format=jpg&f=image&compressionQuality=95), [2024 imagery](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2024/ImageServer/exportImage?bbox=6076137.0318%2C2181344.3341%2C6076563.5401%2C2181770.8424&size=1706%2C1706&format=jpg&f=image&compressionQuality=95) and the heights of laser returns near the eaves. The table uses [building coordinates](../../src/world/surveySites.ts) in meters, with an origin at `(-178.68, 247.15)` in campus space and rotation of `-1.0633` radians.
 
-| 位置 | 处理 |
+| Position | Decision |
 | --- | --- |
-| (11.93, 17.03) | 挡在中庭前的树来自屋檐回波。航片里没有相应树冠，撤去这棵误生成的树。 |
-| (-23.23, 21.70)、(-7.98, 22.38) | 同样核实为南侧屋檐的误判，撤去两棵。 |
-| (30.50, 8.80) | 保留花池里的树，树干定位到圆形花池中心。 |
-| (45.06, 26.63) | 保留东侧广场的大树。沿 Ring Mall 的四棵小树也在模型中。 |
+| (11.93, 17.03) | Removed a false tree in front of the atrium. The returns came from the eaves and the imagery showed no crown. |
+| (-23.23, 21.70), (-7.98, 22.38) | Removed two similar false detections at the south eaves. |
+| (30.50, 8.80) | Kept the planter tree and centered its trunk in the round bed. |
+| (45.06, 26.63) | Kept the large tree in the east plaza and four small trees along Ring Mall. |
 
-## 两翼墙色
+## Wing colors
 
-分别选取照片 0 和 6 中同朝向、同为向阳面的灰塔侧墙与翼楼砌块。在避开玻璃、接缝和广告牌的小块区域中取 sRGB 中位数，转成线性光后计算红绿比和蓝绿比。下表将翼楼的比值再除以同一张照片里灰塔的对应比值，以减弱不同光照和白平衡的影响。
+In photos 0 and 6, the gray tower wall and wing blocks face the same direction in sunlight. Small patches avoid glass, joints and signs. After converting median sRGB values to linear light, the calculation divides each wing’s red/green and blue/green ratios by the corresponding tower ratios in the same photo. This reduces the influence of lighting and white balance.
 
-| 样本 | 相对红绿比 | 相对蓝绿比 |
+| Sample | Relative red/green | Relative blue/green |
 | --- | ---: | ---: |
-| 照片 0 | 1.191 | 0.900 |
-| 照片 6 | 1.161 | 0.881 |
-| 原有材质 `#b9a18d` | 1.311 | 0.818 |
-| 最终材质 `#b6a697` | 1.181 | 0.888 |
+| Photo 0 | 1.191 | 0.900 |
+| Photo 6 | 1.161 | 0.881 |
+| Original material `#b9a18d` | 1.311 | 0.818 |
+| Revised material `#b6a697` | 1.181 | 0.888 |
 
-[两翼砌块](../../src/world/croulWall.ts)共用校准后的底色，灰塔保持 `#b3b0a9`。材质值只表示表面底色，画面还受到天空、日照、反射和露出骨料的影响。
+Both [masonry wings](../../src/world/croulWall.ts) use the revised base color. The gray tower remains `#b3b0a9`. Sky, sunlight, reflections and exposed aggregate also affect how the surfaces appear.
 
 <details>
-<summary>复核取样范围</summary>
+<summary>Sample bounds for reproduction</summary>
 
-下表给出原图的像素框。以左上角为原点，按左、上、右、下列出，取样不含右边界和下边界。每个框先按通道取中位数，换算到线性光，再按墙面为一组对各通道取中位数。计算比值时使用未取整的数值。
+Each box lists left, top, right and bottom in pixels from the original image’s upper left, excluding the right and bottom edges. First take each box’s channel medians and convert them to linear light, then take medians across the boxes for each wall. Ratios use unrounded values.
 
-| 原图宽 × 高 | 翼楼 | 灰塔 |
+| Source width × height | Wing | Gray tower |
 | --- | --- | --- |
 | 0 · 800 × 600 | `39,268,49,332` `90,249,107,350` `16,248,88,263` | `128,218,141,262` `127,266,139,312` `125,318,137,355` |
 | 6 · 2560 × 1920 | `319,1222,344,1309` `417,1187,451,1320` `532,1140,561,1335` `678,1112,697,1330` | `759,941,787,1080` `756,1120,788,1242` `753,1280,782,1357` |
 
 </details>
 
-## 验证
+## Verification
 
-Claude Code 在 [3ea8ba3](https://github.com/powerofjinbo/uci-explorer/commit/3ea8ba398d6897495a56e23394567cefb650834c) 中提交了铺面、花池、观赏草、砌块、楼名字色和专项测试。集成时再处理地表覆盖、字距、窗台、花穗、大方块的分格和最终光照。
+Claude Code contributed paving, planters, ornamental grasses, masonry, lettering colors and focused tests in [3ea8ba3](https://github.com/powerofjinbo/uci-explorer/commit/3ea8ba398d6897495a56e23394567cefb650834c). Integration refined ground coverage, letter spacing, sills, flower spikes, paving divisions and final lighting.
 
-- [楼体](../../tests/croul.test.mjs)、[地面与树位](../../tests/croulSite.test.mjs)、[材料与题名](../../tests/croulFinish.test.mjs)、[草地与花穗](../../tests/croulPlanting.test.mjs)分别验证几何、表面命中、题名可见性和种植边界。
-- 同一批 13,048 个高处回波的高度绝对误差中位数为 0.037 米，90 分位为 0.205 米，94.11% 的样本相差不超过 1 米。测点参与了建模，这些数字反映屋面拟合程度。无法由此推算每扇窗或每棵树的定位精度。
-- 重新导出全校建筑、广场、树冠和地形，与烘焙时的 1,177 个输入文件逐字节比对，几何、法线、面索引、颜色与材质全部一致。静态部分共 234 组、5,419,359 个顶点。重新烘焙 4096 × 4096 天空光照图和两次漫反射，随后运行 `node --test --test-concurrency=1 tests/lighting.test.mjs tests/croul*.test.mjs`，37 项克劳尔楼测试和 8 项光照测试全部通过，其中包括 [daylight bake](../../tests/lighting.test.mjs)。
+- Tests for the [building](../../tests/croul.test.mjs), [grounds and trees](../../tests/croulSite.test.mjs), [materials and lettering](../../tests/croulFinish.test.mjs) and [grass and flower spikes](../../tests/croulPlanting.test.mjs) check geometry, surface intersections, sign visibility and planting boundaries.
+- Over 13,048 elevated returns, the median absolute height error was 0.037 m, the 90th percentile was 0.205 m and 94.11% were within 1 m. These samples helped shape the roof. The results describe its fit and cannot establish the accuracy of each window or tree.
+- A fresh campus export of buildings, plazas, tree crowns and terrain matched all 1,177 bake inputs byte for byte, including geometry, normals, indices, colors and materials. The static scene at integration had 234 batches and 5,419,359 vertices. After rebuilding the 4096 × 4096 skylight map and two diffuse bounces, `node --test --test-concurrency=1 tests/lighting.test.mjs tests/croul*.test.mjs` passed all 37 Croul Hall tests and eight lighting tests, including the [daylight bake](../../tests/lighting.test.mjs).
 
-照片没有覆盖整座楼。花池后观赏草的范围、个别铺面修补痕迹、室内梯段和背面窗洞的进深仍为估计。
+Reference photos cover only part of the building. The extent of the grasses behind the planter, some paving repairs, the interior stair runs and rear window depths remain estimates.

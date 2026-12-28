@@ -8,13 +8,7 @@ export default defineConfig(({ mode }) => {
     base: './',
     plugins: [
       mode === 'pages' && {
-        name: 'english-pages-entry',
-        transformIndexHtml(html) {
-          return html
-            .replace('<html lang="zh-Hans">', '<html lang="en">')
-            .replace('UC Irvine Explorer · 校园漫游', 'UC Irvine Explorer')
-            .replace('正在载入校园地图', 'Loading the campus map')
-        },
+        name: 'github-pages',
         generateBundle() {
           this.emitFile({ type: 'asset', fileName: '.nojekyll', source: '' })
         },

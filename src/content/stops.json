@@ -2,7 +2,7 @@
   {
     "id": "park",
     "name": "Aldrich Park",
-    "cn": "奥德里奇公园",
+    "searchAlias": "奥德里奇公园",
     "kind": "park",
     "no": "",
     "ref": [
@@ -14,14 +14,13 @@
       71.0
     ],
     "alias": "Aldrich Park central park 中心公园",
-    "en": "UCI called this green heart of campus Central Park until 1984, when it took the name of founding chancellor Daniel Aldrich.",
-    "zh": "公园原名中央公园。1984 年，学校以首任校长丹尼尔·奥德里奇的名字为它重新命名。",
+    "description": "UCI called this green heart of campus Central Park until 1984, when it took the name of founding chancellor Daniel Aldrich.",
     "source": "https://lrdp.uci.edu/timeline/index.php"
   },
   {
     "id": "ring",
     "name": "Ring Road",
-    "cn": "校园环路",
+    "searchAlias": "校园环路",
     "kind": "park",
     "no": "",
     "ref": [
@@ -33,14 +32,13 @@
       -255.0
     ],
     "alias": "Ring Road / Ring Mall Ring Mall Outer Ring 环校路",
-    "en": "The mile-long walk around the park doubles as a place for student clubs to set up tables.",
-    "zh": "沿着约一英里长的 Ring Mall 走一圈，会经过许多学院的广场。学生社团也常在这条路上摆摊。",
+    "description": "The mile-long walk around the park doubles as a place for student clubs to set up tables.",
     "source": "https://studentcenter.uci.edu/events/venue-information/ring-mall/"
   },
   {
     "id": "inner",
     "name": "Inner Ring",
-    "cn": "公园内环",
+    "searchAlias": "公园内环",
     "kind": "park",
     "no": "",
     "ref": [
@@ -52,14 +50,13 @@
       140.0
     ],
     "alias": "Inner Ring",
-    "en": "Inside the park a second, smaller loop gives walkers a shortcut between the six campus quadrangles.",
-    "zh": "公园里还有一条更小的环路。沿途的岔道把六片教学区连在一起。",
+    "description": "Inside the park a second, smaller loop gives walkers a shortcut between the six campus quadrangles.",
     "source": "https://planningandsustainability.uci.edu/physical/pdf/UCI-Physical-Design-Framework.pdf#page=37"
   },
   {
     "id": "aldrich",
     "name": "Aldrich Hall",
-    "cn": "奥德里奇行政楼",
+    "searchAlias": "奥德里奇行政楼",
     "kind": "study",
     "no": "111",
     "ref": "111",
@@ -68,14 +65,13 @@
       -243.0
     ],
     "alias": "Aldrich Hall (ALH)",
-    "en": "Richard Dorman designed this 1974 administration building. It became Aldrich Hall in 2007.",
-    "zh": "留意楼顶小巧的钟面。这座由理查德·多尔曼设计的行政楼落成于 1974 年，2007 年改用现名。",
+    "description": "Richard Dorman designed this 1974 administration building. It became Aldrich Hall in 2007.",
     "source": "https://www.dfa.uci.edu/aldrich-hall/about/index.php"
   },
   {
     "id": "gateway",
     "name": "Gateway Study Center",
-    "cn": "Gateway 自习中心",
+    "searchAlias": "Gateway 自习中心",
     "kind": "study",
     "no": "101",
     "ref": "101",
@@ -84,14 +80,13 @@
       -160.0
     ],
     "alias": "Gateway Study Center (GSC)",
-    "en": "Before UCI had a student center, students met here at a place they called Gateway Commons.",
-    "zh": "学生中心建成之前，这里就是大家碰面的地方，当时叫作 Gateway Commons。",
+    "description": "Before UCI had a student center, students met here at a place they called Gateway Commons.",
     "source": "https://special.lib.uci.edu/collections/anteater-chronicles/students/student-center"
   },
   {
     "id": "langson",
     "name": "Langson Library",
-    "cn": "兰森图书馆",
+    "searchAlias": "兰森图书馆",
     "kind": "study",
     "no": "102",
     "ref": "102",
@@ -100,14 +95,13 @@
       -165.0
     ],
     "alias": "Langson Library (LLIB) Main Library LLIB Langston 图书馆 主图",
-    "en": "William Pereira designed the library for UCI’s opening in 1965. This view shows the entrance before the ramp project scheduled for Dec 2026 to May 2027.",
-    "zh": "威廉·佩雷拉为 1965 年开校设计了这座图书馆。这里保留了正门坡道改造前的样貌，工程计划于 2026 年 12 月至 2027 年 5 月进行。",
+    "description": "William Pereira designed the library for UCI’s opening in 1965. This view shows the entrance before the ramp project scheduled for Dec 2026 to May 2027.",
     "source": "https://www.lib.uci.edu/about-us/about-uc-irvine-libraries/projects-initiatives"
   },
   {
     "id": "gateway-plaza",
     "name": "Gateway Plaza",
-    "cn": "Gateway 广场",
+    "searchAlias": "Gateway 广场",
     "kind": "park",
     "no": "",
     "ref": [
@@ -119,14 +113,13 @@
       -176.0
     ],
     "alias": "Gateway Plaza",
-    "en": "Rows of trees shade the upper plaza between Langson and Gateway. Stairs lead down to the park.",
-    "zh": "广场夹在图书馆和自习中心之间。穿过两排树，沿台阶向下就能望见公园。",
+    "description": "Rows of trees shade the upper plaza between Langson and Gateway. Stairs lead down to the park.",
     "source": "https://studentcenter.uci.edu/events/venue-information/outdoor-plazas/"
   },
   {
     "id": "barclay",
     "name": "Irvine Barclay Theatre",
-    "cn": "尔湾巴克利剧院",
+    "searchAlias": "尔湾巴克利剧院",
     "kind": "arts",
     "no": "1",
     "ref": "1",
@@ -135,14 +128,13 @@
       -317.0
     ],
     "alias": "Irvine Barclay Theatre",
-    "en": "UC Irvine and the City of Irvine joined forces to create this theater near the campus entrance.",
-    "zh": "尔湾市和 UCI 合作建起了这座剧院。它靠近校园入口，从天桥过来就能看到。",
+    "description": "UC Irvine and the City of Irvine joined forces to create this theater near the campus entrance.",
     "source": "https://www.arts.uci.edu/spaces/irvine-barclay-theatre"
   },
   {
     "id": "utc",
     "name": "University Center",
-    "cn": "大学城商业区",
+    "searchAlias": "大学城商业区",
     "kind": "life",
     "no": "",
     "ref": [
@@ -154,14 +146,13 @@
       -395.7818
     ],
     "alias": "University Town Center (UTC)",
-    "en": "By the Barclay, a pedestrian bridge crosses Campus Drive to the shops and restaurants students call UTC.",
-    "zh": "巴克利剧院旁的人行桥横跨 Campus Drive。学生常说的 UTC 就是对岸的商店和餐厅。",
+    "description": "By the Barclay, a pedestrian bridge crosses Campus Drive to the shops and restaurants students call UTC.",
     "source": "https://webapps.math.uci.edu/~mzeman/CMI-2023/cmi-2023.html"
   },
   {
     "id": "student-center",
     "name": "Student Center",
-    "cn": "学生中心",
+    "searchAlias": "学生中心",
     "kind": "life",
     "no": "113",
     "ref": "113",
@@ -170,14 +161,13 @@
       -346.36
     ],
     "alias": "Student Center (SC) The Hill Student Center Terrace SC",
-    "en": "The class of 2010 gave the tower a bronze bell. The terrace stage was a class gift three years later.",
-    "zh": "留意塔楼和露台。塔上的铜钟是 2010 届毕业生的礼物，露台舞台来自 2013 届。",
+    "description": "The class of 2010 gave the tower a bronze bell. The terrace stage was a class gift three years later.",
     "source": "https://givingday.uci.edu/giving-day/112285/department/112437"
   },
   {
     "id": "esports",
     "name": "UCI Esports Arena",
-    "cn": "UCI 电竞馆",
+    "searchAlias": "UCI 电竞馆",
     "kind": "life",
     "no": "113",
     "ref": [
@@ -189,14 +179,13 @@
       -319.97
     ],
     "alias": "UCI Esports Arena",
-    "en": "On the Student Center Terrace, this 3,500-square-foot arena welcomes both the campus community and visiting players.",
-    "zh": "学生中心的露台层藏着一座约 325 平方米的电竞馆，学生与访客都能在这里体验游戏。",
+    "description": "On the Student Center Terrace, this 3,500-square-foot arena welcomes both the campus community and visiting players.",
     "source": "https://esports.uci.edu/arena/"
   },
   {
     "id": "cross-cultural",
     "name": "Cross-Cultural Center",
-    "cn": "跨文化中心",
+    "searchAlias": "跨文化中心",
     "kind": "life",
     "no": "103",
     "ref": "103",
@@ -205,14 +194,13 @@
       -211.0
     ],
     "alias": "Cross-Cultural Center (CRCC)",
-    "en": "When it opened in 1974, this was the first multicultural center in the University of California system.",
-    "zh": "这座中心于 1974 年开放，是加州大学系统内首个多元文化中心。",
+    "description": "When it opened in 1974, this was the first multicultural center in the University of California system.",
     "source": "https://catalogue.uci.edu/informationforadmittedstudents/lifeoncampus/"
   },
   {
     "id": "merage",
     "name": "Paul Merage School of Business",
-    "cn": "保罗·梅拉吉商学院",
+    "searchAlias": "保罗·梅拉吉商学院",
     "kind": "study",
     "no": "222",
     "ref": "222",
@@ -221,14 +209,13 @@
       -105.03
     ],
     "alias": "Paul Merage School of Business (SB1)",
-    "en": "The auditorium's oval shape defines the courtyard. A two-story atrium opens onto it from the east.",
-    "zh": "从庭院望过去，椭圆形礼堂旁是一座两层通高的中庭，入口朝向东侧。",
+    "description": "The auditorium's oval shape defines the courtyard. A two-story atrium opens onto it from the east.",
     "source": "https://merage.uci.edu/newsletter/DLC/April-2014/index.html"
   },
   {
     "id": "education",
     "name": "Education Building",
-    "cn": "教育学院",
+    "searchAlias": "教育学院",
     "kind": "study",
     "no": "3",
     "ref": "3",
@@ -237,14 +224,13 @@
       -153.0
     ],
     "alias": "Education Building (EDUC) Education",
-    "en": "Teacher training at UCI goes back to 1967, when a former high school principal led the Office of Teacher Education.",
-    "zh": "UCI 于 1967 年开始培养教师，早期负责教师教育的是一位曾任高中校长的教育工作者。",
+    "description": "Teacher training at UCI goes back to 1967, when a former high school principal led the Office of Teacher Education.",
     "source": "https://education.uci.edu/timecapsule_roosevelt.html"
   },
   {
     "id": "law",
     "name": "Law Building",
-    "cn": "法学院",
+    "searchAlias": "法学院",
     "kind": "study",
     "no": "4",
     "ref": "4",
@@ -253,14 +239,13 @@
       -82.0
     ],
     "alias": "Law Building (LAW)",
-    "en": "UCI Law welcomed its first 60 students in 2009, more than four decades after California last opened a public law school.",
-    "zh": "2009 年，法学院迎来了首批 60 名学生。这时 UCI 已建校四十余年。",
+    "description": "UCI Law welcomed its first 60 students in 2009, more than four decades after California last opened a public law school.",
     "source": "https://www.law.uci.edu/about/our-history/"
   },
   {
     "id": "sbsg",
     "name": "Social & Behavioral Sciences Gateway",
-    "cn": "社会与行为科学楼",
+    "searchAlias": "社会与行为科学楼",
     "kind": "study",
     "no": "214",
     "ref": "214",
@@ -269,14 +254,13 @@
       -158.0
     ],
     "alias": "Social & Behavioral Sciences Gateway (SBSG)",
-    "en": "The building was designed with a basement chamber that absorbs echoes so researchers can study sound.",
-    "zh": "地下室里设计了一间能吸收回声的实验室，帮助研究人员研究听觉。",
+    "description": "The building was designed with a basement chamber that absorbs echoes so researchers can study sound.",
     "source": "https://www.socsci.uci.edu/newsevents/news/2009/2009-08-25-social-sciences-begins-move-into-new-social-and-behavioral-.php"
   },
   {
     "id": "social-ecology",
     "name": "Social Ecology I",
-    "cn": "社会生态学院一号楼",
+    "searchAlias": "社会生态学院一号楼",
     "kind": "study",
     "no": "210",
     "ref": "210",
@@ -285,14 +269,13 @@
       -3.0
     ],
     "alias": "Social Ecology I (SE)",
-    "en": "UCI's Social Ecology program began in 1970 and grew into a school in 1993. Its researchers study how surroundings shape behavior.",
-    "zh": "UCI 的社会生态学项目始于 1970 年，1993 年独立成院，研究环境如何塑造人的行为。",
+    "description": "UCI's Social Ecology program began in 1970 and grew into a school in 1993. Its researchers study how surroundings shape behavior.",
     "source": "https://exhibits.lib.uci.edu/sites/exhibits/files/docs/exhibit-item-list/Under_Construction_Indefinitely-exhibit-list.pdf"
   },
   {
     "id": "sst",
     "name": "Social Science Tower",
-    "cn": "社会科学塔",
+    "searchAlias": "社会科学塔",
     "kind": "study",
     "no": "201",
     "ref": "201",
@@ -301,14 +284,13 @@
       -98.0
     ],
     "alias": "Social Science Tower (SST)",
-    "en": "Compare the tower's early 1970s concrete with the buildings around Social Science Plaza, which opened a quarter century later.",
-    "zh": "观察这座上世纪七十年代初的混凝土塔楼，再和旁边晚约四分之一世纪建成的广场建筑对比。",
+    "description": "Compare the tower's early 1970s concrete with the buildings around Social Science Plaza, which opened a quarter century later.",
     "source": "https://exhibits.lib.uci.edu/sites/exhibits/files/docs/exhibit-item-list/Under_Construction_Indefinitely-exhibit-list.pdf"
   },
   {
     "id": "social-plaza",
     "name": "Social Sciences Plaza",
-    "cn": "社会科学广场",
+    "searchAlias": "社会科学广场",
     "kind": "park",
     "no": "",
     "ref": [
@@ -320,14 +302,13 @@
       -85.0
     ],
     "alias": "Social Sciences Plaza Phoenix Food Court",
-    "en": "On the lower level, shaded picnic tables face Aldrich Park near the Phoenix Food Court.",
-    "zh": "沿台阶前往靠近 Phoenix 美食广场的下层，树荫下的野餐桌正对着公园。",
+    "description": "On the lower level, shaded picnic tables face Aldrich Park near the Phoenix Food Court.",
     "source": "https://studentcenter.uci.edu/events/venue-information/outdoor-plazas/"
   },
   {
     "id": "middle-earth",
     "name": "Middle Earth Towers",
-    "cn": "中土宿舍区",
+    "searchAlias": "中土宿舍区",
     "kind": "housing",
     "no": "",
     "ref": [
@@ -339,14 +320,13 @@
       45.0
     ],
     "alias": "Middle Earth (ME)",
-    "en": "Between Social Sciences and Engineering, the Laurelin–Telperion tower shares this neighborhood with Brandywine Dining Commons and 24 classic hall communities.",
-    "zh": "这里位于社会科学区和工程区之间。两座宿舍塔楼、Brandywine 餐厅和 24 个传统宿舍社区分布其间。",
+    "description": "Between Social Sciences and Engineering, the Laurelin–Telperion tower shares this neighborhood with Brandywine Dining Commons and 24 classic hall communities.",
     "source": "https://housing.uci.edu/middle-earth/"
   },
   {
     "id": "engineering",
     "name": "Engineering Tower",
-    "cn": "工程塔",
+    "searchAlias": "工程塔",
     "kind": "study",
     "no": "303",
     "ref": "303",
@@ -355,14 +335,13 @@
       158.0
     ],
     "alias": "Engineering Tower (ET) Engineering Plaza ET",
-    "en": "When the tower opened in 1970, it was already wired for courses taught by television.",
-    "zh": "1970 年工程塔启用时，楼里已经为电视授课铺好了线路。高处的交叉支撑是识别它的线索。",
+    "description": "When the tower opened in 1970, it was already wired for courses taught by television.",
     "source": "https://engineering.uci.edu/documents/news-archive/2017/april/memoriam-paul-arthur.php"
   },
   {
     "id": "engineering-hall",
     "name": "Engineering Hall",
-    "cn": "工程学院大楼",
+    "searchAlias": "工程学院大楼",
     "kind": "study",
     "no": "308",
     "ref": "308",
@@ -371,14 +350,13 @@
       223.09
     ],
     "alias": "Engineering Hall (EH)",
-    "en": "The split-level plaza beside Engineering Hall links it to Engineering Gateway and the McDonnell Douglas Engineering Auditorium.",
-    "zh": "这座楼旁边的错层广场连接着工程门户楼和麦道礼堂。",
+    "description": "The split-level plaza beside Engineering Hall links it to Engineering Gateway and the McDonnell Douglas Engineering Auditorium.",
     "source": "https://studentcenter.uci.edu/events/venue-information/outdoor-plazas/"
   },
   {
     "id": "rockwell",
     "name": "Rockwell Engineering Center",
-    "cn": "罗克韦尔工程中心",
+    "searchAlias": "罗克韦尔工程中心",
     "kind": "study",
     "no": "311",
     "ref": [
@@ -390,14 +368,13 @@
       199.0
     ],
     "alias": "Rockwell Engineering Center (REC)",
-    "en": "Architect Frank Gehry designed this 1990 addition to the engineering complex.",
-    "zh": "建筑师弗兰克·盖里为工程区设计了这座 1990 年落成的建筑。",
+    "description": "Architect Frank Gehry designed this 1990 addition to the engineering complex.",
     "source": "https://exhibits.lib.uci.edu/sites/exhibits/files/docs/exhibit-item-list/Under_Construction_Indefinitely-exhibit-list.pdf"
   },
   {
     "id": "calit2",
     "name": "Calit2",
-    "cn": "加州电信与信息技术研究所",
+    "searchAlias": "加州电信与信息技术研究所",
     "kind": "study",
     "no": "325",
     "ref": "325",
@@ -406,14 +383,13 @@
       333.0
     ],
     "alias": "Calit2",
-    "en": "A four-story atrium links the research spaces of the California Institute for Telecommunications and Information Technology.",
-    "zh": "四层通高的中庭把这座跨学科研究所里的不同研究空间连在一起。",
+    "description": "A four-story atrium links the research spaces of the California Institute for Telecommunications and Information Technology.",
     "source": "https://www.calit2.uci.edu/wp-content/uploads/2018/01/Interface-Winter-2006.pdf#page=16"
   },
   {
     "id": "ics",
     "name": "Information & Computer Science",
-    "cn": "信息与计算机科学楼",
+    "searchAlias": "信息与计算机科学楼",
     "kind": "study",
     "no": "302",
     "ref": "302",
@@ -422,14 +398,13 @@
       167.17
     ],
     "alias": "Information & Computer Science (ICS)",
-    "en": "This 1971 building and neighboring Engineering Tower are a year apart, both from UCI's era of exposed concrete.",
-    "zh": "这座 1971 年落成的建筑比工程塔晚一年启用。两栋楼都保留了校园早期的外露混凝土风格。",
+    "description": "This 1971 building and neighboring Engineering Tower are a year apart, both from UCI's era of exposed concrete.",
     "source": "https://exhibits.lib.uci.edu/sites/exhibits/files/docs/exhibit-item-list/Under_Construction_Indefinitely-exhibit-list.pdf"
   },
   {
     "id": "bren-hall",
     "name": "Donald Bren Hall",
-    "cn": "唐纳德·布伦楼",
+    "searchAlias": "唐纳德·布伦楼",
     "kind": "study",
     "no": "314",
     "ref": "314",
@@ -438,14 +413,13 @@
       257.0
     ],
     "alias": "Donald Bren Hall (DBH) DBH Donald Bren School of Information and Computer Sciences 计算机学院",
-    "en": "The computing school's conference center has its own patio for research talks and visiting speakers.",
-    "zh": "这里是计算机学院的活动场所之一。会议中心还有一处独立露台，供讲座和学术交流使用。",
+    "description": "The computing school's conference center has its own patio for research talks and visiting speakers.",
     "source": "https://ics.uci.edu/faculty-staff-resources/facilities/"
   },
   {
     "id": "iseb",
     "name": "Interdisciplinary Science & Engineering Building",
-    "cn": "跨学科科学与工程楼",
+    "searchAlias": "跨学科科学与工程楼",
     "kind": "study",
     "no": "419",
     "ref": "419",
@@ -454,14 +428,13 @@
       315.97
     ],
     "alias": "Interdisciplinary Science & Engineering Building (ISEB)",
-    "en": "Six stories of glass, steel and concrete bring engineers, computer scientists and physical scientists under one roof.",
-    "zh": "六层楼里集中了工程、计算机和物理科学研究团队。玻璃、钢材和混凝土构成了外立面。",
+    "description": "Six stories of glass, steel and concrete bring engineers, computer scientists and physical scientists under one roof.",
     "source": "https://engineering.uci.edu/documents/news-archive/2021/february/uci-researchers-join-forces-tackle-challenges-human-health-and-environment.php"
   },
   {
     "id": "infinity",
     "name": "Infinity Fountain",
-    "cn": "无穷喷泉",
+    "searchAlias": "无穷喷泉",
     "kind": "park",
     "no": "",
     "ref": [
@@ -473,14 +446,13 @@
       132.0
     ],
     "alias": "Infinity Fountain / Physical Sciences Plaza Physical Sciences Plaza McWilliams 无限喷泉",
-    "en": "Overlooking Aldrich Park, this shaded plaza has a fountain at its center and is a favorite spot for photos.",
-    "zh": "喷泉位于物理科学广场中央。这里树荫充足，能俯瞰公园，也是热门的拍照地点。",
+    "description": "Overlooking Aldrich Park, this shaded plaza has a fountain at its center and is a favorite spot for photos.",
     "source": "https://studentcenter.uci.edu/events/venue-information/outdoor-plazas/"
   },
   {
     "id": "rowland",
     "name": "Rowland Hall",
-    "cn": "罗兰楼",
+    "searchAlias": "罗兰楼",
     "kind": "study",
     "no": "400",
     "ref": "400",
@@ -489,14 +461,13 @@
       172.0
     ],
     "alias": "Rowland Hall (RH)",
-    "en": "The lobby exhibit pairs Nobel-winning chemist F. Sherwood Rowland's baseball mitt with a photo of him in uniform.",
-    "zh": "大堂的展品里有诺贝尔化学奖得主罗兰的棒球手套和一张他穿球衣的照片。",
+    "description": "The lobby exhibit pairs Nobel-winning chemist F. Sherwood Rowland's baseball mitt with a photo of him in uniform.",
     "source": "https://ps.uci.edu/news/3383/"
   },
   {
     "id": "reines",
     "name": "Frederick Reines Hall",
-    "cn": "莱因斯楼",
+    "searchAlias": "莱因斯楼",
     "kind": "study",
     "no": "401",
     "ref": "401",
@@ -505,14 +476,13 @@
       202.0
     ],
     "alias": "Frederick Reines Hall (FRH)",
-    "en": "The physics and astronomy department is based in the building named for UCI's 1995 Nobel laureate in physics.",
-    "zh": "物理与天文学系就在这座以 1995 年诺贝尔物理学奖得主弗雷德里克·莱因斯命名的楼里。",
+    "description": "The physics and astronomy department is based in the building named for UCI's 1995 Nobel laureate in physics.",
     "source": "https://www.physics.uci.edu/content/aboutuci"
   },
   {
     "id": "steinhaus",
     "name": "Steinhaus Hall",
-    "cn": "斯坦豪斯楼",
+    "searchAlias": "斯坦豪斯楼",
     "kind": "study",
     "no": "502",
     "ref": "502",
@@ -521,14 +491,13 @@
       -45.0
     ],
     "alias": "Steinhaus Hall (SH)",
-    "en": "The original Biological Sciences building honors Edward Steinhaus, the school's first dean.",
-    "zh": "这里是校园最早的生物科学楼。楼名纪念首任生物科学学院院长爱德华·斯坦豪斯。",
+    "description": "The original Biological Sciences building honors Edward Steinhaus, the school's first dean.",
     "source": "https://www.bio.uci.edu/about/history/"
   },
   {
     "id": "mcgaugh",
     "name": "McGaugh Hall",
-    "cn": "麦高楼",
+    "searchAlias": "麦高楼",
     "kind": "study",
     "no": "503",
     "ref": "503",
@@ -537,14 +506,13 @@
       87.87
     ],
     "alias": "McGaugh Hall (MH)",
-    "en": "Once Biological Sciences II, this hall honors James McGaugh, who founded UCI's center for research on learning and memory.",
-    "zh": "这座楼曾叫生物科学二号楼，现名纪念学习与记忆神经生物学研究中心的创办者詹姆斯·麦高。",
+    "description": "Once Biological Sciences II, this hall honors James McGaugh, who founded UCI's center for research on learning and memory.",
     "source": "https://www.bio.uci.edu/about/history/"
   },
   {
     "id": "bio3",
     "name": "Biological Sciences III",
-    "cn": "生物科学三号楼",
+    "searchAlias": "生物科学三号楼",
     "kind": "study",
     "no": "519",
     "ref": "519",
@@ -553,14 +521,13 @@
       90.0
     ],
     "alias": "Biological Sciences III (BS3)",
-    "en": "Completed in 2007, this building followed Natural Sciences I and II in a decade of expansion for the school now named for Charlie Dunlop.",
-    "zh": "这栋楼于 2007 年完工，与自然科学一号楼、二号楼一起见证了生物科学区的扩建。",
+    "description": "Completed in 2007, this building followed Natural Sciences I and II in a decade of expansion for the school now named for Charlie Dunlop.",
     "source": "https://www.bio.uci.edu/about/history/"
   },
   {
     "id": "science-library",
     "name": "Science Library",
-    "cn": "科学图书馆",
+    "searchAlias": "科学图书馆",
     "kind": "study",
     "no": "520",
     "ref": "520",
@@ -569,14 +536,13 @@
       7.0
     ],
     "alias": "Science Library (SLIB) Ayala Science Library 理图 科图 科学馆",
-    "en": "From overhead, look for the circular Drum attached to a long, straight wing that the library calls the Bar.",
-    "zh": "飞到高处看一眼。圆筒形主楼连着一条长翼，图书馆把它们称为“鼓”和“长条”。",
+    "description": "From overhead, look for the circular Drum attached to a long, straight wing that the library calls the Bar.",
     "source": "https://www.lib.uci.edu/sites/all/docs/floorplans/SL_4th_July2021.pdf"
   },
   {
     "id": "alp",
     "name": "Anteater Learning Pavilion",
-    "cn": "食蚁兽学习中心",
+    "searchAlias": "食蚁兽学习中心",
     "kind": "study",
     "no": "605",
     "ref": "605",
@@ -585,14 +551,13 @@
       -88.0
     ],
     "alias": "Anteater Learning Pavilion (ALP)",
-    "en": "The pavilion pairs two large lecture halls with smaller rooms for group work and tutoring next to Steinhaus Hall.",
-    "zh": "两间大型阶梯教室和多间小组学习室沿着斯坦豪斯楼旁的步道排开。",
+    "description": "The pavilion pairs two large lecture halls with smaller rooms for group work and tutoring next to Steinhaus Hall.",
     "source": "https://www.designandconstruction.uci.edu/projects/anteater-learning-pavilion/index.php"
   },
   {
     "id": "krieger",
     "name": "Murray Krieger Hall",
-    "cn": "克里格楼",
+    "searchAlias": "克里格楼",
     "kind": "study",
     "no": "600",
     "ref": "600",
@@ -601,14 +566,13 @@
       -194.23
     ],
     "alias": "Murray Krieger Hall (KH)",
-    "en": "William Pereira designed this building for the campus opening in 1965, when it was known as Humanities/Social Sciences.",
-    "zh": "佩雷拉为 1965 年开校设计了这栋建筑，最初人文和社会科学专业共用此处。",
+    "description": "William Pereira designed this building for the campus opening in 1965, when it was known as Humanities/Social Sciences.",
     "source": "https://exhibits.lib.uci.edu/sites/exhibits/files/docs/exhibit-item-list/Under_Construction_Indefinitely-exhibit-list.pdf"
   },
   {
     "id": "jao",
     "name": "Jao Family Sculpture Garden",
-    "cn": "饶氏雕塑园",
+    "searchAlias": "饶氏雕塑园",
     "kind": "arts",
     "no": "",
     "ref": [
@@ -620,14 +584,13 @@
       -199.16
     ],
     "alias": "Jao Family Sculpture Garden Jao sculpture Li Bai Qu Yuan Magu Ma Gu Laozi Lao Zi Lao Tzu 李白 屈原 麻姑 老子",
-    "en": "Follow the path below Humanities Plaza to see the poets Li Bai and Qu Yuan, the immortal Magu and the philosopher Laozi.",
-    "zh": "从人文广场沿小径下行，可以看到诗人李白、屈原，女仙麻姑和思想家老子的雕像。",
+    "description": "Follow the path below Humanities Plaza to see the poets Li Bai and Qu Yuan, the immortal Magu and the philosopher Laozi.",
     "source": "https://newuniversity.org/2025/05/02/frozen-in-time-taking-a-tour-of-the-statues-at-uci/"
   },
   {
     "id": "arts-plaza",
     "name": "Arts Plaza",
-    "cn": "艺术广场",
+    "searchAlias": "艺术广场",
     "kind": "arts",
     "no": "",
     "ref": [
@@ -639,14 +602,13 @@
       -403.56
     ],
     "alias": "Arts Plaza",
-    "en": "Maya Lin's Whispering Benches sit at the crossroads of the Claire Trevor School of the Arts galleries and theaters.",
-    "zh": "画廊与剧场在这里交会。广场上的“耳语长椅”由建筑师兼艺术家林璎设计。",
+    "description": "Maya Lin's Whispering Benches sit at the crossroads of the Claire Trevor School of the Arts galleries and theaters.",
     "source": "https://www.arts.uci.edu/spaces/arts-plaza"
   },
   {
     "id": "smith",
     "name": "Winifred Smith Hall",
-    "cn": "温妮弗雷德·史密斯音乐厅",
+    "searchAlias": "温妮弗雷德·史密斯音乐厅",
     "kind": "arts",
     "no": "710",
     "ref": [
@@ -658,14 +620,13 @@
       -406.14
     ],
     "alias": "Winifred Smith Hall (WSH)",
-    "en": "Best known for concerts, this hall also hosts drama and dance performances.",
-    "zh": "音乐厅以音乐会闻名，也为戏剧和舞蹈演出提供舞台。",
+    "description": "Best known for concerts, this hall also hosts drama and dance performances.",
     "source": "https://www.arts.uci.edu/spaces/winifred-smith-hall"
   },
   {
     "id": "trevor",
     "name": "Claire Trevor Theatre",
-    "cn": "克莱尔·特雷弗剧院",
+    "searchAlias": "克莱尔·特雷弗剧院",
     "kind": "arts",
     "no": "711",
     "ref": "711",
@@ -674,14 +635,13 @@
       -409.62
     ],
     "alias": "Claire Trevor Theatre (CTT)",
-    "en": "Originally the Village Theatre, this venue took the name of the Oscar-winning actress who helped fund its renovation.",
-    "zh": "剧院原名 Village Theatre，后来以资助它翻新的奥斯卡奖得主克莱尔·特雷弗命名。",
+    "description": "Originally the Village Theatre, this venue took the name of the Oscar-winning actress who helped fund its renovation.",
     "source": "https://www.arts.uci.edu/spaces/claire-trevor-theatre"
   },
   {
     "id": "cac",
     "name": "Contemporary Arts Center",
-    "cn": "当代艺术中心",
+    "searchAlias": "当代艺术中心",
     "kind": "arts",
     "no": "721",
     "ref": "721",
@@ -690,14 +650,13 @@
       -478.41
     ],
     "alias": "Contemporary Arts Center (CAC)",
-    "en": "This four-story arts building houses a black box theater, a gallery and a performance capture studio.",
-    "zh": "一座四层的艺术空间里有黑匣子剧场、展厅和动作捕捉工作室。",
+    "description": "This four-story arts building houses a black box theater, a gallery and a performance capture studio.",
     "source": "https://www.arts.uci.edu/spaces/contemporary-arts-center"
   },
   {
     "id": "mesa",
     "name": "Mesa Court",
-    "cn": "梅萨庭院宿舍区",
+    "searchAlias": "梅萨庭院宿舍区",
     "kind": "housing",
     "no": "",
     "ref": [
@@ -709,14 +668,13 @@
       -543.0
     ],
     "alias": "Mesa Court (MESA)",
-    "en": "Four towers and 29 classic halls share amenities including the Anteatery dining commons and the Oasis Community Center.",
-    "zh": "这里有四座宿舍塔楼和 29 栋传统宿舍。学生们在 Anteatery 餐厅和 Oasis 社区中心相聚。",
+    "description": "Four towers and 29 classic halls share amenities including the Anteatery dining commons and the Oasis Community Center.",
     "source": "https://housing.uci.edu/mesa-court/"
   },
   {
     "id": "bren-events",
     "name": "Bren Events Center",
-    "cn": "布伦活动中心",
+    "searchAlias": "布伦活动中心",
     "kind": "sport",
     "no": "901",
     "ref": "901",
@@ -725,14 +683,13 @@
       -364.0
     ],
     "alias": "Bren Events Center",
-    "en": "Retractable seats turn this 5,000-seat home of Anteater basketball and volleyball into a concert venue.",
-    "zh": "可伸缩的看台让这座拥有约五千个座位的篮球和排球主场也能举办音乐会。",
+    "description": "Retractable seats turn this 5,000-seat home of Anteater basketball and volleyball into a concert venue.",
     "source": "https://ucirvinesports.com/sports/2017/5/26/inside-uci-facilities-bren-index"
   },
   {
     "id": "ballpark",
     "name": "Anteater Ballpark",
-    "cn": "食蚁兽棒球场",
+    "searchAlias": "食蚁兽棒球场",
     "kind": "sport",
     "no": "917",
     "ref": [
@@ -744,14 +701,13 @@
       -549.0
     ],
     "alias": "Cicerone Field at Anteater Ballpark",
-    "en": "Fans call the grassy bank where they sit to watch games the Anthill.",
-    "zh": "球迷把观众席旁能坐着看球的草坡亲切地称作“蚁丘”。",
+    "description": "Fans call the grassy bank where they sit to watch games the Anthill.",
     "source": "https://ucirvinesports.com/sports/2017/5/26/inside-facilities-ballpark-index"
   },
   {
     "id": "stadium",
     "name": "Anteater Stadium",
-    "cn": "食蚁兽体育场",
+    "searchAlias": "食蚁兽体育场",
     "kind": "sport",
     "no": "911",
     "ref": [
@@ -763,14 +719,13 @@
       -434.0
     ],
     "alias": "Anteater Stadium",
-    "en": "UCI's soccer teams share the stadium with its track and field athletes.",
-    "zh": "足球和田径共用这座体育场。从高处可以看到跑道环抱着球场。",
+    "description": "UCI's soccer teams share the stadium with its track and field athletes.",
     "source": "https://ucirvinesports.com/sports/2017/5/26/visitors-index"
   },
   {
     "id": "arc",
     "name": "Anteater Recreation Center",
-    "cn": "食蚁兽健身中心",
+    "searchAlias": "食蚁兽健身中心",
     "kind": "sport",
     "no": "680",
     "ref": "680",
@@ -779,14 +734,13 @@
       266.0
     ],
     "alias": "Anteater Recreation Center (ARC)",
-    "en": "The ARC has an outdoor pool at the Aquatics Plaza and a climbing wall called the Anteater Rock Wall.",
-    "zh": "除了 Aquatics Plaza 的室外泳池，健身中心还有一面叫作 Anteater Rock Wall 的攀岩墙。",
+    "description": "The ARC has an outdoor pool at the Aquatics Plaza and a climbing wall called the Anteater Rock Wall.",
     "source": "https://www.campusrec.uci.edu/arc/"
   },
   {
     "id": "arroyo",
     "name": "Arroyo Vista",
-    "cn": "阿罗约景观宿舍区",
+    "searchAlias": "阿罗约景观宿舍区",
     "kind": "housing",
     "no": "",
     "ref": [
@@ -798,14 +752,13 @@
       154.0
     ],
     "alias": "Arroyo Vista (AV)",
-    "en": "This neighborhood of 42 houses beside the ARC groups residents around shared interests, from cooking to chemistry.",
-    "zh": "健身中心旁的 42 栋宿舍按兴趣主题组织社区，从烹饪到化学都有。",
+    "description": "This neighborhood of 42 houses beside the ARC groups residents around shared interests, from cooking to chemistry.",
     "source": "https://housing.uci.edu/arroyo-vista/"
   },
   {
     "id": "flagpoles",
     "name": "Anteater Plaza",
-    "cn": "食蚁兽广场与旗杆",
+    "searchAlias": "食蚁兽广场与旗杆",
     "kind": "park",
     "no": "",
     "ref": [
@@ -817,14 +770,13 @@
       -246.0
     ],
     "alias": "Anteater Plaza Flagpoles Main Entrance 正门",
-    "en": "The two flagpoles mark the upper end of the walk to Gateway Plaza and the park.",
-    "zh": "广场上两根旗杆是常用的碰面地标。沿主轴下行，依次经过环路和 Gateway 广场，最后抵达公园。",
+    "description": "The two flagpoles mark the upper end of the walk to Gateway Plaza and the park.",
     "source": "https://studentcenter.uci.edu/wp-content/uploads/2025/09/Ring-Mall-Combined.pdf"
   },
   {
     "id": "rose-garden",
     "name": "Laurel Wilkening Rose Garden",
-    "cn": "劳蕾尔·威尔肯宁玫瑰园",
+    "searchAlias": "劳蕾尔·威尔肯宁玫瑰园",
     "kind": "park",
     "no": "",
     "ref": [
@@ -836,14 +788,13 @@
       -284.599
     ],
     "alias": "Laurel L Wilkening Rose Garden roses Brian Pellar Form No. 2 Chancellor 花园 玫瑰 铜像 雕塑",
-    "en": "Walk from Pereira Drive along the rose beds to Form No. 2, a bronze by UCI alumnus Brian R. Pellar. Walk around the base to see the hands emerge from the folds.",
-    "zh": "从佩雷拉车道沿花径走到中央，能看到 UCI 校友布赖恩·佩拉尔的青铜雕塑《Form No. 2》。绕到底座另一侧，可以看到从衣褶中伸出的手。",
+    "description": "Walk from Pereira Drive along the rose beds to Form No. 2, a bronze by UCI alumnus Brian R. Pellar. Walk around the base to see the hands emerge from the folds.",
     "source": "https://brianpellar.com/form-no-2-gallery"
   },
   {
     "id": "watson",
     "name": "Watson Bridge",
-    "cn": "沃森人行天桥",
+    "searchAlias": "沃森人行天桥",
     "kind": "park",
     "no": "",
     "ref": [
@@ -855,14 +806,13 @@
       -328.8231
     ],
     "alias": "Watson Bridge UTC bridge 天桥 沃森 Raymond L Watson",
-    "en": "Opened in 1985, the bridge links UCI with University Center across Campus Drive. Take the spiral ramp or the stairs, then look back toward the rose garden.",
-    "zh": "这座人行桥于 1985 年建成，横跨 Campus Drive，通往 UTC 商业区。走到桥头，可以选择螺旋坡道或台阶下桥。回头能看见校园里的玫瑰园。",
+    "description": "Opened in 1985, the bridge links UCI with University Center across Campus Drive. Take the spiral ramp or the stairs, then look back toward the rose garden.",
     "source": "https://newuniversity.org/2025/07/21/building-history-forty-years-of-uc-irvines-watson-bridge/"
   },
   {
     "id": "hill",
     "name": "The Hill Bookstore",
-    "cn": "校园书店",
+    "searchAlias": "校园书店",
     "kind": "life",
     "no": "113",
     "ref": [
@@ -874,14 +824,13 @@
       -269.51
     ],
     "alias": "The Hill 校园商店 UCI Store",
-    "en": "Look for the campus bookstore at the Student Center. It stocks textbooks, apparel and souvenirs in blue and gold.",
-    "zh": "在学生中心找写着 The Hill 的店面。课本、校服和蓝金色纪念品都能在校园书店找到。",
+    "description": "Look for the campus bookstore at the Student Center. It stocks textbooks, apparel and souvenirs in blue and gold.",
     "source": "https://studentcenter.uci.edu/learn-and-enjoy/dine-play-shop/"
   },
   {
     "id": "brandywine",
     "name": "Brandywine",
-    "cn": "Brandywine 餐厅",
+    "searchAlias": "Brandywine 餐厅",
     "kind": "life",
     "no": "",
     "ref": [
@@ -893,14 +842,13 @@
       75.79
     ],
     "alias": "Brandywine ME Dining 食堂",
-    "en": "This all-you-care-to-eat dining hall sits beneath the towers in Middle Earth. Mesa Court has a counterpart across campus.",
-    "zh": "中土宿舍的两座塔楼下就是这座自助餐厅。环路另一侧的梅萨宿舍区也有一座自助餐厅。",
+    "description": "This all-you-care-to-eat dining hall sits beneath the towers in Middle Earth. Mesa Court has a counterpart across campus.",
     "source": "https://housing.uci.edu/middle-earth/"
   },
   {
     "id": "anteatery",
     "name": "The Anteatery",
-    "cn": "食蚁兽餐厅",
+    "searchAlias": "食蚁兽餐厅",
     "kind": "life",
     "no": "",
     "ref": [
@@ -912,14 +860,13 @@
       -564.0
     ],
     "alias": "The Anteatery Mesa Dining 食堂",
-    "en": "Head north from the arts district to find Mesa Court’s dining commons at the foot of the residence towers.",
-    "zh": "沿艺术区向北走到梅萨宿舍区，在宿舍塔楼附近寻找这间自助餐厅。",
+    "description": "Head north from the arts district to find Mesa Court’s dining commons at the foot of the residence towers.",
     "source": "https://housing.uci.edu/mesa-court/"
   },
   {
     "id": "campus-village",
     "name": "Campus Village",
-    "cn": "校园村宿舍区",
+    "searchAlias": "校园村宿舍区",
     "kind": "housing",
     "no": "",
     "ref": [
@@ -931,14 +878,13 @@
       147.0
     ],
     "alias": "Campus Village",
-    "en": "Take the paths southwest of Science Library to explore this cluster of low-rise apartments.",
-    "zh": "穿过科学图书馆旁的小径，往西南走就能看到围绕步道分布的低层公寓。",
+    "description": "Take the paths southwest of Science Library to explore this cluster of low-rise apartments.",
     "source": "https://housing.uci.edu/campus-village/"
   },
   {
     "id": "verano",
     "name": "Verano Place",
-    "cn": "维拉诺宿舍区",
+    "searchAlias": "维拉诺宿舍区",
     "kind": "housing",
     "no": "",
     "ref": [
@@ -950,14 +896,13 @@
       5.0
     ],
     "alias": "Verano Place",
-    "en": "The graduate and family neighborhood east of the academic core has community spaces among its apartment buildings.",
-    "zh": "这片研究生和家庭住宅区坐落在校园东侧，住宅之间设有社区活动空间。",
+    "description": "The graduate and family neighborhood east of the academic core has community spaces among its apartment buildings.",
     "source": "https://housing.uci.edu/verano-place/"
   },
   {
     "id": "plaza-verde",
     "name": "Plaza Verde",
-    "cn": "绿荫广场公寓",
+    "searchAlias": "绿荫广场公寓",
     "kind": "housing",
     "no": "",
     "ref": [
@@ -969,14 +914,13 @@
       -333.0
     ],
     "alias": "Plaza Verde",
-    "en": "The apartment complexes on either side of California Avenue are a short trip from the recreation center.",
-    "zh": "加州大道旁的公寓群与二期隔街相望。继续往南走，能到达健身中心一带。",
+    "description": "The apartment complexes on either side of California Avenue are a short trip from the recreation center.",
     "source": "https://ce.uci.edu/uci/media/Documents/campus-map.pdf"
   },
   {
     "id": "tennis",
     "name": "Anteater Tennis Courts",
-    "cn": "校队网球场",
+    "searchAlias": "校队网球场",
     "kind": "sport",
     "no": "913",
     "ref": [
@@ -988,14 +932,13 @@
       -388.0
     ],
     "alias": "Anteater Tennis Courts",
-    "en": "The courts sit next to Bren Events Center. Follow the rows of blue courts from the air toward the stadium to the west.",
-    "zh": "网球场紧挨布伦活动中心。在空中沿着这排蓝色场地飞，可以找到西侧的田径场。",
+    "description": "The courts sit next to Bren Events Center. Follow the rows of blue courts from the air toward the stadium to the west.",
     "source": "https://ce.uci.edu/uci/media/Documents/campus-map.pdf"
   },
   {
     "id": "crawford",
     "name": "Crawford Pool",
-    "cn": "克劳福德泳池",
+    "searchAlias": "克劳福德泳池",
     "kind": "sport",
     "no": "905",
     "ref": [
@@ -1007,14 +950,13 @@
       -255.0
     ],
     "alias": "Crawford Pool",
-    "en": "Between Bren Events Center and Crawford Hall, the swim lanes run alongside the athletics fields.",
-    "zh": "泳池在布伦活动中心与克劳福德体育馆之间。沿泳道看过去，另一侧就是运动场。",
+    "description": "Between Bren Events Center and Crawford Hall, the swim lanes run alongside the athletics fields.",
     "source": "https://ce.uci.edu/uci/media/Documents/campus-map.pdf"
   },
   {
     "id": "basic-needs",
     "name": "Basic Needs Center",
-    "cn": "学生基本生活服务中心",
+    "searchAlias": "学生基本生活服务中心",
     "kind": "life",
     "no": "800",
     "ref": "800",
@@ -1023,14 +965,13 @@
       -28.0
     ],
     "alias": "Basic Needs Center",
-    "en": "Students helped establish this center for access to food, toiletries and campus resources.",
-    "zh": "这个由学生发起的中心提供食物、生活用品和校园资源信息。",
+    "description": "Students helped establish this center for access to food, toiletries and campus resources.",
     "source": "https://www.ofas.uci.edu/resource-center/resources-and-helpful-links/basic-needs.php"
   },
   {
     "id": "falling-leaves",
     "name": "Medical Innovation Building",
-    "cn": "医学创新大楼",
+    "searchAlias": "医学创新大楼",
     "kind": "study",
     "no": "847",
     "ref": "847",
@@ -1039,14 +980,13 @@
       330.0
     ],
     "alias": "Falling Leaves Foundation Medical Innovation Building",
-    "en": "The design brings laboratories, shared research facilities and offices together in the Health Sciences Quad.",
-    "zh": "这座健康科学区的研究楼在设计时将实验室、共享研究设施与办公空间放在同一屋檐下。",
+    "description": "The design brings laboratories, shared research facilities and offices together in the Health Sciences Quad.",
     "source": "https://designandconstruction.uci.edu/projects/falling-leaves-foundation-medical-innovation-building/index.php"
   },
   {
     "id": "humanities",
     "name": "Humanities Gateway",
-    "cn": "人文学院门户楼",
+    "searchAlias": "人文学院门户楼",
     "kind": "study",
     "no": "611",
     "ref": "611",
@@ -1055,8 +995,7 @@
       -212.0
     ],
     "alias": "Humanities Gateway (HG)",
-    "en": "On the northwest side of Ring Mall, follow the curved façade to the pedestrian crossing toward the arts district.",
-    "zh": "这栋楼位于环路西北段。沿弯曲的立面走过，再穿过天桥就能进入艺术区。",
+    "description": "On the northwest side of Ring Mall, follow the curved façade to the pedestrian crossing toward the arts district.",
     "source": "https://ce.uci.edu/uci/media/Documents/campus-map.pdf"
   }
 ]

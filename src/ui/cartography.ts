@@ -1,6 +1,5 @@
 import { type Campus, type Point, TAU, clamp, LIMIT } from '../world/campus'
 import { type Guide, type Place } from '../content/guide'
-import { type Profile } from '../sim/profile'
 import { atlas, trace } from '../world/paint'
 
 export type Tracker = Point & { eyeHeading: number; flying: boolean; altitude: number }
@@ -117,8 +116,7 @@ export class Cartography {
   private frame = 0
   constructor(
     readonly world: Campus,
-    readonly guide: Guide,
-    readonly profile: Profile
+    readonly guide: Guide
   ) {
     this.image = atlas(world, true, 1)
   }
@@ -340,7 +338,7 @@ export class Cartography {
         py = ay(p.z),
         active = p === this.selected
       if (!active && (px < 3 || py < 7 || px > w - 3 || py > h - 6)) continue
-      const name = p.id === 'pin' ? this.profile.t(p.cn, p.name) : p.short
+      const name = p.id === 'pin' ? p.name : p.short
       const width = Math.min(w - 20, Math.ceil(c.measureText(name).width) + 19)
       const height = small ? 23 : 26
       const lx = clamp(px, width * 0.5 + 5, w - width * 0.5 - 5),

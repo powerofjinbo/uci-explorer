@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
@@ -8,7 +8,14 @@
       name="description"
       content="Explore UC Irvine in 3D. Walk Ring Road, fly over Aldrich Park or ride a bike to your next stop in this unofficial campus explorer."
     />
-    <title>UC Irvine Explorer · 校园漫游</title>
+    <title>UC Irvine Explorer</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="UC Irvine Explorer" />
+    <meta property="og:description" content="Walk Ring Road, bike through Aldrich Park or fly over UC Irvine in an independent 3D campus game. Play in your browser." />
+    <meta property="og:image" content="https://powerofjinbo.github.io/uci-explorer/data/welcome.webp" />
+    <meta property="og:image:alt" content="A 3D view of Gateway Plaza and the library at UC Irvine." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./mark.svg" type="image/svg+xml" />
   </head>
   <body>
@@ -24,7 +31,7 @@
           <h1>UC Irvine <em>Explorer</em></h1>
           <div class="opening-state">
             <progress max="100" value="5" aria-labelledby="stage"></progress>
-            <p role="status"><span id="stage">正在载入校园地图</span><span id="progress-label">5%</span></p>
+            <p role="status"><span id="stage">Loading the campus map</span><span id="progress-label">5%</span></p>
           </div>
         </div>
         <a

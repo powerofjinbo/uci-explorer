@@ -8,17 +8,16 @@ import { plainMap } from './ui/flat'
 import { Game } from './sim/game'
 
 const splash = el('splash'),
-  profile = new Profile(document.documentElement.lang === 'en')
-const { t } = profile
+  profile = new Profile()
 el<HTMLImageElement>('cover').src = campusImage('welcome.webp')
-async function progress(n: number, zh: string, en: string) {
-  el('stage').textContent = t(zh, en)
+async function progress(n: number, message: string) {
+  el('stage').textContent = message
   splash.querySelector('progress')!.value = n
   el('progress-label').textContent = n + '%'
   await new Promise<void>((r) => requestAnimationFrame(() => r()))
 }
 async function main() {
-  await progress(8, '载入尔湾校区', 'Loading UC Irvine')
+  await progress(8, 'Loading UC Irvine')
   const world = await loadCampus()
   const canvas = el<HTMLCanvasElement>('scene')
   const twoD = new URLSearchParams(location.search).has('flat')
@@ -32,12 +31,12 @@ async function main() {
   const stage = new Scene(canvas, world)
   await stage.build(progress)
   canvas.dataset.daylightBatches = String(stage.litBatches)
-  await progress(84, '标记校园导览点', 'Marking places to explore')
+  await progress(84, 'Marking places to explore')
   const game = new Game(stage, profile)
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()
     game.controls.reset()
-    el('stage').textContent = t('显卡连接中断，正在等待恢复…', 'Waiting for graphics to reconnect…')
+    el('stage').textContent = 'Waiting for graphics to reconnect…'
     splash.hidden = false
     splash.classList.remove('ready')
   })
@@ -46,9 +45,9 @@ async function main() {
     game.refresh()
     splash.hidden = true
   })
-  await progress(96, '准备出发', 'Getting ready')
+  await progress(96, 'Getting ready')
   game.start()
-  await progress(100, '欢迎来到尔湾', 'Welcome to Irvine')
+  await progress(100, 'Welcome to Irvine')
   splash.classList.add('ready')
   setTimeout(() => {
     if (!splash.classList.contains('ready')) return
@@ -56,11 +55,8 @@ async function main() {
     if (game.motion.immersive && !game.motion.photo && !game.blocked) {
       game.hud.toast(
         matchMedia('(pointer: coarse)').matches
-          ? t('点击地面行走 · 拖动环顾', 'Tap ground to walk · Drag to look')
-          : t(
-              '点击地面或 WASD 行走 · 拖动环顾 · X 换景',
-              'Click ground or use WASD to walk · Drag to look · X for views'
-            ),
+          ? 'Tap to walk · Drag to look around'
+          : 'Click or use WASD to walk · Drag to look around · X for views',
         'Footprints',
         4800
       )
@@ -86,15 +82,12 @@ async function main() {
 }
 main().catch((e) => {
   console.error(e)
-  el('stage').textContent = t(
-    '载入失败，请检查网络或尝试二维地图。',
-    'Could not load. Check your connection or try the 2D map.'
-  )
+  el('stage').textContent = 'Could not load. Check your connection or try the 2D map.'
   const retry = document.createElement('button'),
     flat = document.createElement('button')
-  retry.textContent = t('重新载入', 'Retry')
+  retry.textContent = 'Retry'
   retry.onclick = () => location.reload()
-  flat.textContent = t('打开二维地图', 'Open the 2D map')
+  flat.textContent = 'Open the 2D map'
   flat.onclick = () => {
     const u = new URL(location.href)
     u.searchParams.set('flat', '1')

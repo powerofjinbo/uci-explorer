@@ -83,7 +83,7 @@ test('flight, camera drag, all four travel modes, sitting and photo download', a
     window.game.invalidate()
     return {x:seat.x,z:seat.z,yaw:seat.yaw}
   })
-  await page.waitForFunction(() => document.querySelector('#hints')?.textContent?.includes('坐'))
+  await page.waitForFunction(() => document.querySelector('#hints')?.textContent?.includes('Sit down'))
   await page.keyboard.press('e')
   expect(await page.evaluate(() => window.game.motion.seated)).toBe(true)
   expect(await pose(page)).toMatchObject(target)
@@ -106,14 +106,18 @@ test('flight, camera drag, all four travel modes, sitting and photo download', a
   await expect(page.locator('#camera-tools')).toBeHidden()
 })
 
-test('indoor directory, English preferences, routes and a full guided tour', async ({ page }) => {
-  await launch(page)
+test('indoor directory, a legacy language preference, routes and a full guided tour', async ({ page }) => {
+  await page.addInitScript(() => {
+    const id = 'irvine.explorer.v1'
+    if (!localStorage.getItem(id)) localStorage.setItem(id, JSON.stringify({ english: false }))
+  })
+  await launch(page, '/?lang=zh')
   await page.keyboard.press('i')
   await expect(page.locator('#places .place-row')).toHaveCount(18)
   await select(page, 'DBH')
   await expect(page.locator('#selected h3')).toHaveText('Donald Bren Hall')
   await click(page, 'enter:bren-hall')
-  await expect(page.locator('#room-name')).toContainText('计算机教室')
+  await expect(page.locator('#room-name')).toContainText('Computer lab')
   await expect(page.locator('#progress-count')).toHaveText('1/61')
   await page.keyboard.press('Escape')
   await expect(page.locator('#room-name')).toBeHidden()
@@ -142,7 +146,8 @@ test('indoor directory, English preferences, routes and a full guided tour', asy
   await expect(page.locator('#nav')).toBeHidden()
   expect(await page.evaluate(() => window.game.profile.tours.has('first'))).toBe(true)
   await click(page, 'settings')
-  await click(page, 'language')
+  await expect(page.locator('[data-action="language"]')).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await page.locator('#quality').selectOption('low')
   await click(page, 'close')
   await page.reload()
@@ -264,7 +269,7 @@ test('touchscreen joystick, rotation, assisted travel and map search', async ({ 
   }
 })
 
-test('no WebGL automatically opens the 2D map with search, directions, stamps and language', async ({
+test('no WebGL automatically opens the 2D map with search, directions, stamps and English labels', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -275,14 +280,15 @@ test('no WebGL automatically opens the 2D map with search, directions, stamps an
       },
     })
   })
-  await page.goto('/')
-  await expect(page.locator('.flat-info')).toBeVisible()
+  await page.goto('/?zh')
+  await expect(page.locator('.flat-info')).toContainText('WebGL 2 is unavailable')
   await select(page, 'ARC')
   await expect(page.locator('#selected h3')).toHaveText('Anteater Recreation Center')
   await click(page, 'flat-route')
   await click(page, 'flat-jump')
   await expect(page.locator('#flat-count')).toHaveText('1')
-  await click(page, 'flat-lang')
+  await expect(page.locator('[data-action="flat-lang"]')).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.locator('h2')).toContainText('Campus map')
   await select(page, 'Langson')
   await expect(page.locator('#selected h3')).toHaveText('Langson Library')
@@ -290,10 +296,10 @@ test('no WebGL automatically opens the 2D map with search, directions, stamps an
 
 test('board by stop, ride, switch to first person, alight and change activities', async ({ page }) => {
   await launch(page, '/#bus')
-  await expect(page.locator('.bus-bar')).toContainText('环校巴士')
+  await expect(page.locator('.bus-bar')).toContainText('Campus loop')
   await click(page, 'bus-pause')
   await click(page, 'bus-next')
-  await expect(page.locator('.bus-bar')).toContainText('太阳门南站')
+  await expect(page.locator('.bus-bar')).toContainText('Puerta del Sol South')
   await click(page, 'bus-fast')
   await expect(action(page, 'bus-fast')).toHaveAttribute('aria-pressed', 'true')
   await click(page, 'view')
@@ -308,12 +314,12 @@ test('board by stop, ride, switch to first person, alight and change activities'
   await page.keyboard.press('Escape')
   await click(page, 'stop-game')
   await click(page, 'map')
-  await select(page, '校车')
+  await select(page, 'shuttle')
   await click(page, 'ride:stop-137')
-  await expect(page.locator('.bus-bar')).toContainText('太阳门南站')
+  await expect(page.locator('.bus-bar')).toContainText('Puerta del Sol South')
   await click(page, 'map')
   await select(page, 'DBH')
   await click(page, 'enter:bren-hall')
-  await expect(page.locator('#room-name')).toContainText('计算机教室')
+  await expect(page.locator('#room-name')).toContainText('Computer lab')
   expect(await page.evaluate(() => window.game.shuttle.riding)).toBe(false)
 })

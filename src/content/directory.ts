@@ -279,3 +279,20 @@ export const additionalPlaces = [
   ['club-field', 'Club Field', '社团运动场', 'sport', 'ARC', 1467, 439, 1415, 449],
   ['upper-field', 'Upper Field', '上运动场', 'sport', 'ARC', 1564, 498, 1502, 494],
 ] as const
+
+// Alternate search terms used only by the directory index.
+export const roomAliases = {
+  library: '阅览室',
+  study: '自习室',
+  lecture: '阶梯教室',
+  computer: '计算机教室',
+  esports: '电竞区',
+  lounge: '学生活动室',
+  store: '校园书店',
+  dining: '餐厅',
+  dorm: '宿舍公共空间',
+  rec: '健身房',
+  gallery: '展厅',
+  theatre: '剧场',
+  arena: '篮球馆',
+} as const

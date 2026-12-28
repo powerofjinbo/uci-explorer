@@ -1,9 +1,7 @@
 import type { Quality } from '../world/render'
-import type { TFn } from '../content/guide'
 
 const id = 'irvine.explorer.v1'
 export class Profile {
-  english = false
   quality: Quality = 'auto'
   labels = true
   first = false
@@ -14,12 +12,9 @@ export class Profile {
   tours = new Set<string>()
   best: Record<string, number> = {}
   storage = true
-  constructor(defaultEnglish = false) {
-    this.english = defaultEnglish
-    const query = new URLSearchParams(location.search)
+  constructor() {
     try {
       const data = JSON.parse(localStorage.getItem(id) || '{}')
-      if (typeof data.english === 'boolean') this.english = data.english
       if (['auto', 'low', 'medium', 'high', 'ultra'].includes(data.quality)) this.quality = data.quality
       this.first = !!data.first
       this.labels = data.labels !== false
@@ -32,17 +27,13 @@ export class Profile {
     } catch {
       this.storage = false
     }
-    if (query.has('en') || query.get('lang') === 'en') this.english = true
-    if (query.has('zh') || query.get('lang') === 'zh') this.english = false
   }
-  t: TFn = (cn, en) => (this.english ? en : cn)
   save() {
     try {
-      const { english, quality, labels, first, volume, motion, students, seen, best, tours } = this
+      const { quality, labels, first, volume, motion, students, seen, best, tours } = this
       localStorage.setItem(
         id,
         JSON.stringify({
-          english,
           quality,
           labels,
           first,

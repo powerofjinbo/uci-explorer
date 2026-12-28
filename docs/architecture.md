@@ -1,250 +1,250 @@
-# 建筑校核记录
+# Building models and measurements
 
-几何坐标以米为单位，x 向东，z 向南，y 为相对项目高程基准的高度。楼号与 [UC Irvine 校园图](https://map.uci.edu/) 对照。各楼的局部坐标系、首层实体边界和标记位置集中在 [surveySites.ts](../src/world/surveySites.ts)。项目保留了原始地图轮廓，以便改进后的网格仍能和同一批测量点比较。
+Coordinates are in meters, with x east, z south and y above the project’s elevation datum. Building numbers follow the [UC Irvine map](https://map.uci.edu/). [surveySites.ts](../src/world/surveySites.ts) records local coordinate systems, ground-floor solid boundaries and marker positions. The original map outlines remain available so that revised meshes can be checked against the same points.
 
-## 417 号克劳尔楼、103 号跨文化中心和 105 号学生服务楼
+## Croul Hall (417), Cross-Cultural Center (103) and Student Services (105)
 
-[三栋楼的实景依据和同机位对照](campus-entrances.md)包括玻璃楼梯的剖面、上下两处入口的高差、两翼不同的朝向，以及测点落在挑檐外时的误差。三组模型的标高共用校园基准面。
+The [references and matched views for these three buildings](campus-entrances.md) show the glazed staircase in section, the difference in level between entrances, the two wing orientations and errors for points beyond the overhangs. All three models use the same campus datum.
 
-| [417 幕墙转角](croul-lobby.jpg) | [103 入口与树影](ccc.jpg) |
+| [417 curtain wall corner](croul-lobby.jpg) | [103 entrance and tree shadows](ccc.jpg) |
 | --- | --- |
-| ![楼梯的折返平台和通高幕墙](croul-lobby.jpg) | ![混凝土墙上的铜字和树影](ccc.jpg) |
+| ![Switchback landing and full-height curtain wall](croul-lobby.jpg) | ![Bronze lettering and tree shadows on concrete](ccc.jpg) |
 
-## 113 号学生中心、书店和 Mesa Court 步行桥
+## Student Center (113), bookstore and Mesa Court footbridge
 
-[学生中心专页](student-center.md)记录露台、西庭、Doheny Patio、Ma Garden、书店及下层车道的建模依据和同机位对照。主楼与南楼沿用原始地图中的两个编号。对同一批高处点，主楼与模型相差一米以内的比例从 5.73% 提升至 83.35%，南楼从 68.75% 提升至 95.09%。原始范围内的主楼高处覆盖率下降了 2.78 个百分点，详见[范围和样本说明](student-center.md#怎样理解误差)。
+The [Student Center study](student-center.md) covers the terrace, west courtyard, Doheny Patio, Ma Garden, bookstore and lower drive. The main building and south wing retain their two map IDs. On the same set of elevated points, the share within 1 m rose from 5.73% to 83.35% for the main building and from 68.75% to 95.09% for the south wing. Main building high coverage in the original area fell by 2.78 percentage points. See [sample boundaries](student-center.md#interpreting-errors).
 
-| [舞台和餐厅之间的露台](terrace-stage.jpg) | [Ma Garden 的织物帆顶](ma-garden.jpg) |
+| [Terrace between the stage and restaurants](terrace-stage.jpg) | [Fabric sails over Ma Garden](ma-garden.jpg) |
 | --- | --- |
-| ![露天舞台与外廊](terrace-stage.jpg) | ![下沉庭院与四片相叠的遮阳帆](ma-garden.jpg) |
+| ![Open-air stage and exterior gallery](terrace-stage.jpg) | ![Sunken courtyard with four overlapping shade sails](ma-garden.jpg) |
 
-## Social & Behavioral Sciences Gateway 与两栋 Social Ecology
+## Social & Behavioral Sciences Gateway and the two Social Ecology buildings
 
-[Gateway 的玻璃楼梯](sbsg-stairs.jpg)从室外折返到五层。向右沿着窗台走，最东面的墙逐渐转弯，树池和街角坡道贴着墙脚展开。经过[社会生态楼的西庭](se.jpg)，可以从 [Social Ecology II 楼下](se2.jpg) 看见挑出的走廊，以及跨到社科广场的[北侧连桥](se2-cross.jpg)。
+The [Gateway glass stair](sbsg-stairs.jpg) switches back from outdoors to the fifth floor. Follow the sills to the right as the east wall curves past tree wells and a corner ramp. Continue through the [Social Ecology west court](se.jpg). From [below Social Ecology II](se2.jpg), look up at the projecting walkway and the [north bridge](se2-cross.jpg) across to Social Science Plaza.
 
-| [Gateway 南侧](sbsg.jpg) | [弧形东墙和树池](sbsg-east.jpg) |
+| [South side of Gateway](sbsg.jpg) | [Curved east wall and tree wells](sbsg-east.jpg) |
 | --- | --- |
-| ![南侧入口和楼梯塔](sbsg.jpg) | ![楼梯、沿弧线转弯的窗台与绿地](sbsg-east.jpg) |
+| ![South entry and stair tower](sbsg.jpg) | ![Stairs, curved sills and planting](sbsg-east.jpg) |
 
-### 入口、庭院和屋顶的同机位对照
+### Matched entrance, courtyard and roof views
 
-左右两张图的镜头位置、视线、视场角、日期、时间和天气相同，均直接取自浏览器。更新包括建筑、地面、树木和光照，单凭图片不能分离每一项变化的作用。
+Each pair comes from the browser with matching position, direction, field of view, date, time and weather. Buildings, ground, trees and lighting all changed, so the images combine their effects.
 
-| 重建前 | 重建后 |
+| Before | After |
 | --- | --- |
-| ![原 Gateway 南面](sb-photo-prior.jpg) | ![五层分段立面与入口](sb-photo-new.jpg) |
-| ![原有转角](sb-stairs-prior.jpg) | ![错层梯段、玻璃竖框和挑檐](sb-stairs-new.jpg) |
-| ![原来东侧的土坡](sb-east-prior.jpg) | ![修正后的绿地、东侧楼梯和坡道](sb-east-new.jpg) |
-| ![Gateway 原屋面](sb-roof-prior.jpg) | ![分区屋面、倾斜雨篷及设备层](sb-roof-new.jpg) |
-| ![一号楼西北角](se-nw-prior.jpg) | ![校正后的植栽、转角与柱下空间](se-nw-new.jpg) |
-| ![原来的东侧双层玻璃窗](se-east-prior.jpg) | ![校正后的低翼和后方斜屋顶](se-east-new.jpg) |
-| ![一号楼的原屋顶](se-high-prior.jpg) | ![分层屋顶、斜坡和采光顶](se-high-new.jpg) |
-| ![二号楼原入口](eco-photo2-prior.jpg) | ![西面入口、栏杆和前庭高差](eco-photo2-new.jpg) |
-| ![二号楼楼前的原有坡地](eco-grade-prior.jpg) | ![西侧台阶、双平台与外廊](eco-grade-new.jpg) |
-| ![二号楼的原屋顶](eco-roof-prior.jpg) | ![东翼和拱形顶盖](eco-roof-new.jpg) |
+| ![Original Gateway south face](sb-photo-prior.jpg) | ![Five-story segmented facade and entry](sb-photo-new.jpg) |
+| ![Earlier corner](sb-stairs-prior.jpg) | ![Staggered stair flights, glass mullions and eaves](sb-stairs-new.jpg) |
+| ![Earlier east bank](sb-east-prior.jpg) | ![Revised lawn, east stairs and ramp](sb-east-new.jpg) |
+| ![Original Gateway roof](sb-roof-prior.jpg) | ![Roof zones, inclined canopy and mechanical level](sb-roof-new.jpg) |
+| ![Social Ecology northwest corner](se-nw-prior.jpg) | ![Revised planting, corner and sheltered space](se-nw-new.jpg) |
+| ![Earlier two-story east glazing](se-east-prior.jpg) | ![Low wing and sloped roof behind it](se-east-new.jpg) |
+| ![Original Social Ecology roof](se-high-prior.jpg) | ![Stepped roofs, slopes and skylight](se-high-new.jpg) |
+| ![Earlier Social Ecology II entrance](eco-photo2-prior.jpg) | ![West entrance, rails and forecourt level change](eco-photo2-new.jpg) |
+| ![Original bank at Social Ecology II](eco-grade-prior.jpg) | ![West stairs, two landings and outside gallery](eco-grade-new.jpg) |
+| ![Original Social Ecology II roof](eco-roof-prior.jpg) | ![East wing and vaulted roof](eco-roof-new.jpg) |
 
-### 定位与取舍
+### Placement and interpretation
 
-- **214** 参考[承建方的照片](https://www.hathawaydinwiddie.com/project/university-of-california-irvine-social-behavioral-science-building/)与[社会科学学院的记录](https://www.socsci.uci.edu/newsevents/news/2009/2009-08-25-social-sciences-begins-move-into-new-social-and-behavioral-.php)。两翼的进深分别从墙面回波拟合，中间留出双层入口。四处外廊板面的模型标高为 10.677、14.791、18.904、23.018 米。屋顶雨篷沿两个水平方向同时倾斜。东立面用窗带和实墙分开拟合，弧面最外侧比原来的直线向外多出约 88 厘米。
-- **210** 参考[校方教室平面](https://classrooms.uci.edu/classrooms/se/)、[西侧外观](https://commons.wikimedia.org/wiki/File:UCI_Social_Ecology_Building.jpg)和[校方近照](https://news.uci.edu/2021/01/26/uci-online-criminology-masters-program-ranked-1-in-the-nation-for-second-year-in-a-row/)。分层屋面的标高约为 12.86、16.95、21.11 米。101 教室上方的采光顶采用球冠，半径约 3.59 米，底部开口半径约 2.51 米。通向自行车架的草坡、外墙底座和坡道各自使用局部标高。
-- **215** 对照[教室入口及平面](https://classrooms.uci.edu/classrooms/se2/)恢复东侧低层翼楼和拱顶。在西侧，两片缓坡平台之间相差约 1.14 米，由八级台阶接通。连桥下面、楼梯平台和坡脚分层建模。踏步分布、细栏杆、门扇、树种与绿篱形状为近似还原。
+- **214** uses [construction photos](https://www.hathawaydinwiddie.com/project/university-of-california-irvine-social-behavioral-science-building/) and [School of Social Sciences records](https://www.socsci.uci.edu/newsevents/news/2009/2009-08-25-social-sciences-begins-move-into-new-social-and-behavioral-.php). Wall returns determine each wing’s depth, leaving a double-height entry between them. Four exterior walkways sit at 10.677, 14.791, 18.904 and 23.018 m. The roof canopy slopes in two horizontal directions. Separate fits for east window bands and solid walls place the outermost curve about 88 cm beyond the former straight line.
+- **210** follows [UCI classroom plans](https://classrooms.uci.edu/classrooms/se/), a [west exterior view](https://commons.wikimedia.org/wiki/File:UCI_Social_Ecology_Building.jpg) and [UCI detail photographs](https://news.uci.edu/2021/01/26/uci-online-criminology-masters-program-ranked-1-in-the-nation-for-second-year-in-a-row/). Stepped roofs sit at about 12.86, 16.95 and 21.11 m. A spherical cap over room 101 has a radius of about 3.59 m and a base opening radius of about 2.51 m. The bank toward the bike racks, exterior plinth and ramp use local elevations.
+- **215** uses [classroom entry photos and plans](https://classrooms.uci.edu/classrooms/se2/) for the low eastern wing and vaulted roof. On the west, eight steps connect two gently sloping terraces about 1.14 m apart vertically. The bridge underside, landings and base of the slope occupy separate levels. Tread spacing, narrow rails, doors, species and hedge shapes are approximate.
 
-### 测量结果
+### Measurements
 
-屋面从上方投射竖直射线，使用改动前后相同的 3DEP 高处样本。这批点也用于定位和建模。以下比例描述样本拟合程度，不能外推为整栋楼或全校的测量精度。
+Vertical rays from above the roofs use identical elevated 3DEP samples for both versions. The samples also informed placement and modeling. These percentages describe the fit to those points. They cannot establish accuracy for an entire building or the campus.
 
-| 楼号及名称 | 样本数 | 高度绝对误差中位数，米 | 高度差不超过 1 米 | 模型覆盖率 |
+| Building | Samples | Median absolute height error (m) | Within 1 m | Model coverage |
 | --- | ---: | ---: | ---: | ---: |
 | 210 Social Ecology | 21,798 | 0.125 → 0.038 | 56.92% → 92.86% | 92.94% → 95.64% |
 | 214 Social & Behavioral Sciences Gateway | 27,910 | 0.120 → 0.026 | 81.97% → 96.70% | 88.81% → 99.47% |
 | 215 Social Ecology II | 12,908 | 0.590 → 0.024 | 51.74% → 92.85% | 93.64% → 95.95% |
 
-三组共 62,616 个高处样本，按点数加权的 1 米内比例从 67.02% 提高到 94.57%。屋顶高度无法检验窗洞进深，因此对 214 东立面另做了水平方向的检查。
+Across 62,616 elevated samples, the point-weighted share within 1 m rose from 67.02% to 94.57%. Since roof heights cannot check window depth, the east face of 214 also has a horizontal comparison.
 
-| 东墙区域 | 样本数 | 原模型偏差中位数 | 直墙试版 | 弧墙版本 | 弧墙偏差不超过 30 厘米 |
+| East wall area | Samples | Original median error | Straight wall | Curved wall | Curved wall within 30 cm |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 窗间实墙带 | 145 | 93.0 厘米 | 18.7 厘米 | 6.8 厘米 | 94.48% |
-| 窗带 | 178 | 79.8 厘米 | 19.6 厘米 | 14.9 厘米 | 81.46% |
+| Solid wall bands | 145 | 93.0 cm | 18.7 cm | 6.8 cm | 94.48% |
+| Window bands | 178 | 79.8 cm | 19.6 cm | 14.9 cm | 81.46% |
 
-另从局部结构的上方投射射线，检查总表未充分覆盖的低屋面、采光顶、楼梯与地面。下面按结构逐项列出容差，部分样本彼此重叠。
+Local rays from above check low roofs, skylights, stairs and ground missed by the overall analysis. Tolerances vary by feature. Some samples overlap.
 
-| 部位 | 样本数 | 高度绝对误差中位数，米 | 容差 | 在容差内 |
+| Feature | Samples | Median absolute height error (m) | Tolerance | Within tolerance |
 | --- | ---: | ---: | ---: | ---: |
-| 210 西侧平台 | 1,894 | 0.028 | 0.3 米 | 99.47% |
-| 210 采光顶 | 207 | 0.059 | 0.3 米 | 97.58% |
-| 210 坡道 | 486 | 0.025 | 0.3 米 | 93.83% |
-| 214 三角雨篷 | 1,131 | 0.010 | 1 米 | 98.67% |
-| 214 东侧步道 | 1,954 | 0.015 | 0.3 米 | 100.00% |
-| 215 东翼 | 6,299 | 0.022 | 1 米 | 97.63% |
-| 215 北侧连桥 | 126 | 0.010 | 0.3 米 | 100.00% |
-| 215 西侧楼梯 | 292 | 0.111 | 1 米 | 74.32% |
+| 210 west terrace | 1,894 | 0.028 | 0.3 m | 99.47% |
+| 210 skylight | 207 | 0.059 | 0.3 m | 97.58% |
+| 210 ramp | 486 | 0.025 | 0.3 m | 93.83% |
+| 214 triangular canopy | 1,131 | 0.010 | 1 m | 98.67% |
+| 214 east path | 1,954 | 0.015 | 0.3 m | 100.00% |
+| 215 east wing | 6,299 | 0.022 | 1 m | 97.63% |
+| 215 north bridge | 126 | 0.010 | 0.3 m | 100.00% |
+| 215 west stairs | 292 | 0.111 | 1 m | 74.32% |
 
-西侧楼梯是误差较大的区域。竖向投射可能在很短的水平距离内分别碰到细栏杆、平台边和下层踏步，现有点云无法确定所有杆件的位置。表中保留了这部分偏差。
+The west stairs retain larger errors. Vertical rays a short distance apart may hit a thin rail, a landing edge or a step below. The point cloud cannot locate every rail member. The table includes these differences.
 
-## Social Science Plaza 与社会科学讲堂
+## Social Science Plaza and Social Science Lecture Hall
 
-从 [广场南侧](plaza.jpg) 可以看到 A、B 两座楼被三层连桥接在一起。往下走到 [喷水池](schonfeld.jpg)，视线越过五道出水石面，可以从桥下看到远处的树。站到 [B 座的楼梯塔](bridges.jpg) 下方，能看到每层楼梯在转角处换向，外侧白色栏杆一直延伸到桥面。
+From the [south plaza](plaza.jpg), a three-level bridge links buildings A and B. Descend to the [fountain](schonfeld.jpg) and look past five stone spillways to see trees through the bridge opening. Beneath the [B stair tower](bridges.jpg), each flight turns at the corner and the white rails continue onto the bridge.
 
-| [讲堂前的坡地和阶梯](sslh.jpg) | [B 座与外楼梯](sspb.jpg) |
+| [Bank and steps outside the lecture hall](sslh.jpg) | [Building B and outside stairs](sspb.jpg) |
 | --- | --- |
-| ![讲堂入口](sslh.jpg) | ![广场 B 座](sspb.jpg) |
+| ![Lecture hall doors](sslh.jpg) | ![Plaza B](sspb.jpg) |
 
-### 同机位对照
+### Matched views of the plaza
 
-两列使用相同的位置、视线、焦距、日期、时刻和天气。建筑、庭院和反射光一同更新。图片由浏览器直接渲染，未另行修图。
+Both columns use the same position, direction, focal length, date, local time and weather. The browser rendered the buildings, courtyard and reflected light together, with no image retouching.
 
-| 重建前 | 重建后 |
+| Before | After |
 | --- | --- |
-| ![广场的原有体量](plaza-walk-prior.jpg) | ![三层连桥、分段楼梯和树池](plaza-walk-new.jpg) |
-| ![原水景位置](sp-weir-prior.jpg) | ![Schonfeld 纪念喷泉、石阶和实时倒影](sp-weir-new.jpg) |
-| ![讲堂的原有轮廓](lecture-bend-prior.jpg) | ![拱形端墙、门廊和随坡收短的台阶](lecture-bend-new.jpg) |
-| ![原屋顶与校园道路](plaza-vault-prior.jpg) | ![四个十字形翼楼及讲堂屋盖](plaza-vault-new.jpg) |
+| ![Original plaza massing](plaza-walk-prior.jpg) | ![Three levels of bridges, segmented stairs and tree wells](plaza-walk-new.jpg) |
+| ![Original fountain site](sp-weir-prior.jpg) | ![Schonfeld Memorial Fountain, stone steps and live reflections](sp-weir-new.jpg) |
+| ![Original lecture hall outline](lecture-bend-prior.jpg) | ![Arched end wall, porch and steps tapering into the slope](lecture-bend-new.jpg) |
+| ![Earlier roofs and campus streets](plaza-vault-prior.jpg) | ![Four cruciform wings and lecture hall roof](plaza-vault-new.jpg) |
 
-### 定位和构造
+### Plaza layout and construction
 
-- **211 和 213 两座广场楼**共用一组轴线。对照 [UCI 入口近照](https://classrooms.uci.edu/classrooms/sspa/)、[校园斜视图](https://socialecology.uci.edu/pages/administrative-resources)和[庭院照片](https://commons.wikimedia.org/wiki/File:UC_Irvine,_Social_Science.JPG)，把四个十字形翼楼、背后的疏散楼梯、转角玻璃、窗下金属板和三层露天连桥分开建模。6,112 个选定的墙面回波用于拟合方位与平移。A 座两个拱顶中心间距为 24.384 米，南翼比北翼低约 4.07 米。四片屋盖分别拟合曲率并沿曲面布设金属咬口。
-- **212 Social Science Lecture Hall** 的轴线与广场楼相差约 44.91°。按 [UCI 讲堂照片](https://classrooms.uci.edu/classrooms/sslh/) 复原浅色砌块、深色墙裙、四处门廊、侧门拉手和入口灯具，用两个圆弧拟合前后不同曲率的屋面。门前台阶沿折线展开，在倾斜的铺地中逐级消失。
-- **庭院高差**分为桥下、下广场和上平台三个标高，分别为 5.821、6.439 和 7.675 米。模型中三层桥面的标高为 16.144、20.197 和 24.192 米。桥下另有四级踏步通往下广场。南侧斜向台阶共八级，在转角处呈扇形展开，旁侧坡道的纵坡约为 5.27%。铺地板缝按[俯视影像](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer)中的方向布置。
-- **Schonfeld Memorial Fountain** 的位置与形状参考 [UCI 校园建筑照片](https://www.physics.uci.edu/~silverma/build.html)和 A 座入口资料。模型将水池内壁、露骨料池沿、五级湿石、顶部出水口和每级跌水分开处理。水离开石唇后按重力下落，接触下一层石面时产生水滴。近处水面通过反射相机看到实际立面和连桥。喷口水量、石材颜色和水下形状为视觉估计。
+- **Plaza buildings 211 and 213** share axes. [UCI entry details](https://classrooms.uci.edu/classrooms/sspa/), [an oblique campus view](https://socialecology.uci.edu/pages/administrative-resources) and [courtyard photos](https://commons.wikimedia.org/wiki/File:UC_Irvine,_Social_Science.JPG) show four cruciform wings, rear exit stairs, glazed corners, metal spandrels and a three-level open bridge. These have separate geometry. A fit to 6,112 selected wall returns sets orientation and translation. In building A the two vault centers are 24.384 m apart, and the south wing sits about 4.07 m below the north wing. All four roofs have separate curvature fits and metal seams following their surfaces.
+- **212 Social Science Lecture Hall** turns about 44.91° relative to the plaza buildings. [UCI lecture hall photos](https://classrooms.uci.edu/classrooms/sslh/) show pale masonry, a dark base, four porches, side door pulls and entry lights. Two arcs fit different front and back roof curvatures. The entry steps follow a broken line and disappear one at a time into the sloping pavement.
+- **Courtyard levels** are 5.821 m under the bridge, 6.439 m on the lower plaza and 7.675 m at the upper terrace. The three bridge decks sit at 16.144, 20.197 and 24.192 m. Four steps below the bridge lead to the lower plaza. Eight diagonal steps fan out at the south corner. The adjoining ramp has an approximate longitudinal grade of 5.27%. Paving joints follow [overhead imagery](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer).
+- **Schonfeld Memorial Fountain** uses [UCI architectural photographs](https://www.physics.uci.edu/~silverma/build.html) and entry references for building A. The pool walls, exposed aggregate rim, five wet steps, upper outlet and individual cascades have separate geometry. Water falls under gravity from the lip and throws droplets when it reaches the next stone. A reflection camera shows the actual facade and bridge on nearby water. Flow rate, stone color and submerged shapes are visual estimates.
 
-| 楼号及名称 | 样本数 | 高度绝对误差中位数，米 | 高度差不超过 1 米 | 模型覆盖率 |
+| Building | Samples | Median absolute height error (m) | Within 1 m | Model coverage |
 | --- | ---: | ---: | ---: | ---: |
 | 211 Social Science Plaza A | 13,059 | 2.190 → 0.021 | 28.28% → 93.32% | 88.25% → 99.21% |
 | 212 Social Science Lecture Hall | 10,261 | 0.840 → 0.021 | 52.49% → 94.23% | 95.28% → 96.46% |
 | 213 Social Science Plaza B | 13,317 | 1.650 → 0.021 | 41.44% → 93.83% | 90.18% → 99.14% |
 
-三组共 36,637 个高处样本，按点数加权的 1 米内比例从 39.84% 提升到 93.76%。另外从局部上方投射竖直射线，避免中庭或连桥被屋顶遮住。水池单独计入透明水面，以水线和石面的较高者为准。
+Across 36,637 elevated samples, the point-weighted share within 1 m rose from 39.84% to 93.76%. Additional vertical rays start just above local features so roofs cannot hide courtyards or bridges. The fountain check includes transparent water and uses the higher of water or stone.
 
-| 区域 | 点数 | 高度绝对误差中位数，米 | 高度差不超过 0.3 米 |
+| Area | Samples | Median absolute height error (m) | Within 0.3 m |
 | --- | ---: | ---: | ---: |
-| 广场南侧台阶 | 987 | 0.051 | 99.7% |
-| 通往 Ring Mall 的转角 | 424 | 0.081 | 99.5% |
-| 坡道铺地 | 229 | 0.020 | 98.3% |
-| 坡道及相邻通道 | 486 | 0.058 | 79.8% |
-| 桥下 | 375 | 0.051 | 96.5% |
-| 下广场 | 2,007 | 0.041 | 99.9% |
-| 最高一层桥面 | 618 | 0.028 | 98.5% |
-| 讲堂门廊 | 769 | 0.029 | 96.7% |
-| 讲堂前坡地 | 633 | 0.051 | 98.1% |
-| 喷泉、池沿及附近阶梯 | 215 | 0.065 | 89.3% |
+| South plaza steps | 987 | 0.051 | 99.7% |
+| Turn toward Ring Mall | 424 | 0.081 | 99.5% |
+| Ramp paving | 229 | 0.020 | 98.3% |
+| Ramp and adjoining walk | 486 | 0.058 | 79.8% |
+| Under the bridge | 375 | 0.051 | 96.5% |
+| Lower plaza | 2,007 | 0.041 | 99.9% |
+| Top bridge deck | 618 | 0.028 | 98.5% |
+| Lecture hall porch | 769 | 0.029 | 96.7% |
+| Lecture hall bank | 633 | 0.051 | 98.1% |
+| Fountain, rim and nearby steps | 215 | 0.065 | 89.3% |
 
-这些结果是对建模所用 3DEP 样本的回测。水池边角、扶手与树下区域仍有较大偏差，叶片、砖缝、门扇和喷流依据照片与尺度关系推断。回测无法验证这些细部的精度，也不能用于测绘或无障碍通行判断。
+These are checks against the 3DEP points used during modeling. Pool corners, rails and areas under trees still show larger errors. Leaves, brick joints, doors and jets follow photographic proportions. The comparisons cannot validate those details or establish survey accuracy or accessible routes.
 
-## 社会科学区与 Ring Mall
+## Social Sciences and Ring Mall
 
-从 `#view/social` 望向 Social Science Tower，可以在同一视野里看到两条不同的地面。站在阶梯上方的 `#view/tower`，视线正对五层混凝土遮阳板。下到庭院内的 `#view/ssh`，可以观察讲堂的斜檐、树冠的透光和走廊下的反射光。
+Look toward Social Science Tower from `#view/social` to see two ground levels in one frame. At the top of the stairs, `#view/tower` faces five levels of concrete sunshades. Down in the courtyard, `#view/ssh` shows the lecture hall’s sloped eaves, light through the canopy and reflected light beneath the gallery.
 
 | [Social Science Tower](tower.jpg) | [Social Science Hall](ssh.jpg) |
 | --- | --- |
-| ![西侧连桥和塔楼的深遮阳窗](tower.jpg) | ![棕榈、斜檐和庭院里的投影](ssh.jpg) |
-| [Social Science Laboratory](ssl.jpg) · `#view/ssl` | [西侧庭院](canopies.jpg) · `#view/canopies` |
-| ![实验楼东梯与室外走廊](ssl.jpg) | ![蓝白遮阳棚下的桌椅](canopies.jpg) |
+| ![West bridge and deeply shaded tower windows](tower.jpg) | ![Palms, sloped eaves and courtyard shadows](ssh.jpg) |
+| [Social Science Laboratory](ssl.jpg) · `#view/ssl` | [West court](canopies.jpg) · `#view/canopies` |
+| ![East stairs and exterior laboratory walk](ssl.jpg) | ![Tables and chairs under blue and white shades](canopies.jpg) |
 
-### 同机位对照
+### Matched views of the Social Sciences court
 
-两列使用相同的视点、视向、镜头、日期、时刻与天气。三栋楼、地面、植被与光照同时更新。
+Both columns use the same camera, lens, direction, date, time and weather. The three buildings, grounds, vegetation and lighting changed together.
 
-| 重建前 | 重建后 |
+| Before | After |
 | --- | --- |
-| ![原环道边缘](sst-outer-prior.jpg) | ![实测位置上的楼梯和塔楼](sst-outer-new.jpg) |
-| ![旧楼体与庭院](sst-air-prior.jpg) | ![三栋建筑的屋面、树池和环廊](sst-air-new.jpg) |
-| ![旧立面](sst-gallery-prior.jpg) | ![遮阳板和连桥栏墙](sst-gallery-new.jpg) |
-| ![原实验楼](ssl-stair-prior.jpg) | ![实验楼东侧与桥下种植带](ssl-stair-new.jpg) |
+| ![Earlier Ring Mall edge](sst-outer-prior.jpg) | ![Stairs and tower in measured locations](sst-outer-new.jpg) |
+| ![Earlier buildings and courtyard](sst-air-prior.jpg) | ![Three roofs, tree wells and perimeter galleries](sst-air-new.jpg) |
+| ![Earlier facade](sst-gallery-prior.jpg) | ![Sunshades and bridge parapet](sst-gallery-new.jpg) |
+| ![Earlier laboratory](ssl-stair-prior.jpg) | ![East laboratory face and planting under the bridge](ssl-stair-new.jpg) |
 
-### 位置与构造
+### Placement and structure
 
-- **201 Social Science Tower**。以外侧楼梯筒定位长轴，中心相对原地图标记向东移动 1.46 米、向南移动 0.96 米。南北长立面上部每排 36 个窗间，中心距 1.524 米，五道水平遮阳挑板的高度间距为 3.81 米。窗框、退进的玻璃、竖向遮阳板、水平挑板和屋顶机房分别建模。参考 [UCI 教室照片](https://classrooms.uci.edu/classrooms/sst/)及[七层办公室的位置说明](https://www.calpha.socsci.uci.edu/contact.php)。
-- **200 Social Science Hall**。下层入口夹在两座桥之间，屋顶高点比上层室外走道高约 3.72 米。对照 [UCI 现场照片](https://classrooms.uci.edu/classrooms/ssh/)重建四坡屋面、削角入口、外挑的斜檐、下沉通道的黑色栏杆和四丛矮海枣。
-- **202 Social Science Laboratory**。四角楼梯筒围合室外走廊，三层挑板以约 4.27 米为间距。上层环廊接向东侧楼梯和坡道，下方保留种植带。参考 [UCI 教室入口照片](https://classrooms.uci.edu/classrooms/ssl/)与[校园街景](https://www.uciunfiltered.com/home/nonstematuci)。
-- **两层庭院**。用 [Irvine 市航拍](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer)、[树木数据与点云](data.md)对照桥墩、开口与踏步边缘。两侧楼梯各 13 级，踏步进深约 0.394 米。中央宽阶分两段向下，通往较低的庭院。西侧六个树池和四组遮阳棚分别落在各自的地面高度。Ring Mall 上四个方形树池里，三棵成熟的石松和一棵幼树按不同的冠幅处理。植株的枝形、灯具、桌椅和铺装细部有推定成分。
+- **201 Social Science Tower** uses its external stair cores to set the long axis. Its center moved 1.46 m east and 0.96 m south of the original map marker. Upper rows along the north and south facades contain 36 bays on 1.524 m centers. Five horizontal shades sit 3.81 m apart vertically. Frames, recessed glazing, vertical fins, horizontal shades and roof plant rooms are separate. See [UCI classroom photos](https://classrooms.uci.edu/classrooms/sst/) and [seventh-floor office directions](https://www.calpha.socsci.uci.edu/contact.php).
+- **200 Social Science Hall** has a lower entrance between two bridges. The roof peak rises about 3.72 m above the upper outside walk. [UCI photos](https://classrooms.uci.edu/classrooms/ssh/) show the hipped roof, chamfered entrance, projecting sloped eaves, black rails along the sunken path and four groups of pygmy date palms.
+- **202 Social Science Laboratory** has exterior galleries between four corner stairs and three levels of projecting slabs roughly 4.27 m apart. The upper gallery meets the east stairs and ramp with a planting strip beneath. See [UCI classroom entrance photographs](https://classrooms.uci.edu/classrooms/ssl/) and [campus street views](https://www.uciunfiltered.com/home/nonstematuci).
+- **The two-level courtyard** uses [City of Irvine aerial imagery](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer) and [tree inventory and point cloud data](data.md) for bridge piers, openings and tread edges. Each side flight has 13 treads about 0.394 m deep. Wide central stairs descend to the lower courtyard in two runs. Six western tree wells and four shade groups use their own ground heights. Four square wells on Ring Mall hold three mature stone pines and a young tree with different crown sizes. Branches, lighting fixtures, furniture and paving details involve estimates.
 
-| 楼号及名称 | 样本数 | 高度绝对误差中位数，米 | 高度差不超过 1 米 | 模型覆盖率 |
+| Building | Samples | Median absolute height error (m) | Within 1 m | Model coverage |
 | --- | ---: | ---: | ---: | ---: |
 | 200 Social Science Hall | 4,555 | 0.640 → 0.035 | 70.82% → 91.22% | 79.52% → 91.26% |
 | 201 Social Science Tower | 16,670 | 2.970 → 0.036 | 10.80% → 89.68% | 91.63% → 95.98% |
 | 202 Social Science Laboratory | 14,131 | 1.050 → 0.057 | 49.08% → 93.38% | 84.84% → 99.24% |
 
-三栋共 35,356 个高处回波，高度差在 1 米内的比例由 33.83% 提升到 91.36%。[计算方法与局限](#高处回波拟合)适用于本表。下表在庭院网格上另行投射射线。桥下使用较低的起射高度，避免把上层楼板当成庭院地面。两项东梯样本有重叠，靠近栏杆边缘的回波容易落到不同楼层。
+For 35,356 elevated returns across the three buildings, the share within 1 m rose from 33.83% to 91.36%. See [method and limitations](#elevated-return-fit). The next table uses separate rays against the courtyard mesh. Lower origins beneath bridges avoid the upper slabs. The east stair sets overlap, and returns near rails can fall on different floors.
 
-| 庭院范围 | 点数 | 高度绝对误差中位数，米 | 第 90 百分位，米 | 高度差不超过 0.3 米 |
+| Courtyard area | Points | Median absolute height error (m) | 90th percentile (m) | Within 0.3 m |
 | --- | ---: | ---: | ---: | ---: |
-| 东侧梯段无遮挡部分 | 615 | 0.042 | 0.079 | 99.7% |
-| 东侧梯段含栏墙 | 1,048 | 0.050 | 0.921 | 86.7% |
-| 中央下行梯段与平台 | 981 | 0.028 | 0.083 | 97.3% |
-| 讲堂两侧下沉通道 | 709 | 0.036 | 0.170 | 92.2% |
-| 西侧连桥含栏墙 | 2,256 | 0.016 | 0.064 | 93.3% |
-| 张拉遮阳棚 | 1,656 | 0.058 | 0.154 | 95.6% |
+| Clear part of east stairs | 615 | 0.042 | 0.079 | 99.7% |
+| East stairs including parapet | 1,048 | 0.050 | 0.921 | 86.7% |
+| Central stairs and landing | 981 | 0.028 | 0.083 | 97.3% |
+| Recessed walks beside the hall | 709 | 0.036 | 0.170 | 92.2% |
+| West bridge including parapet | 2,256 | 0.016 | 0.064 | 93.3% |
+| Tensile shades | 1,656 | 0.058 | 0.154 | 95.6% |
 
-## 科学图书馆与 Anteater Learning Pavilion
+## Science Library and Anteater Learning Pavilion
 
 | Science Library | Anteater Learning Pavilion |
 | --- | --- |
-| [东侧双翼](science.jpg) · `#view/science` | [讲堂前庭](alp.jpg) · `#view/alp` |
-| ![从林荫道看折面幕墙](science.jpg) | ![阶梯、玻璃连廊和讲堂外的桌椅](alp.jpg) |
-| [圆形中庭](rotunda.jpg) · `#view/rotunda` | [西侧入口](pavilion.jpg) · `#view/pavilion` |
-| ![圆形中庭内的悬挑阅览室](rotunda.jpg) | ![沿斜墙收边的楼板与露天楼梯](pavilion.jpg) |
-| [阅览室](science-dusk.jpg) · `#view/science-dusk` | [讲堂背面](lecture.jpg) · `#view/lecture` |
-| ![折面窗内的灯光与书架](science-dusk.jpg) | ![陶砖幕墙和遮阳格栅](lecture.jpg) |
+| [East wings](science.jpg) · `#view/science` | [Lecture hall forecourt](alp.jpg) · `#view/alp` |
+| ![Faceted glazing seen from the tree-lined walk](science.jpg) | ![Steps, glass gallery and seating outside the lecture hall](alp.jpg) |
+| [Rotunda](rotunda.jpg) · `#view/rotunda` | [West entry](pavilion.jpg) · `#view/pavilion` |
+| ![Cantilevered reading rooms in the rotunda](rotunda.jpg) | ![Slab edges at the angled wall and open stairs](pavilion.jpg) |
+| [Reading room](science-dusk.jpg) · `#view/science-dusk` | [Rear of the lecture hall](lecture.jpg) · `#view/lecture` |
+| ![Bookshelves and lights behind the folded glazing](science-dusk.jpg) | ![Terracotta screen and sunshades](lecture.jpg) |
 
-### 同机位对照
+### Matched library and pavilion views
 
-下列各行的视点、焦距、时间和天气相同。两个版本的几何、日光计算和色调映射均有变化。
+Each row uses the same viewpoint, focal length, time and weather. Geometry, daylight calculation and tone mapping all changed.
 
-| 重建前 | 重建后 |
+| Before | After |
 | --- | --- |
-| ![科学图书馆旧外墙](sl-gallery-prior.jpg) | ![科学图书馆折窗和深柱廊](sl-gallery-new.jpg) |
-| ![原来封闭的中庭](sl-study-prior.jpg) | ![天井、柱子与悬挑](sl-study-new.jpg) |
-| ![科学图书馆旧屋顶](sl-air-prior.jpg) | ![圆形屋顶和西翼](sl-air-new.jpg) |
-| ![ALP 旧楼体](alp-steps-prior.jpg) | ![ALP 连廊和椭圆讲堂](alp-steps-new.jpg) |
-| ![原有体量](alp-air-prior.jpg) | ![ALP 斜屋面、楼梯和光伏板](alp-air-new.jpg) |
+| ![Earlier Science Library wall](sl-gallery-prior.jpg) | ![Faceted windows and deep colonnade](sl-gallery-new.jpg) |
+| ![Previously enclosed central court](sl-study-prior.jpg) | ![Open court, columns and cantilevers](sl-study-new.jpg) |
+| ![Earlier library roof](sl-air-prior.jpg) | ![Circular roof and west wing](sl-air-new.jpg) |
+| ![Earlier ALP exterior](alp-steps-prior.jpg) | ![ALP gallery and oval lecture hall](alp-steps-new.jpg) |
+| ![Earlier massing](alp-air-prior.jpg) | ![Sloped ALP roof, stairs and solar panels](alp-air-new.jpg) |
 
-### 定位、平面和立面
+### Location, plan and elevations
 
-- **520 Science Library**。用 1,174 个外墙点拟合圆心和半径，圆心在原地图多边形形心以东约 11.48 米，半径取 27.595 米。东翼的折面窗跨三层，下方为架空柱廊。中庭内三个悬挑体量由弧形玻璃相接，穿过西侧坡道可到中央平台。东西通道、广场铺砖、六棵树和树池共用同一条实测轴线。参考 [Stirling 与 Wilford 在 CCA 的项目档案](https://www.cca.qc.ca/en/archives/364164/james-stirling-michael-wilford-fonds/364165/professional-papers/367438/projects/387203/science-library-university-of-california)、[Arquitectura Viva 的平面与照片](https://arquitecturaviva.com/works/biblioteca-de-ciencias-irvine)、[UCI 立面照片](https://sites.uci.edu/architecture/files/2014/12/aya3.jpg)、[中庭照片](https://writing.uci.edu/files/2023/10/Sciencelibrary_171016_02_sz.jpg)和[图书馆资料](https://www.lib.uci.edu/mrc)。
-- **605 Anteater Learning Pavilion**。用 1,048 个后墙点确定长轴。主楼沿轴线分为三层，东西两端外墙各自斜收。双层讲堂的陶砖墙、上层退台和倾斜屋盖分别建模。台阶按三组独立的方位和高程生成，共 30 级。西侧折返坡道、东侧蜿蜒坐凳、树池和庭院桌椅参照点云、[LMN 的楼层平面及建筑摄影](https://lmnarchitects.com/project/anteater-learning-pavilion-university-of-california-irvine)和 [UCI 教室资料](https://classrooms.uci.edu/classrooms/alp/)。[从讲堂前庭看连廊](alp-dusk.jpg)可检查玻璃、楼梯板与室内光源的遮挡。
+- **520 Science Library** uses 1,174 wall points for a circle with a center about 11.48 m east of the original map polygon’s centroid and a radius of 27.595 m. Faceted windows span three stories over the east colonnade. Curved glass connects three cantilevered volumes in the rotunda. A west ramp reaches the central platform. The east-west passage, plaza bricks, six trees and tree wells share a measured axis. See the [Stirling and Wilford project archive at CCA](https://www.cca.qc.ca/en/archives/364164/james-stirling-michael-wilford-fonds/364165/professional-papers/367438/projects/387203/science-library-university-of-california), [Arquitectura Viva plans and photographs](https://arquitecturaviva.com/works/biblioteca-de-ciencias-irvine), [UCI facade photo](https://sites.uci.edu/architecture/files/2014/12/aya3.jpg), [rotunda photo](https://writing.uci.edu/files/2023/10/Sciencelibrary_171016_02_sz.jpg) and [library information](https://www.lib.uci.edu/mrc).
+- **605 Anteater Learning Pavilion** uses 1,048 rear wall points to orient its long axis. The three-story main building tapers independently at each end. The two-story lecture hall has separate terracotta walls, an upper setback and an inclined roof. Three stair groups follow different orientations and elevations for a total of 30 steps. The west switchback ramp, curved east seats, tree wells and patio furniture use the point cloud, [LMN plans and architectural photographs](https://lmnarchitects.com/project/anteater-learning-pavilion-university-of-california-irvine) and [UCI classroom records](https://classrooms.uci.edu/classrooms/alp/). The [gallery seen from the forecourt](alp-dusk.jpg) shows how glazing, stair slabs and interior lights overlap.
 
-| 楼号及名称 | 样本数 | 高度绝对误差中位数，米 | 高度差不超过 1 米 | 模型覆盖率 |
+| Building | Samples | Median absolute height error (m) | Within 1 m | Model coverage |
 | --- | ---: | ---: | ---: | ---: |
 | 520 Science Library | 33,952 | 1.740 → 0.050 | 37.82% → 92.93% | 93.84% → 99.30% |
 | 605 Anteater Learning Pavilion | 26,642 | 0.814 → 0.061 | 51.04% → 97.40% | 95.22% → 99.13% |
 
-两栋合计 60,594 个高处样本。高度差不超过一米的比例从 43.63% 提升到 94.90%。这是建模所用点云的拟合统计，详见[检验范围与限制](#高处回波拟合)。
+Across 60,594 elevated samples for the two buildings, the share within 1 m rose from 43.63% to 94.90%. The comparison uses the modeling points. See [scope and limitations](#elevated-return-fit).
 
-## 工程与计算机科学区
+## Engineering and computer science
 
-| 位置 | 实时三维画面 |
+| Location | Real-time view |
 | --- | --- |
-| ISEB，向东看庭院，`#view/iseb` | ![ISEB 的架空层和连桥](iseb.jpg) |
-| ISEB 西南角，`#view/samueli` | ![错层踏步、折墙和遮阳板](samueli.jpg) |
-| Calit2，`#view/calit2` | ![Calit2 入口和拱架](calit2.jpg) |
-| 工程学院，`#view/engineering-hall` | ![工程学院东侧入口](engineering-hall.jpg) |
-| 工程塔，`#view/engineering` | ![工程塔的十字形悬挑与交叉支撑](engineering.jpg) |
-| ICS，`#view/ics` | ![计算机科学楼入口和穿廊](ics.jpg) |
-| Donald Bren Hall，`#view/bren` | ![布伦楼屋顶的遮阳结构](bren.jpg) |
-| Aldrich Park，`#view/grove` | ![林下光照和树冠](grove.jpg) |
+| ISEB courtyard looking east, `#view/iseb` | ![Raised ISEB floors and bridges](iseb.jpg) |
+| Southwest ISEB corner, `#view/samueli` | ![Staggered steps, folded walls and shades](samueli.jpg) |
+| Calit2, `#view/calit2` | ![Calit2 entrance and arches](calit2.jpg) |
+| Engineering Hall, `#view/engineering-hall` | ![East entrance to Engineering Hall](engineering-hall.jpg) |
+| Engineering Tower, `#view/engineering` | ![Cruciform projections and cross braces](engineering.jpg) |
+| ICS, `#view/ics` | ![Computer science entrance and passage](ics.jpg) |
+| Donald Bren Hall, `#view/bren` | ![Rooftop shade structures on Donald Bren Hall](bren.jpg) |
+| Aldrich Park, `#view/grove` | ![Light below the canopy](grove.jpg) |
 
-### 同机位对照
+### Matched Engineering Plaza views
 
-两张画面采用相同的视点、方向、日期、时间和视场角。右图的屋顶、楼梯、遮阳板和广场家具均来自场景几何。
+Both views share a camera position, direction, date, time and field of view. The roofs, stairs, shades and furniture on the right all come from scene geometry.
 
-| 工程广场重建前 | 工程广场重建后 |
+| Before the plaza rebuild | After the plaza rebuild |
 | --- | --- |
-| ![原来的工程塔](engineering-prior.jpg) | ![校核后的工程塔](engineering-aerial.jpg) |
+| ![Earlier Engineering Tower](engineering-prior.jpg) | ![Revised Engineering Tower](engineering-aerial.jpg) |
 
-### 来源与建模选择
+### Sources and modeling choices
 
-- **302、303、305**。从高处回波拟合工程塔的十字平面、四翼和高低屋盖。把 ICS 的环形楼板与首层穿廊分开。广场南梯分为两段，北侧台阶通往低处的公园。窗台、支架和拱廊参照 [Engineering Tower 西侧](https://commons.wikimedia.org/wiki/File:Engineering_Tower_2025.jpg)、[塔楼入口](https://commons.wikimedia.org/wiki/File:UCI-Engineering_Tower_Entrance.jpg)、[ICS](https://classrooms.uci.edu/classrooms/ics/) 与 [ELH](https://classrooms.uci.edu/classrooms/elh/) 的照片。
-- **308**。Engineering Hall 各段屋盖独立定高。玻璃楼梯间加入斜向梯段和中间平台，两层通高的穿廊连接弧形台阶与张拉遮阳篷。参照 [UCI 教室资料](https://classrooms.uci.edu/classrooms/eh/) 与 [Orange Coast 的楼梯间特写](https://orangecoast.com/news/in-plain-sight-the-glass-encased-stairwell-of-uc-irvines-engineering-hall)。
-- **314**。Donald Bren Hall 采用 L 形平面、内收的首层和屋顶设备屏。露台、支架和玻璃楼梯参考 [UCI 的楼体照片](https://classrooms.uci.edu/classrooms/dbh/)、[正立面](https://commons.wikimedia.org/wiki/File:UCI_Donald_Bren_Hall.jpg) 与 [项目图集](https://schooldesigns.com/Projects/university-of-california-irvine-donald-bren-hall/)。
-- **325**。Calit2 分别拟合实验室和转向的北翼。屋顶横截面采用二次曲线，局部坐标为 `y = 39.235 + 0.31486v − 0.019594v²`。玻璃中庭、拱架和遮阳构件参照 [Johnson Fain 项目页](https://www.johnsonfain.com/projects/architecture/education/cal-it2-university-of-california-irvine/) 与 [实景照片](https://commons.wikimedia.org/wiki/File:Calit2,_UCI.jpg)。
-- **419**。ISEB 两翼之间有上下错开的连桥和露台。西立面四个单元的间距约 4.95 米，折角约 15°。室外楼梯沿玻璃栏板上升。参照 [LMN 的建筑摄影和平面](https://lmnarchitects.com/project/interdisciplinary-science-engineering-building-university-of-california-irvine) 以及 [Vertex 的项目资料](https://vertexeng.com/projects/uc-irvine-interdisciplinary-science-and-engineering-building-iseb/)。
-- **树木和场地**。结合 [WCA 的树木清单](https://services2.arcgis.com/zzN1kKcv4jyJtkCg/arcgis/rest/services/WCA_UCIrvine_TreeInv_072623/FeatureServer/0)、近红外航片和点云估计树形、冠幅和位置。场地铺装、树池、檐下边界与 [Irvine 市航片](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer) 比对。高楼在斜视航片中会产生偏移，屋顶定位优先采用三维回波。
+- **302, 303 and 305** use elevated returns for the Engineering Tower’s cruciform plan, four wings and stepped roofs. The ICS ring-shaped floor is separate from the ground passage. South plaza stairs have two runs. North steps reach the lower park. Sills, brackets and arcades follow photos of the [west tower face](https://commons.wikimedia.org/wiki/File:Engineering_Tower_2025.jpg), [tower entrance](https://commons.wikimedia.org/wiki/File:UCI-Engineering_Tower_Entrance.jpg), [ICS](https://classrooms.uci.edu/classrooms/ics/) and [ELH](https://classrooms.uci.edu/classrooms/elh/).
+- **308** sets Engineering Hall roof heights by section. The glass stairwell has diagonal flights and intermediate landings. A double-height passage connects curved steps and a tensile canopy. See [UCI classroom records](https://classrooms.uci.edu/classrooms/eh/) and [Orange Coast’s stairwell detail](https://orangecoast.com/news/in-plain-sight-the-glass-encased-stairwell-of-uc-irvines-engineering-hall).
+- **314** gives Donald Bren Hall an L-shaped plan, an inset ground floor and screened roof equipment. The terraces, supports and glazed stair use [UCI photographs](https://classrooms.uci.edu/classrooms/dbh/), the [front elevation](https://commons.wikimedia.org/wiki/File:UCI_Donald_Bren_Hall.jpg) and a [project gallery](https://schooldesigns.com/Projects/university-of-california-irvine-donald-bren-hall/).
+- **325** fits the Calit2 lab and turned north wing separately. The roof section follows `y = 39.235 + 0.31486v − 0.019594v²` in local coordinates. The glazed atrium, arches and shades use [Johnson Fain’s project page](https://www.johnsonfain.com/projects/architecture/education/cal-it2-university-of-california-irvine/) and [site photographs](https://commons.wikimedia.org/wiki/File:Calit2,_UCI.jpg).
+- **419** has staggered bridges and terraces between ISEB’s wings. The four west facade units repeat about every 4.95 m and turn about 15°. Outside stairs rise along glass balustrades. See [LMN photographs and plans](https://lmnarchitects.com/project/interdisciplinary-science-engineering-building-university-of-california-irvine) and [Vertex project information](https://vertexeng.com/projects/uc-irvine-interdisciplinary-science-and-engineering-building-iseb/).
+- **Planting and grounds** use the [WCA inventory](https://services2.arcgis.com/zzN1kKcv4jyJtkCg/arcgis/rest/services/WCA_UCIrvine_TreeInv_072623/FeatureServer/0), near-infrared imagery and point clouds for tree shape, spread and location. [City of Irvine imagery](https://gis.cityofirvine.org/arcgis/rest/services/Aerial/Aerial_2026/ImageServer) helps check paving, tree wells and edges under eaves. Since tall buildings shift in oblique views, 3D returns take priority for roofs.
 
-### 高处回波拟合
+### Elevated return fit
 
-校核使用 [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) 的 CA_CaliforniaGaps_B23 点云。以原始平面向外扩展 6 米，选取相对楼基高度达到原始估计楼高 65% 的首回波。在水平半径 0.82 米、竖向半径 0.26 米的椭球邻域内，含自身至少有 5 个点才保留。随后从每个平面坐标向下投射一条射线，在建筑三角网格中寻找第一处交点，跳过广场网格。无交点时以楼基高度代替。
+The check uses the [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) CA_CaliforniaGaps_B23 point cloud. It expands the original footprint by 6 m and selects first returns at or above 65% of the original estimated height relative to the building base. At least five points, including the sample, must fall in an ellipsoid with horizontal radius 0.82 m and vertical radius 0.26 m. A downward ray at each position finds the first building triangle, skipping plaza meshes. Misses use the building base height.
 
-| 楼号及名称 | 样本数 | 高度绝对误差中位数，米 | 高度差不超过 1 米 | 模型覆盖率 |
+| Building | Samples | Median absolute height error (m) | Within 1 m | Model coverage |
 | --- | ---: | ---: | ---: | ---: |
 | 302 ICS | 11,787 | 0.350 → 0.051 | 87.82% → 97.17% | 96.23% → 98.92% |
 | 303 Engineering Tower | 10,611 | 4.030 → 0.036 | 25.85% → 82.79% | 80.81% → 99.21% |
@@ -254,33 +254,33 @@
 | 325 Calit2 | 22,273 | 5.050 → 0.041 | 22.70% → 94.25% | 95.54% → 99.39% |
 | 419 ISEB | 24,617 | 0.383 → 0.028 | 60.16% → 94.40% | 92.86% → 99.70% |
 
-表中左侧为重建前模型，右侧为该组建筑第一次精细重建后的结果。七栋合计 115,934 个点，按点数加权的 1 米内比例约为 45.4% → 92.4%。覆盖率表示在这些样本的平面位置上，网格交点也达到了对应的高度门槛。
+Values on the left precede the rebuild. Values on the right follow the first detailed reconstruction of this group. Across 115,934 points on seven buildings, the weighted share within 1 m rose from about 45.4% to 92.4%. Coverage counts positions where the mesh intersection also met the elevation threshold.
 
-本项检验复用了建模数据，反映屋面和其他高处结构的拟合程度，无法推断整栋建筑的定位误差或校园还原百分比。邻楼、女儿墙、树冠和细窄设备会影响统计。建筑外观、材料、室内布置与花木有部分艺术推断。照片仅用于核对外形，三维场景没有把照片铺到立面上。
+Reusing the modeling data measures the fit of roofs and other high structures. These figures cannot give an overall building position error or a campus-wide accuracy score. Adjacent buildings, parapets, crowns and narrow equipment can affect the results. Exteriors, materials, interiors and vegetation involve some interpretation. Reference photos guided the shapes. Facades use modeled surfaces and materials.
 
-## 光线
+## Lighting
 
-当视线几乎平行于铺地，一个屏幕像素可能跨越多个阴影纹理像素。沿投影的长轴取样，并按实际接收面的坡度修正深度，可以保留细灯杆和扶手的影子。下图为同机位的局部放大，上半部分是原取样，下半部分是新取样。
+At grazing angles a screen pixel can span many shadow texels. Sampling along the projection’s long axis and adjusting depth to the slope of the receiving surface preserves narrow shadows from lamps and handrails. The close-up uses the same camera with the original sampling above and the revised sampling below.
 
-![灯柱细影的连续性](plaza-shadow.png)
+![Continuity of a thin lamp shadow](plaza-shadow.png)
 
-静态网格按面生成采样坐标。天空可见度使用 4096 × 4096 图集，间接光使用四块 2048 × 2048 图集，分别存储三个颜色通道和天空投影。射线命中近处墙面、铺装或屋顶后，估计其漫反射贡献。狭窄的三角形面使用对角线延拓，避免斜墙和吊顶接缝串色。八个太阳方向共用第一次反射的交点，每个方向独立检查到太阳之间的遮挡。按太阳方向连续插值后，受光的铺装可以把颜色反射到檐下。核心区及周边超过 8,600 棵树的冠层参与间接光估计，细碎直射阴影来自实时枝叶。显存紧张时仅保留漫射颜色和天空投影。
+Static meshes receive sampling coordinates per face. Sky visibility uses a 4096 × 4096 atlas. Four 2048 × 2048 atlases hold RGB channels and sky projection for indirect light. Rays estimate diffuse contributions from nearby walls, paving and roofs. Diagonal extension around narrow triangles reduces color leaks at slanted walls and soffits. Eight sun directions reuse the first-bounce intersections and test visibility to the sun separately. Interpolation across sun directions lets illuminated paving reflect color under eaves. Over 8,600 crowns in and near the core contribute to indirect light. Live foliage casts fine direct shadows. Under GPU memory pressure, only diffuse color and sky projection remain.
 
-每个接收面额外记录可见天空的方位、高低和近地平线分量。将晴空全景在线性颜色空间中分为六组投影系数，背光的门廊会根据开口方向得到不同的天光。第二轮射线读取第一轮反射的颜色和太阳响应，让受光铺地的暖色能够经柱面和墙脚传到较深处。画面按中心加权亮度测光，在暗部保留材质差异，并限制明亮天空对曝光的影响。算法与采样参数见[光影说明](data.md#光影)。
+Each receiving surface also records sky azimuth, elevation and a component near the horizon. Six sets of linear color coefficients from clear panoramas give shaded porches different skylight according to opening direction. A second set of rays reads first-bounce color and sun response, carrying warm light from paving deeper along columns and wall bases. Center-weighted metering preserves material differences in shadow and limits the influence of bright sky. See the [lighting method and sampling settings](data.md#lighting).
 
-实时日光根据遮挡距离调整半影宽度。常规地面视角使用宽约 328 米和 53 米的两级投影。细节模式还在视线前方加入宽约 11.4 米的投影，用于分辨门楣、字边和密集树叶的投影。三个尺度在交叠区过渡，随视角高度调整覆盖范围。架空层灯具按局部坐标照亮台阶与桌面，玻璃反射最多使用三组平面投影。表面高光使用 GGX 分布，并沿用直射光的遮挡系数。树冠透光和空气散射受太阳方向与遮挡控制。间接光与室内灯具均为近似计算。
+Real-time sunlight adjusts penumbra width by occluder distance. Ground views usually use projections about 328 m and 53 m wide. Detail mode adds an 11.4 m projection ahead of the viewer for lintels, letter edges and dense foliage. The three scales blend in overlapping areas and adapt to camera altitude. Local lights beneath raised floors illuminate steps and tables. Glass reflections use up to three planar projections. Highlights use a GGX distribution with direct light visibility. Sun direction and occlusion influence crown transmission and atmospheric scattering. Indirect light and interior fixtures are approximate.
 
-靠近镜头的投影按接收面的坡度做深度比较。窄边的阴影单独滤波，避免踏步和扶手的投影呈现锯齿。屏幕空间的近距离遮挡从四个方位、每个方位两个方向估计地平角，再按深度还原到原分辨率。栏墙压顶、铝框和混凝土板的圆角高光按构件宽度计算，仅改变表面法线。棕榈近景用弯曲的小叶片投影。树根接触阴影只作用于实际种植面，上方走廊不会重复接收。
+Near-camera projections compare depths using the receiver slope. A separate filter smooths narrow shadows from stairs and rails. Near-field screen-space occlusion estimates horizon angles along four axes in both directions and restores full resolution with depth guidance. Rounded highlights on parapet caps, aluminum frames and concrete slabs vary with member width and affect surface normals only. Nearby palms cast shadows from curved leaflets. Root contact shadows stay on the planting surface so raised galleries do not receive duplicate shadows.
 
-社科连桥下有一条会随太阳移动的亮边。将同一机位的阴影偏移归零后它依然存在，改用楼板和梁的两面遮光后消失。下图只改变投影面的设置，梁底的板缝和拉杆孔仍然可见。
+A bright line under the Social Sciences bridge followed the sun. With the same camera, setting shadow bias to zero left the line visible. Letting both faces of beams and slabs cast shadows removed it. Only that shadow setting differs below. The beam joints and tie holes remain visible.
 
-| 原来的梁底 | 双面遮光后 |
+| Earlier beam underside | With two-sided shadows |
 | --- | --- |
-| ![梁和板交界的漏光](beam-leak.jpg) | ![修正后的接缝阴影](beam-corrected.jpg) |
+| ![Light leak at the beam and slab joint](beam-leak.jpg) | ![Corrected shadow at the joint](beam-corrected.jpg) |
 
-## 在本地复核
+## Local verification
 
-按照[数据说明](data.md)安装 Python 依赖并准备原始点云。以下操作只写入本地缓存和校核报告。
+Follow the [data guide](data.md) to install Python dependencies and prepare the raw point cloud. These commands write only local caches and verification reports.
 
 ```bash
 export BAKE_DIR="$(mktemp -d)"

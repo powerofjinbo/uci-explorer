@@ -1,4 +1,4 @@
-import { nearestVista, vistaName } from '../content/vistas'
+import { nearestVista } from '../content/vistas'
 import { Vector3 } from 'three'
 import { at, button, credit, el, esc, icon, type Icon, key, modeIcon, timeStr, tool } from './shared'
 import { type Scene } from '../world/render'
@@ -10,7 +10,6 @@ import { metres, type Place } from '../content/guide'
 import { Cartography, type Overlay } from './cartography'
 import './hud.css'
 import './immersive.css'
-
 
 const vec = new Vector3()
 const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
@@ -37,12 +36,10 @@ export class Hud {
     readonly stage: Scene,
     readonly profile: Profile
   ) {
-    this.map = new Cartography(stage.world, stage.guide, profile)
+    this.map = new Cartography(stage.world, stage.guide)
     this.mount()
   }
   mount() {
-    const { t } = this.profile
-    document.documentElement.lang = this.profile.english ? 'en' : 'zh-Hans'
     this.tagCache = this.hintCache = this.modeCache = this.skyCache = this.lastStatus = ''
     this.compassCache = NaN
     this.counterCache = -1
@@ -52,42 +49,42 @@ export class Hud {
     el('interface').innerHTML = `
       <div id="hud">
         <div id="tags"></div>
-        ${button('home', logo, t('返回校园全景', 'Campus overview'), 'float glass brand')}
+        ${button('home', logo, 'Campus overview', 'float glass brand')}
         <div class="float glass explore-tools">
-          ${button('immerse', icon('Footprints') + '<span>' + t('沉浸漫游', 'Explore on foot') + '</span>', t('沉浸漫游 F', 'Immersive walk F'))}
+          ${button('immerse', icon('Footprints') + '<span>Explore on foot</span>', 'Immersive walk (F)')}
           <span class="rule"></span>
-          ${button('panorama', icon('View') + '<span>' + t('360° 实景', '360° views') + '</span>', t('UCI 实景全景 Y', 'UCI panoramas Y'))}
+          ${button('panorama', icon('View') + '<span>360° views</span>', 'UCI panoramas (Y)')}
         </div>
         <div class="float glass walk-tools walk-place">
-          ${button('views', '<img src="./mark.svg" alt=""><span><small>UC IRVINE</small><strong id="where"></strong></span>' + icon('ChevronDown'), t('切换校园场景 X', 'Choose a campus view X'), 'place-switch')}
+          ${button('views', '<img src="./mark.svg" alt=""><span><small>UC IRVINE</small><strong id="where"></strong></span>' + icon('ChevronDown'), 'Choose a campus view (X)', 'place-switch')}
           <span class="rule"></span>
-          ${tool('map', 'Map', t('打开地图 M', 'Open map M'))}
+          ${tool('map', 'Map', 'Open map (M)')}
         </div>
         <div class="float glass walk-tools walk-camera">
-          ${button('time', '', t('时间与天气 T', 'Time and weather T'), '', 'id="walk-time"')}
+          ${button('time', '', 'Time and weather (T)', '', 'id="walk-time"')}
           <span class="rule"></span>
-          ${button('uhd', '<span>4K</span>', t('切换 4K 画质 K', 'Toggle 4K K'), 'tool', 'id="uhd-switch"')}
-          ${tool('photo', 'Camera', t('拍照 P', 'Camera P'))}
-          ${document.fullscreenEnabled ? tool('fullscreen', 'Fullscreen', t('全屏', 'Full screen')) : ''}
-          ${tool('settings', 'Settings', t('设置', 'Settings'))}
+          ${button('uhd', '<span>4K</span>', 'Toggle 4K (K)', 'tool', 'id="uhd-switch"')}
+          ${tool('photo', 'Camera', 'Camera (P)')}
+          ${document.fullscreenEnabled ? tool('fullscreen', 'Fullscreen', 'Full screen') : ''}
+          ${tool('settings', 'Settings', 'Settings')}
         </div>
         <div class="float glass walk-tools walk-switch">
-          ${button('ambience', icon('VolumeX'), t('校园环境声', 'Campus sounds'), 'tool', 'id="walk-sound" aria-pressed="false"')}
+          ${button('ambience', icon('VolumeX'), 'Campus sounds', 'tool', 'id="walk-sound" aria-pressed="false"')}
           <span class="rule"></span>
-          ${button('panorama', icon('View') + '<span>360°' + t(' 实景', '') + '</span>', t('UCI 实景全景 Y', 'UCI panoramas Y'))}
-          ${button('home', icon('Plane') + '<span>' + t('鸟瞰', 'Fly') + '</span>', t('俯瞰校园 Home', 'Campus overview Home'))}
-          ${button('immerse', icon('Gamepad2') + '<span>' + t('探索模式', 'Game mode') + '</span>' + key('F'), t('退出沉浸漫游 F', 'Exit immersive walk F'), 'switch-mode')}
+          ${button('panorama', icon('View') + '<span>360°</span>', 'UCI panoramas (Y)')}
+          ${button('home', icon('Plane') + '<span>Fly</span>', 'Campus overview (Home)')}
+          ${button('immerse', icon('Gamepad2') + '<span>Game mode</span>' + key('F'), 'Exit immersive walk (F)', 'switch-mode')}
         </div>
         <div class="float" id="compass" aria-hidden="true"><div id="scale"></div><i></i></div>
         <div class="float glass right-top">
-          ${button('time', '', t('时间与天气', 'Time and weather'), 'clock', 'id="clock"')}
+          ${button('time', '', 'Time and weather', 'clock', 'id="clock"')}
           <span class="rule"></span>
-          ${tool('music', 'Music2', t('校园音乐', 'Campus music'), 'music')}
-          ${tool('photo', 'Camera', t('拍照 P', 'Photo mode P'), 'photo-tool')}
-          ${tool('settings', 'Settings', t('设置', 'Settings'))}
+          ${tool('music', 'Music2', 'Campus music', 'music')}
+          ${tool('photo', 'Camera', 'Photo mode (P)', 'photo-tool')}
+          ${tool('settings', 'Settings', 'Settings')}
         </div>
         <div class="float left-base">
-          <button id="mini" data-action="map" aria-label="${t('打开校园地图 M', 'Open campus map M')}" title="${t('校园地图 M', 'Campus map M')}">
+          <button id="mini" data-action="map" aria-label="Open campus map (M)" title="Campus map (M)">
             <canvas id="mini-map" width="360" height="360"></canvas>
             <span class="north">N</span><i>${icon('Map')}${key('M')}</i>
           </button>
@@ -95,14 +92,14 @@ export class Hud {
         </div>
         <div class="float glass controls" id="modes"></div>
         <div class="float glass right-base">
-          ${button('tour', icon('BookMarked') + '<span>' + t('导览', 'Tours') + '</span><b id="progress-count"></b>', t('导览与足迹', 'Tours and passport'), 'journal')}
+          ${button('tour', icon('BookMarked') + '<span>Tours</span><b id="progress-count"></b>', 'Tours and passport', 'journal')}
           <span class="rule"></span>
-          ${button('games', icon('Gamepad2') + '<span>' + t('挑战', 'Games') + '</span>', t('校园挑战', 'Campus challenges'), 'games')}
+          ${button('games', icon('Gamepad2') + '<span>Games</span>', 'Campus challenges', 'games')}
           <span class="rule"></span>
-          ${tool('quakes', 'Activity', t('地震回放 Q', 'Seismograms Q'), 'quake-btn')}
-          ${tool('help', 'CircleHelp', t('操作帮助 H', 'Controls H'))}
+          ${tool('quakes', 'Activity', 'Seismograms (Q)', 'quake-btn')}
+          ${tool('help', 'CircleHelp', 'Controls (H)')}
         </div>
-        <div class="float touch-only" id="stick" aria-label="${t('方向摇杆', 'Move')}"><i></i><b></b></div>
+        <div class="float touch-only" id="stick" aria-label="Move"><i></i><b></b></div>
         <div class="float touch-only" id="hold-buttons"></div>
         <div class="float" id="nav" hidden></div>
         <div class="float" id="hints"></div>
@@ -163,13 +160,13 @@ export class Hud {
     const name =
       weather === 'rain'
         ? 'CloudRain'
-        : orbit.sun.y<-.009
+        : orbit.sun.y < -0.009
           ? 'Moon'
           : weather === 'cloudy'
             ? 'CloudSun'
-            : orbit.sun.y<.22&&orbit.sun.x<0
+            : orbit.sun.y < 0.22 && orbit.sun.x < 0
               ? 'Sunset'
-              : orbit.sun.y<.22
+              : orbit.sun.y < 0.22
                 ? 'Sunrise'
                 : 'Sun'
     el('walk-time').innerHTML = icon(name) + '<span>' + clock + '</span>'
@@ -181,18 +178,17 @@ export class Hud {
     button.innerHTML = icon(on ? 'Volume2' : 'VolumeX')
   }
   private location() {
-    const { motion, guide, interior } = this.stage,
-      { t } = this.profile
+    const { motion, guide, interior } = this.stage
     const close = nearestVista(motion, 21, this.stage.sky.minutes, this.stage.sky.weather)
     const place = interior?.place ?? guide.nearest(motion, 51, true)
     const text =
       close && !interior
-        ? vistaName(close, t)
+        ? close.name
         : place
-          ? t(place.cn, place.short)
+          ? place.short
           : Math.hypot(motion.x, motion.z) < 128
-            ? t('奥德里奇公园', 'Aldrich Park')
-            : t('校园漫游', 'Campus Walk')
+            ? 'Aldrich Park'
+            : 'Campus walk'
     if (this.placeText !== text) {
       el('where').textContent = text
       this.placeText = text
@@ -214,8 +210,7 @@ export class Hud {
     el('progress-count').textContent = n + '/' + this.stage.guide.stops.length
   }
   private controls() {
-    const { motion: m } = this.stage,
-      { t } = this.profile
+    const { motion: m } = this.stage
     const cart = m.mode === 'cart' || (!m.flying && !!m.cartNearby)
     const bus = this.stage.bus.trip
     const cache = m.mode + cart + this.inside + bus.riding + bus.express + bus.stopped + m.first
@@ -223,20 +218,14 @@ export class Hud {
     this.modeCache = cache
     el('interface').classList.toggle('riding', bus.riding)
     if (bus.riding) {
-      const leave = bus.stopped ? t('下车', 'Get off') : t('到站下车', 'Exit at stop')
+      const leave = bus.stopped ? 'Get off' : 'Exit at stop'
       el('modes').innerHTML =
         button('ride', icon('DoorOpen') + leave + key('E'), leave, 'exitRoom') +
-        button(
-          'view',
-          icon('Eye') + t('视角', 'View') + key('V'),
-          '',
-          'bus-view',
-          'aria-pressed="' + m.first + '"'
-        ) +
+        button('view', icon('Eye') + 'View' + key('V'), '', 'bus-view', 'aria-pressed="' + m.first + '"') +
         button(
           'bus-fast',
           icon('ChevronsUp') + (bus.express ? '2.5×' : '1×'),
-          t('切换乘车速度', 'Ride speed'),
+          'Ride speed',
           'bus-faster',
           'aria-pressed="' + bus.express + '"'
         )
@@ -244,10 +233,10 @@ export class Hud {
       return
     }
     const names: Record<Mode, string> = {
-      walk: t('步行', 'Walk'),
-      fly: t('飞行', 'Fly'),
-      bike: t('骑行', 'Bike'),
-      cart: t('电瓶车', 'Cart'),
+      walk: 'Walk',
+      fly: 'Fly',
+      bike: 'Bike',
+      cart: 'Cart',
     }
     const btn = (k: Mode, i: number) =>
       button(
@@ -259,8 +248,8 @@ export class Hud {
       )
     const modes: Mode[] = cart ? ['walk', 'fly', 'bike', 'cart'] : ['walk', 'fly', 'bike']
     el('modes').innerHTML = this.inside
-      ? button('exit', icon('DoorOpen') + t('回到校园', 'Outside') + key('I'), '', 'exitRoom') +
-        button('view', icon('Eye') + t('视角', 'View') + key('V'))
+      ? button('exit', icon('DoorOpen') + 'Outside' + key('I'), '', 'exitRoom') +
+        button('view', icon('Eye') + 'View' + key('V'))
       : modes.map(btn).join('')
     const hold = (code: string, i: Icon, title: string) =>
       '<button type="button" class="glass" aria-label="' +
@@ -272,10 +261,10 @@ export class Hud {
       '</button>'
     el('hold-buttons').innerHTML =
       (m.flying && !this.inside
-        ? hold('Space', 'ArrowUp', t('上升', 'Up')) + hold('KeyC', 'ArrowDown', t('下降', 'Down'))
+        ? hold('Space', 'ArrowUp', 'Up') + hold('KeyC', 'ArrowDown', 'Down')
         : m.vehicle
-          ? hold('Space', 'Pause', t('刹车', 'Brake'))
-          : '') + hold('ShiftLeft', 'ChevronsUp', t('加速', 'Boost'))
+          ? hold('Space', 'Pause', 'Brake')
+          : '') + hold('ShiftLeft', 'ChevronsUp', 'Boost')
   }
   setHint(hints: Hint[]) {
     const id = hints.map((h) => h.act + h.title).join()
@@ -292,7 +281,6 @@ export class Hud {
     el('nav').innerHTML = markup
   }
   photo(on: boolean) {
-    const { t } = this.profile
     el('interface').classList.toggle('is-photo', on)
     const node = el('camera-tools')
     node.hidden = !on
@@ -301,10 +289,10 @@ export class Hud {
       return
     }
     node.innerHTML = `<div class="glass capture">
-      ${tool('zoom-out', 'Minus', t('缩小', 'Zoom out'))}<b id="zoom-value">1.0×</b>${tool('zoom-in', 'Plus', t('放大', 'Zoom in'))}
-      ${button('capture-4k', icon('Camera') + '4K <span>PNG</span>', t('渲染 4K PNG 照片 · Enter', 'Render 4K PNG · Enter'), 'gold')}
-      ${tool('capture', 'Download', t('按当前尺寸保存 · Shift + Enter', 'Save screen size · Shift + Enter'))}
-      ${tool('photo', 'X', t('退出拍照', 'Exit camera'))}</div>`
+      ${tool('zoom-out', 'Minus', 'Zoom out')}<b id="zoom-value">1.0×</b>${tool('zoom-in', 'Plus', 'Zoom in')}
+      ${button('capture-4k', icon('Camera') + '4K <span>PNG</span>', 'Render 4K PNG · Enter', 'gold')}
+      ${tool('capture', 'Download', 'Save screen size · Shift + Enter')}
+      ${tool('photo', 'X', 'Exit camera')}</div>`
   }
   update(overlay: Overlay, aim?: Place) {
     const { motion: m } = this.stage
@@ -431,7 +419,7 @@ export class Hud {
         btn.type = 'button'
         btn.dataset.action = 'place:' + p.id
         btn.innerHTML = '<strong>' + esc(p.short) + '</strong><span></span><i></i>'
-        btn.setAttribute('aria-label', p.name + ' ' + p.cn)
+        btn.setAttribute('aria-label', p.name)
         node.append(btn)
         this.tags.set(p.id, btn)
       }

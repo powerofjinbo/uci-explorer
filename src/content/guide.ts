@@ -1,33 +1,32 @@
 import { bioCafeId } from '../world/bioCafePlan'
 import { stopsById, parking, busMap } from './transit'
-import { codes, chinese, extraTerms, nick, additionalPlaces } from './directory'
+import { codes, chinese, extraTerms, nick, additionalPlaces, roomAliases } from './directory'
 import { roomFor, roomTitle } from './rooms'
 import stops from './stops.json'
 import { type Building, Campus, distance, type Point, nearestOnLine, LIMIT, clamp } from '../world/campus'
 
 export const categories = ['park', 'study', 'life', 'arts', 'housing', 'sport', 'transit'] as const
 export type Kind = (typeof categories)[number] | 'other'
-export type TFn = (cn: string, en: string) => string
-export const kindLabel = (t: TFn, k: Kind) =>
+export const kindLabel = (k: Kind) =>
   ({
-    park: t('景点', 'Landmarks'),
-    study: t('教学', 'Academics'),
-    life: t('生活', 'Campus life'),
-    arts: t('艺术', 'Arts'),
-    housing: t('住宿', 'Housing'),
-    sport: t('运动', 'Athletics'),
-    transit: t('交通', 'Transit'),
-    other: t('其他', 'More'),
+    park: 'Landmarks',
+    study: 'Academics',
+    life: 'Campus life',
+    arts: 'Arts',
+    housing: 'Housing',
+    sport: 'Athletics',
+    transit: 'Transit',
+    other: 'More',
   })[k]
 export type Place = Point & {
   id: string
   name: string
   short: string
   no: string
-  cn: string
+  // Search-only aliases retain support for older queries. Display the English name and description.
+  searchAlias: string
   kind: Kind
-  en: string
-  zh: string
+  description: string
   source: string
   entry: Point
   y: number
@@ -39,15 +38,13 @@ export type Place = Point & {
 }
 export interface Tour {
   id: string
-  cn: string
-  en: string
+  name: string
   ids: string[]
 }
 export const tours: Tour[] = [
   {
     id: 'first',
-    cn: '初访尔湾',
-    en: 'First visit',
+    name: 'First visit',
     ids: [
       'watson',
       'rose-garden',
@@ -64,8 +61,7 @@ export const tours: Tour[] = [
   },
   {
     id: 'ics',
-    cn: '理工科的一天',
-    en: 'A day in STEM',
+    name: 'A day in STEM',
     ids: [
       'science-library',
       'mcgaugh',
@@ -80,8 +76,7 @@ export const tours: Tour[] = [
   },
   {
     id: 'life',
-    cn: '下课以后',
-    en: 'After class',
+    name: 'After class',
     ids: [
       'middle-earth',
       'brandywine',
@@ -96,8 +91,7 @@ export const tours: Tour[] = [
   },
   {
     id: 'design',
-    cn: '建筑与艺术',
-    en: 'Arts & architecture',
+    name: 'Arts & architecture',
     ids: [
       'cac',
       'arts-plaza',
@@ -114,8 +108,7 @@ export const tours: Tour[] = [
   },
   {
     id: 'east',
-    cn: '穿过东校区',
-    en: 'Across East Campus',
+    name: 'Across East Campus',
     ids: ['social-plaza', 'education', 'law', 'verano', 'plaza-verde', 'arroyo', 'arc'],
   },
 ]
@@ -216,29 +209,28 @@ export class Guide {
         building: b,
         featured: true,
         priority: priority < 0 ? major.length : priority,
-        search: searchable([s.name, s.cn, short, s.no, s.alias, s.id, b?.n].join(' ')),
+        search: searchable([s.name, s.searchAlias, short, s.no, s.alias, s.id, b?.n].join(' ')),
       }
       this.stops.push(item)
       this.add(item)
     }
-    for (const [id, name, cn, kind, alias, x, z, u, v] of additionalPlaces) {
+    for (const [id, name, searchAlias, kind, alias, x, z, u, v] of additionalPlaces) {
       this.add({
         id,
         name,
-        cn,
+        searchAlias,
         short: name,
         kind,
         x,
         z,
         y: world.deck(x, z) + 2,
         no: /^\d+$/.test(alias) ? alias : '',
-        en: '',
-        zh: '',
+        description: '',
         source: 'https://map.uci.edu/',
         entry: world.landing(u, v, 1.45),
         priority: 55,
         featured: false,
-        search: searchable([name, cn, alias].join(' ')),
+        search: searchable([name, searchAlias, alias].join(' ')),
       })
     }
     for (const b of world.data.buildings) {
@@ -261,17 +253,26 @@ export class Guide {
       // The number is on the wall at the end of the serving windows.
       if (b.id === bioCafeId) {
         const name = 'Starbucks at Biological Sciences'
-        const cn = '生科广场星巴克'
+        const searchAlias = '生科广场星巴克'
         const no = '518'
         this.add({
-          id: 'b-' + b.id, name, short: 'Starbucks', cn, no,
-          x: b.x, z: b.z, y: b.base + b.h + 2, building: b,
-          kind: 'life', priority: 55, featured: false,
+          id: 'b-' + b.id,
+          name,
+          short: 'Starbucks',
+          searchAlias,
+          no,
+          x: b.x,
+          z: b.z,
+          y: b.base + b.h + 2,
+          building: b,
+          kind: 'life',
+          priority: 55,
+          featured: false,
           entry: world.landing(-266.95, 100.51, 1.3),
-          en: 'The walk-up coffee counter faces the curved bench across from Biological Sciences III.',
-          zh: '点餐窗口朝向弧形长凳，在生物科学三号楼对面。',
+          description:
+            'The walk-up coffee counter faces the curved bench across from Biological Sciences III.',
           source: 'https://www.sternarchitects.com/uci.html',
-          search: searchable([name, cn, no, 'Bio Sci BioSci coffee kiosk 咖啡 生物科学'].join(' ')),
+          search: searchable([name, searchAlias, no, 'Bio Sci BioSci coffee kiosk 咖啡 生物科学'].join(' ')),
         })
         continue
       }
@@ -297,7 +298,7 @@ export class Guide {
         y: b.base + b.h + 2,
         id: 'b-' + b.id,
         name,
-        cn: lot?.[1] || chinese[b.c] || '',
+        searchAlias: lot?.[1] || chinese[b.c] || '',
         short: name,
         no: b.c,
         featured: false,
@@ -310,8 +311,7 @@ export class Guide {
               : b.style === 'academic'
                 ? 'study'
                 : 'other',
-        en: '',
-        zh: '',
+        description: '',
         source: 'https://www.openstreetmap.org/way/' + b.id,
         building: b,
         entry: entry ?? world.landing(b.x, b.z, 3),
@@ -326,7 +326,7 @@ export class Guide {
       for (const [id, x, z] of shuttle.stops) {
         const names = stopsById[id]
         if (!names) continue
-        const [short, cn] = names,
+        const [short, searchAlias] = names,
           name = short + ' · Bus stop'
         const i = shuttle.loop.indexOf(id),
           ride = i >= 0
@@ -347,14 +347,11 @@ export class Guide {
           y: world.ground(x, z) + 3,
           id: 'stop-' + id,
           name,
-          cn,
+          searchAlias,
           short,
           no: '',
           kind: 'transit',
-          zh: ride
-            ? '这里可以搭乘游戏里的环校巴士。站点和行程为模拟，实际服务请查阅校方信息。'
-            : '这是地图标出的校车站。游戏环线不经停本站。',
-          en: ride
+          description: ride
             ? 'Board the simulated campus loop here. Stops and journeys are approximate. Check UC Irvine for real service.'
             : 'This mapped shuttle stop is outside the game’s loop.',
           lineIndex: ride ? i : undefined,
@@ -363,9 +360,12 @@ export class Guide {
           priority: 80,
           featured: false,
           search: searchable(
-            [name, cn, 'Anteater Express shuttle 校车 公交 巴士 车站', ride ? '环校车 环线 M line' : ''].join(
-              ' '
-            )
+            [
+              name,
+              searchAlias,
+              'Anteater Express shuttle 校车 公交 巴士 车站',
+              ride ? '环校车 环线 M line' : '',
+            ].join(' ')
           ),
         })
       }
@@ -373,7 +373,7 @@ export class Guide {
   private add(item: Place) {
     const { id, no } = item
     const room = roomFor(id)
-    const title = room ? roomTitle((zh) => zh, room) + ' ' + roomTitle((_, en) => en, room) : ''
+    const title = room ? roomTitle(room) + ' ' + roomAliases[room] : ''
     const lot = item.building && parking[item.building.id]?.[0]
     const extra = [codes[no], chinese[no], extraTerms[no], nick[id], title].filter(Boolean).join(' ')
     item.search += searchable(extra)
@@ -407,7 +407,7 @@ export class Guide {
             ? 2
             : token(p)
               ? 3
-              : p.search.startsWith(text) || normalize(p.cn).includes(text)
+              : p.search.startsWith(text) || normalize(p.searchAlias).includes(text)
                 ? 4
                 : p.featured
                   ? 5
@@ -438,7 +438,7 @@ export class Guide {
     // A named storefront can be closer than the academic stop opposite it.
     // Keep the tour and its stamps independent of the local information card.
     const here = this.nearest(pos, 8.5, true)
-    return here?.building && here.en && here.zh ? here : this.nearest(pos, 25)
+    return here?.building && here.description ? here : this.nearest(pos, 25)
   }
   pin(p: Point): Place {
     const x = clamp(p.x, LIMIT.west, LIMIT.east),
@@ -452,13 +452,12 @@ export class Guide {
       y: this.world.deck(x, z) + 2,
       id: 'pin',
       name: 'Dropped pin',
-      cn: '自定义地点',
+      searchAlias: '',
       short: 'Pin',
       no: '',
       featured: false,
       kind: 'other',
-      en: '',
-      zh: '',
+      description: '',
       source: '',
       entry: this.world.landing(x, z, 1.5),
       priority: 1,

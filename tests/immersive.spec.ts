@@ -41,7 +41,7 @@ test('opening on foot, ground picking, lighting, the gallery, and a 4K PNG', asy
   const cards = page.locator('.vista')
   expect(await cards.evaluateAll(items => items.map(i => i.getAttribute('data-action')).sort())).toEqual(previews)
   // BC's Cavern and Brandywine & Middle Earth must read the same in the
-  // thumbnail, tooltip and screen reader, in either language.
+  // thumbnail, tooltip and screen reader.
   expect(
     await cards.evaluateAll(items => items.every(card => {
       const title = card.querySelector('b')?.textContent
@@ -74,7 +74,7 @@ test('opening on foot, ground picking, lighting, the gallery, and a 4K PNG', asy
   await act('views').click()
   await page.check('#preserve-light')
   await act('vista:infinity').click()
-  await expect(page.locator('#where')).toContainText('喷泉')
+  await expect(page.locator('#where')).toContainText('Infinity Fountain')
   expect(await page.evaluate(() => window.game.stage.sky.weather)).toBe('rain')
   await act('views').click()
   await act('vista:infinity').click()

@@ -831,6 +831,11 @@
   }
 }
 @media (max-width: 371px) {
+  .views-grid .vista {
+    /* Leave room for a four-line place name below the clock and location. */
+    width: 100%;
+    min-height: 120px;
+  }
   .views #views-count {
     font-size: 11px;
   }

@@ -1,30 +1,30 @@
-# 从 Ring Mall 到工程区和人文区
+# From Ring Mall to Engineering and Humanities
 
-这一版校准了 22 个楼号的建筑，又调整了 417 周边的道路。打开地图时，目录的楼号仍然来自原始数据。画面和可通行空间使用同一套修订后的墙线。两个例子最能说明为什么需要分开处理建筑的外轮廓和地面层。
+This revision calibrated 22 building numbers and adjusted the paths around 417. The directory keeps the original building numbers. Both the rendering and the walkable area use the revised wall lines. Two examples show why the ground floor sometimes needs a separate outline.
 
-- **304 · Information and Computer Science II** 的屋顶分成两翼，夹角为 50°。两侧约 51 米和 26 米长。走到中央能从八角钢架望见天，楼下的柱廊也留有通道。西翼南面的分格参照了实景，其他墙面的重复窗格和檐下门扇是推定。航片显示屋顶曾经翻修，点云无法给出新天窗的精确弧高。
-- **611 · Humanities Gateway** 的楼上连成整体，楼下有凹廊、入口和穿楼通道。建筑外框包住两处采光井，地面的墙线绕过开放部分。连在一起的遮阳板、内退的玻璃和带立体字的讲堂入口会在不同时刻投下宽度不同的影子。
+- **304 · Information and Computer Science II** has roof wings about 51 m and 26 m long, meeting at 50°. At the center you can see sky through an octagonal steel frame. The colonnade below stays open. The south bays of the west wing follow photographs. The other windows and recessed doors are estimates. Aerial images show a roof renovation, so the point cloud cannot establish the exact rise of the new skylight.
+- **611 · Humanities Gateway** has connected upper floors above arcades, entrances and open passages. The outer footprint encloses two light wells. The ground-floor walls turn around the openings. Continuous sunshades, recessed glass and raised lettering at the lecture hall entrance cast shadows of different widths throughout the day.
 
-## 从三个方向看校园
+## Three approaches to campus
 
-**工程区**　[311 礼堂和 Rockwell 合照](https://commons.wikimedia.org/wiki/File%3AMcDonnell_Douglas_Engineering_Auditorium_%26_Rockwell_Engineering_Center.jpg)中的挑篷和后楼属于不同体量。模型分别处理了斜屋面、门楣封板、竖向透光缝和两侧塔楼。321 Engineering Gateway 的门洞、窗带和太阳能支架按屋面位置放置。323 实验楼从主入口到后场有独立铺地，木梯、井盖和卸货口跟着实测高差走。
+**Engineering** — In this [photo of the auditorium and Rockwell at 311](https://commons.wikimedia.org/wiki/File%3AMcDonnell_Douglas_Engineering_Auditorium_%26_Rockwell_Engineering_Center.jpg), the canopy and rear building occupy distinct volumes. The model separates the sloped roof, fascia, vertical daylight slots and two towers. At Engineering Gateway (321), the openings, ribbon windows and solar supports follow the roof positions. At 323, paving runs from the front door to the service yard. Timber steps, manhole covers and the loading bay follow the measured change in grade.
 
-**物理与生物科学区**　[物理系校园相册](https://www.physics.uci.edu/~silverma/build.html)用于核对外观。401 的圆厅玻璃退到柱子后，402 的折返梯和门厅按各自的轴线连接。403 从低处往上连跨数个门槛，404 把露天设备院留在高屋面之外。411 的入口和 [417 的圆形露台](417/READY.md)之间保留道路分叉。[413](https://classrooms.uci.edu/classrooms/pscb/) 和 [415](https://classrooms.uci.edu/classrooms/mstb/) 的入口、檐下通道与铺地分别衔接。404 的小门窗、灯具和墙面颜色仍有推测成分。
+**Physical and Biological Sciences** — The [physics photo gallery](https://www.physics.uci.edu/~silverma/build.html) helped check the exteriors. At 401, the rotunda glass sits behind columns. At 402, the switchback stairs and lobby follow different axes. Building 403 spans several thresholds, while 404 has an open service yard outside its high roof. Paths fork between the entrance to 411 and [the round terrace at 417](417/READY.md). Buildings [413](https://classrooms.uci.edu/classrooms/pscb/) and [415](https://classrooms.uci.edu/classrooms/mstb/) each connect their entrances, covered paths and paving. Small windows and doors, lighting fixtures and wall colors at 404 remain estimates.
 
-[501 讲堂](https://classrooms.uci.edu/classrooms/hslh/)采用四坡瓦屋面和外廊。502 随地势改变底层标高，503 将设备层和楼梯单独建模。506 和 512 之间的庭院保留低翼、折角和玻璃入口。517 的圆厅分成 24 格，几圈遮阳构件绕过玻璃幕墙。[519 实景](https://classrooms.uci.edu/classrooms/bs3/)中，讲堂门廊的三道开口前有石墩和绿色格栅。东门四级台阶、实验室短梯和花带分别接到 Ring Mall 和图书馆一侧的铺地。
+[Lecture hall 501](https://classrooms.uci.edu/classrooms/hslh/) has a hipped tile roof and an outer gallery. Building 502 changes its ground-floor height with the slope. At 503, the mechanical floor and stairs are separate. The court between 506 and 512 retains its low wings, corners and glazed entrance. The 24 bays of the rotunda at 517 have several rings of shades around the glass wall. [Photos of 519](https://classrooms.uci.edu/classrooms/bs3/) show bollards and green grilles in front of three openings at the lecture hall. Four steps at the east door, a short laboratory stair and planted strips meet the paving on the Ring Mall and library sides.
 
-**人文区**　[600、601 之间的广场](https://studentcenter.uci.edu/wp-content/uploads/2020/08/plaza-humanities-1024x670.jpg)设有连桥、回廊和多层台地。[601 的教室入口](https://classrooms.uci.edu/classrooms/hh/)与[610 的弧墙](https://classrooms.uci.edu/classrooms/hib/)按不同轴线绘制。610 弧墙在接近两翼时折转，楼梯另一边的北馆另有轮廓和标高。
+**Humanities** — The [plaza between 600 and 601](https://studentcenter.uci.edu/wp-content/uploads/2020/08/plaza-humanities-1024x670.jpg) has a bridge, galleries and terraces. The [classroom entrances at 601](https://classrooms.uci.edu/classrooms/hh/) and [curved wall at 610](https://classrooms.uci.edu/classrooms/hib/) follow separate axes. At 610, the curve changes direction near both wings. The north building across the stairs has its own outline and elevation.
 
-## 屋面高度怎么核对
+## Checking roof elevations
 
-以下两组比较都把第十版（`55738f6`）和本版的网格放在相同的 [USGS 3DEP 回波](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_CaliforniaGaps_B23/CA_CaliforniaGaps_2_B23/LAZ/)下。每组内部两版逐点配对。每个样本只取建筑网格从上往下的第一次命中，未命中时按该组的基底高度计算。差值取绝对值，单位为米。P90 表示九成样本的差值不超过此值。点云参与了建模，这些数字衡量拟合程度。它们无法验证玻璃进深、饰面颜色或行人视角的真实感。
+Both comparisons pair the v10 (`55738f6`) and v11 meshes with the same [USGS 3DEP returns](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/CA_CaliforniaGaps_B23/CA_CaliforniaGaps_2_B23/LAZ/) point by point. Each sample uses the first downward hit on the building mesh, falling back to the group’s base elevation for misses. Differences are absolute values in meters. P90 is the 90th percentile. The point cloud informed the models, so these numbers measure fit. They cannot verify window recesses, finish colors or the view from the path.
 
-**校准墙线内**　固定第十一版的平面轮廓和檐高，同时用于两版。剔除登记的采光井，只保留高于基底加楼高 65% 的首回波，并要求邻域内有足够的同高点。这个范围侧重主体屋面，会漏掉伸出轮廓的雨篷和较低的附翼。311 的两栋建筑分别按数据编号取点。另列 610 北馆，417 作为本次屋顶保持不变的对照。
+**Inside the calibrated walls** — Both versions use the v11 footprint and eave height. The selection excludes registered light wells and keeps first returns above the base plus 65% of building height, with enough nearby returns at similar elevations. This favors the main roof and can miss projecting canopies or low wings. The two buildings at 311 use separate source IDs. The north part of 610 has a separate row. Building 417 provides an unchanged roof for comparison.
 
-|楼号|建筑|样本|中位差 旧 → 新|P90 旧 → 新|一米内占比 旧 → 新|
+|No.|Building|Samples|Median (m), old → new|P90 (m), old → new|Within 1 m, old → new|
 |---|---|---:|---:|---:|---:|
 |304|Information and Computer Science 2|6,467|4.980 → 0.026|5.100 → 0.100|0.05 → 97.80%|
-|311 礼堂|McDonnell-Douglas Engineering Auditorium|1,961|0.770 → 0.022|8.312 → 0.070|63.79 → 97.81%|
+|311 auditorium|McDonnell-Douglas Engineering Auditorium|1,961|0.770 → 0.022|8.312 → 0.070|63.79 → 97.81%|
 |311|Rockwell Engineering Center|2,328|1.515 → 0.032|1.780 → 0.163|46.01 → 95.06%|
 |321|Engineering Gateway|31,309|0.970 → 0.027|4.800 → 0.182|50.92 → 96.19%|
 |323|Engineering Laboratory Facility|18,128|0.320 → 0.017|7.808 → 0.055|85.49 → 99.42%|
@@ -46,15 +46,15 @@
 |600|Murray Krieger Hall|11,300|0.660 → 0.020|9.813 → 0.083|65.58 → 96.26%|
 |601|Humanities Hall|21,515|0.300 → 0.022|0.793 → 0.092|90.78 → 98.08%|
 |610|Humanities Instructional Building|16,883|0.170 → 0.025|3.353 → 0.125|75.24 → 97.15%|
-|610 北馆|Humanities Instructional Building 北馆|4,547|0.090 → 0.050|0.340 → 0.150|92.35 → 100.00%|
+|610 north|Humanities Instructional Building, north|4,547|0.090 → 0.050|0.340 → 0.150|92.35 → 100.00%|
 |611|Humanities Gateway|24,879|0.080 → 0.040|3.710 → 0.150|70.73 → 97.56%|
 
-**原始地图与周边六米**　保留[原有校核方法](../scripts/check_roofs.py)。它对楼体位置的变化更敏感，也会采到相邻楼顶和树冠。304 的原始基底为 7.88 米、楼高为 12 米，因此旧的采样下限为 15.68 米，而两翼主屋面约为 14.8 米。下面这组 1,170 个点没有覆盖主屋面。403、404 和 512 周围也有部分高点在实测墙线以外。两表的样本范围不同，不能把两组百分比直接比较。
+**Original map plus six meters** — The [earlier method](../scripts/check_roofs.py) is sensitive to shifts in building position and also samples nearby roofs and tree crowns. For 304, the original base elevation of 7.88 m and building height of 12 m produced a cutoff of 15.68 m. Both main wings are about 14.8 m high, so the 1,170 samples below miss those roofs. Some high returns near 403, 404 and 512 also fall outside the measured walls. The tables use different samples, which limits direct comparisons of the percentages.
 
-|楼号|建筑|样本|中位差 旧 → 新|P90 旧 → 新|一米内占比 旧 → 新|
+|No.|Building|Samples|Median (m), old → new|P90 (m), old → new|Within 1 m, old → new|
 |---|---|---:|---:|---:|---:|
 |304|Information and Computer Science 2|1,170|8.740 → 8.630|11.921 → 12.001|0.34 → 18.03%|
-|311 礼堂|McDonnell-Douglas Engineering Auditorium|3,444|1.420 → 0.026|8.610 → 5.310|38.79 → 86.73%|
+|311 auditorium|McDonnell-Douglas Engineering Auditorium|3,444|1.420 → 0.026|8.610 → 5.310|38.79 → 86.73%|
 |311|Rockwell Engineering Center|2,587|1.620 → 0.037|2.663 → 0.256|41.86 → 91.92%|
 |321|Engineering Gateway|32,659|1.030 → 0.028|4.820 → 0.401|48.85 → 92.87%|
 |323|Engineering Laboratory Facility|17,969|0.320 → 0.017|2.013 → 0.059|86.70 → 98.12%|
@@ -76,12 +76,12 @@
 |600|Murray Krieger Hall|12,078|0.730 → 0.022|15.400 → 0.269|61.36 → 90.59%|
 |601|Humanities Hall|21,952|0.310 → 0.023|1.295 → 0.108|88.97 → 96.67%|
 |610|Humanities Instructional Building|18,806|0.200 → 0.030|14.490 → 2.952|68.26 → 88.78%|
-|610 北馆|Humanities Instructional Building 北馆|6,024|0.130 → 0.070|8.887 → 8.850|72.28 → 79.93%|
+|610 north|Humanities Instructional Building, north|6,024|0.130 → 0.070|8.887 → 8.850|72.28 → 79.93%|
 |611|Humanities Gateway|25,348|0.080 → 0.040|3.730 → 0.170|69.77 → 96.81%|
 
-## 复算
+## Reproducing the comparison
 
-先按照[数据说明](data.md)准备点云并建立索引。用两版各自的代码执行场景导出。以下命令在第十一版工程根目录执行，其中 `OLD_SCENE` 指向已导出的第十版目录。固定的轮廓只导出一次。
+Prepare and index the point clouds following the [data notes](data.md). Export each scene using the corresponding version of the code. Run these commands from the v11 project root with `OLD_SCENE` pointing at the v10 export. Export the fixed outlines once.
 
 ```sh
 export BAKE_DIR="$(mktemp -d)"

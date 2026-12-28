@@ -77,8 +77,9 @@ test('each stop has unique links, bilingual text and a safe landing', () => {
   assert.equal(guide.lookup.size, guide.places.length)
   for (const p of guide.stops) {
     assert.match(p.id, /^[a-z0-9-]+$/)
-    assert.ok(p.en.length >= 28 && p.zh.length >= 12, p.id)
-    assert.ok(p.cn && p.name)
+    assert.ok(p.description.length >= 28, p.id)
+    assert.ok(p.name && p.short)
+    assert.doesNotMatch([p.name, p.short, p.description].join(' '), /\p{Script=Han}/u)
     assert.equal(new URL(p.source).protocol, 'https:')
     assert.ok(distance(p.entry, p) < 160, p.id)
   }
@@ -251,11 +252,12 @@ test('free throw at the center of the meter crosses the basket on descent', () =
 
 test('quiz and boba challenges use valid, non-repeating items', () => {
   const rng = random(2026)
-  for (const n of [0, 1]) {
-    const qs = questions((...args) => args[n])
-    assert.ok(qs.length >= 10)
-    assert.equal(new Set(sample(qs, 5, rng)).size, 5)
-    for (const q of qs) assert.ok(guide.get(q.source)?.featured && q.choices[q.answer] && q.q.length > 8)
+  const qs = questions()
+  assert.ok(qs.length >= 10)
+  assert.equal(new Set(sample(qs, 5, rng)).size, 5)
+  for (const q of qs) {
+    assert.ok(guide.get(q.source)?.featured && q.choices[q.answer] && q.q.length > 8)
+    assert.doesNotMatch([q.q, ...q.choices].join(" "), /\p{Script=Han}/u)
   }
   for (const list of orders(rng)) assert.equal(new Set(list).size, list.length)
 })

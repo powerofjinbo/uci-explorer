@@ -54,7 +54,7 @@ export function uhdFrame(w: number, h: number) {
   const scale = Math.min(3840 / Math.max(w, h), 2160 / Math.min(w, h))
   return [Math.round(w * scale), Math.round(h * scale)] as const
 }
-export type Progress = (n: number, cn: string, en: string) => Promise<void>
+export type Progress = (n: number, message: string) => Promise<void>
 
 export class Scene {
   seats: Seat[] = []
@@ -157,21 +157,21 @@ export class Scene {
     this.setQuality('auto')
   }
   async build(progress: Progress) {
-    await progress(16, '准备光照和地表纹理', 'Loading lighting and surface textures')
+    await progress(16, 'Loading lighting and surface textures')
     const assets = loadMaterials(this.mobile)
     const patches = daylightData().catch(() => undefined)
     const portraits = readPortraits()
-    await progress(22, '绘制道路与地形', 'Tracing footpaths and hills')
+    await progress(22, 'Tracing footpaths and hills')
     this.paths = new PathCover(this.world)
     this.outdoor.add(
       createGround(this.world, this.grain, this.sky.uniforms, this.paths, this.travelLight),
       distanceScene(this.world, this.sky.uniforms)
     )
-    await progress(46, '搭建学院与图书馆', 'Building the academic quads')
+    await progress(46, 'Building the academic quads')
     const architecture = createBuildings(this.world, this.material, true, this.sky.uniforms)
     this.mirror.catalog.survey(architecture)
     this.outdoor.add(architecture)
-    await progress(64, '种植奥德里奇公园的林木', 'Growing the park canopy')
+    await progress(64, 'Growing the park canopy')
     this.groves = new Groves(this.world, this.sky.uniforms)
     this.gardens = new Gardens(this.sky.uniforms)
     this.hedges = new Hedges(this.world, this.sky.uniforms)
@@ -184,7 +184,7 @@ export class Scene {
     this.scene.add(this.gardens.group, this.flags.group, gardenBronze(this.sky.uniforms))
     this.cover = new GroundCover(this.world, this.paths, this.sky.uniforms, this.grain)
     this.scene.add(this.groves.group, this.cover.group)
-    await progress(74, '放置路牌和长椅', 'Placing signs and benches')
+    await progress(74, 'Placing signs and benches')
     this.bus = new BusView(new Shuttle(this.guide), this.scene)
     this.people = new People(this.world, this.scene, await portraits)
     const details = streets(this.world, this.material, this.guide)

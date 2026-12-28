@@ -48,11 +48,7 @@ export class Replay {
   movement = false
   private lastFrame = -1
   constructor(readonly game: Game) {}
-  private get t() {
-    return this.game.t
-  }
   menu() {
-    const { t } = this
     this.stop()
     const items = records
       .map(
@@ -60,19 +56,19 @@ export class Replay {
       <div><b>M ${r.mag} · ${esc(r.label)}</b><small>${r.local} PT · ${r.epicentral} km</small>
       ${link('https://earthquake.usgs.gov/earthquakes/eventpage/' + r.id + '/executive', 'USGS ' + icon('ArrowUpRight'), 'source')}</div>
       <canvas width="280" height="92" id="record-${i}"></canvas>
-      ${button('replay:' + i, icon('Play') + '40 s', t('回放', 'Replay') + ' ' + r.label, 'light')}</div>`
+      ${button('replay:' + i, icon('Play') + '40 s', 'Replay ' + r.label, 'light')}</div>`
       )
       .join('')
     this.game.panels.open(
       'quakes',
-      t('南加州地震记录', 'Southern California seismograms'),
+      'Southern California seismograms',
       'Activity',
       `
-      <p>${t('三次历史地震，来自同一座台站。下方里程为震中到 Aldrich Park 的近似水平距离，时间为当地时间。', 'Three historical events recorded at one station. Distances are approximate horizontal distances from Aldrich Park to the epicenter. Dates are local.')}</p>
+      <p>Three historical events recorded at one station. Distances are approximate horizontal distances from Aldrich Park to the epicenter. Dates are local.</p>
       <div class="events">${items}</div>
       <div class="station">
         <h4>${icon('Activity')} CI.STG · Santiago</h4>
-        <p>${t('台站距公园约 7 公里。每段截取 40 秒，三个方向的加速度经过滤波，按每次事件各自的峰值缩放。晃动效果仅供演示，与建筑实际响应无关。', 'The station is about 7 km from the park. Each 40-second clip shows three filtered acceleration channels scaled to that event’s peak. Optional camera motion is illustrative. It does not model building response.')}</p>
+        <p>The station is about 7 km from the park. Each 40-second clip shows three filtered acceleration channels scaled to that event’s peak. Optional camera motion is illustrative. It does not model building response.</p>
         <small>${link('https://doi.org/10.7914/SN/CI', 'Caltech/USGS SCSN')} · ${link('https://doi.org/10.7909/C3WD3xH1', 'SCEDC')} · HNE / HNN / HNZ</small>
       </div>`,
       false,
@@ -91,18 +87,18 @@ export class Replay {
     this.playing = true
     this.lastFrame = -1
     this.movement = false
-    const { t } = this
+
     const ui = document.createElement('div')
     ui.className = 'glass float'
     ui.id = 'replay'
-    ui.innerHTML = `<div><b>M ${r.mag} · ${esc(r.label)}</b><span>${r.local.slice(0, 10)}</span>${tool('end-replay', 'X', t('结束回放', 'End replay'))}</div>
+    ui.innerHTML = `<div><b>M ${r.mag} · ${esc(r.label)}</b><span>${r.local.slice(0, 10)}</span>${tool('end-replay', 'X', 'End replay')}</div>
       <canvas width="800" height="150" id="trace"></canvas>
-      <input aria-label="${t('回放进度', 'Playback position')}" type="range" id="scrub" min="0" max="${length(r)}" step="0.04" value="0">
-      <div>${tool('toggle-replay', 'Pause', t('播放或暂停', 'Play or pause'), 'playback')}
+      <input aria-label="Playback position" type="range" id="scrub" min="0" max="${length(r)}" step="0.04" value="0">
+      <div>${tool('toggle-replay', 'Pause', 'Play or pause', 'playback')}
         <small id="counter"></small>
-        ${button('shake', icon('Activity') + t('镜头晃动', 'Camera motion'), '', 'shake', 'aria-pressed="false"')}
-        ${tool('quakes', 'List', t('选择记录', 'All records'))}
-      </div><em>CI.STG · Santiago &nbsp; · &nbsp; ${t('历史回放', 'Historical replay')} &nbsp; · &nbsp; SCSN / SCEDC</em>`
+        ${button('shake', icon('Activity') + 'Camera motion', '', 'shake', 'aria-pressed="false"')}
+        ${tool('quakes', 'List', 'All records')}
+      </div><em>CI.STG · Santiago &nbsp; · &nbsp; Historical replay &nbsp; · &nbsp; SCSN / SCEDC</em>`
     el('hud').append(ui)
     el<HTMLInputElement>('scrub').oninput = (e) => {
       this.elapsed = +(e.target as HTMLInputElement).value

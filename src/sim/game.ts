@@ -98,9 +98,6 @@ export class Game {
       } else if (e.target === el('pop') || e.target === el('dialog')) this.close()
     })
   }
-  get t() {
-    return this.profile.t
-  }
   get shuttle() {
     return this.stage.bus.trip
   }
@@ -252,10 +249,7 @@ export class Game {
         const pauseStop = this.nav.stopInfo
         if (this.nav.control(m, input, pauseStop ? clockStep : dt) === 'stalled') {
           this.hud.toast(
-            this.t(
-              '前方有障碍，已暂停自动步行。可手动绕开或点旗帜直达。',
-              'Route paused. Steer around the obstacle or jump with the flag.'
-            ),
+            'Route paused. Steer around the obstacle or jump with the flag.',
             'Flag',
             4100
           )
@@ -264,7 +258,7 @@ export class Game {
         if (this.nav.stopInfo !== pauseStop) this.invalidate()
         if (this.walkTo.steer(m, input, dt, this.profile.motion) === 'stalled')
           this.hud.toast(
-            this.t('前方有障碍，请换一个落脚点', 'Path blocked. Try a different spot.'),
+            'Path blocked. Try a different spot.',
             'Footprints'
           )
         m.checkDetails = !this.nav.following
@@ -357,13 +351,13 @@ export class Game {
     }
   }
   private updateHud() {
-    const { motion: m, nav, hud, t } = this
+    const { motion: m, nav, hud } = this
     const interior = this.stage.interior
     hud.inside = !!interior
     el('interface').classList.toggle('inside', !!interior)
     el('room-name').hidden = !interior
     if (interior) {
-      const label = interior.place.short + ' · ' + roomTitle(t, interior.room) + t('（示意）', ' · Model')
+      const label = interior.place.short + ' · ' + roomTitle(interior.room) + ' · Model'
       if (el('room-name').textContent !== label) el('room-name').textContent = label
     }
     hud.update(this.overlay(), nav.target)
@@ -375,9 +369,9 @@ export class Game {
     if (this.shuttle.riding) {
       const bus = this.shuttle
       const stop = bus.station.place
-      const title = this.profile.english ? stop.short : stop.cn
-      const action = bus.paused ? t('继续行驶', 'Resume ride') : t('暂停行驶', 'Pause ride')
-      const message = bus.stopped ? t('停靠中', 'At stop') : t('下一站', 'Next stop')
+      const title = stop.short
+      const action = bus.paused ? 'Resume ride' : 'Pause ride'
+      const message = bus.stopped ? 'At stop' : 'Next stop'
       hud.setHint([])
       hud.status(
         '<div class="glass route-bar bus-bar"><i>' +
@@ -390,13 +384,12 @@ export class Game {
             'route-name'
           ) +
           tool('bus-pause', bus.paused ? 'Play' : 'Pause', action) +
-          tool('bus-next', 'Flag', t('到下一站', 'Jump to next stop')) +
+          tool('bus-next', 'Flag', 'Jump to next stop') +
           '</div>'
       )
       const line =
-        t('环校巴士', 'Campus loop') +
-        ' · ' +
-        (bus.paused ? t('暂停', 'Paused') : message) +
+        "Campus loop · " +
+        (bus.paused ? 'Paused' : message) +
         (bus.stopped ? '' : ' ' + metres(bus.remaining))
       if (el('distance').textContent !== line) el('distance').textContent = line
       return
@@ -404,62 +397,62 @@ export class Game {
     const hints: { act: string; ico: Icon; title: string; k: string }[] = []
     if (!m.photo && !m.flying) {
       if (m.mode === 'cart')
-        hints.push({ act: 'interact', ico: 'CarFront', title: t('下车', 'Get out'), k: 'E' })
+        hints.push({ act: 'interact', ico: 'CarFront', title: 'Get out', k: 'E' })
       else if (!interior && !m.seated && m.cartNearby)
-        hints.push({ act: 'interact', ico: 'CarFront', title: t('驾驶电瓶车', 'Drive cart'), k: 'E' })
+        hints.push({ act: 'interact', ico: 'CarFront', title: 'Drive cart', k: 'E' })
       else if (this.stop)
-        hints.push({ act: 'interact', ico: 'BusFront', title: t('搭乘环校巴士', 'Ride campus loop'), k: 'E' })
+        hints.push({ act: 'interact', ico: 'BusFront', title: 'Ride campus loop', k: 'E' })
       else if (m.seated || this.seat)
         hints.push({
           act: 'interact',
           ico: 'PersonStanding',
-          title: m.seated ? t('起身', 'Stand') : t('坐一会儿', 'Sit down'),
+          title: m.seated ? 'Stand' : 'Sit down',
           k: 'E',
         })
       else if (interior && distance(m, interior.exit) < 3)
-        hints.push({ act: 'exit', ico: 'DoorOpen', title: t('离开', 'Exit'), k: 'E' })
+        hints.push({ act: 'exit', ico: 'DoorOpen', title: 'Exit', k: 'E' })
       else if (this.near)
         hints.push({ act: 'place:' + this.near.id, ico: 'Info', title: this.near.short, k: 'E' })
       if (interior && !m.seated && hints.length === 0) {
         if (interior.room === 'arena')
-          hints.push({ act: 'play:shoot', ico: 'Dribbble', title: t('投篮挑战', 'Free throws'), k: 'G' })
+          hints.push({ act: 'play:shoot', ico: 'Dribbble', title: 'Free throws', k: 'G' })
         if (interior.room === 'dining')
-          hints.push({ act: 'play:cafe', ico: 'Coffee', title: t('调制奶茶', 'Mix boba'), k: 'G' })
+          hints.push({ act: 'play:cafe', ico: 'Coffee', title: 'Mix boba', k: 'G' })
       }
       if (!interior && m.mode === 'walk' && !m.seated && hints.length < 1 && this.stage.people.nearby)
-        hints.push({ act: 'talk', ico: 'MessageCircle', title: t('打招呼', 'Say hi'), k: 'N' })
+        hints.push({ act: 'talk', ico: 'MessageCircle', title: 'Say hi', k: 'N' })
       if (this.near && roomFor(this.near.id) && !m.seated && m.mode === 'walk')
-        hints.push({ act: 'inside', ico: 'DoorOpen', title: t('进入', 'Enter'), k: 'I' })
+        hints.push({ act: 'inside', ico: 'DoorOpen', title: 'Enter', k: 'I' })
     }
     hud.setHint(
       this.walkTo.active
-        ? [{ act: 'stop-walk', ico: 'Pause', title: t('停止行走', 'Stop walking'), k: 'Esc' }]
+        ? [{ act: 'stop-walk', ico: 'Pause', title: 'Stop walking', k: 'Esc' }]
         : hints
     )
     if (nav.target) {
-      const shown = nav.target.id === 'pin' ? t('自定义地点', 'Dropped pin') : nav.target.short
+      const shown = nav.target.id === 'pin' ? 'Dropped pin' : nav.target.short
       const angle = deltaAngle(m.eyeHeading, nav.direction)
       const distanceText = metres(nav.left)
-      const act = this.activeTour ? t('下一站', 'Next stop') : t('直接前往', 'Jump there')
-      const status = m.flying && nav.left < 12 ? t('下降或切换步行', 'Descend or walk') : distanceText
+      const act = this.activeTour ? 'Next stop' : 'Jump there'
+      const status = m.flying && nav.left < 12 ? 'Descend or walk' : distanceText
       const label = nav.following
-        ? t('暂停自动漫游', 'Pause following')
+        ? 'Pause following'
         : m.flying
-          ? t('自动飞往目的地', 'Fly to destination')
-          : t('自动步行', 'Follow on foot')
+          ? 'Fly to destination'
+          : 'Follow on foot'
       const pause = nav.stopInfo
       const info = pause
         ? '<div class="glass route-info"><strong>' +
           esc(pause.name) +
           '</strong><p>' +
-          esc(t(pause.zh, pause.en)) +
+          esc(pause.description) +
           '</p></div>'
         : ''
       const follow = button(
         'follow',
         icon(nav.following ? 'Pause' : 'Play') +
           '<span>' +
-          t(nav.following ? '暂停' : '跟随', nav.following ? 'Pause' : 'Follow') +
+          (nav.following ? 'Pause' : 'Follow') +
           '</span>',
         label,
         'follow',
@@ -477,7 +470,7 @@ export class Game {
           ) +
           (nav.direct && !m.flying ? '' : follow) +
           tool('skip', 'Flag', act) +
-          tool('cancel', 'X', t('结束导航', 'End route')) +
+          tool('cancel', 'X', 'End route') +
           '</div>' +
           info
       )
@@ -518,11 +511,8 @@ export class Game {
           if (!ok)
             this.hud.toast(
               distance(p, m) > 60
-                ? this.t(
-                    '点击 60 米内的地面行走，远处可用地图导航',
-                    'Tap within 60 m or use the map for longer walks'
-                  )
-                : this.t('这里无法直接到达，请换一个落脚点', 'Choose a different spot on the ground'),
+                ? 'Tap within 60 m or use the map for longer walks'
+                : 'Choose a different spot on the ground',
               'MapPin'
             )
           this.invalidate()
@@ -560,10 +550,10 @@ export class Game {
       this.invalidate()
       return
     }
-    const { t } = this
+
     if (!this.motion.change(mode)) {
       this.hud.toast(
-        t('靠近一辆蓝色校园电瓶车，再按 E 上车', 'Walk up to a blue campus cart and press E'),
+        'Walk up to a blue campus cart and press E',
         'CarFront'
       )
       return
@@ -616,14 +606,14 @@ export class Game {
     this.near = p.featured ? p : undefined
     this.seat = undefined
     if (this.nav.target === p) this.arrive(p)
-    else if (!this.stamp(p)) this.hud.toast(this.title(p), 'MapPin', 1600)
+    else if (!this.stamp(p)) this.hud.toast(p.name, 'MapPin', 1600)
     this.invalidate()
   }
   stamp(p: Place) {
     if (!p.featured || !this.profile.visit(p.id)) return false
     this.hud.counter()
     this.hud.toast(
-      this.t('已打卡  ', 'Visited  ') +
+      'Visited · ' +
         p.short +
         '  ·  ' +
         this.profile.seen.size +
@@ -674,7 +664,7 @@ export class Game {
     const tour = this.activeTour
     const auto = this.nav.following
     if (auto) this.face(p)
-    if (!this.stamp(p)) this.hud.toast(this.t('已抵达  ', 'Arrived  ') + this.title(p), 'Flag', 2000)
+    if (!this.stamp(p)) this.hud.toast('Arrived at ' + p.name, 'Flag', 2000)
     if (tour && ++this.tourIndex < tour.ids.length) {
       this.nav.set(this.motion, this.guide.get(tour.ids[this.tourIndex])!)
       if (auto) this.nav.follow(this.motion, p)
@@ -682,7 +672,7 @@ export class Game {
       if (tour) {
         this.profile.tours.add(tour.id)
         this.profile.save()
-        this.hud.toast(this.t('路线完成 · ' + tour.cn, 'Tour complete · ' + tour.en), 'Trophy', 3900)
+        this.hud.toast('Tour complete · ' + tour.name, 'Trophy', 3900)
       }
       this.cancel()
     }
@@ -715,24 +705,20 @@ export class Game {
       .sort((a, b) => distance(friend, a.entry) - distance(friend, b.entry))
     const p =
       choices.find((q) => !this.profile.seen.has(q.id) && distance(q.entry, friend) < 220) ?? choices[0]
-    const t = this.t
+
     this.panels.open(
       'talk',
       friend.name,
       'MessageCircle',
       '<p>' +
         esc(
-          t(
-            '嗨！要不要去' + p.cn + '看看？从这儿过去大约 ' + metres(distance(p.entry, friend)) + '。',
-            'Hi! How about ' + p.name + '? It’s about ' + metres(distance(p.entry, friend)) + ' from here.'
-          )
+          ('Hi! How about ' + p.name + '? It’s about ' + metres(distance(p.entry, friend)) + ' from here.')
         ) +
-        '</p>' +
-        '<p>' +
-        esc(t(p.zh, p.en)) +
+        "</p><p>" +
+        esc(p.description) +
         '</p><div class="place-actions">' +
-        button('route:' + p.id, icon('Route') + t('带我去', 'Show route'), '', 'primary') +
-        button('place:' + p.id, icon('Info') + t('了解更多', 'Details'), '', 'light') +
+        button('route:' + p.id, icon('Route') + 'Show route', '', 'primary') +
+        button('place:' + p.id, icon('Info') + 'Details', '', 'light') +
         '</div>',
       true
     )
@@ -753,7 +739,7 @@ export class Game {
       if (distance(m, this.stage.interior.exit) < 3) this.exit()
       else
         this.hud.toast(
-          this.t('在椅子旁按 E 坐下，按 I 回到校园', 'E by a chair to sit · I to go outside'),
+          'E by a chair to sit · I to go outside',
           'DoorOpen'
         )
     } else if (this.near) this.showPlace(this.near)
@@ -767,7 +753,7 @@ export class Game {
       this.hud.setMusic(true)
     } catch {
       this.hud.setMusic(false)
-      this.hud.toast(this.t('无法播放音乐', 'Audio playback unavailable'), 'VolumeX')
+      this.hud.toast('Audio playback unavailable', 'VolumeX')
     }
   }
   private visitView(v: Vista, light: boolean, intro = false) {
@@ -805,8 +791,8 @@ export class Game {
     if (on && showTip && el('splash').hidden)
       this.hud.toast(
         matchMedia('(pointer: coarse)').matches
-          ? this.t('拖动画面环顾，用左侧摇杆行走', 'Drag to look around, use the joystick to walk')
-          : this.t('WASD 行走 · 拖动环顾 · F 退出', 'WASD to walk · Drag to look · F to exit'),
+          ? 'Drag to look around, use the joystick to walk'
+          : 'WASD to walk · Drag to look · F to exit',
         'Footprints',
         4000
       )
@@ -831,7 +817,7 @@ export class Game {
     buttons.forEach((b) => (b.disabled = true))
     try {
       if (uhd) {
-        this.hud.toast(this.t('正在渲染 4K 照片…', 'Rendering 4K photograph…'), 'Camera', 90000)
+        this.hud.toast('Rendering 4K photograph…', 'Camera', 90000)
         await new Promise<void>((resolve) =>
           requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
         )
@@ -869,11 +855,11 @@ export class Game {
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 45000)
       this.hud.toast(
-        this.t('照片已生成', 'Photo captured') + '  ·  ' + source.width + ' × ' + source.height,
+        'Photo captured · ' + source.width + ' × ' + source.height,
         'Camera'
       )
     } catch {
-      this.hud.toast(this.t('照片未能保存，请尝试屏幕尺寸', 'Could not save. Try screen size.'), 'Camera')
+      this.hud.toast('Could not save. Try screen size.', 'Camera')
     } finally {
       buttons.forEach((b) => (b.disabled = false))
       this.capturing = false
@@ -957,9 +943,6 @@ export class Game {
     }
     return false
   }
-  title(p: Place) {
-    return p.id === 'pin' ? this.t(p.cn, p.name) : p.name
-  }
   private current(id: string) {
     return id === 'pin' ? this.staticPoint : this.guide.get(id)
   }
@@ -972,7 +955,7 @@ export class Game {
       this.invalidate()
     }
     if (
-      ['home', 'jump', 'enter', 'exit', 'route', 'flyto', 'tour-start', 'play', 'language', 'photo'].includes(
+      ['home', 'jump', 'enter', 'exit', 'route', 'flyto', 'tour-start', 'play', 'photo'].includes(
         key
       )
     )
@@ -1050,7 +1033,7 @@ export class Game {
         try {
           await this.ambience.set(!this.ambience.enabled)
         } catch {
-          this.hud.toast(this.t('当前浏览器无法播放环境声', 'Nature audio unavailable'), 'VolumeX')
+          this.hud.toast('Nature audio unavailable', 'VolumeX')
         }
         this.hud.sound(this.ambience.enabled)
         if (this.panels.current === 'settings' || this.panels.current === 'time')
@@ -1094,7 +1077,7 @@ export class Game {
         this.profile.save()
         this.invalidate()
         this.hud.toast(
-          (this.profile.quality === 'ultra' ? '4K' : this.t('自动', 'Auto')) +
+          (this.profile.quality === 'ultra' ? '4K' : 'Auto') +
             ' · ' +
             this.stage.canvas.width +
             ' × ' +
@@ -1107,7 +1090,7 @@ export class Game {
           if (document.fullscreenElement) await document.exitFullscreen()
           else await document.documentElement.requestFullscreen()
         } catch {
-          this.hud.toast(this.t('浏览器不支持全屏', 'Full screen is unavailable'), 'Fullscreen')
+          this.hud.toast('Full screen is unavailable', 'Fullscreen')
         }
         break
       case 'zoom-in':
@@ -1120,7 +1103,7 @@ export class Game {
         this.profile.first = m.first = !m.first
         this.profile.save()
         if (m.flying)
-          this.hud.toast(this.t('切换到步行或骑行后生效', 'Applies when walking or riding'), 'Eye')
+          this.hud.toast('Applies when walking or riding', 'Eye')
         break
       case 'labels':
         this.profile.labels = !this.profile.labels
@@ -1166,12 +1149,11 @@ export class Game {
       default:
         await this.panels.action(key, arg, p)
     }
-    if (key === 'language') this.hud.sound(this.ambience.enabled)
     if (key === 'toggle') {
       this.stage.pedestrians = this.profile.students
       this.stage.ambient = this.profile.motion
     }
-    if (['home', 'weather', 'day', 'rate', 'live', 'language', 'toggle', 'view', 'labels'].includes(key))
+    if (['home', 'weather', 'day', 'rate', 'live', 'toggle', 'view', 'labels'].includes(key))
       this.invalidate()
   }
   close() {

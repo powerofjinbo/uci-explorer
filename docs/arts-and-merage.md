@@ -1,24 +1,24 @@
-# 人文区、艺术学院与商学院
+# Humanities, Arts and the Merage School
 
-## 从讲堂走到艺术学院
+## From the lecture hall to the School of the Arts
 
-从 [Humanities Gateway](https://classrooms.uci.edu/classrooms/hg/) 的遮阳廊下穿过，可以看见 [Humanities Instructional Building](https://classrooms.uci.edu/classrooms/hib/) 的阶梯和讲堂入口。连接艺术学院与人文区的步行桥跨过 Mesa Road。两侧桥台相距 52 米，栏杆和桥面沿实测纵坡起拱。桥门的砖柱向内收分，格栅之间留有空隙，路面能接住细钢管投下的影子。
+Walk through the shaded arcade at [Humanities Gateway](https://classrooms.uci.edu/classrooms/hg/) to see the steps and lecture hall entrance of the [Humanities Instructional Building](https://classrooms.uci.edu/classrooms/hib/). A pedestrian bridge links Humanities and Arts across Mesa Road. Its abutments are 52 m apart. The deck and handrails follow the surveyed grade. The brick entrance piers taper inward, and slender steel tubes cast shadows through gaps in the grille.
 
-对岸是 [Arts Plaza](https://www.arts.uci.edu/spaces/arts-plaza)。沿广场一边可以辨认 [Claire Trevor Theatre](https://www.arts.uci.edu/spaces/claire-trevor-theatre) 的入口、[Robert Cohen Theatre](https://www.arts.uci.edu/spaces/robert-cohen-theatre) 的台阶和贯穿两段立面的艺术学院招牌。[Contemporary Arts Center](https://www.archdaily.com/259602/university-of-california-irvine-contemporary-arts-center-ehrlich-architects) 的连廊、下沉庭院和街面采用各自的高度。沿着剧场再往里走能看到 [Music and Media Building](https://www.arts.uci.edu/sites/default/files/2025-08/music-and-media-building.jpg) 和 [Winifred Smith Hall](https://www.arts.uci.edu/sites/default/files/2025-08/Winifred%20Smith.jpg) 的高窗。
+Across the road, [Arts Plaza](https://www.arts.uci.edu/spaces/arts-plaza) faces the entrance of [Claire Trevor Theatre](https://www.arts.uci.edu/spaces/claire-trevor-theatre), the steps of [Robert Cohen Theatre](https://www.arts.uci.edu/spaces/robert-cohen-theatre) and the school sign spanning both facades. The [Contemporary Arts Center](https://www.archdaily.com/259602/university-of-california-irvine-contemporary-arts-center-ehrlich-architects) has separate levels for its gallery walk, sunken courtyard and street frontage. Walk past the theaters to see the high windows of the [Music and Media Building](https://www.arts.uci.edu/sites/default/files/2025-08/music-and-media-building.jpg) and [Winifred Smith Hall](https://www.arts.uci.edu/sites/default/files/2025-08/Winifred%20Smith.jpg).
 
-地图原始数据将部分相连的教室合并为一个对象。720 号 Sculpture and Ceramic Studios 与 Nixon Theatre 对应原始编号 `171550895`，按[校园平面图](https://ce.uci.edu/uci/media/Documents/campus-map.pdf#page=2)和[艺术学院平面图](https://www.arts.uci.edu/sites/default/files/u573/Celebrate%202025.pdf)补入名称。727 号楼的室外楼梯在两侧交替上升。测试从低处逐级检查五跑楼梯，折返时再核对一次台阶的网格高度与实际行走高度。
+The original map groups some adjoining classrooms into a single object. Building 720, Sculpture and Ceramic Studios and Nixon Theatre, corresponds to source ID `171550895`. The names follow the [campus map](https://ce.uci.edu/uci/media/Documents/campus-map.pdf#page=2) and [Arts map](https://www.arts.uci.edu/sites/default/files/u573/Celebrate%202025.pdf). At building 727 the outdoor stairs alternate sides. Tests climb all five flights and compare step geometry with the walking surface again at each turn.
 
-## 商学院和工程区
+## Business and Engineering
 
-[Paul Merage School of Business](https://dbia.org/project/merage-school-of-business-university-of-california-irvine/) 两座楼的平面方向不同。221 的瓦面、高侧窗和平台分开建模。222 的西翼沿两条同心弧线展开，半径分别约 55.1 米和 56.9 米。低层大厅、咖啡店和庭院采用各自的地坪标高。沿路可以看见 Engineering Gateway 的玻璃、遮阳板和外梯，再到 313 和 317 的入口连桥。建筑外墙、场地和入口的细部也参考了[学校地图](https://map.uci.edu/)的现场照片。
+The two buildings at the [Paul Merage School of Business](https://dbia.org/project/merage-school-of-business-university-of-california-irvine/) have different orientations. Building 221 has a separate tile roof, clerestory and terraces. The west wing of 222 follows two concentric arcs with radii of about 55.1 m and 56.9 m. The lower lobby, café and courtyard have individual floor elevations. The route passes the glazing, sunshades and outside stairs of Engineering Gateway before reaching the entrance bridges of buildings 313 and 317. Photographs on the [campus map](https://map.uci.edu/) informed the facades, grounds and entrances.
 
-## 相同位置的屋面核对
+## Comparing the same roof locations
 
-左值来自第十一版，右值来自第十二版。每套轮廓在两次测量中均保持不变。程序从上往下发射射线，比较最高交点与实测回波的高差。水平覆盖率统计交点高于或等于基底加上 65% 楼高的测点比例。高度与点云使用同一套校园基准。测量使用了建模时参考的 [3DEP 数据](data.md)，因而只能检查模型与该批数据的吻合程度。窗、入口、材质及街景还需单独核对。树冠遮挡的构造和部分背立面按邻近开间推定。
+Each pair shows v11 on the left and v12 on the right. Both runs use the same outline for each comparison. A downward ray measures the height difference between the highest intersection and the survey return. Horizontal coverage counts the share of intersections at or above the base plus 65% of the building height. All heights use a common campus datum. The [3DEP data](data.md) also informed the models, so these values show agreement with those measurements. Windows, entrances, materials and street views need separate checks. Nearby bays provide estimates for rear facades and parts hidden by trees.
 
-### 修订轮廓内的 258,691 个测点
+### 258,691 samples within revised outlines
 
-| 楼号与名称 | 点数 | 高差中位数（米） | 误差在 1 米内 | 水平覆盖率 |
+| Building | Samples | Median difference (m) | Within 1 m | Horizontal coverage |
 |---|---:|---:|---:|---:|
 | 221 Merage School of Business II | 13,158 | 1.760 → 0.032 | 36.21% → 97.02% | 82.07% → 100.00% |
 | 222 Merage School of Business | 20,505 | 0.170 → 0.040 | 73.03% → 93.55% | 82.49% → 98.33% |
@@ -41,13 +41,13 @@
 | 727 Art Culture & Technology | 10,234 | 0.150 → 0.016 | 71.63% → 97.79% | 93.39% → 99.48% |
 | 728 William J. Gillespie Performance Studios | 14,262 | 0.160 → 0.016 | 69.43% → 99.92% | 94.75% → 100.00% |
 
-600、601、610 的主要变化在广场、通路和庭院，屋面值保持不变。
+Work at 600, 601 and 610 focused on plazas, paths and courtyards. Roof values stayed the same.
 
-### 原图扩展范围内的 290,013 个测点
+### 290,013 samples within expanded source outlines
 
-这套测量向外延伸 6 米，会包含一部分相邻建筑和高出地面的植被。保留两套数字可以看到采样边界对误差的影响。
+These measurements extend 6 m beyond the original outlines and include parts of nearby structures and vegetation. Comparing the tables shows the effect of the sampling boundary.
 
-| 楼号与名称 | 点数 | 高差中位数（米） | 误差在 1 米内 | 水平覆盖率 |
+| Building | Samples | Median difference (m) | Within 1 m | Horizontal coverage |
 |---|---:|---:|---:|---:|
 | 221 Merage School of Business II | 12,614 | 1.640 → 0.031 | 37.85% → 96.99% | 85.21% → 99.64% |
 | 222 Merage School of Business | 20,883 | 0.170 → 0.040 | 71.79% → 92.65% | 81.16% → 97.71% |
@@ -70,9 +70,9 @@
 | 727 Art Culture & Technology | 10,591 | 0.160 → 0.016 | 69.86% → 96.54% | 91.68% → 98.49% |
 | 728 William J. Gillespie Performance Studios | 16,083 | 0.190 → 0.018 | 64.22% → 90.49% | 86.88% → 90.73% |
 
-## 复算
+## Reproducing the comparison
 
-按[数据说明](data.md)准备点云。分别在第十一版和第十二版导出场景，将 `OLD_SCENE` 指向第十一版的导出目录，在第十二版目录中运行以下命令。
+Prepare the point clouds following the [data notes](data.md). Export a scene in each of v11 and v12. Set `OLD_SCENE` to the v11 export directory and run these commands in the v12 project.
 
 ```sh
 export BAKE_DIR="$(mktemp -d)"
