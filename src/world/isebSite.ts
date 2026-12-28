@@ -1,4 +1,5 @@
 import {apron,eastApron,eastLanding,northLimit,northPassage,stairStart,stairEnd,underApron} from './isebApron'
+import {study,studyField,studyObstacle,studySoil,underStudy} from './isebStudy'
 import type {Tree} from './campus'
 import {mall,mallEdge,walkGrade} from './croulMall'
 import {metric,isebGrid,croulGrid,plan} from './surveySites'
@@ -125,8 +126,9 @@ export function isebExtraLevel(x:number,z:number,previous?:number,ceiling=Infini
 
 export function isebObstacle(x:number,z:number,y:number,r=.24){
   if(eastBox(x,z))return eastObstacle(...metric(isebGrid,x,z),y,r)
-  if(x> -99&&x< -56&&z>288&&z<331){
+  if(x> -111&&x< -56&&z>285&&z<331){
     const [u,v]=metric(isebGrid,x,z)
+    if(u<study.east&&u>study.west&&v<study.south&&studyObstacle(u,v,r))return true
     if(u>stairStart-.252-r&&u<stairEnd+.252+r&&
       (Math.abs(v-northLimit-.116)<r+.032||Math.abs(v-officeBase.backZ+.152)<r+.032))return true
     const onPier=(a:number,b:number)=>Math.abs(u-a)<r+.244&&Math.abs(v-b)<r+.244
@@ -188,7 +190,7 @@ export function isebDeck(u:number,v:number){
     if(u>=porchEdge(v)&&u< -41.026&&v<14.372&&
        (v<4.021||u> -49.25))return forecourt
   }
-  if(u>=-11.25&&u<=3.054&&v< -17.927)return 14.354
+  if(u>=study.west&&u<=study.east&&v< -17.927)return studyField.level(u,v)??study.y
   if(u>=lotEdge&&u<southLink&&(v>=21.79&&v<=29.411||v>=3.59&&v<=6.63)){
     if(u<walkAxis(v))return approach(u,v,lotEdge,lotLevel(lotEdge,v))
     if(v>=21.79)return approach(u,v,southLink,southGrade(southLink),true)
@@ -198,11 +200,12 @@ export function isebDeck(u:number,v:number){
 export function isebSoil(x:number,z:number){
   if(!onIseb(x,z))return
   const [u,v]=metric(isebGrid,x,z)
+  if(u>study.west&&u<study.east&&v<study.south)return studySoil(u,v)
   if(u> -46.162&&u< -41.254&&v> -18.229&&v< -14.625)return westGrade(u)
   if(u> -40.065&&u< -13.586&&v> -22.14&&v< -18.323)return 14.519
 }
 export function isebGround(x:number,z:number,y:number){
-  y=underApron(x,z,y)
+  y=underStudy(x,z,underApron(x,z,y))
   const [u,v]=metric(isebGrid,x,z)
   if(u> -46.398&&u< -41.256&&v> -18.527&&v< -14.349)return Math.min(y,westGrade(u)-.271)
   if(u> -50.369&&u< -41.026&&v>19.552&&v<22.593)return Math.min(y,southGrade(u)-.193)

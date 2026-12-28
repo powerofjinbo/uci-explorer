@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {modules,createCampus} from './load.mjs'
 
-const [sites,mesh,{Inscriptions},{iseb},n,site,{Campus},grading,{isebCourt}]=await modules(
+const [sites,mesh,{Inscriptions},{iseb},n,site,{Campus},grading,{isebCourt},{study:t}]=await modules(
   'world/surveySites','world/mesh','world/craft','world/iseb','world/isebPlan','world/isebSite','world/campus',
-  'world/isebApron','world/isebCourt')
+  'world/isebApron','world/isebCourt','world/isebStudy')
 const {isebGrid:grid,plan}=sites
 const solid=new mesh.Batch(),film=new mesh.Batch(),distant=new mesh.Batch(),words=new Inscriptions()
 iseb(solid,words,film)
@@ -322,4 +322,52 @@ test('all four north risers continue across the shaded colonnade without a gap',
   }
   assert.equal(blocked(8.11,-41.56,14.2),true)
   assert.equal(blocked(8.11,-35.936,14.2),true)
+})
+
+test('the six office trees stand in recessed soil with the table aisle clear',()=>{
+  const batch=new mesh.Batch(),trees=[]
+  isebCourt(batch,[])
+  site.isebTrees(trees)
+  const hardscape=batch.mesh(opaque)
+  const wells=new Set()
+  for(const [x,z] of trees){
+    const [u,v]=sites.metric(grid,x,z)
+    if(u<t.west||u>t.east||v>t.south||v<grading.northLimit)continue
+    const left=t.centres.find(a=>Math.abs(a-u)<t.half-.31)
+    const row=t.rows.find(b=>Math.abs(b-v)<t.depth-.31)
+    assert.ok(Number.isFinite(left+row))
+    wells.add(left+','+row)
+    close(site.isebSoil(x,z),t.soil)
+    close(level(u,v),t.soil)
+    const hit=ray(hardscape,u,v,t.y+.55,[0,-1,0])
+    close(hit.point.y,t.soil)
+    assert.equal(material(hit),mesh.MULCH)
+  }
+  assert.equal(wells.size,6)
+  const box=t.bed,u=(box.left+box.right)/2
+  for(const v of [-40.02,-34.34,-28.21]){
+    assert.equal(blocked(u,v,box.soil),true)
+    close(roof(hardscape,u,v,box.lip),box.soil)
+    close(site.isebSoil(...plan(grid,u,v)),box.soil)
+  }
+  for(const [a,b] of t.tables){
+    assert.equal(blocked(a,b,t.y),true)
+    close(roof(hardscape,a,b,t.y+1.03),level(a,b)+.7655)
+  }
+  for(let v=grading.northLimit+.011;v<t.south;v+=.103){
+    for(const a of [-6.517,-2.037,2.426]){
+      assert.equal(blocked(a,v,t.y),false)
+      assert.ok(level(a,v)>14.27&&level(a,v)<14.36)
+    }
+  }
+  for(const v of [-41.55,-37.613,-31.019,-26.048,-22.426]){
+    for(const a of [-10.736,-6.517,-2.037,2.426])close(roof(hardscape,a,v,14.53),level(a,v))
+  }
+  close(level(-10.77,-41.61),14.174)
+  close(level(-6.52,-24.772),14.278)
+  for(let a=t.west+.006;a<t.east;a+=.189){
+    for(let b=grading.northLimit+.011;b<t.south;b+=.198){
+      assert.ok(campus.surface(...plan(grid,a,b))<level(a,b)-.016)
+    }
+  }
 })

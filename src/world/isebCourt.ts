@@ -1,6 +1,7 @@
 import {Section} from './construction'
 import {courtPaving} from './highBayPaving'
 import {apron,driveEdge,driveY,northLimit,northRisers,northNose,northTread} from './isebApron'
+import {study,studyField,studySoil,studyX,studyZ} from './isebStudy'
 import {isebGrid} from './surveySites'
 import {type Batch,type XYZ,ALUMINUM,AGGREGATE,CONCRETE,MULCH,SANDSTONE,LIGHT,WOOD} from './mesh'
 import {cement,steel,dark,zinc,stone,eastExit,officeBase} from './isebPlan'
@@ -148,7 +149,7 @@ function commons(s:Section,seats:Seat[]){
   const y=forecourt
   s.block(-41.269,10.064,13.641,y,low,high,pavement,CONCRETE)
   s.block(10.064,28.146,13.612,y,-9.784,high,pavement,CONCRETE)
-  s.block(-11.267,3.054,13.683,14.354,northLimit,low,'#c9c3b3',CONCRETE)
+  studyCourt(s)
   // Recessed brass lighting at the west end, under a low planter wall.
   for(const [x,v,n] of [[-37.301,-18.187,5],[-27.671,-18.187,3],[-17.367,-18.187,4]]){
     const top=y+.443
@@ -190,7 +191,37 @@ function commons(s:Section,seats:Seat[]){
   graded(s,ramp(-46.162,-18.229),ramp(-46.162,-14.625),ramp(-41.254,-14.625),ramp(-41.254,-18.229),'#7e6047',MULCH,1.013)
   graded(s,ramp(-46.162,-14.77,.044),ramp(-46.162,-14.611,.044),ramp(-41.254,-14.611,.044),ramp(-41.254,-14.77,.044),cement,AGGREGATE,.819)
   s.block(-41.401,-41.226,13.718,14.984,-18.241,-14.619,cement,AGGREGATE)
-  bikeBank(s.g,s.at(-7.622,y+.006,-35.28),s.grid.angle+Math.PI/2,5)
+}
+
+function studyCourt(s:Section) {
+  const {centres,rows,half,depth,bed,tables}=study
+  const mark=courtPaving(s,studyField)
+  for(let i=1;i<studyX.length;i++)for(let k=1;k<studyZ.length;k++){
+    const x=studyX[i-1],right=studyX[i],z=studyZ[k-1],end=studyZ[k]
+    const a=(x+right)*.5,b=(z+end)*.5
+    if(studySoil(a,b)!==undefined)continue
+    if(i>1&&studySoil(x-.026,b)===undefined)mark([x,z+.018],[x,end-.018],.014,'#a19c90')
+    if(k>1&&studySoil(a,z-.026)===undefined)mark([x+.018,z],[right-.018,z],.014,'#a19c90')
+  }
+  for(const row of rows)for(const u of centres){
+    for(const v of [row-depth,row+depth]){
+      s.box(u,14.32,v,2*half+.056,.164,.056,'#9a9385',AGGREGATE)
+    }
+    for(const x of [u-half,u+half]){
+      s.box(x,14.32,row,.056,.164,2*depth-.056,'#9a9385',AGGREGATE)
+    }
+  }
+  const y=14.03
+  const {left,right,rear,front,lip:top}=bed
+  for(const [a,b] of [[left,left+.134],[right-.134,right]]){
+    s.block(a,b,y,top,rear,front,stone,SANDSTONE)
+    s.box((a+b)/2,top+.015,(rear+front)/2,.155,.03,front-rear,boneTop,SANDSTONE)
+  }
+  for(const v of [rear+.067,front-.067]){
+    s.box((left+right)/2,(top+y)/2,v,right-left-.268,top-y,.134,stone,SANDSTONE)
+    s.box((left+right)/2,top+.015,v,right-left-.289,.03,.155,boneTop,SANDSTONE)
+  }
+  for(const [a,b,t] of tables)outTable(s,a,studyField.level(a,b)!,b,t,'#889598')
 }
 function serviceCourt(s:Section){
   // A shallow crossfall runs across the accessible parking spaces to
