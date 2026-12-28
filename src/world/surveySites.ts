@@ -38,6 +38,9 @@ import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEast
 import {naturalOutline,naturalWalls} from './naturalPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
+import {crawfordHallOutline,crawfordHallWalls,crawfordLinkOutline,crawfordLinkWalls,crawfordSantoraOutline,
+  crawfordSantoraWalls,lower as crawfordBase,deck as crawfordDeck,gymRoof as crawfordRoof,hallRoof as santoraRoof,
+  linkRoof as crawfordLinkRoof,linkTop as crawfordLinkTop,hallAt as santoraAt,arch as crawfordArch} from './crawfordHallPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -136,6 +139,8 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
   return points.filter(([x,z],i)=>x!==points[(i+1)%points.length][0]||z!==points[(i+1)%points.length][1])
 }
 
+// Joint fit of six roof planes and 260 metres of podium guard.
+export const crawfordHallGrid=axis(-490.643,-235.022,.543807)
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const isebGrid=axis(-105.98,330.49,.47801)
 // The axis passes through the centre of the Reines rotunda, parallel to the main wing.
@@ -182,6 +187,18 @@ export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
 export const surveys:Record<string,Survey>={
+  '903':{
+    axis:crawfordHallGrid,base:crawfordBase,roof:crawfordRoof.ridge,top:crawfordRoof.ridge,levels:3,
+    outline:crawfordHallOutline,groundWalls:crawfordHallWalls,
+  },
+  '171170901':{
+    axis:crawfordHallGrid,base:crawfordDeck,roof:crawfordLinkRoof,top:crawfordLinkTop,levels:1,label:[0,crawfordArch.v],
+    outline:crawfordLinkOutline,groundWalls:crawfordLinkWalls,
+  },
+  '171170903':{
+    axis:crawfordHallGrid,base:crawfordDeck,roof:santoraRoof.ridge,top:santoraRoof.ridge,levels:1,label:[0,santoraAt],
+    outline:crawfordSantoraOutline,groundWalls:crawfordSantoraWalls,
+  },
   '105':{
     axis:servicesGrid,base:westGrade,roof:10.705,top:redTop,levels:2,
     outline:servicesOutline,groundWalls:servicesWalls,label:[-20.539,6.993],

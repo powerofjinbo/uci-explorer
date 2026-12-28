@@ -1,0 +1,51 @@
+// Crawford Hall, its arched link and the Santora training hall share one
+// podium and one casting module of 4.6 feet. +u follows the pool, +v runs
+// from the pool towards the training hall. The origin is the centre of the
+// gymnasium. Heights are campus metres (NAVD88 minus 24 m).
+import type { XY } from './surveySites'
+
+export const bay=1.40208
+// Structural grid lines. The cast panels project beyond these planes.
+export const gymU=21*bay,gymV=12.5*bay
+export const hallAt=47.5,hallV=5.5*bay
+export const crown=1.126,sag=.16
+export const eaveAt=.13
+
+export const lower=-2.72,deck=1.30,guardTop=2.40,fasciaLow=1.
+export const gymPanel={low:5.472,high:9.22,slotLow:5.955,slotHigh:8.748,stub:9.95}
+export const hallPanel={low:5.34,high:6.10,stub:6.60}
+// Planes fitted to 6,300 gymnasium and 3,800 training hall returns.
+export const gymRoof={ridge:12.955,half:12.70,eave:9.824}
+export const hallRoof={ridge:7.802,half:21.80,eave:6.469}
+export const linkU=5.70,linkRoof=5.22,linkTop=5.46
+export const linkStart=gymV+.26,linkEnd=hallAt-hallV+.2
+// A circular segment, on the centre line of the courtyard.
+export const arch={v:28.66,radius:4.53,crown:3.90,half:4.098}
+
+export const guardU=gymU+2.855,guardN=-gymV-2.92,guardS=hallAt+hallV+2.92
+export const stair={v:28.66,half:2.80,wall:.34}
+export const eastStair={start:33.2,tread:.366,count:6,low:.39}
+export const westStair={start:33.55,tread:.367,count:9,low:-.10}
+export const bulge={left:-5.85,right:-.05,v:guardS+1.15}
+export const southGate={left:23.6,right:25.7}
+
+export const buff='#d3bf9b',buffShade='#bda985',aggregate='#8b7b69',bronze='#4b4037'
+export const ivory='#ebe8de',umber='#7a5a47',render='#d6d0c1',red='#97493f'
+
+const rect=(u:number,v:number,x:number,z:number):XY[]=>[[u,v],[x,v],[x,z],[u,z]]
+// The corners of the overhanging storey are cut at forty five degrees.
+function clipped(u:number,v:number,at:number):XY[]{
+  const a=u+crown,b=v+crown
+  return [[-u,at-b],[u,at-b],[a,at-v],[a,at+v],[u,at+b],[-u,at+b],[-a,at+v],[-a,at-v]]
+}
+export const crawfordHallOutline=clipped(gymU,gymV,0)
+export const crawfordSantoraOutline=clipped(gymU,hallV,hallAt)
+export const crawfordLinkOutline=rect(-linkU,gymV+crown,linkU,hallAt-hallV-crown)
+
+export const crawfordHallWalls:XY[][]=[rect(-gymU-.26,-gymV-.26,gymU+.26,gymV+.26)]
+export const crawfordSantoraWalls:XY[][]=[rect(-gymU+.2,hallAt-hallV+.2,gymU-.2,hallAt+hallV-.2)]
+// The arch remains a through passage between the two flights.
+export const crawfordLinkWalls:XY[][]=[
+  rect(-linkU,linkStart,linkU,arch.v-arch.half),
+  rect(-linkU,arch.v+arch.half,linkU,linkEnd),
+]
