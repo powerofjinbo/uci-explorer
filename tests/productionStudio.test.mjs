@@ -140,6 +140,21 @@ test('the slot beside the hall, the lane and the way past the column stay open',
   }
 })
 
+test('walking obstacles follow the walls and leave the passages and door recesses free',()=>{
+  const inside=(u,v)=>p.productionStudioWalls.some(ring=>{
+    let odd=false
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const [a,b]=ring[i],[c,d]=ring[j]
+      if((b>v)!==(d>v)&&u<a+(c-a)*(v-b)/(d-b))odd=!odd
+    }
+    return odd
+  })
+  const {a,b,depth}=p.productionStudioEntry,c=p.productionStudioColumn
+  for(const [u,v] of [[0,-7],[-10,4],[15,7],[12,13.5],[c.u,c.v],[-17.3,3]])assert.ok(inside(u,v),[u,v]+' is a building')
+  for(const [u,v] of [[14,.4],[20,.4],[23,5],[25,-7],[c.u,c.v+.6],[c.u,c.v-.6],[-19,-5],[-19,4],[-10,12],[0,-15],
+    [mid.east-depth/2,(a+b)/2],[west+.1,-5],[19.5,mid.north+.1]])assert.ok(!inside(u,v),[u,v]+' is blocked')
+})
+
 test('the canopy is an open channel that slims in front of the red storey',()=>{
   const {web,crest,lip,low,top,slim}=p.productionStudioCanopy
   for(const m of [near,far]){
