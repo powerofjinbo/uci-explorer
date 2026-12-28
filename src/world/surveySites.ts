@@ -31,6 +31,8 @@ import {envelope as humanitiesOutline,groundWalls as humanitiesWalls,lower as hu
 import {kriegerOutline,kriegerWalls} from './kriegerPlan'
 import {audId,auditoriumOutline,auditoriumWalls,audFloor,towerTop as audTop,
   lobby as audFront,ridge as audRidge} from './rockwellAuditoriumPlan'
+import {studioOutline,studioWalls,nixonId,nixonOutline,nixonWalls,floor as studioFloor,
+  edge as studioEave,theatreEdge} from './artStudioPlan'
 import {recId,recOutline,recWalls,floor as recBase,parapet as recCap} from './rockwellPlan'
 import {engineeringGatewayOutline,engineeringGatewayWalls} from './engineeringGatewayPlan'
 import {labPlan as elfOutline,labWalls as elfWalls} from './engineeringLabPlan'
@@ -147,6 +149,7 @@ export const icsTwoGrid=axis(...icsTwoOrigin,icsTwoAngle)
 export const gatewayHumanitiesGrid=axis(-170.31,-249.09,1.1014306)
 export const humanitiesHallGrid=axis(-70.314,-187.726,1.1021)
 export const auditoriumGrid=axis(184.974,218.292,.99742)
+export const artStudioGrid=axis(-183.13,-466.14,-.469212)
 export const rockwellGrid=axis(206.384,224.635,.90766)
 export const engineeringLabGrid=axis(287.913,238.311,-.66176)
 export const engineeringGatewayGrid=engineeringLabGrid
@@ -267,6 +270,14 @@ export const surveys:Record<string,Survey>={
   '601':{
     axis:humanitiesHallGrid,base:humanitiesFloor,roof:10.915,top:12.44,levels:3,label:[9.172,56.044],
     outline:humanitiesOutline,groundWalls:humanitiesWalls,
+  },
+  '722':{
+    axis:artStudioGrid,base:studioFloor,roof:studioEave,top:10.984,levels:2,
+    label:[-8.262,-3.448],outline:studioOutline,groundWalls:studioWalls,
+  },
+  [nixonId]:{
+    axis:artStudioGrid,base:studioFloor,roof:theatreEdge,top:9.193,levels:2,
+    label:[21.268,3.419],outline:nixonOutline,groundWalls:nixonWalls,
   },
   [audId]:{
     axis:auditoriumGrid,base:audFloor,roof:audRidge(audFront),top:audTop,levels:1,

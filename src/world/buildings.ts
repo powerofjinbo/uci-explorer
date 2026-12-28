@@ -11,6 +11,9 @@ import {humanitiesHall} from './humanitiesHall'
 import {krieger} from './krieger'
 import {rockwellAuditorium} from './rockwellAuditorium'
 import {audId} from './rockwellAuditoriumPlan'
+import {artStudio} from './artStudio'
+import {artStudioNixon} from './artStudioNixon'
+import {nixonId} from './artStudioPlan'
 import {rockwellCenter} from './rockwell'
 import {recId} from './rockwellPlan'
 import {engineeringGateway} from './engineeringGateway'
@@ -343,6 +346,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 // branch used to replace a detailed roof with a generic extrusion.
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
+  '722':artStudio,[nixonId]:artStudioNixon,
   [audId]:rockwellAuditorium,[recId]:rockwellCenter,
   '321':engineeringGateway,'323':engineeringLab,
   '103':culturalCenter,
