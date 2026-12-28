@@ -98,7 +98,8 @@ export function markCells(layers:Layer[],left:number,right:number,bottom:number,
   let open:Open[]=[]
   const close=(o:Open,x:number)=>{
     const low:[number,number]=[height(o.low,o.from),height(o.low,x)]
-    const high:[number,number]=[height(o.high,o.from),height(o.high,x)]
+    // Rounding at a shared corner must not turn a sliver inside out.
+    const high:[number,number]=[Math.max(low[0],height(o.high,o.from)),Math.max(low[1],height(o.high,x))]
     if(x-o.from>1e-5&&Math.max(high[0]-low[0],high[1]-low[1])>1e-4)
       cells.push({paint:o.paint,x0:o.from,x1:x,low,high})
   }

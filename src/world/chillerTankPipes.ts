@@ -28,15 +28,17 @@ export function centreline(path:Main,spacing:number):Station[] {
   })
 }
 
+// The mains never stand upright, so the horizontal normal is well defined.
+function radius({t}:Station,turn:number):XYZ {
+  const a=2*Math.PI*turn,l=Math.hypot(t[0],t[2])
+  const side:XYZ=[-t[2]/l,0,t[0]/l]
+  const up:XYZ=[-t[1]*t[0]/l,l,-t[1]*t[2]/l]
+  return [0,1,2].map(i=>Math.cos(a)*side[i]+Math.sin(a)*up[i]) as XYZ
+}
+
 function hose(s:Section,line:Station[],r:number,sides:number,tint:Tint) {
   const {c,s:q}=s.grid
-  // The mains never stand upright, so the horizontal normal is well defined.
-  const spoke=({t}:Station,k:number):XYZ=>{
-    const a=2*Math.PI*k/sides,l=Math.hypot(t[0],t[2])
-    const side:XYZ=[-t[2]/l,0,t[0]/l]
-    const up:XYZ=[-t[1]*t[0]/l,l,-t[1]*t[2]/l]
-    return [0,1,2].map(i=>Math.cos(a)*side[i]+Math.sin(a)*up[i]) as XYZ
-  }
+  const spoke=(o:Station,k:number)=>radius(o,k/sides)
   const place=(o:Station,n:XYZ)=>s.at(o.p[0]+r*n[0],o.p[1]+r*n[1],o.p[2]+r*n[2])
   const world=(n:XYZ):XYZ=>[n[0]*c-n[2]*q,n[1],n[0]*q+n[2]*c]
   let run=0
@@ -52,13 +54,15 @@ function hose(s:Section,line:Station[],r:number,sides:number,tint:Tint) {
 }
 
 function disc(s:Section,o:Station,r:number,ahead:number,sides:number,tint:Tint) {
-  const l=Math.hypot(o.t[0],o.t[2]),d=[-o.t[2]/l,o.t[0]/l]
+  const [x,y,z]=[0,1,2].map(i=>o.p[i]+o.t[i]*ahead),middle=s.at(x,y,z)
   const at=(k:number)=>{
-    const a=2*Math.PI*k/sides
-    return s.at(o.p[0]+o.t[0]*ahead+r*Math.cos(a)*d[0],o.p[1]+r*Math.sin(a),o.p[2]+o.t[2]*ahead+r*Math.cos(a)*d[1])
+    const n=radius(o,k/sides)
+    return s.at(x+r*n[0],y+r*n[1],z+r*n[2])
   }
-  const middle=s.at(o.p[0]+o.t[0]*ahead,o.p[1],o.p[2]+o.t[2]*ahead)
-  for(let k=0;k<sides;k++)s.g.tri(middle,at(k+1),at(k),tint)
+  for(let k=0;k<sides;k++){
+    if(ahead>0)s.g.tri(middle,at(k+1),at(k),tint)
+    else s.g.tri(middle,at(k),at(k+1),tint)
+  }
 }
 
 // Grade below the mains, from ground returns in two metre cells.
@@ -128,14 +132,12 @@ export function tankPipes(s:Section,detail:boolean) {
     disc(s,end,mainRadius+(detail?.05:0),.03,sides,steel)
     supports(s,centreline(path,.3),detail)
     if(!detail)continue
-    const flange=centreline(path,.3).slice(-1)[0]
-    hose(s,[{p:[flange.p[0]-.06*flange.t[0],flange.p[1],flange.p[2]-.06*flange.t[2]],t:flange.t},
-      {p:[flange.p[0]+.03*flange.t[0],flange.p[1],flange.p[2]+.03*flange.t[2]],t:flange.t}],mainRadius+.05,sides,steel)
+    const ringAt=({p,t}:Station,a:number,b:number,r:number,tint:Tint)=>hose(s,
+      [a,b].map(d=>({p:[p[0]+d*t[0],p[1]+d*t[1],p[2]+d*t[2]] as XYZ,t})),r,sides,tint)
+    ringAt(end,-.06,.03,mainRadius+.05,steel)
+    disc(s,end,mainRadius+.05,-.06,sides,steel)
     // Bands over the laps in the metal jacket.
-    for(let i=3;i<line.length-2;i+=2){
-      const {p,t}=line[i],shift=(d:number):Station=>({p:[p[0]+d*t[0],p[1]+d*t[1],p[2]+d*t[2]],t})
-      hose(s,[shift(-.02),shift(.02)],mainRadius+.009,sides,'#b9bbb7')
-    }
+    for(let i=3;i<line.length-2;i+=2)ringAt(line[i],-.02,.02,mainRadius+.009,'#b9bbb7')
   }
   const under=-1.36-2*mainRadius
   s.block(13.75,16.8,under-.16,under,10.32,10.48,steel,ALUMINUM)

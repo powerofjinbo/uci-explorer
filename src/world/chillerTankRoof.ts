@@ -23,7 +23,7 @@ function covering(s:Section,detail:boolean) {
     return [k*(u*c-v*t)/r/l,1/l,k*(u*t+v*c)/r/l]
   }
   // Closer stations next to the apex, where the cone bends fastest.
-  const n=detail?14:4
+  const n=detail?18:6
   const station=(j:number,w:number)=>{
     const t=2*j/n-1
     return w*Math.sign(t)*Math.abs(t)**1.5
@@ -78,7 +78,7 @@ function dome(s:Section,{u,v,r,skirt,h}:typeof roofDomes[number],detail:boolean)
   const c=s.turn(u,v),base=roofAt(Math.hypot(u,v)),n=detail?6:2
   const cap:Profile[]=Array.from({length:n+1},(_,i)=>{
     const t=Math.PI/2*i/n
-    return [Math.max(.004,r*Math.cos(t)),base+.13+(h-.13)*Math.sin(t)]
+    return [i===n?0:r*Math.cos(t),base+.13+(h-.13)*Math.sin(t)]
   })
   const step=ring/(detail?28:10)
   sweep(c,[[skirt,base-.07],[skirt,base+.07],[r-.05,base+.1]],0,ring,'#d9d4c5',ALUMINUM,step)
