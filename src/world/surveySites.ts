@@ -14,6 +14,7 @@ import {hallOutline,hallWalls,hallU,hallV,labOutline,labWalls,labU,labV,
 import {outline as alpOutline,courtWalls as alpWalls} from './pavilionPlan'
 import {reference as scienceOutline,ocular,lower as scienceWalls} from './sciencePlan'
 import {croulOutline} from './croulPlan'
+import {artsOutline,artsWalls,artsLightwell,smithFloor} from './musicMediaPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -132,7 +133,10 @@ export const servicesGrid=pivot(cultureGrid,0,0,servicesTurn)
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
+export const musicMediaGrid=axis(-159.62,-437.52,-.469212)
 export const surveys:Record<string,Survey>={
+  '726':{axis:musicMediaGrid,base:smithFloor,roof:6.19,top:10.04,levels:3,
+    outline:artsOutline,groundWalls:artsWalls,holes:[artsLightwell],label:[-17.84,54.627]},
   '105':{
     axis:servicesGrid,base:westGrade,roof:10.705,top:redTop,levels:2,
     outline:servicesOutline,groundWalls:servicesWalls,label:[-20.539,6.993],
