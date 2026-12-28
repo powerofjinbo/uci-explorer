@@ -227,14 +227,18 @@ function entrance(s:Section,film:Section|undefined,detail:boolean){
 
 export const canopyY=(u:number,r:number)=>{
   const {half,rise,crown,fall}=canopy,radius=(half*half+rise*rise)/(2*rise)
-  return crown-fall*Math.max(0,21.6-r)-radius+Math.sqrt(radius*radius-u*u)
+  return crown-fall*Math.max(0,levelFrom-r)-radius+Math.sqrt(radius*radius-u*u)
 }
+// The crown is level over the last metre and falls towards the doors.
+const levelFrom=21.6
 function shelter(s:Section,detail:boolean){
   const {half,rear,front}=canopy,n=detail?14:6,ribs=detail?6:2
   const p=(i:number,r:number,d=0)=>{const u=half*(2*i/n-1);return s.at(u,canopyY(u,r)+d,r)}
   for(let i=0;i<n;i++){
-    s.g.quad(p(i,rear),p(i,front),p(i+1,front),p(i+1,rear),'#a5a099',WALL)
-    s.g.quad(p(i+1,rear,-.035),p(i+1,front,-.035),p(i,front,-.035),p(i,rear,-.035),'#8d8882',WALL)
+    for(const [a,b] of [[rear,levelFrom],[levelFrom,front]]){
+      s.g.quad(p(i,a),p(i,b),p(i+1,b),p(i+1,a),'#a5a099',WALL)
+      s.g.quad(p(i+1,a,-.035),p(i+1,b,-.035),p(i,b,-.035),p(i,a,-.035),'#8d8882',WALL)
+    }
     for(let k=0;k<ribs;k++){
       const r=rear+(front-rear)*k/(ribs-1),a=Math.max(rear,r-.05),b=Math.min(front+.03,r+.05)
       s.g.quad(p(i,b,-.17),p(i+1,b,-.17),p(i+1,b,.03),p(i,b,.03),'#77726d',ALUMINUM)
@@ -246,7 +250,8 @@ function shelter(s:Section,detail:boolean){
   }
   for(const sign of [-1,1]){
     const y=(r:number)=>canopyY(half,r)-.06
-    s.pipe([sign*half,y(rear),rear],[sign*half,y(front),front],.085,'#77726d',detail?7:4)
+    for(const [a,b] of [[rear,levelFrom],[levelFrom,front]])
+      s.pipe([sign*half,y(a),a],[sign*half,y(b),b],.085,'#77726d',detail?7:4)
     if(!detail)continue
     // Hangers to the walls of the slot above; their pitch is inferred.
     for(const r of [17.7,20.2,21.7])s.pipe([sign*2.12,canopyY(2.12,r),r],[sign*2.12,16,r],.025,'#77726d',5)
