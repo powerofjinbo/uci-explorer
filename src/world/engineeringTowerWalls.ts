@@ -3,19 +3,22 @@ import {ALUMINUM,GLASS,LIGHT,PERFORATED_STEEL,PRECAST,SANDED,WALL,shade} from '.
 import type {XY} from './surveySites'
 import {handed,loft,sweep,under} from './engineeringTowerForms'
 import {back,band,bay,bays,blade,bladeWidth,capFoot,capFront,capInside,capLip,capRear,capSide,
-  capTop,core,cornerNose,firstBlade,firstSill,flank,floorAt,heel,heelFront,innerCut,lightHead,
+  capTop,core,cornerNose,firstBlade,firstSill,flank,floorAt,heel,heelFront,innerCut,lanternCap,lightHead,
   lightSill,lightTransom,lip,longArm,mast,noses,outerCut,paneHead,paneSill,rise,roof,scoop,
   shortArm,slotDepth,slotNose,slotSide,spandrel,spandrelDepth,storeys,
   topSill} from './engineeringTowerPlan'
 
 export const white='#ddd9cf',aggregate='#9d907b',seam='#bcae92',rose='#c4a396'
-const heelTint='#c6b7aa',glass='#3a3a39',steel='#5a5b5e',strut='#8f9091',frame='#76726b'
+const coarse=[spandrel[0],spandrel[3],spandrel[4],spandrel[6]]
+const lanternHead=lanternCap[0][1]
+const over=.06
+const heelTint='#c6b7aa',glass='#3a3a39',steel='#5a5b5e',strut='#8f9091',frame='#827e77'
 const clear='#6f7f80'
 
 // Reflected copies of one half of the arm end.
 function bladeWalls(s:Section,sign:number,e:number){
   const half=bladeWidth/2,y=band,top=capFoot+.1
-  const f=e+blade,r=e+back-.02
+  const f=e+blade,r=e+back-.09
   const jamb=firstBlade+half,end=firstBlade+bays*bay-half
   loft(s,handed(sign,[[slotSide,e+innerCut.v],[innerCut.u,f],[jamb,f],[jamb,r]]),y,
     handed(sign,[[slotSide,e+innerCut.v],[innerCut.u,f],[jamb,f],[jamb,r]]),top,white)
@@ -42,7 +45,7 @@ function openings(s:Section,sign:number,e:number,detail:boolean){
     const head=noses[j]+paneHead
     sweep(s,a,b,[[e+back,low],[e+back,sill]],white)
     // Soffit, projecting nose and the curved face up to the next pane.
-    sweep(s,a,b,[[e+back,head],...out(j===storeys-1?topSill:profile,noses[j])],white)
+    sweep(s,a,b,[[e+back-.09,head],...out(j===storeys-1?topSill:profile,noses[j])],white)
     // Each narrow pane sits against the jamb behind its own blade.
     for(let i=0;i<bays;i++){
       const l=firstBlade+i*bay+bladeWidth/2,r=l+bay-bladeWidth
@@ -60,19 +63,22 @@ function openings(s:Section,sign:number,e:number,detail:boolean){
 // repeats the same fold in reverse below the first sill.
 function folds(s:Section,sign:number,e:number,rear:number){
   const edge:XY[]=[[slotSide,e-slotDepth-.2],[slotSide,e+innerCut.v],[innerCut.u,e+lip],
-    [outerCut.u,e+lip],[flank,e+outerCut.v],[flank,rear]]
+    [outerCut.u,e+lip],[flank+over,e+outerCut.v],[flank+over,rear]]
   const crown:XY[]=[[1.92,e-slotDepth-.2],[1.92,e+capFront],[1.92,e+capFront],
     [capSide,e+capFront],[capSide,e+capFront],[capSide,rear]]
   const inner:XY[]=[[2.36,e-slotDepth-.2],[2.36,e+capRear],[2.36,e+capRear],
     [capInside,e+capRear],[capInside,e+capRear],[capInside,rear]]
   const k=(p:XY[])=>handed(sign,p)
   loft(s,k(edge),capLip-.08,k(crown),capTop,white)
+  // The coping oversails the aggregate and leaves a dark reveal below it.
+  const [x,z]=[sign*flank,sign*(flank+over)].sort((m,n)=>m-n)
+  under(s,x,z,rear,e+outerCut.v,capLip-.08,shade(white,.8))
   loft(s,k(crown),capTop,k(inner),capTop,'#d6d2c7')
   loft(s,k(inner),capTop,k(inner),roof-.02,shade(white,.94))
-  const foot:XY[]=[[slotSide,e+innerCut.v+.2],[1.7,e+heelFront],[11.17,e+heelFront],[flank,e+outerCut.v+.18]]
+  const foot:XY[]=[[slotSide,e+innerCut.v+.2],[1.7,e+heelFront],[11.17,e+heelFront],[flank,e+heelFront-.08]]
   const front=k(foot)
   loft(s,front,heel,k(edge.slice(1,5)),band,i=>i===1?heelTint:'#cfc7bc')
-  const lipEdge=k(foot.map(([u,v]):XY=>[Math.min(core,Math.max(2.24,u)),Math.min(v,e+heelFront)-.3]))
+  const lipEdge=k(foot.map(([u,v]):XY=>[Math.min(core,Math.max(2.1,u)),Math.min(v,e+heelFront)-.3]))
   loft(s,lipEdge,heel,front,heel,'#a5907f')
 }
 
@@ -85,17 +91,20 @@ function flanks(s:Section,e:number,long:boolean,detail:boolean){
     const place=(r:number)=>-sign*r
     const a=Math.min(place(near),place(far)),w=far-near
     if(!detail){t.face(a,a+w,band,capLip-.06,0,aggregate,PRECAST,n,6);continue}
+    // The panel next to the corner continues behind its glazed spandrels.
+    const inside=cornerNose-spandrelDepth-.05-near
+    const p0=sign>0?0:inside,p1=sign>0?-inside:0
     for(let i=0;i<n;i++)for(let j=0;j<storeys;j++){
       const y=j?floorAt(j):band,h=j===storeys-1?capLip-.06:floorAt(j+1)
-      t.face(a+w*i/n,a+w*(i+1)/n,y,h,0,shade(aggregate,.965+.03*((i*5+j*3+(long?1:0))%4)/1.5),PRECAST)
+      t.face(a+w*i/n+(i?0:p0),a+w*(i+1)/n+(i===n-1?p1:0),y,h,0,shade(aggregate,.965+.03*((i*5+j*3+(long?1:0))%4)/1.5),PRECAST)
     }
     for(let i=0;i<=n;i++)t.face(a+w*i/n-.02,a+w*i/n+.02,band,capLip-.07,.012,seam)
     for(let j=1;j<storeys;j++)t.face(a,a+w,floorAt(j)-.017,floorAt(j)+.017,.013,j%2?seam:shade(seam,.78))
   }
 }
 
-function slotRoom(s:Section,e:number,y:number){
-  const v=e-slotDepth,r=v-2.4,w=slotSide,top=y+3.5
+function slotRoom(s:Section,v:number,y:number,top:number){
+  const r=v-2.8,w=slotSide
   s.lid(-w,w,r,v,y+lightSill-.02,'#9b9384')
   under(s,-w,w,r,v,top,'#d6d1c5',WALL)
   s.face(-w,w,y+1.3,top,r,'#c3b8a4',SANDED)
@@ -114,13 +123,13 @@ function slot(s:Section,e:number,long:boolean,detail:boolean,film?:Section){
   }
   for(let j=0;j<storeys;j++){
     const y=floorAt(j)
-    const cut=detail?spandrel:[spandrel[1],spandrel[2],spandrel[3],spandrel[6],spandrel[9]]
+    const cut=detail?spandrel:coarse
     sweep(s,-w,w,cut.map(([d,h]):XY=>[e+slotNose+d,y+h]),white)
     const lo=y+lightSill,hi=j===storeys-1?capFoot:y+lightHead
     const seen=film&&!long
     ;(seen?film:s).face(-w,w,lo,hi,v,seen?clear:glass,GLASS,3,1)
     if(!detail)continue
-    if(seen)slotRoom(s,e,y)
+    if(seen)slotRoom(s,v,y,hi-.01)
     for(const u of [-w+.04,-.54,.54,w-.04])s.box(u,(lo+hi)/2,v+.03,.07,hi-lo,.13,frame,ALUMINUM)
     for(const h of [lo+.03,y+lightTransom,hi-.03])s.box(0,h,v+.03,2*w,.06,.12,frame,ALUMINUM)
   }
@@ -162,7 +171,7 @@ function lantern(s:Section,q:number,detail:boolean,film?:Section){
   const t=s.turn(0,0,q*Math.PI/2),f=film?.turn(0,0,q*Math.PI/2)
   // The second face is the same drawing turned about the diagonal.
   const sides:[Section,Section|undefined,number][]=[[t,f,1],[t.turn(0,0,-Math.PI/2),f?.turn(0,0,-Math.PI/2),-1]]
-  const cut=detail?spandrel:[spandrel[1],spandrel[2],spandrel[3],spandrel[6],spandrel[9]]
+  const cut=detail?spandrel:coarse
   for(const [p,pane,sign] of sides){
     const at=p.at
     const strip=(rows:readonly XY[],y:number)=>{
@@ -173,7 +182,7 @@ function lantern(s:Section,q:number,detail:boolean,film?:Section){
       }
     }
     for(let j=0;j<storeys;j++){
-      const y=floorAt(j),lo=y+lightSill,hi=j===storeys-1?40.98:y+lightHead
+      const y=floorAt(j),lo=y+lightSill,hi=j===storeys-1?lanternHead:y+lightHead
       strip(cut,y)
       const x0=sign>0?a:-g,x1=sign>0?g:-a
       const on=pane??p
@@ -183,17 +192,18 @@ function lantern(s:Section,q:number,detail:boolean,film?:Section){
       p.box(sign*(a+.04),(lo+hi)/2,g+.02,.07,hi-lo,.12,frame,ALUMINUM)
       for(const h of [lo+.03,y+lightTransom,hi-.03])p.box((x0+x1)/2,h,g+.02,x1-x0,.06,.11,frame,ALUMINUM)
     }
-    strip([[-.76,40.98],[-.05,40.98],[0,41.06],[0,41.2],[-.06,41.25]],0)
+    strip(detail?lanternCap:[lanternCap[0],lanternCap[3],lanternCap[4]],0)
   }
-  t.lid(a-.7,cornerNose-.06,a-.7,cornerNose-.06,41.25,'#cfcabf')
-  under(t,a,cornerNose-.42,a,cornerNose-.42,floorAt(0)-.22,'#b39d8c')
+  t.lid(a-.7,cornerNose-.05,a-.7,cornerNose-.05,lanternCap[4][1],'#cfcabf')
+  under(t,a,g+.07,a,g+.07,floorAt(0)+spandrel[0][1],'#b39d8c')
   if(!detail)return
-  t.box(g,(floorAt(0)+41)/2,g,.13,41-floorAt(0)-.5,.13,frame,ALUMINUM)
+  t.box(g,(floorAt(0)+lanternHead)/2,g,.13,lanternHead-floorAt(0)-.3,.13,frame,ALUMINUM)
+  s.turn(0,0,q*Math.PI/2).box(13.05,floorAt(0)-.07,13.05,.3,.08,.3,'#4a4743')
   if(!film)return
   // Shallow rooms behind the clear panes, with two rows of ceiling lights.
   const r=10.55
   for(let j=0;j<storeys;j++){
-    const y=floorAt(j),top=y+3.52
+    const y=floorAt(j),top=(j===storeys-1?lanternHead:y+lightHead)-.01
     t.lid(r,g-.05,r,g-.05,y+lightSill-.03,'#8f877a')
     under(t,r,g-.05,r,g-.05,top,'#d8d3c8',WALL)
     t.face(r,g,y+lightSill-.05,top,r,'#c9bfad',SANDED)

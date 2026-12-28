@@ -32,7 +32,7 @@ function hipped(s:Section,detail:boolean){
     const t=s.turn(0,0,k*Math.PI/2),q=t.at
     // Solid wall below the eaves. Its finish is only visible over the
     // glazed corners in the photographs.
-    t.face(-eave,eave,roof,top-.16,eave-.22,wall,SANDED)
+    t.face(-eave+.22,eave-.22,roof,top-.16,eave-.22,wall,SANDED)
     sweep(t,-eave,eave,[[eave-.3,top-.18],[eave,top-.18],[eave,top]] as XY[],fascia)
     if(k%2===0)g.quad(q(-cut,hip(cut),cut),q(-eave,top,eave),q(eave,top,eave),q(cut,hip(cut),cut),membrane,MEMBRANE)
     else for(const sign of [-1,1]){
