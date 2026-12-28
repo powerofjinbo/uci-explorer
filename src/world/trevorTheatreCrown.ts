@@ -20,7 +20,8 @@ function cornice(s:Section,path:P[],closed:boolean,k:Crown,detail:boolean){
   sweep(s,path,closed,[[k.out,brow-.045],[k.out+.035,brow-.045],[k.out+.035,brow+.012],[k.out-.04,brow+.018]],maroon,ALUMINUM,false)
   sweep(s,path,closed,detail?k.crown:k.crown.filter((_,i)=>i%2===0),crownMetal,STANDING_SEAM)
   const top=k.coping,edge=k.crown.at(-1)![0]
-  sweep(s,path,closed,[[edge,top-.05],[edge+.03,top-.05],[edge+.03,top+.012],[k.inner-.02,top+.012],[k.inner-.02,top-.05],[k.inner,top-.05]],
+  sweep(s,path,closed,[[edge,top-.05],[edge+.03,top-.05],[edge+.03,top+.012]],crownMetal,ALUMINUM,false)
+  sweep(s,path,closed,[[edge+.03,top+.012],[k.inner-.02,top+.012],[k.inner-.02,top-.05],[k.inner,top-.05]],
     curbWhite,ALUMINUM,false)
   if(!detail)return
   // Rolled ribs run down the crown. The shader seams share their spacing.

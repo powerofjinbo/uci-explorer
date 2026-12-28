@@ -44,6 +44,8 @@ export function trevorTheatreScreen(s:Section,film:Section|undefined,detail:bool
     // A blue channel carries the screen and a shallow cap closes its head.
     t.block(a-.02,b+.02,y.under,y.foot,-.17,.05,blue,ALUMINUM)
     t.block(a-.03,b+.03,y.top-.06,y.cap,-back-.03,.055,blue,ALUMINUM)
+    // White sheet metal on top of the cap appears in both aerials.
+    t.lid(a+.03,b-.03,-back+(side===0?0:.02),.02,y.cap+.004,'#dfe1dc',ALUMINUM)
     if(f&&detail)bays.forEach((n,i)=>bay(t,f,lines[i],lines[i+1],n))
     else{
       t.face(a,b,y.foot,y.top-.06,-.02,pane,GLASS,Math.round((b-a)/1.17),2)

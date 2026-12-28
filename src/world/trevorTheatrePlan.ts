@@ -70,8 +70,14 @@ export const awning:[number,number,number][]=[[12.1,3.18,-1.98],[19.7,3.28,-1.98
 // Solid blocks either side of the auditorium and the decks beside them.
 export const southBlock={w:-13.95,e:-10.85,s:27.2,n:house.neckS,roof:3.83,top:3.93,foot:-6.7}
 export const northBlock={w:-13.95,e:-10.85,s:house.neckN,n:-14.8,roof:3.83,top:3.93,foot:-4}
-export const bridge={y:.04,e:-6.95,s:27.2,n:house.s,walk:22.4,end:house.e}
-export const terrace={y:.4,w:northBlock.e,e:-2.75,n:-15.95,s:house.n}
+// The south landing, its gallery and the outer strip of the north terrace
+// are open gratings: pulses reach the ground in the same half-metre cells.
+export const bridge={y:.04,e:-6.95,s:27.35,n:house.s,walk:22.2,end:house.e,ground:-4.25,path:-5.18}
+export const terrace={y:.4,w:northBlock.e,e:-2.75,n:-15.95,edge:-14,s:house.n}
+// Grated shelves on the block walls: two levels at the same v range.
+export const shelfOut=1.1
+export const southShelves={n:20.8,s:24.7,levels:[4.16,2.18]}
+export const northShelves={n:-13,s:-9,levels:[4.03,2.04]}
 export const annex={w:-7.85,e:-2.2,n:-12.9,s:house.n,roof:3.07}
 export const dock={w:-15.9,e:-7.8,n:-16.65,s:northBlock.n,y:-.94,foot:-3.8}
 
@@ -83,7 +89,8 @@ export const trevorTheatreOutline:P[]=[
   [terrace.w,terrace.n],[terrace.e,terrace.n],[terrace.e,eaves.n],[eaves.leg,eaves.n],
   [eaves.leg,eaves.end],[eaves.e,eaves.end],[eaves.e,eaves.s],[screen.e,eaves.s],
   [screen.e,screen.s],[screen.w,screen.s],[screen.w,bridge.walk],[bridge.e,bridge.walk],
-  [bridge.e,bridge.s],[southBlock.w,bridge.s],[southBlock.w,stage.s],[stage.w,stage.s],
+  [bridge.e,bridge.s],[southBlock.e,bridge.s],[southBlock.e,southBlock.s],[southBlock.w,southBlock.s],
+  [southBlock.w,stage.s],[stage.w,stage.s],
 ]
 const square=([u,v]:P,r:number):P[]=>[[u-r,v-r],[u+r,v-r],[u+r,v+r],[u-r,v+r]]
 // The portico stays open to pedestrians between the columns and the legs.
@@ -91,8 +98,8 @@ export const trevorTheatreWalls:P[][]=[
   [[stage.w,stage.n],[northBlock.w,stage.n],[northBlock.w,northBlock.n],[terrace.w,northBlock.n],
     [terrace.w,terrace.n],[terrace.e,terrace.n],[terrace.e,house.n],[house.e,house.n],
     [house.e,vitrine.n],[vitrine.u,vitrine.n],[vitrine.u,vitrine.s],[house.e,vitrine.wall],
-    [house.e,bridge.walk],[bridge.e,bridge.walk],[bridge.e,bridge.s],[southBlock.w,bridge.s],
-    [southBlock.w,stage.s],[stage.w,stage.s]],
+    [house.e,bridge.walk],[bridge.e,bridge.walk],[bridge.e,bridge.s],[southBlock.e,bridge.s],
+    [southBlock.e,southBlock.s],[southBlock.w,southBlock.s],[southBlock.w,stage.s],[stage.w,stage.s]],
   [[upper.w,upper.n],[lower.leg,upper.n],[lower.leg,upper.end],[lower.e,upper.end],
     [lower.e,lower.s],[stairWell.b,lower.s],[stairWell.b,stairWell.v],[stairWell.a,stairWell.v],
     [stairWell.a,lower.s],[upper.w,lower.s]],

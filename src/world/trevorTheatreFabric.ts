@@ -4,7 +4,7 @@ import type {P,Plane} from './trevorTheatrePlan'
 
 // Colours are balanced between the evening view, the shaded end wall and
 // the two aerials. The stucco has no joints in any of the photographs.
-export const stucco='#cbb797',fascia='#d3c4a8',maroon='#4b3431',crownMetal='#bd9c82'
+export const stucco='#cbb797',fascia='#d3c4a8',maroon='#4b3431',crownMetal='#b99d7f'
 export const blue='#435283',blueDark='#38456f',silver='#c5c1b5',bronze='#38322d'
 export const white='#e7e8e4',curbWhite='#eeeeea',pad='#a5a7a6',concrete='#b9b1a3',pane='#3c4b50'
 export const steel='#a8aaa7'
@@ -108,6 +108,25 @@ export function doorway(s:Section,a:number,b:number,y:number,top:number,v:number
     const grip=i%2?l+.12:l+w-.12
     s.box(grip,y+1.03,v+.075,.03,.4,.045,'#b9b6ae',ALUMINUM)
     s.box(l+w/2,y+.14,v+.024,w-.16,.2,.012,'#7a746a',ALUMINUM)
+  }
+}
+
+// Open steel flooring. Laser pulses pass through these decks and return
+// from the ground, so the bars are kept separate in the detailed mesh.
+export function grating(s:Section,a:number,b:number,n:number,f:number,y:number,detail:boolean,c=steel){
+  const w=b-a,d=f-n,deep=.16
+  if(!detail){
+    s.lid(a,b,n,f,y,'#7d8180',ALUMINUM)
+    under(s,a,b,n,f,y-.05,'#5a5e5e',ALUMINUM)
+    return
+  }
+  for(const v of [n+.03,f-.03])s.box((a+b)/2,y-deep/2,v,w,deep,.06,c,ALUMINUM)
+  for(const u of [a+.03,b-.03])s.box(u,y-deep/2,(n+f)/2,.06,deep,d-.12,c,ALUMINUM)
+  const across=w>=d,l=across?w:d,count=Math.round(l/.15)
+  for(let i=1;i<count;i++){
+    const q=l*i/count
+    if(across)s.box(a+q,y-.022,(n+f)/2,.024,.04,d-.12,'#8b908e',ALUMINUM)
+    else s.box((a+b)/2,y-.022,n+q,w-.12,.04,.024,'#8b908e',ALUMINUM)
   }
 }
 
