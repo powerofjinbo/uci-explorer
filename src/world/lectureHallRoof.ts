@@ -52,7 +52,9 @@ export const roofOutline=(d:number,e=d):Point[]=>[
 export function mainRoof(s:Section,detail:boolean){
   const h=strips.half,near=(x:number,list:number[])=>list.some(c=>Math.abs(x-c)<h)
   const colour=(u:number,v:number)=>detail&&(near(u,strips.u)||near(v,strips.v))?strip:rose
-  const us=detail?bands(strips.u,h):[],vs=[...folds,...detail?bands(strips.v,h):[]],t=curb+.06
+  // The end bays twist slightly. Halving them keeps the sheet within 1 cm.
+  const us=detail?[...bands(strips.u,h),8.3,16.4,25.2]:[]
+  const vs=[...folds,...detail?[...bands(strips.v,h),36.2,52.6]:[]],t=curb+.06
   sheet(s,breaks(west+t,east-t,us),breaks(rear+t,front-t,vs),roofHeight,colour)
   sheet(s,breaks(jog.u+t,jog.east-t,us),[jog.rear+t,rear+t],roofHeight,colour)
   sheet(s,[east-t,jog.east-t],breaks(rear+t,jog.v-t,vs),roofHeight,colour)

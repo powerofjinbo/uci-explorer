@@ -130,7 +130,7 @@ function tiled(w:Wall,top:number,detail:boolean){
   }
   const spans=w.tall??[[a,b] as Pair],limit=w.tall?upper.foot:top
   for(const [l,r]of spans){
-    patch(l,r,dado.head+.026,dado.course,orange)
+    patch(l,r,dado.head,dado.course,orange)
     patch(l,r,dado.course,dado.courseTop,stripe)
     patch(l,r,dado.courseTop,limit,orange)
     if(!w.tall)continue
@@ -215,7 +215,9 @@ export function panels(s:Section,detail:boolean){
   for(const [q,zero,dir,at,open]of sides){
     const length=q===f.east?front-jog.v:q===f.west?span:east-west
     const map=(x:number)=>zero+dir*x
-    for(const x of offsets)if(x<length-.2)cross(q,map(x),at,detail)
+    // The return wall takes the place of a fourth pair on the east side.
+    const marks=offsets.filter(x=>x<length-(open?.2:.7))
+    for(const x of marks)cross(q,map(x),at,detail)
     if(!detail)continue
     const range=(a:number,b:number):Pair=>[Math.min(map(a),map(b)),Math.max(map(a),map(b))]
     across(q,...range(0,length),belt,at)
@@ -224,8 +226,7 @@ export function panels(s:Section,detail:boolean){
     const hidden=q===f.west?front-low.rear+.02:0
     across(q,...range(from,length),upperJoint,at)
     across(q,...range(Math.max(from,hidden),length),lowerJoint,at)
-    for(const x of [...offsets,...centres]){
-      if(x>length-.2)continue
+    for(const x of [...marks,...centres.filter(x=>x<length)]){
       const y=open&&x<opening-.01?soffit:q===f.mall?plinth:x<hidden?14.2:foot
       upright(q,map(x),y,cope-.02,at)
     }

@@ -101,7 +101,7 @@ export const panels:Panel[]=[
   ...[-15,-11.8].map((u):Panel=>({u,v:60.25,side:'mall',top:13.72})),
 ]
 export const planter={u:[-7.85,-.85] as Pair,v:[55.69,59.63] as Pair,rim:10.87,soil:11}
-export const mallBed={soil:10.86,curb:10.92,line:[[16.4,59.85],[29.3,58]] as [Point,Point]}
+export const mallBed={soil:10.885,curb:10.93,line:[[16.4,59.85],[29.3,58]] as [Point,Point]}
 
 const rect=(a:number,b:number,c:number,d:number):Point[]=>[[a,b],[c,b],[c,d],[a,d]]
 const square=([u,v]:Point,w:number)=>rect(u-w/2,v-w/2,u+w/2,v+w/2)
