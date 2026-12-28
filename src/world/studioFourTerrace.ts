@@ -1,0 +1,114 @@
+import type {Section} from './construction'
+import {CONCRETE,type XYZ} from './mesh'
+import {plan,type XY} from './surveySites'
+import {cheek,curve,finStart,finTop,fins,foot,half,lowerFloor,pierBack,pierFace,ramp,rampY,stair,terrace} from './studioFourPlan'
+import {sheet,studioFourTint as tint} from './studioFourShell'
+
+const ground=-1.4
+
+function straightSteps(s:Section){
+  for(let i=1;i<stair.count;i++){
+    const u=stair.edge+(i-1)*stair.tread
+    s.block(u-.02,u+stair.tread,ground,-i*stair.rise,stair.north,stair.south,tint.riser)
+    s.lid(u-.02,u+stair.tread,stair.north,stair.south,-i*stair.rise+.002,tint.concrete,CONCRETE)
+  }
+  const last=stair.edge+(stair.count-1)*stair.tread
+  // The cheeks fall with the flight and finish in a low square end.
+  for(const v of [stair.north-cheek,stair.south,curve.start-cheek]){
+    const [a,b]=[v,v+cheek],y0=.03,y1=-.5,front=last+.12
+    const t=s.turn(0,0,Math.PI)
+    sheet(s,[front,ground,b],[front,y1,b],[stair.edge-.05,y0,b],[stair.edge-.05,ground,b],tint.concrete)
+    sheet(t,[-stair.edge+.05,ground,-a],[-stair.edge+.05,y0,-a],[-front,y1,-a],[-front,ground,-a],tint.concrete)
+    sheet(s,[front,y1,b],[front,y1,a],[stair.edge-.05,y0,a],[stair.edge-.05,y0,b],tint.concrete)
+    s.turn(0,0,-Math.PI/2).face(-b,-a,ground,y1,front,tint.concrete)
+  }
+}
+function curvedSteps(s:Section,detail:boolean){
+  const n=detail?20:8
+  for(let i=curve.radii.length-1;i>=0;i--){
+    const r=curve.radii[i],y=i?-i*curve.rise+.002:0
+    const edge:XY[]=[[curve.u+r,curve.start]]
+    for(let j=0;j<=n;j++){
+      const t=Math.PI/2*j/n
+      edge.push([curve.u+r*Math.cos(t),curve.v+r*Math.sin(t)])
+    }
+    edge.push([curve.end,curve.v+r])
+    const outline:XY[]=[...edge,[curve.end,half],[pierFace-.1,half],[pierFace-.1,curve.start]]
+    s.g.cap(outline.flatMap(([u,v])=>plan(s.grid,u,v)),[],y,tint.concrete,CONCRETE)
+    for(let j=1;j<edge.length;j++){
+      const [a,b]=[edge[j-1],edge[j]]
+      sheet(s,[a[0],ground,a[1]],[a[0],y,a[1]],[b[0],y,b[1]],[b[0],ground,b[1]],tint.riser)
+    }
+  }
+}
+function landing(s:Section){
+  const {edge}=stair,wall=s.turn(0,0,-Math.PI/2)
+  s.lid(pierFace-.6,edge,ramp.top,curve.start,0,tint.concrete,CONCRETE)
+  const end=rampY(ramp.end)
+  s.g.quad(s.at(ramp.inner,end,ramp.end),s.at(ramp.inner,0,ramp.top),s.at(edge,0,ramp.top),s.at(edge,end,ramp.end),tint.concrete,CONCRETE)
+  wall.face(-curve.start,-ramp.top,ground,0,edge,tint.riser)
+  // A low curb and retaining face carry the rail beside the falling walk.
+  const y=(v:number)=>rampY(v)+.08
+  for(const [a,b] of [[ramp.end,ramp.top],[ramp.top,stair.north-cheek]]){
+    const p=(v:number,h:number,u:number):XYZ=>[-v,h,u]
+    sheet(wall,p(a,ground,edge+.01),p(a,y(a),edge+.01),p(b,y(b),edge+.01),p(b,ground,edge+.01),tint.concrete)
+    sheet(wall,p(a,y(a),edge+.01),p(a,y(a),edge-.15),p(b,y(b),edge-.15),p(b,y(b),edge+.01),tint.concrete)
+    const back=s.turn(0,0,Math.PI/2)
+    sheet(back,[b,y(b)-.09,-edge+.15],[b,y(b),-edge+.15],[a,y(a),-edge+.15],[a,y(a)-.09,-edge+.15],tint.concrete)
+  }
+  s.turn(0,0,Math.PI).face(-edge,-ramp.inner,ground,end,-ramp.end,tint.concrete)
+}
+// Galvanised pipe with one top rail beside the walk and separate sloping
+// grips beside each flight.
+function rails(s:Section){
+  const u=stair.edge-.07,r=.021
+  const posts=[-1.88,-3,-4.17,-5.34,-6.51,-7.68,-8.85],top=(v:number)=>rampY(v)+.95
+  for(const v of posts)s.pipe([u,rampY(v),v],[u,top(v),v],r,tint.rail,8)
+  s.pipe([u,top(-1.88),-1.88],[u,top(ramp.top),ramp.top],r,tint.rail,8)
+  s.pipe([u,top(ramp.top),ramp.top],[u,top(-8.95),-8.95],r,tint.rail,8)
+  const low=stair.edge+(stair.count-1)*stair.tread,base=-stair.count*stair.rise
+  for(const [v,end] of [[stair.north+.09,low],[stair.south-.09,low],[curve.start+.09,curve.u+curve.radii[2]]]){
+    const a=stair.edge-.12,b=end+.03
+    s.pipe([a,0,v],[a,.98,v],r,tint.rail,8)
+    s.pipe([b,base,v],[b,base+.94,v],r,tint.rail,8)
+    s.pipe([a-.28,.9,v],[a+.05,.9,v],r*.9,tint.rail,8)
+    s.pipe([a+.05,.9,v],[b,base+.86,v],r*.9,tint.rail,8)
+    s.pipe([b,base+.86,v],[b+.29,base+.86,v],r*.9,tint.rail,8)
+    s.pipe([a-.28,.9,v],[a-.28,.74,v],r*.9,tint.rail,8)
+    s.pipe([b+.29,base+.86,v],[b+.29,base+.7,v],r*.9,tint.rail,8)
+  }
+}
+function deck(s:Section,detail:boolean){
+  const {edge,bay,bayStart,bayEnd,west,wellEnd,wellSide,thickness}=terrace,t=thickness
+  const slab=(a:number,b:number,v:number,w:number,y:number)=>{
+    s.block(a,b,y-t,y-.008,v,w,tint.trim)
+    s.lid(a,b,v,w,y,tint.paving,CONCRETE)
+  }
+  slab(wellEnd,curve.end,half-.05,edge,0)
+  slab(bayStart,bayEnd,edge,bay,0)
+  slab(west,wellEnd,wellSide,edge,-.06)
+  // The inner wall appears below the projecting edge in the lower returns.
+  s.block(wellEnd,curve.end,foot,-t,7.2,7.4,tint.base)
+  s.block(wellEnd,wellEnd+.18,foot,-t,half-.05,7.2,tint.base)
+  s.block(curve.end-.16,curve.end,foot,-t,half-.05,7.2,tint.base)
+  for(const u of [west+.22,(west+wellEnd)/2,wellEnd-.1])s.block(u-.16,u+.16,foot,-.06-t,7.24,7.56,tint.base)
+  // One enclosed volume stands at the end of the open lower passage.
+  s.block(-10.35,wellEnd,lowerFloor-.35,-1.17,5.2,wellSide-.02,'#cbb3a2')
+  s.block(bayStart,bayEnd,0,.26,bay-.19,bay,tint.stucco)
+  for(const u of fins){
+    const end=u<bayEnd?bay-.19:edge
+    s.block(u-.15,u+.15,0,finTop-.07,finStart,end,tint.stucco)
+    s.block(u-.19,u+.19,finTop-.07,finTop,finStart-.04,end+(u<bayEnd?0:.04),tint.coping)
+  }
+  if(!detail)return
+  // Paving bays align with the cross walls and the entrance pier.
+  for(const u of [...fins,pierBack-3.1])s.face(u-.005,u+.005,-t,0,edge+.001,'#a98673')
+}
+
+export function studioFourPlatforms(s:Section,detail:boolean){
+  landing(s)
+  straightSteps(s)
+  curvedSteps(s,detail)
+  deck(s,detail)
+  if(detail)rails(s)
+}

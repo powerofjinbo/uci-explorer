@@ -38,6 +38,7 @@ import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEast
 import {naturalOutline,naturalWalls} from './naturalPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
+import {studioFourMain,studioFourOutline,studioFourWalls,lowerFloor as studioFourBase} from './studioFourPlan'
 import type { Building } from './campus'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -164,6 +165,7 @@ export const parkviewGrid=axis(-6.93,158.24,.51435)
 export const highBayGrid=axis(-235.37,256.92,-.77773)
 export const pscbGrid=axis(-68.97,279.89,-1.2363)
 export const pslhGrid=pivot(croulGrid,2.1,73.1)
+export const studioFourGrid=axis(-273.4588,-466.985,-.47027)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
@@ -233,6 +235,10 @@ export const surveys:Record<string,Survey>={
   '213':{
     axis:plazaGrid,base:6.489,roof:32.264,top:32.538,levels:5,
     outline:plazaBOutline,groundWalls:wallsB,label:[45.72,15.24],
+  },
+  '725':{
+    axis:studioFourGrid,base:studioFourBase,roof:studioFourMain.ridge,top:9.83,levels:2,label:[1.945,0],
+    outline:studioFourOutline,groundWalls:studioFourWalls,
   },
   '605':{
     axis:pavilionGrid,base:1.913,roof:16.911,top:20.615,levels:3,label:[-1.175,-6.147],
