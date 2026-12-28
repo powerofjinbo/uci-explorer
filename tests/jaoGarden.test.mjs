@@ -3,8 +3,8 @@ import {test} from 'node:test'
 import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus,inside,nearestOnLine},mesh,{jaoSites,jaoBases,jaoTablets,jaoObstacles},{jaoGarden}]=await modules(
-  'world/campus','world/mesh','world/jaoPlan','world/jaoGarden')
+const [{Campus,inside,nearestOnLine},mesh,{jaoSites,jaoBases,jaoTablets,jaoObstacles},{jaoGarden},{jaoGrasses}]=await modules(
+  'world/campus','world/mesh','world/jaoPlan','world/jaoGarden','world/jaoPlanting')
 const w=createCampus(Campus),g=new mesh.Batch(),labels=[]
 jaoGarden(g,{put:(...args)=>labels.push(args)},w)
 const garden=g.mesh(new MeshBasicMaterial())
@@ -47,6 +47,23 @@ test('concrete borders follow the cross slope on all four beds',()=>{
   close(ray(x-1.3,z),-6.342,.082)
 })
 
+test('the ornamental grasses root inside their respective beds and follow the curved divide',()=>{
+  const rows=jaoGrasses()
+  assert.deepEqual(rows,jaoGrasses())
+  assert.equal(rows.filter(q=>q.kind==='sedge').length,22)
+  assert.ok(rows.filter(q=>q.kind==='lily').length>=28)
+  assert.ok(rows.filter(q=>q.kind==='silver').length>=28)
+  for(const q of rows){
+    const s=jaoSites.find(p=>p.id===(q.kind==='sedge'?'quYuan':'laoZi'))
+    const {bed,drum,rim}=jaoBases[s.id],dx=q.x-s.x,dz=q.z-s.z,r=Math.hypot(dx,dz)
+    assert.ok(r>drum+.18&&r<bed-rim-.173)
+    if(q.kind==='sedge')continue
+    const x=dx*Math.cos(s.angle)+dz*Math.sin(s.angle),z=dz*Math.cos(s.angle)-dx*Math.sin(s.angle)
+    const dividing=z*.139-.72*Math.sin(Math.PI*z/(bed-rim))
+    assert.equal(x>dividing?'lily':'silver',q.kind)
+  }
+})
+
 test('the dry stream and the overlook conform to the underlying terrain',()=>{
   for(const [x,z] of [[-25.58,-205.08],[-26.28,-198.12],[-26.03,-190.03],
     [-24.27,-185.61],[-25.49,-180.12],[-25.12,-175.08],[-17.05,-199.37],[-17.58,-196.39],
@@ -62,6 +79,7 @@ test('the eastern bay connects to the path and the former line of stand-ins stay
   // Check the registered shapes directly so the survey also runs in a
   // building-only checkout before the shared Campus patch is applied.
   const obstacle=(x,z,r)=>obstacles.find(o=>inside(x,z,o.p)||nearestOnLine(x,z,o.p,true).distance<r)
+  assert.ok(!obstacle(-17.15,-199.16,1.54),'guide landing radius in the opening between the hedges')
   for(const s of jaoSites)assert.ok(obstacle(s.x,s.z,.24))
   for(const t of jaoTablets)assert.ok(obstacle(t.x,t.z,.24))
   for(let i=1;i<path.length;i++){

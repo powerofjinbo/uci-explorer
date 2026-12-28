@@ -1,35 +1,63 @@
+import {random} from './campus'
 import {type XYZ, MOWN, SANDED, local, shade} from './mesh'
-import {jaoBases, type JaoSite, type HedgeSection} from './jaoPlan'
+import {jaoSites, jaoBases, type JaoSite, type HedgeSection} from './jaoPlan'
 import type {JaoField} from './jaoGarden'
 
 const turn=2*Math.PI
 const leaves=['#76834c','#849355','#687c42','#718242','#8c9658','#606f39']
 type Tuft='sedge'|'lily'|'silver'
-const grasses={
-  sedge:['#706d33','#a2a147','#828e3d','#93974a','#7f8a39','#b2a95a'],
-  silver:['#727a54','#93996b','#abb08a','#89916b','#afb189','#889476'],
-  lily:['#424f24','#53642f','#738143','#495f27','#596831','#7e894a'],
+type Clump={x:number,z:number,kind:Tuft,r:number,a:number}
+
+const split=(v:number,inside:number)=>v*.139-.72*Math.sin(Math.PI*v/inside)
+
+// The static flower heads and the wind-animated grass in BunchGrass use
+// the same coordinates. A private seed keeps the other gardens unchanged.
+function clumps(s:JaoSite){
+  const rng=random(s.id==='quYuan'?200551:200554),list:Clump[]=[]
+  const at=local(s.x,s.z,s.angle)
+  const {bed,rim}=jaoBases[s.id],inside=bed-rim
+  const sedge=s.id==='quYuan'
+  const rows=sedge?[[.988,8],[1.623,14]]:[[.965,10],[1.483,16],[2.025,21],[2.551,28]]
+  for(const [radius,n] of rows){
+    const start=rng()*turn
+    for(let k=0;k<n;k++){
+      const a=start+turn*(k+.25*rng())/n,d=radius+(sedge?.124:.166)*(rng()-.5)
+      const u=Math.cos(a)*d,v=Math.sin(a)*d,side=u-split(v,inside)
+      if(!sedge&&Math.abs(side)<.121)continue
+      const [x,z]=at(u,v)
+      list.push({x,z,kind:sedge?'sedge':side<0?'silver':'lily',r:(sedge?.405:.422)+.124*rng(),a:rng()*turn})
+    }
+  }
+  return list
 }
 
-// Splaying leaves growing in tight groups. The curved blades turn back
-// down at the tips, with a few taller flowers on the dark side of Lao Zi.
-function tuft(f:JaoField,x:number,z:number,r:number,kind:Tuft){
-  const {ground,rng,g}=f,y=ground(x,z)+.021,palette=grasses[kind]
-  const h=r*(.85+rng()*.38),n=kind==='sedge'?31:18
-  const shift=rng()*turn
-  const point=(a:number,d:number,dy:number,w=0):XYZ=>[
-    x+r*(Math.cos(a)*d-Math.sin(a)*w),y+dy*h,z+r*(Math.sin(a)*d+Math.cos(a)*w)]
-  for(let j=0;j<n;j++){
-    const a=shift+j*2.39996,d=.28+.8*rng(),b=.56+.36*rng()-.23*d
-    const tint=palette[Math.floor(rng()*6)],w=(kind==='sedge'?.084:.13)*(.7+.43*rng())
-    const k=point(a,d*.49,b),v=point(a,d*.49,b,w)
-    g.quad(point(a,d*.12,-.069),k,v,point(a,d*.12,-.069,w*.76),tint,0,1,1,.48)
-    g.tri(k,v,point(a,d,b+.53-.81*d),shade(tint,1.098))
+export function jaoGrasses(){
+  const tone:Record<Tuft,[number,number,number]>={
+    sedge:[1.072,1.028,.91],silver:[1.394,1.275,2.307],lily:[.573,.704,.613],
+  }
+  return jaoSites.filter(s=>s.id==='quYuan'||s.id==='laoZi').flatMap(clumps).map(({x,z,kind,r,a})=>({
+    x,z,kind,angle:a,width:r*(kind==='sedge'?1.468:1.349),height:r*(kind==='lily'?.978:1.063),tint:tone[kind],
+  }))
+}
+
+function tuft(f:JaoField,{x,z,r,kind,a:shift}:Clump){
+  const {ground,rng,g}=f,y=ground(x,z)+.021
+  const h=r*(.91+rng()*.16)
+  const point=(a:number,d:number,dy:number):XYZ=>[
+    x+r*Math.cos(a)*d,y+dy*h,z+r*Math.sin(a)*d]
+  const root=kind==='sedge'?'#656932':kind==='silver'?'#75805b':'#415127'
+  // The small rooted crowns keep the colour split visible from far
+  // overhead, beyond the last draw distance of the fine grass blades.
+  for(let j=0;j<11;j++){
+    const a=shift+j*turn/11,b=shift+(j+1)*turn/11
+    const d=.32+.201*rng(),l=.141+.117*rng()
+    g.tri(point(a,.264,-.036),point(a+.205,d,l),point(b,.264,-.036),shade(root,.74+.35*rng()))
+    g.tri(point(b,.264,-.036),point(a+.205,d,l),point(a,.083,.012),root)
   }
   if(kind!=='lily'||rng()<.16)return
-  const a=rng()*turn,d=.25+.3*rng(),h0=1.18+rng()*.42
+  const a=rng()*turn,d=.25+.3*rng(),h0=1.055+rng()*.267
   const head=point(a,d,h0)
-  g.tri(point(a,.135,.114,-.019),head,point(a,.135,.114,.019),'#6c783a')
+  g.rod(point(a,.135,.114),head,.0085,'#647036',3,.0062)
   for(let k=0;k<4;k++){
     const t=k*turn/4+shift
     const tip=(a:number,h:number):XYZ=>[head[0]+.036*Math.cos(a),head[1]+h,head[2]+.036*Math.sin(a)]
@@ -39,11 +67,10 @@ function tuft(f:JaoField,x:number,z:number,r:number,kind:Tuft){
 
 // Interleaved two-colour beds meet along a narrow, reverse-curving divider.
 function balance(f:JaoField,s:JaoSite){
-  const {g,ground,rng}=f
+  const {g,ground}=f
   const {bed,rim}=jaoBases.laoZi,inside=bed-rim,at=local(s.x,s.z,s.angle)
-  const split=(z:number)=>z*.139-.72*Math.sin(Math.PI*z/inside)
   const point=(v:number,a:number,h:number):XYZ=>{
-    const [x,z]=at(split(v)+a,v)
+    const [x,z]=at(split(v,inside)+a,v)
     return [x,ground(x,z)+h,z]
   }
   const length=inside*.99
@@ -53,15 +80,6 @@ function balance(f:JaoField,s:JaoSite){
     for(const d of [-1,1]){
       const u=d===1?a:b,v=d===1?b:a
       g.quad(point(u,l*d,-.02),point(u,l*d,.063),point(v,l*d,.063),point(v,l*d,-.02),'#8e8471',SANDED)
-    }
-  }
-  for(const [radius,n] of [[.965,10],[1.483,16],[2.025,21],[2.551,28]]){
-    const start=rng()*turn
-    for(let k=0;k<n;k++){
-      const a=start+turn*(k+.25*rng())/n,r=radius+.166*(rng()-.5)
-      const u=Math.cos(a)*r,v=Math.sin(a)*r,side=u-split(v)
-      if(Math.abs(side)<.121)continue
-      tuft(f,...at(u,v),.359+rng()*.129,side<0?'silver':'lily')
     }
   }
 }
@@ -110,14 +128,7 @@ function clipped(f:JaoField,s:JaoSite){
 export function jaoPlanting(f:JaoField,s:JaoSite){
   if(s.id==='laoZi')balance(f,s)
   if(s.id==='maGu')clipped(f,s)
-  if(s.id!=='quYuan')return
-  for(const [radius,n] of [[.988,8],[1.623,14]]){
-    const start=f.rng()*turn
-    for(let j=0;j<n;j++){
-      const a=start+(j+f.rng()*.21)*turn/n,r=radius+.124*(f.rng()-.5)
-      tuft(f,s.x+r*Math.cos(a),s.z+r*Math.sin(a),.352+.136*f.rng(),'sedge')
-    }
-  }
+  if(s.id==='quYuan'||s.id==='laoZi')for(const p of clumps(s))tuft(f,p)
 }
 
 export function jaoHedge(f:JaoField,row:HedgeSection[]){

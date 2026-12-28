@@ -84,7 +84,7 @@ function border({g,ground}:JaoField,s:JaoSite){
 const river=['#ac9e91','#8b8280','#ccc0a9','#a58c82','#7f7f84','#b5aba7','#7b7372','#c4bcb4','#8e908a']
 export function jaoStone({g,ground,rng}:JaoField,x:number,z:number,r:number,high:boolean){
   const tint=river[Math.floor(rng()*river.length)],t=rng()*turn
-  const radius=r*(.67+.32*rng()),h=r*(.53+.4*rng()),y=ground(x,z)+.033
+  const radius=r*(.67+.32*rng()),h=r*(high?.53+.4*rng():.32+.27*rng()),y=ground(x,z)+.033
   const f=local(x,z,t),edges=high?7:5
   const P=(a:number,k:number,h:number):XYZ=>{
     const [u,v]=f(k*r*Math.cos(a),k*radius*Math.sin(a))
@@ -94,15 +94,23 @@ export function jaoStone({g,ground,rng}:JaoField,x:number,z:number,r:number,high
   const base:XYZ[]=[],shoulder:XYZ[]=[]
   for(let j=0;j<edges;j++){
     const b=(j+rng()*.24)*turn/edges
-    base.push(P(b,.91+.11*rng(),-r*.217))
+    base.push(P(b,.91+.11*rng(),-r*(high?.217:.131)))
     if(high)shoulder.push(P(b,.62+.16*rng(),h*(.57+.22*rng())))
   }
-  for(let j=0;j<edges;j++){
-    const k=(j+1)%edges
-    if(high){
+  if(high){
+    for(let j=0;j<edges;j++){
+      const k=(j+1)%edges
       g.quad(base[j],shoulder[j],shoulder[k],base[k],shade(tint,.908))
       g.tri(shoulder[j],crown,shoulder[k],tint)
-    }else g.tri(base[j],crown,base[k],tint)
+    }
+  }else{
+    const a=P(.18,.454,h*.83),b=P(2.21,.51,h*.91),c=P(4.29,.49,h*.81)
+    g.quad(base[0],a,b,base[1],tint)
+    g.tri(base[1],b,base[2],tint)
+    g.quad(base[2],b,c,base[3],tint)
+    g.tri(base[3],c,base[4],tint)
+    g.quad(base[4],c,a,base[0],tint)
+    g.tri(a,c,b,shade(tint,1.078))
   }
 }
 
@@ -113,7 +121,7 @@ export function jaoGarden(g:Batch,text:Pick<Inscriptions,'put'>|undefined,world:
     border(f,s)
     plinth(f,s)
     if(s.id==='liBai'){
-      for(const [r,n,r0] of [[.78,12,.203],[1.192,19,.195],[1.602,25,.212]]){
+      for(const [r,n,r0] of [[.78,12,.231],[1.192,19,.229],[1.602,25,.246]]){
         const start=f.rng()*turn
         for(let j=0;j<n;j++){
           const t=start+(j+f.rng()*.185)*turn/n,d=r+.045*(f.rng()-.5)

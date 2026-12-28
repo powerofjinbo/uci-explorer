@@ -10,8 +10,8 @@ type Section=[number,number,number]
 const creek:Section[]=[
   [-208.59,-25.46,-24.83],[-207.88,-25.88,-24.603],[-206.96,-26.123,-24.536],
   [-205.12,-26.526,-24.678],[-203.28,-26.704,-25.002],[-201.65,-26.801,-25.302],
-  [-200.36,-26.992,-25.314],[-198.68,-27.98,-25.13],[-197.33,-28.472,-24.82],
-  [-195.97,-28.957,-24.426],[-194.58,-28.601,-24.055],[-192.77,-28.037,-23.424],
+  [-200.36,-26.992,-25.314],[-198.68,-27.98,-25.13],[-197.33,-28.777,-24.82],
+  [-196.12,-29.48,-24.51],[-195.36,-29.735,-24.284],[-194.58,-28.817,-24.055],[-192.77,-28.037,-23.424],
   [-191.32,-27.613,-23.566],[-189.35,-27.06,-23.49],[-187.99,-26.102,-23.555],
   [-186.19,-25.126,-23.805],[-184.85,-25.05,-23.852],[-183.34,-25.787,-23.767],
   [-181.47,-26.094,-23.608],[-179.58,-26.328,-23.358],[-178.19,-26.408,-23.456],
@@ -64,6 +64,10 @@ function strip(f:JaoField,rows:Section[],dry:boolean){
     }
     for(const i of [0,1]){
       if(!dry&&i===1)continue
+      // At a bed, the concrete circle replaces the metal edging. Keep
+      // the gravel just under the outer lip, away from the mulch inside.
+      if(dry&&[p,q].some(v=>jaoSites.some(s=>
+        Math.hypot(v[i+1]-s.x,v[0]-s.z)<jaoBases[s.id].bed+.02)))continue
       const margin=dry?.031:.137,t=1-2*i,lip=dry?.048:.008
       const a=i?p:q,b=i?q:p,c=dry?'#826854':'#cdbfa8'
       const A=point(a,i,0,lip),B=point(b,i,0,lip)
@@ -73,10 +77,24 @@ function strip(f:JaoField,rows:Section[],dry:boolean){
       g.quad(innerA,point(a,i,t*margin,-.011),point(b,i,t*margin,-.011),innerB,c)
     }
   }
+  for(const j of [0,rows.length-1]){
+    const p=rows[j]
+    for(let k=0;k<n;k++){
+      const a=j?(k+1)/n:k/n,b=j?k/n:(k+1)/n
+      g.quad(point(p,a,0,-.066),point(p,a),point(p,b),point(p,b,0,-.066),dry?'#907866':'#ad9e8f')
+    }
+  }
 }
 
 export function jaoStream(f:JaoField,stone:(f:JaoField,x:number,z:number,r:number,high:boolean)=>void){
   const rows=stations(creek,.327)
+  for(const row of rows)for(const s of jaoSites){
+    const dz=row[0]-s.z,r=jaoBases[s.id].bed-.038
+    if(Math.abs(dz)>=r)continue
+    const dx=Math.sqrt(r*r-dz*dz)
+    if(s.x<(row[1]+row[2])*.5)row[1]=Math.max(row[1],s.x+dx)
+    else row[2]=Math.min(row[2],s.x-dx)
+  }
   strip(f,rows,true)
   // Low stones dominate the dry channel. The much larger cobbles in
   // Li Bai's circle are separate and should stay inside its stone rim.
@@ -84,7 +102,7 @@ export function jaoStream(f:JaoField,stone:(f:JaoField,x:number,z:number,r:numbe
     const n=Math.round((r-l)/.365)
     for(let j=0;j<n;j++){
       const x=l+(r-l)*(j+.27+.46*f.rng())/n,z=z0+.214*(f.rng()-.5)
-      const radius=.051+.085*f.rng()
+      const radius=.067+.081*f.rng()
       if(jaoSites.some(s=>Math.hypot(x-s.x,z-s.z)<jaoBases[s.id].bed+radius*.78))continue
       stone(f,x,z,radius,false)
     }
