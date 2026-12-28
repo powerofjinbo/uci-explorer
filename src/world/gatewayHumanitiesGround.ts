@@ -3,7 +3,7 @@ import {ALUMINUM,BOND,EXPOSED,LIGHT,MULCH,SANDED,TIED_PANEL,WOOD,shade,type Tint
 import {GatewayLine,GatewayShell,gatewayPlate} from './gatewayHumanitiesShell'
 import {curtain,slab,under} from './gatewayHumanitiesGlass'
 import {belt,brick,brickStorey,cast,frame,gatewayBelt,gatewayPane,inside,rooms,upstand,white} from './gatewayHumanitiesStone'
-import {arcade,arcadePiers,coreFace,courtFace,hallCourt,hallFace,hallNorth,hallPiers,lobbyFace,lobbySide,loungeFace,north,notch,
+import {arcade,arcadePiers,coreFace,courtFace,courtFloor,hallCourt,hallFace,hallNorth,hallPiers,lobbyFace,lobbySide,loungeFace,north,notch,
   plazaStation,roofs,secondSouth,soffits,terraceFace,west,type GatewayPoint} from './gatewayHumanitiesPlan'
 import {bayPanes,bayPanesInferred,courtPanes,directory,lobbyDoors,lobbyPanes,loggiaPanes,loungePanes,passageDoors,terraceDoors,
   terracePanes,type Panes} from './gatewayHumanitiesRhythm'
@@ -215,7 +215,7 @@ function terrace(s:Section,film:Section|undefined,detail:boolean){
 function lecture(s:Section,film:Section|undefined,detail:boolean){
   const curve:P[]=[[-39.4,10.85],[-37.6,11.55],[-35.8,12.05],[-34.1,12.55],[-32.3,12.9],[-30.2,13.17],[-28.2,13.35],[-26.3,13.5],[-24.5,13.6]]
   const [e]=face(s,undefined,[[hallFace,hallNorth],[west,hallNorth],[west,7.4],[-37.8,7.4],[-37.8,8.1],...curve,[hallFace,13.6]],detail),w=e.line.length
-  e.face(0,w,foot,belt.lo+.01,0,brick,BOND)
+  e.face(0,w,-1.1,belt.lo+.01,0,brick,BOND)
   const [i,g]=face(s,film,[[hallFace,13.6],[hallFace,hallNorth]],detail)
   brickStorey(i,g,0,i.line.length,[],4,[{at:1.7,w:1.75},{at:9.7,w:1.75}])
   const [b]=face(s,undefined,[[arcade,hallNorth],[west,hallNorth],[west,7.4],[-37.8,7.4],[-37.8,8.1],...curve,[-19.36,13.62],[-19.36,1.25]],detail),n=b.line.length
@@ -236,7 +236,7 @@ function lecture(s:Section,film:Section|undefined,detail:boolean){
     s.post(-21.1,3.9,v,.2,.15,'#d9d4c4',16)
     s.post(-21.1,3.89,v,.18,.012,'#fff3d6',16,.18,LIGHT)
   }
-  gatewayPlate(s,hallCourt,[],.05,'#6b5a45',MULCH)
+  gatewayPlate(s,hallCourt,[],courtFloor,'#6b5a45',MULCH)
 }
 
 // Arcade along the west side, open at both ends.

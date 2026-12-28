@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,LOUVER,MEMBRANE,SANDED,TIED_PANEL,shade} from './mesh'
 import {GatewayLine,GatewayShell,gatewayPlate} from './gatewayHumanitiesShell'
-import {dock,floors,fourthPlate,hallCourt,hallOutline,mainRoof,plazaFace,longFace,northFace,roofLip,roofs,secondPlate,
+import {courtFloor,dock,floors,fourthPlate,hallCourt,hallOutline,mainRoof,plazaFace,longFace,northFace,roofLip,roofs,secondPlate,
   soffits,thirdPlate,wellNorth,wellSouth,type GatewayPoint} from './gatewayHumanitiesPlan'
 import {gatewayPane,rooms,white,frame} from './gatewayHumanitiesStone'
 import {slab,under} from './gatewayHumanitiesGlass'
@@ -135,6 +135,6 @@ export function gatewayRoof(s:Section,film:Section|undefined,detail:boolean){
   rooftop(s,detail)
   // Third court, inside the lecture hall block and open to the sky.
   const l=new GatewayLine(ring(hallCourt)),e=new GatewayShell(s,l,detail)
-  e.face(0,l.length,-.1,roofs.hall,0,'#b69a78',SANDED)
+  e.face(0,l.length,courtFloor-.15,roofs.hall,0,'#b69a78',SANDED)
   e.bar(0,l.length,roofs.hall-.02,roofs.hall+.3,-.28,.02,slab,EXPOSED,false)
 }

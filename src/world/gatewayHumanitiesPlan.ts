@@ -99,6 +99,8 @@ export const wellNorth:P[]=[[-12.95,-15.68],[-5.05,-15.68],[-4.75,-14.2],[-5.5,-
 export const wellSouth:P[]=[[21.1,5.82],[28.35,4.93],[28.95,10.85],[27.9,10.85],[26.6,10.6],[25.2,10.1],
   [23.9,9.6],[22.6,8.95],[21.35,8.05],[21.05,7.1]]
 // A planted court cut out of the lecture hall roof.
+// Its soil lies 0.75 m below the floors.
+export const courtFloor=-.73
 export const hallCourt:P[]=[[-45.3,3.6],[-41.6,3.6],[-41.6,7.1],[-45.3,7.1]]
 
 export const gatewayHumanitiesOutline:P[]=[
