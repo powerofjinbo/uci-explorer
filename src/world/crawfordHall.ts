@@ -7,11 +7,11 @@ import { crawfordHallLink } from './crawfordHallLink'
 import { crawfordHallRoof, crawfordSantoraRoof } from './crawfordHallRoof'
 import { crawfordSantoraRoom } from './crawfordHallRoom'
 import { crawfordHallTerrace } from './crawfordHallTerrace'
-import { gymPanel, gymU, gymV, hallAt, hallPanel, hallV } from './crawfordHallPlan'
+import { gymPanel, gymU, gymV, gymWall, hallAt, hallPanel, hallV } from './crawfordHallPlan'
 import { crawfordHallGrid } from './surveySites'
 
-export const gymCast:Panel={...gymPanel,infill:.26,stem:.72,flare:.62}
-export const hallCast:Panel={...hallPanel,infill:-.2,stem:.42,flare:.8}
+export const gymCast:Panel={...gymPanel,cove:.38,infill:gymWall,stem:.64,flare:.62}
+export const hallCast:Panel={...hallPanel,cove:.21,infill:-.2,stem:.42,flare:.8}
 
 // Bays read from the photographs, counted from the left outside.
 const northDoors=new Set([9,10,11,12,19,20,21,22,36])

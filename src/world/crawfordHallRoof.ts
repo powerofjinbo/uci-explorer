@@ -33,13 +33,22 @@ export function crawfordHallRoof(s:Section,detail:boolean){
   hip(s,0,gymU,gymV,gymRoof,detail)
   coping(s,0,gymU,gymV,9.24,gymRoof.eave)
   // The larger ventilator on the east slope carries a shallow gabled lid.
-  const u=25.21,v=.02,p=s.at
-  s.block(u-1.5,u+1.5,10.36,11.05,v-1.04,v+1.04,'#a9a69e',LOUVER)
-  for(const k of [-1,1])
-    s.g.quad(p(u-1.62*k,11.1,v+1.17*k),p(u+1.62*k,11.1,v+1.17*k),p(u+1.62*k,11.45,v),p(u-1.62*k,11.45,v),'#cfccc3',ALUMINUM)
-  for(const k of [-1,1])
-    s.g.tri(p(u+1.62*k,11.1,v+1.17*k),p(u+1.62*k,11.1,v-1.17*k),p(u+1.62*k,11.45,v),'#bdb9af',ALUMINUM)
-  s.block(u-1.62,u+1.62,11.03,11.1,v-1.17,v+1.17,'#d6d3ca',ALUMINUM)
+  // It leans with the roof, as 58 returns on the lid and the photo agree.
+  const p=s.at,a=23.6,b=26.9,z=1.17,ridge=(u:number)=>11.309-.161*(u-25.2),eave=(u:number)=>ridge(u)-.268
+  const wrap=(l:number,r:number,w:number,low:(u:number)=>number,high:(u:number)=>number,tint:Tint,finish:number)=>{
+    const c=[[l,w],[r,w],[r,-w],[l,-w]]
+    for(let i=0;i<4;i++){
+      const [m,n]=c[i],[o,q]=c[(i+1)%4]
+      s.g.quad(p(o,low(o),q),p(o,high(o),q),p(m,high(m),n),p(m,low(m),n),tint,finish)
+    }
+  }
+  wrap(a+.12,b-.12,z-.15,u=>eave(u)-.95,u=>eave(u)-.05,'#a9a69e',LOUVER)
+  wrap(a,b,z,u=>eave(u)-.07,eave,'#d6d3ca',ALUMINUM)
+  s.g.quad(p(a,eave(a)-.07,-z),p(b,eave(b)-.07,-z),p(b,eave(b)-.07,z),p(a,eave(a)-.07,z),'#8f8c85')
+  s.g.quad(p(b,eave(b),z),p(b,ridge(b),0),p(a,ridge(a),0),p(a,eave(a),z),'#cfccc3',ALUMINUM)
+  s.g.quad(p(a,eave(a),-z),p(a,ridge(a),0),p(b,ridge(b),0),p(b,eave(b),-z),'#cfccc3',ALUMINUM)
+  s.g.tri(p(b,eave(b),z),p(b,eave(b),-z),p(b,ridge(b),0),'#bdb9af',ALUMINUM)
+  s.g.tri(p(a,eave(a),-z),p(a,eave(a),z),p(a,ridge(a),0),'#bdb9af',ALUMINUM)
   // South-west unit, with a smaller cap beside it.
   s.block(-20.0,-18.4,10.24,11.16,13.05,14.66,'#b8b5ac',LOUVER)
   s.block(-20.07,-18.33,11.16,11.22,12.98,14.73,'#d6d3ca',ALUMINUM)

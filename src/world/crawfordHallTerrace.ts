@@ -29,18 +29,20 @@ function guard(s:Section,detail:boolean){
       // Tapered brackets stand on the module, in line with the slots.
       const along=Math.abs(c-a)>Math.abs(d-b)
       const at=along?(a+c)/2:(b+d)/2,way=along?Math.sign(c-a):Math.sign(d-b)
-      const phase=along?bay/2:0
+      // On the east side they measure eight centimetres north of the slots.
+      const phase=along?bay/2:a>0?-.083:0
       const first=Math.ceil((at-l/2+.1-phase)/bay),last=Math.floor((at+l/2-.1-phase)/bay)
       for(let k=first;k<=last;k++){
         const u=way*(k*bay+phase-at)
-        if(detail)sweep(t,[[1.64,u-.06,u+.06,-.1,.165],[1.98,u-.1,u+.1,-.1,.158],[2.295,u-.135,u+.135,-.1,.195]],ivory,false)
+        if(detail)sweep(t,[[1.64,u-.06,u+.06,-.1,.165],[1.98,u-.1,u+.1,-.1,.158],[2.295,u-.135,u+.135,-.1,.195]],ivory,false),
+          t.g.quad(t.at(u-.1,1.98,-.1),t.at(u-.135,2.295,-.1),t.at(u+.135,2.295,-.1),t.at(u+.1,1.98,-.1),ivory)
         else t.box(u,2.14,.03,.21,.3,.2,ivory)
       }
     }
     // Close the exposed ends of each run.
     for(const [p,q] of [[path[0],path[1]],[path[path.length-1],path[path.length-2]]]){
       const x=Math.sign(q[0]-p[0])*.06,z=Math.sign(q[1]-p[1])*.06
-      s.box(p[0]+x,(fasciaLow+guardTop)/2-.02,p[1]+z,x?.14:.44,guardTop-fasciaLow-.05,z?.14:.44,ivory,SANDED)
+      s.box(p[0]+x,(fasciaLow+guardTop)/2,p[1]+z,x?.14:.44,guardTop-fasciaLow+.008,z?.14:.44,ivory,SANDED)
     }
   }
 }
@@ -60,6 +62,8 @@ function slab(s:Section){
     run(court,north,south+.25)
     run(gymU-.25,south+.25,hallAt+hallV-.25)
   }
+  // The south path meets the open edge of the slab here.
+  s.block(southGate.left,southGate.right,slabUnder-.03,deck-.004,guardS-.12,guardS+.1,'#b9b1a3',CONCRETE)
   // Synthetic turf on the west side was added before the 2026 survey.
   s.lid(-31.72,-29.95,-18.9,-6.3,deck+.012,'#5d8a5c',WALL)
 }
@@ -67,15 +71,18 @@ function slab(s:Section){
 function flight(s:Section,sign:number,f:typeof eastStair){
   // In this frame +v descends away from the courtyard.
   const t=s.turn(0,stair.v,-sign*Math.PI/2),{half,wall:w}=stair
-  const rise=(deck-f.low)/f.count,end=f.start+f.tread*(f.count-1),base=f.low-.5
-  t.block(-half,half,base,deck,guardU-.1,f.start,'#b9b1a3',CONCRETE)
+  const rise=(f.top-f.low)/f.count,end=f.start+f.tread*(f.count-1),base=f.low-.5
+  const p=t.at,edge=guardU-.1
+  t.block(-half,half,base,f.top-.05,edge,f.start,'#b9b1a3',CONCRETE)
+  t.g.quad(p(-half,deck,edge),p(-half,f.top,f.start),p(half,f.top,f.start),p(half,deck,edge),'#b9b1a3',CONCRETE)
+  t.face(-half,half,f.top-.05,f.top,f.start,'#b9b1a3',CONCRETE)
   for(let i=1;i<f.count;i++){
-    const v=f.start+f.tread*(i-1),y=deck-rise*i
+    const v=f.start+f.tread*(i-1),y=f.top-rise*i
     t.block(-half,half,base,y,v,v+f.tread,i%2?'#aaa79f':'#a5a29a',CONCRETE)
     t.face(-half,half,y-.035,y-.004,v+f.tread+.002,'#5b6064')
   }
   // Solid cheek walls slope down beside the treads.
-  const last=end+.28,p=t.at,start=guardU-.14
+  const last=end+.28,start=guardU-.14
   const y0=guardTop,y1=f.low+1.06,knee=start+.62
   for(const k of [-1,1]){
     const a=k<0?-half-w:half,b=k<0?-half:half+w
@@ -99,6 +106,6 @@ export function crawfordHallTerrace(s:Section,detail:boolean){
   north.box(4.1,1.6,-guardN+.31,1.66,.52,.17,'#33302c',ALUMINUM)
   north.face(3.36,4.84,1.42,1.78,-guardN+.4,'#1d1512')
   if(!detail)return
-  const east=s.turn(0,0,-Math.PI/2)
+  const east=s.turn(0,14.14,-Math.PI/2)
   channelLetters(east,'CRAWFORD HALL',2.1,1.545,.19,guardU+.168,'#44474a','#34373a','#34373a',.028)
 }

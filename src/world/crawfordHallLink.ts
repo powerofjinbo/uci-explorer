@@ -42,5 +42,5 @@ export function crawfordHallLink(s:Section,detail:boolean){
   s.post(-.85,linkRoof,21.9,.09,.22,'#aaa59b',8)
   // Recessed lights and a drip at the crown of the passage.
   for(const k of [-1,0,1])s.box(k*3.4,crown-.05,v,.34,.05,.34,'#efe6d0')
-  band(s,[[-linkU+.4,v+half-.02],[linkU-.4,v+half-.02]],[[0,deck],[0,deck+.1],[-.02,deck+.1]],'#a5997f',false,SANDED,true)
+  band(s,[[linkU-.4,v+half-.03],[-linkU+.4,v+half-.03]],[[0,deck],[0,deck+.1],[-.03,deck+.1]],'#a5997f',false,SANDED,true)
 }

@@ -5,13 +5,18 @@ import { aggregate, bay, bronze, buff, buffShade, crown, deck, eaveAt, sag } fro
 // One casting spans from slot to slot. Its barrel face is cut by half of a
 // capsule at either side, and a deep channel divides the pair of stems. The
 // channel continues through the flare and splits the square stub on top.
-export type Panel={low:number,high:number,stub:number,slotLow?:number,slotHigh?:number,
+export type Panel={cove:number,low:number,high:number,stub:number,slotLow?:number,slotHigh?:number,
   infill:number,stem:number,flare:number}
 export type Kind='solid'|'spandrel'|'door'|'louver'|'glass'|'open'
 export type Bay={kind:Kind,lit?:boolean}
 
-const half=bay/2,edge=half-.045,radius=.185,reveal=.34,channel=.50
+// Widths regressed over 31 bays in two photographs, seen from both sides.
+const half=bay/2,slit=.03,edge=half-slit,radius=.152,reveal=.34,channel=.50
+const post=.137,cut=.012
 const joint='#a08d70',shadow='#7b6a54',slotFill='#65564a',pane='#2b3a4e'
+// The shelf behind the crown sweeps up to the coping, as 1,900 returns on
+// both roofs show once the width of the laser footprint is allowed for.
+const cove=[[.72,.13],[.42,.42],[.15,1]] as const
 export const face=(u:number)=>crown-sag*(u/edge)**2
 
 function normal(s:Section,u:number,v:number):XYZ{
@@ -107,13 +112,13 @@ function louver(s:Section,v:number,detail:boolean){
 // The training hall is glazed from a low bronze rail up to the ceiling
 // line. A dark band behind the flares hides the roof framing inside.
 function window(s:Section,p:Panel,detail:boolean,film?:Section){
-  const v=p.infill,sill=2.05,head=4.35,w=half-.12
+  const v=p.infill,sill=2.05,head=4.35,w=half-post
   s.face(-w,w,deck,sill,v,'#2c3545',ALUMINUM)
   s.face(-w,w,head,p.low,v,'#2a323f',ALUMINUM)
   if(film){
     film.face(-w,w,sill,head,v,'#6d7677',SMOKED_GLASS)
     // Line the room side of the wall, seen through the opposite windows.
-    const t=s.turn(0,0,Math.PI),q=.05-v
+    const t=s.turn(0,0,Math.PI),q=.004-v
     t.face(-half,half,deck,sill,q,'#263147')
     t.face(-half,half,head,p.low,q,'#263147')
     for(const k of [-1,1])t.face(k<0?-half:w,k<0?-w:half,sill,head,q,'#c9b896')
@@ -151,16 +156,27 @@ export function castBay(s:Section,p:Panel,b:Bay,detail:boolean,film?:Section){
   for(let i=1;i<rows.length;i++){
     const l=rows[i-1],r=rows[i]
     under(s,l,r,p.low,back,barrel,'#8d7c63')
-    s.g.quad(at(l,p.high+.05,eaveAt),at(l,p.high,face(l)),at(r,p.high,face(r)),at(r,p.high+.05,eaveAt),'#ded0b2')
+    s.g.quad(at(l,p.high+p.cove*.13,.72),at(l,p.high,face(l)),at(r,p.high,face(r)),at(r,p.high+p.cove*.13,.72),'#ded0b2')
   }
-  if(b.kind==='open')return
+  const sweepUp=detail?cove:[cove[0],cove[2]]
+  for(let i=1;i<sweepUp.length;i++){
+    const [d,h]=sweepUp[i-1],[e,k]=sweepUp[i]
+    s.g.quad(at(-half,p.high+p.cove*k,e),at(-half,p.high+p.cove*h,d),at(half,p.high+p.cove*h,d),at(half,p.high+p.cove*k,e),'#ded0b2')
+  }
+  if(b.kind==='open'){
+    // The link abuts this bay, so only its room side is ever seen.
+    if(film)s.turn(0,0,Math.PI).face(-half,half,deck,p.low,.004-p.infill,'#c9b896')
+    return
+  }
   if(b.kind==='glass'){window(s,p,detail,film);return}
-  const v=p.infill,start=b.kind==='door'||b.kind==='louver'?3.65:deck
+  const v=p.infill
   const top=b.kind==='spandrel'?4.48:p.low
-  s.face(-half,half,start,top,v,aggregate,PRECAST)
+  s.face(-half,half,deck,top,v,aggregate,PRECAST)
   if(b.kind==='spandrel'){
-    s.face(-half,half,top,p.low,v+.09,buff,SANDED)
-    soffit(s,-half,half,v,v+.09,top,buffShade)
+    // The cast spandrel is almost flush with the stems beside it.
+    const front=p.stem-.025
+    s.face(-half,half,top,p.low,front,buff,SANDED)
+    soffit(s,-half,half,v,front,top,buffShade)
   }
   if(b.kind==='door')door(s,v,detail)
   if(b.kind==='louver')louver(s,v,detail)
@@ -171,46 +187,69 @@ function flare(p:Panel,n:number){
   const start=p.low-p.flare,out=face(edge)-.012
   return Array.from({length:n+1},(_,i)=>{
     const t=Math.PI/2*i/n
-    return {y:start+p.flare*Math.sin(t),v:p.stem+(out-p.stem)*(1-Math.cos(t)),w:.19+.11*(1-Math.cos(t))**1.6}
+    return {y:start+p.flare*Math.sin(t),v:p.stem+(out-p.stem)*(1-Math.cos(t)),w:post+.12*(1-Math.cos(t))**1.6}
   })
 }
 export function shoulders(p:Panel,back:number,front=0):[number,number,number][]{
   const h=p.stub-p.high
-  return ([[0,.50,.92],[.07,.37,.78],[.18,.26,.64],[.36,.19,.54],[.58,.155,.48],[1,.145,.46]] as const)
+  return ([[0,.50,.92],[.07,.37,.72],[.18,.26,.55],[.36,.19,.43],[.58,.155,.36],[1,.145,.33]] as const)
     .map(([t,w,f])=>[p.high+t*h,w,Math.max(back+.05,f+front)])
 }
 
+// The stubs stand a little above the coping, so their tips have a back.
+function tip(s:Section,p:Panel,back:number){
+  s.turn(0,0,Math.PI).face(-.145,.145,p.stub-.16,p.stub,-back,buffShade,SANDED)
+}
+
 export function castRib(s:Section,p:Panel,lower:boolean,detail:boolean,back=eaveAt,front=0){
+  tip(s,p,back)
   if(!detail){
     const y=lower?deck:p.low
-    s.face(-.06,.06,p.low,p.high,channel+.3,shadow)
+    s.face(-.04,.04,p.low,p.high,channel+.3,shadow)
     if(lower){
       const bottom=p.low-p.flare,out=face(edge)
-      sweep(s,[[y,-.19,.19,p.infill,p.stem],[bottom,-.19,.19,p.infill,p.stem],[p.low,-.27,.27,p.infill,out-.02]],buff,false)
+      sweep(s,[[y,-post,post,p.infill,p.stem],[bottom,-post,post,p.infill,p.stem],[p.low,-.25,.25,p.infill,out-.02]],buff,false)
     }
-    sweep(s,[[p.high,-.3,.3,back,.7+front],[p.high+.3*(p.stub-p.high),-.17,.17,back,.52+front],
-      [p.stub,-.145,.145,back,.46+front]],buff)
+    sweep(s,[[p.high,-.3,.3,back,.7+front],[p.high+.3*(p.stub-p.high),-.17,.17,back,.45+front],
+      [p.stub,-.145,.145,back,.33+front]],buff)
     return
   }
-  s.face(-.046,.046,p.low,p.high,channel,shadow)
+  s.face(-slit,slit,p.low,p.high,channel,shadow)
   const rows=shoulders(p,back,front)
   for(const k of [-1,1]){
     const ring=(y:number,w:number,b:number,f:number,gap:number):Ring=>k<0?[y,-w,-gap,b,f]:[y,gap,w,b,f]
     sweep(s,rows.map(([y,w,f])=>ring(y,w,back,f,.026)),buff)
     if(lower){
       const curve=flare(p,6)
-      sweep(s,[ring(deck,.19,p.infill,p.stem,.034),...curve.map(q=>ring(q.y,q.w,p.infill,q.v,.034))],
+      sweep(s,[ring(deck,post,p.infill,p.stem,cut),...curve.map(q=>ring(q.y,q.w,p.infill,q.v,cut))],
         buff,false,SANDED,'#c5b28d')
     }
   }
-  for(const k of [-1,1])soffit(s,k<0?-.046:.026,k<0?-.026:.046,channel,rows[0][2],p.high,shadow)
+  for(const k of [-1,1])soffit(s,k<0?-slit:.026,k<0?-.026:slit,channel,rows[0][2],p.high,shadow)
   s.face(-.03,.03,p.high,p.stub-.05,back+.06,shadow)
   if(!lower)return
   const at=s.at,curve=[{y:deck,v:p.stem},...flare(p,4)]
   for(let i=1;i<curve.length;i++){
     const a=curve[i-1],b=curve[i]
-    s.g.quad(at(.036,a.y,a.v-.09),at(.036,b.y,b.v-.09),at(-.036,b.y,b.v-.09),at(-.036,a.y,a.v-.09),'#8c7a60')
+    s.g.quad(at(cut,a.y,a.v-.05),at(cut,b.y,b.v-.05),at(-cut,b.y,b.v-.05),at(-cut,a.y,a.v-.05),shadow)
   }
+}
+
+// Half a stem of either elevation, joined by a chamfer. Plan points are
+// distances from the two grid lines; the frame looks along the diagonal.
+function cornerStem(s:Section,p:Panel,n:number){
+  const out=face(edge)-.012,start=p.low-p.flare
+  const ring=(y:number,k:number)=>{
+    const f=p.stem+(out-p.stem)*k,w=post+.12*k**1.6,c=.18-.2*k
+    return ([[p.infill,-w],[f,-w],[f,c],[c,f],[-w,f],[-w,p.infill]] as const)
+      .map(([a,b])=>s.at((b-a)/Math.SQRT2,y,(a+b)/Math.SQRT2))
+  }
+  const rows=[ring(deck,0),...Array.from({length:n+1},(_,i)=>{
+    const t=Math.PI/2*i/n
+    return ring(start+p.flare*Math.sin(t),1-Math.cos(t))
+  })]
+  for(let i=1;i<rows.length;i++)for(let j=1;j<6;j++)
+    s.g.quad(rows[i-1][j],rows[i][j],rows[i][j-1],rows[i-1][j-1],buff,SANDED)
 }
 
 // A plain barrel turns the corner at forty five degrees. It has the
@@ -218,9 +257,8 @@ export function castRib(s:Section,p:Panel,lower:boolean,detail:boolean,back=eave
 export function castCorner(s:Section,p:Panel,detail:boolean){
   const w=(face(edge)+half-edge)/Math.SQRT2,out=(face(edge)-half+edge)/Math.SQRT2,rise=.12
   const f:Curve={at:u=>out+rise*(1-(u/w)**2),slope:u=>2*rise*u/(w*w)}
-  const at=s.at,g=detail?.045:.02
+  const at=s.at,g=detail?slit:.02
   const near=(p.infill+half-edge)/Math.SQRT2,inset=(p.infill-half+edge)/Math.SQRT2
-  const rimU=(eaveAt+half-edge)/Math.SQRT2,rimV=(eaveAt-half+edge)/Math.SQRT2
   const y=p.high
   for(const k of [-1,1]){
     const n=detail?3:1
@@ -236,9 +274,18 @@ export function castCorner(s:Section,p:Panel,detail:boolean){
     // The two walls of the channel face each other across the diagonal.
     s.g.quad(at(-k*g,p.low,a),at(-k*g,y,a),at(-k*g,y,b),at(-k*g,p.low,b),shadow,SANDED)
   }
+  if(detail){
+    soffit(s,-g,g,out-.24,f.at(g),y-.002,shadow)
+    s.face(-.03,.03,y,p.stub-.05,eaveAt*Math.SQRT2+.06,shadow)
+  }
   const corner=eaveAt*Math.SQRT2,wall=p.infill*Math.SQRT2
-  s.g.quad(at(-rimU,y,rimV),at(-w,y,out),at(0,y,f.at(0)),at(0,y,corner),'#ded0b2')
-  s.g.quad(at(0,y,corner),at(0,y,f.at(0)),at(w,y,out),at(rimU,y,rimV),'#ded0b2')
+  // The cove turns the corner on the grid lines of both elevations.
+  const turn=([[f.at(0),0,w,out],...cove.map(([d,h],i)=>[[.74,.56,.212][i],h,d/Math.SQRT2,d/Math.SQRT2])])
+  for(let i=1;i<turn.length;i++){
+    const [m,h,a,b]=turn[i-1],[n,k,c,d]=turn[i],lo=y+p.cove*h,hi=y+p.cove*k
+    s.g.quad(at(-c,hi,d),at(-a,lo,b),at(0,lo,m),at(0,hi,n),'#ded0b2')
+    s.g.quad(at(0,hi,n),at(0,lo,m),at(a,lo,b),at(c,hi,d),'#ded0b2')
+  }
   if(p.infill>0){
     s.g.quad(at(-near,p.low,inset),at(0,p.low,wall),at(0,p.low,f.at(0)),at(-w,p.low,out),'#8d7c63')
     s.g.quad(at(0,p.low,wall),at(near,p.low,inset),at(w,p.low,out),at(0,p.low,f.at(0)),'#8d7c63')
@@ -250,9 +297,8 @@ export function castCorner(s:Section,p:Panel,detail:boolean){
   if(detail)for(const k of [-1,1])
     sweep(s,rows.map(([h,a,b]):Ring=>k<0?[h,-a,-.026,back,b]:[h,.026,a,back,b]),buff)
   else sweep(s,[rows[0],rows[2],rows[5]].map(([h,a,b]):Ring=>[h,-a,a,back,b]),buff)
-  const front=Math.max(p.stem*.86,wall+.16)
-  sweep(s,[[deck,-.25,.25,wall-.2,front],[p.low-p.flare,-.25,.25,wall-.2,front],
-    [p.low-.12,-.31,.31,wall-.2,(front+out)/2+.05],[p.low,-.42,.42,wall-.2,out+.05]],buff,false)
+  tip(s,p,back)
+  cornerStem(s,p,detail?6:2)
 }
 
 // The frame has its origin at the middle of an elevation, on the grid.
@@ -264,8 +310,4 @@ export function castSide(s:Section,n:number,p:Panel,plan:(i:number)=>Bay,detail:
   }
   for(let i=1;i<n;i++)
     castRib(s.turn((i-n/2)*bay),p,plan(i).kind!=='open'||plan(i+1).kind!=='open',detail)
-  // The recessed walls of two elevations meet behind the corner stem.
-  const l=n*bay/2
-  if(p.infill>0)for(const k of [-1,1])
-    s.face(k<0?-l-p.infill:l,k<0?-l:l+p.infill,deck,p.low,p.infill,aggregate,PRECAST)
 }

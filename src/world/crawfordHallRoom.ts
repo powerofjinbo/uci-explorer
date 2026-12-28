@@ -1,7 +1,17 @@
 import type { Section } from './construction'
-import { ALUMINUM, SANDED } from './mesh'
+import { ALUMINUM, SANDED, type Tint } from './mesh'
 import { soffit } from './crawfordHallCast'
 import { deck, gymU, hallAt, hallV } from './crawfordHallPlan'
+
+// A bumper plate on its bar, with two flat sides.
+function plate(s:Section,u:number,y:number,v:number,r:number,tint:Tint){
+  const n=10,p=s.at,rim=(i:number,k:number)=>p(u+k*.04,y+r*Math.sin(2*Math.PI*i/n),v+r*Math.cos(2*Math.PI*i/n))
+  s.pipe([u-.04,y,v],[u+.04,y,v],r,tint,n)
+  for(let i=0;i<n;i++){
+    s.g.tri(p(u-.04,y,v),rim(i,-1),rim(i+1,-1),tint)
+    s.g.tri(p(u+.04,y,v),rim(i+1,1),rim(i,1),tint)
+  }
+}
 
 // A strength room lies behind the bronze windows. The renovation photograph
 // fixes the finishes and equipment, but not which end of the hall it shows.
@@ -23,7 +33,7 @@ export function crawfordSantoraRoom(s:Section){
     for(const b of [-.55,.55])s.box(u,y+2.36,v+b,1.32,.08,.08,'#2c3036',ALUMINUM)
     for(const a of [-.62,.62])s.box(u+a,y+2.36,v,.08,.08,1.1,'#2c3036',ALUMINUM)
     s.pipe([u-1.05,y+1.12,v-.52],[u+1.05,y+1.12,v-.52],.018,'#b8b9b6',6)
-    for(const a of [-.92,.92])s.pipe([u+a-.04,y+1.12,v-.52],[u+a+.04,y+1.12,v-.52],.22,i%2?'#2f6b4a':'#2b5487',10)
+    for(const a of [-.92,.92])plate(s,u+a,y+1.12,v-.52,.22,i%2?'#2f6b4a':'#2b5487')
     s.box(u,y+.02,hallAt,2.1,.04,1.5,'#4d4a48')
     s.box(u+.5,y+.24,hallAt-3.9,.6,.48,.5,'#b98d5a')
     s.box(u-.6,y+.46,v0+1.35,1.25,.1,.32,'#24262a')
