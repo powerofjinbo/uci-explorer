@@ -1,7 +1,10 @@
+import {apron,eastApron,eastLanding,northLimit,northPassage,stairStart,stairEnd,underApron} from './isebApron'
 import type {Tree} from './campus'
 import {mall,mallEdge,walkGrade} from './croulMall'
 import {metric,isebGrid,croulGrid,plan} from './surveySites'
 import {slab,levels,annexFace,north,entry,officeBase,links,eastExit} from './isebPlan'
+
+export {eastApron,northPassage}
 
 // ISEB is not quite square to the Croul Hall mall. Intersect each
 // side of a crosswalk separately so the concrete shares one edge.
@@ -65,28 +68,18 @@ function entrySteps(u:number,v:number){
   if(v<=entry.high&&u<entry.service)return tread(u,long)
 }
 
-export function northPassage(u:number){
-  const profile=officeBase.back
-  for(let i=1;i<profile.length;i++){
-    const [a,y]=profile[i-1],[b,h]=profile[i]
-    if(u<=b)return y+(h-y)*Math.max(0,(u-a)/(b-a))
-  }
-  return profile.at(-1)![1]
-}
 function atOffice(u:number,v:number){
   const b=officeBase
   if(v<b.backZ||v>b.east||u<3.054||u>30.834)return
   if(v<=b.rear)return northPassage(u)
   if(u<=b.left&&v<=b.turn)return 14.354
   if(u>=b.right){
-    const grade=Math.max(0,Math.min(1,(v+29.346)/7.973))
-    return 13.087+1.277*grade
+    return eastLanding(v)
   }
 }
 
 // Upper and lower flights overlap in plan with the route to the
 // service wing. Resolve the gallery independently of the plaza.
-export const eastApron=(u:number)=>slab-.063*Math.max(0,u-eastExit.lower)
 const eastBox=(x:number,z:number)=>x> -76&&x< -65&&z>327&&z<341
 function eastSteps(u:number,v:number,previous?:number,limit=Infinity){
   const e=eastExit
@@ -132,8 +125,10 @@ export function isebExtraLevel(x:number,z:number,previous?:number,ceiling=Infini
 
 export function isebObstacle(x:number,z:number,y:number,r=.24){
   if(eastBox(x,z))return eastObstacle(...metric(isebGrid,x,z),y,r)
-  if(x> -99&&x< -60&&z>298&&z<331){
+  if(x> -99&&x< -56&&z>288&&z<331){
     const [u,v]=metric(isebGrid,x,z)
+    if(u>stairStart-.252-r&&u<stairEnd+.252+r&&
+      (Math.abs(v-northLimit-.116)<r+.032||Math.abs(v-officeBase.backZ+.152)<r+.032))return true
     const onPier=(a:number,b:number)=>Math.abs(u-a)<r+.244&&Math.abs(v-b)<r+.244
     if(officeBase.columns.some(a=>onPier(a,-35.178)))return true
     if(onPier(3.268,-28.382)||onPier(30.411,-28.382)||onPier(30.411,-21.556))return true
@@ -176,7 +171,7 @@ export function isebDeck(u:number,v:number){
   if(u< -85.68)return
   if(u>=-49.72&&u< -41.272&&v>=19.843&&v<21.791)return southGrade(u)
   if(v>31.56)return
-  const office=atOffice(u,v)??eastSteps(u,v)
+  const office=atOffice(u,v)??eastSteps(u,v)??apron.level(u,v)
   if(office!==undefined)return office
   const entrance=entrySteps(u,v)
   if(entrance!==undefined)return entrance
@@ -193,7 +188,7 @@ export function isebDeck(u:number,v:number){
     if(u>=porchEdge(v)&&u< -41.026&&v<14.372&&
        (v<4.021||u> -49.25))return forecourt
   }
-  if(u>=-11.25&&u<=2.995&&v< -17.927)return 14.354
+  if(u>=-11.25&&u<=3.054&&v< -17.927)return 14.354
   if(u>=lotEdge&&u<southLink&&(v>=21.79&&v<=29.411||v>=3.59&&v<=6.63)){
     if(u<walkAxis(v))return approach(u,v,lotEdge,lotLevel(lotEdge,v))
     if(v>=21.79)return approach(u,v,southLink,southGrade(southLink),true)
@@ -207,6 +202,7 @@ export function isebSoil(x:number,z:number){
   if(u> -40.065&&u< -13.586&&v> -22.14&&v< -18.323)return 14.519
 }
 export function isebGround(x:number,z:number,y:number){
+  y=underApron(x,z,y)
   const [u,v]=metric(isebGrid,x,z)
   if(u> -46.398&&u< -41.256&&v> -18.527&&v< -14.349)return Math.min(y,westGrade(u)-.271)
   if(u> -50.369&&u< -41.026&&v>19.552&&v<22.593)return Math.min(y,southGrade(u)-.193)

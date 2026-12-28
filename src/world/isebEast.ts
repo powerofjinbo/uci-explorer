@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {ALUMINUM,BUFF_BLOCK,FORMED,GLASS,LIGHT,LOUVER,SANDSTONE} from './mesh'
 import {annexBack,annexFace,annexLeft,annexRight,cement,dark,eastExit as e,levels,
   light,links,officeBase as b,slab,steel,stone,zinc} from './isebPlan'
-import {eastApron,northPassage} from './isebSite'
+import {eastApron,northPassage,northRisers} from './isebApron'
 import {incline} from './isebFlights'
 
 function railing(s:Section,a:number,c:number,y:number,t:number,v:number){
@@ -66,7 +66,7 @@ export function officeArcade(s:Section,detailed:boolean){
   s.block(annexLeft-.214,links[3],h,levels[1],b.east,annexFace,cement,FORMED)
   for(let i=1;i<b.back.length;i++){
     const [u,y]=b.back[i-1],[x,t]=b.back[i]
-    incline(s,u,x,y,t,b.backZ,b.rear,.41,'#bab3a5')
+    incline(s,u,x,y,t,b.backZ,b.rear,.41,'#bab3a5',i===2?northRisers:0)
   }
   s.block(3.054,b.left,13.882,14.354,b.rear,b.turn,'#c3bbae',FORMED)
   s.block(b.right,30.834,12.613,13.087,b.rear,-29.346,'#b8aea2',FORMED)

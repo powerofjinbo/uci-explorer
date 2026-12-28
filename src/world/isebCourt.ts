@@ -1,7 +1,9 @@
 import {Section} from './construction'
+import {courtPaving} from './highBayPaving'
+import {apron,driveEdge,driveY,northLimit,northRisers,northNose,northTread} from './isebApron'
 import {isebGrid} from './surveySites'
 import {type Batch,type XYZ,ALUMINUM,AGGREGATE,CONCRETE,MULCH,SANDSTONE,LIGHT,WOOD} from './mesh'
-import {cement,steel,dark,zinc,stone} from './isebPlan'
+import {cement,steel,dark,zinc,stone,eastExit,officeBase} from './isebPlan'
 import {forecourt,westSteps,southGrade,westGrade,mallJoint,westLink,stepEdge,southLink,porchEdge,westSlope,lotEdge,lotLevel} from './isebSite'
 import {bikeBank,bins,bench} from './fixtures'
 import type {Seat} from './streets'
@@ -146,7 +148,7 @@ function commons(s:Section,seats:Seat[]){
   const y=forecourt
   s.block(-41.269,10.064,13.641,y,low,high,pavement,CONCRETE)
   s.block(10.064,28.146,13.612,y,-9.784,high,pavement,CONCRETE)
-  s.block(-11.267,3.254,13.683,y+.006,-41.699,low,'#c9c3b3',CONCRETE)
+  s.block(-11.267,3.054,13.683,14.354,northLimit,low,'#c9c3b3',CONCRETE)
   // Recessed brass lighting at the west end, under a low planter wall.
   for(const [x,v,n] of [[-37.301,-18.187,5],[-27.671,-18.187,3],[-17.367,-18.187,4]]){
     const top=y+.443
@@ -243,4 +245,55 @@ export function isebCourt(g:Batch,seats:Seat[]){
   serviceCourt(s)
   commons(s,seats)
   westTerrace(s)
+  officeWalk(s)
+}
+
+// This is the continuation of the four north risers behind the arcade
+// columns. The drive beyond the trees remains on its own descending grade.
+function officeWalk(s:Section) {
+  const mark=courtPaving(s,apron)
+  const end=officeBase.backZ
+  for(let i=0;i<northRisers;i++) {
+    const a=northNose(i),b=northNose(i+1),y=northTread(i+1)
+    s.block(a,b,y-.58,y,northLimit,end,'#c2b6a8',AGGREGATE)
+    s.box(a+.036,y+.002,(end+northLimit)/2,.044,.005,end-northLimit-.092,'#928574')
+  }
+  for(const v of [northLimit+.116,end-.152]){
+    const a=northNose(0),b=northNose(northRisers)
+    const y=northTread(0),h=northTread(northRisers)
+    for(const [x,t] of [[a-.127,y],[b+.127,h]]){
+      s.post(x,t-.024,v,.025,.924,steel,8)
+      s.post(x,t,v,.072,.022,zinc,8)
+    }
+    for(const t of [.484,.92]){
+      s.pipe([a-.237,y+t,v],[a,y+t,v],.024,steel)
+      s.pipe([a,y+t,v],[b,h+t,v],.024,steel)
+      s.pipe([b,h+t,v],[b+.237,h+t,v],.024,steel)
+    }
+  }
+  for(const [x] of officeBase.back.slice(1,-1)){
+    if(x>9)mark([x,northLimit+.042],[x,end-.034],.017,'#8d867c')
+  }
+  for(const z of [-39.882,-37.561]){
+    mark([3.103,z],[northNose(0)-.055,z])
+    mark([northNose(northRisers)+.055,z],[30.816,z])
+  }
+  const kerb=(v:number,dx:number,dy:number)=>s.at(driveEdge(v)-dx,driveY(v)+dy,v)
+  const corners=[-32.479,-30.841,-29.346,-27.174,-25.637,-23.478,-21.373,-19.8,officeBase.east]
+  for(let i=1;i<corners.length;i++){
+    const v=corners[i-1],z=corners[i]
+    s.g.quad(kerb(v,.142,.128),kerb(z,.142,.128),kerb(z,0,.128),kerb(v,0,.128),stone,AGGREGATE)
+    s.g.quad(kerb(v,0,.128),kerb(z,0,.128),kerb(z,0,0),kerb(v,0,0),cement,AGGREGATE)
+    s.g.quad(kerb(v,.142,-.102),kerb(z,.142,-.102),kerb(z,.142,.128),kerb(v,.142,.128),cement,AGGREGATE)
+  }
+  const top=corners[0],bottom=officeBase.east
+  s.g.quad(kerb(top,.142,.128),kerb(top,0,.128),kerb(top,0,-.102),kerb(top,.142,-.102),stone,AGGREGATE)
+  s.g.quad(kerb(bottom,0,.128),kerb(bottom,.142,.128),kerb(bottom,.142,-.102),kerb(bottom,0,-.102),stone,AGGREGATE)
+  const e=eastExit
+  for(const v of [e.north,e.outer,e.south,-11.086]){
+    mark([e.end+.026,v],[driveEdge(v)-.06,v],.015,'#8c847b')
+  }
+  for(const x of [30.235,32.715,35.195]){
+    mark([x,e.south+.044],[x,-9.728],.014,'#8d867c')
+  }
 }

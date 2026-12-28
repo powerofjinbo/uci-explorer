@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {modules,createCampus} from './load.mjs'
 
-const [sites,mesh,{Inscriptions},{iseb},n,site,{Campus}]=await modules(
-  'world/surveySites','world/mesh','world/craft','world/iseb','world/isebPlan','world/isebSite','world/campus')
+const [sites,mesh,{Inscriptions},{iseb},n,site,{Campus},grading,{isebCourt}]=await modules(
+  'world/surveySites','world/mesh','world/craft','world/iseb','world/isebPlan','world/isebSite','world/campus',
+  'world/isebApron','world/isebCourt')
 const {isebGrid:grid,plan}=sites
 const solid=new mesh.Batch(),film=new mesh.Batch(),distant=new mesh.Batch(),words=new Inscriptions()
 iseb(solid,words,film)
@@ -263,4 +264,62 @@ test('arcade base and square piers follow the surveyed fall along both north cor
   }
   close(level(3.93,-34.513),14.354)
   close(level(30.821,-34.513),13.087)
+})
+
+test('terrain triangles stay below the arcade, its east return and every new drive-side panel',()=>{
+  const cut=(x,z,h)=>{
+    const [u,v]=plan(grid,x,z)
+    const under=campus.surface(u,v)
+    assert.ok(under<=h-.016,'soil '+under+' overlaps floor '+h+' at '+[x,z])
+  }
+  const e=n.eastExit,b=n.officeBase
+  for(let x=3.073;x<30.831;x+=.161){
+    for(let z=b.backZ+.006;z<b.rear;z+=.154)cut(x,z,grading.northPassage(x))
+  }
+  for(let z=b.rear+.013;z<b.east;z+=.126){
+    for(let x=b.right+.01;x<30.833;x+=.133)cut(x,z,grading.eastLanding(z))
+  }
+  for(let x=e.lower+.01;x<e.end;x+=.111){
+    for(let z=e.north+.014;z<e.outer;z+=.102)cut(x,z,grading.eastApron(x))
+  }
+  const g=new mesh.Batch()
+  isebCourt(g,[])
+  const slabs=g.mesh(opaque)
+  let area=0
+  for(const {a,b,c,det} of grading.apron.faces){
+    assert.ok(det<0,'upward-facing surface')
+    area-=det*.5
+    const x=(a[0]+b[0]+c[0])/3,z=(a[2]+b[2]+c[2])/3,h=(a[1]+b[1]+c[1])/3
+    cut(x,z,h)
+    if(x>e.lower&&x<e.end&&z>=e.outer&&z<e.south) {
+      close(grading.apron.level(x,z),h)
+      continue
+    }
+    close(level(x,z,h),h)
+    close(roof(slabs,x,z,h+.024),h,.013)
+  }
+  close(area,299.098575,.0001)
+  const sides=grading.apron.edges.map(({a,b})=>[a.join(','),b.join(',')].sort().join('/'))
+  assert.equal(new Set(sides).size,sides.length,'no doubled apron skirts')
+})
+
+test('all four north risers continue across the shaded colonnade without a gap',()=>{
+  const g=new mesh.Batch()
+  isebCourt(g,[])
+  const outside=g.mesh(opaque)
+  for(const v of [-40.47,-38.21,-35.466,-34.327]){
+    const model=v<n.officeBase.backZ?outside:near
+    let h=14.354
+    for(let i=0;i<grading.northRisers;i++){
+      const u=.5*(grading.northNose(i)+grading.northNose(i+1))
+      const t=level(u,v,h)
+      close(t,grading.northTread(i+1))
+      assert.ok(h-t<.17&&h-t>.132)
+      assert.equal(blocked(u,v,t),false)
+      close(roof(model,u,v,t+.149),t)
+      h=t
+    }
+  }
+  assert.equal(blocked(8.11,-41.56,14.2),true)
+  assert.equal(blocked(8.11,-35.936,14.2),true)
 })
