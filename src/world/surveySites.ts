@@ -36,6 +36,7 @@ import {engineeringGatewayOutline,engineeringGatewayWalls} from './engineeringGa
 import {labPlan as elfOutline,labWalls as elfWalls} from './engineeringLabPlan'
 import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEastAngle} from './bioThreePlan'
 import {naturalOutline,naturalWalls} from './naturalPlan'
+import {productionStudioAngle,productionStudioCrest,productionStudioFloor,productionStudioOutline,productionStudioWalls} from './productionStudioPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
 import type { Building } from './campus'
@@ -164,6 +165,7 @@ export const parkviewGrid=axis(-6.93,158.24,.51435)
 export const highBayGrid=axis(-235.37,256.92,-.77773)
 export const pscbGrid=axis(-68.97,279.89,-1.2363)
 export const pslhGrid=pivot(croulGrid,2.1,73.1)
+export const productionStudioGrid=axis(-280.57,-420,productionStudioAngle)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
@@ -339,6 +341,10 @@ export const surveys:Record<string,Survey>={
   '413':{
     axis:pscbGrid,base:pscbFloor,roof:pscbRoof,top:pscbTop,levels:2,label:[-.73,1.098],
     outline:pscbOutline,groundWalls:pscbWalls,
+  },
+  '723':{
+    axis:productionStudioGrid,base:productionStudioFloor,roof:6.77,top:productionStudioCrest.top,levels:2,label:[0,-7.1],
+    outline:productionStudioOutline,groundWalls:productionStudioWalls,
   },
   '417':{
     axis:croulGrid,base:14.62,roof:26.97,top:33.4,levels:3,label:[1.7,2.65],
