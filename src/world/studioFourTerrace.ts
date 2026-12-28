@@ -2,9 +2,9 @@ import type {Section} from './construction'
 import {CONCRETE,type XYZ} from './mesh'
 import {plan,type XY} from './surveySites'
 import {cheek,curve,finStart,finTop,fins,foot,half,lowerFloor,pierFace,ramp,rampY,stair,terrace,terraceY} from './studioFourPlan'
-import {sheet,studioFourTint as tint} from './studioFourShell'
+import {sheet,studioFourTint as tint,tube} from './studioFourShell'
 
-const ground=-1.4
+const ground=-2.6
 
 function straightSteps(s:Section){
   for(let i=1;i<stair.count;i++){
@@ -20,6 +20,7 @@ function straightSteps(s:Section){
     sheet(s,[front,ground,b],[front,y1,b],[stair.edge-.05,y0,b],[stair.edge-.05,ground,b],tint.concrete)
     sheet(t,[-stair.edge+.05,ground,-a],[-stair.edge+.05,y0,-a],[-front,y1,-a],[-front,ground,-a],tint.concrete)
     sheet(s,[front,y1,b],[front,y1,a],[stair.edge-.05,y0,a],[stair.edge-.05,y0,b],tint.concrete)
+    s.turn(0,0,Math.PI/2).face(a,b,-.05,y0,-stair.edge+.05,tint.concrete)
     s.turn(0,0,-Math.PI/2).face(-b,-a,ground,y1,front,tint.concrete)
   }
 }
@@ -39,6 +40,9 @@ function curvedSteps(s:Section,detail:boolean){
       const [a,b]=[edge[j-1],edge[j]]
       sheet(s,[a[0],ground,a[1]],[a[0],y,a[1]],[b[0],y,b[1]],[b[0],ground,b[1]],tint.riser)
     }
+    // The flight stops against the terrace, where its end stays visible.
+    const under=i<curve.radii.length-1?-(i+1)*curve.rise:ground
+    s.turn(0,0,Math.PI/2).face(half,curve.v+r,under,y,-curve.end,tint.riser)
   }
 }
 function landing(s:Section){
@@ -57,6 +61,8 @@ function landing(s:Section){
     sheet(back,[b,y(b)-.09,-edge+.15],[b,y(b),-edge+.15],[a,y(a),-edge+.15],[a,y(a)-.09,-edge+.15],tint.concrete)
   }
   s.turn(0,0,Math.PI).face(-edge,-ramp.inner,ground,end,-ramp.end,tint.concrete)
+  s.turn(0,0,Math.PI).face(-edge-.01,-edge+.15,ground,y(ramp.end),-ramp.end,tint.concrete)
+  s.face(edge-.15,edge+.01,-.1,y(ramp.top),stair.north-cheek,tint.concrete)
   // North of the corner pier the far side of the walk is exposed as well.
   const side=s.turn(0,0,Math.PI/2),near=-5
   sheet(side,[near,ground,-ramp.inner],[near,rampY(near),-ramp.inner],[ramp.end,end,-ramp.inner],[ramp.end,ground,-ramp.inner],tint.concrete)
@@ -66,19 +72,19 @@ function landing(s:Section){
 function rails(s:Section){
   const u=stair.edge-.07,r=.021
   const posts=[-1.8,-2.95,-4.1,-5.25,-6.4,-7.55,-8.7],top=(v:number)=>rampY(v)+.95
-  for(const v of posts)s.pipe([u,rampY(v),v],[u,top(v),v],r,tint.rail,8)
-  s.pipe([u,top(-1.8),-1.8],[u,top(ramp.top),ramp.top],r,tint.rail,8)
-  s.pipe([u,top(ramp.top),ramp.top],[u,top(-8.95),-8.95],r,tint.rail,8)
+  for(const v of posts)tube(s,[u,rampY(v),v],[u,top(v),v],r,tint.rail)
+  tube(s,[u,top(-1.8),-1.8],[u,top(ramp.top),ramp.top],r,tint.rail)
+  tube(s,[u,top(ramp.top),ramp.top],[u,top(-8.95),-8.95],r,tint.rail)
   const low=stair.edge+(stair.count-1)*stair.tread,drop=-stair.count*stair.rise
   for(const [v,end,base] of [[stair.north+.09,low,drop],[stair.south-.09,low,drop],[curve.start+.09,curve.u+curve.radii[2],-3*curve.rise]]){
     const a=stair.edge-.12,b=end+.03
-    s.pipe([a,0,v],[a,.98,v],r,tint.rail,8)
-    s.pipe([b,base,v],[b,base+.94,v],r,tint.rail,8)
-    s.pipe([a-.28,.9,v],[a+.05,.9,v],r*.9,tint.rail,8)
-    s.pipe([a+.05,.9,v],[b,base+.86,v],r*.9,tint.rail,8)
-    s.pipe([b,base+.86,v],[b+.29,base+.86,v],r*.9,tint.rail,8)
-    s.pipe([a-.28,.9,v],[a-.28,.74,v],r*.9,tint.rail,8)
-    s.pipe([b+.29,base+.86,v],[b+.29,base+.7,v],r*.9,tint.rail,8)
+    tube(s,[a,0,v],[a,.98,v],r,tint.rail)
+    tube(s,[b,base,v],[b,base+.94,v],r,tint.rail)
+    tube(s,[a-.28,.9,v],[a+.05,.9,v],r*.9,tint.rail)
+    tube(s,[a+.05,.9,v],[b,base+.86,v],r*.9,tint.rail)
+    tube(s,[b,base+.86,v],[b+.29,base+.86,v],r*.9,tint.rail)
+    tube(s,[a-.28,.9,v],[a-.28,.74,v],r*.9,tint.rail)
+    tube(s,[b+.29,base+.86,v],[b+.29,base+.7,v],r*.9,tint.rail)
   }
 }
 function deck(s:Section){

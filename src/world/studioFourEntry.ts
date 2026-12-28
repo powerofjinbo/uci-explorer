@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,FOYER,GLASS,WOOD,type XYZ} from './mesh'
 import type {XY} from './surveySites'
-import {arch,archAt,band,beam,door,gableBatter,half,lean,oculus,panelFace,pierFace,pierHalf,pierInner,string,
+import {arch,archAt,band,beam,door,gableBatter,half,lean,oculus,panelFace,plinth,pierFace,pierHalf,pierInner,string,
   studioFourMain,studioFourRoof,studioFourSoffit} from './studioFourPlan'
 import {octagon,plate,sheet,strip,studioFourTint as tint} from './studioFourShell'
 import {courses,sconce} from './studioFourWalls'
@@ -10,25 +10,25 @@ import {courses,sconce} from './studioFourWalls'
 // Everything here uses the outside view of the east gable: +x is the
 // visitor's right, and the depth coordinate equals u of the building.
 const main=studioFourMain
-const jambX=(y:number)=>arch.half+.02-lean(y,.17)
+const jambX=(y:number)=>arch.half-lean(y,.15)
 const curveOf=(n:number)=>Array.from({length:n+1},(_,i)=>archAt(Math.PI*i/n))
 
 function gableWall(e:Section,detail:boolean){
   const pier=(y:number)=>pierFace+lean(y,gableBatter),panel=(y:number)=>panelFace+lean(y,gableBatter)
   const inner=(y:number)=>pierInner(band[1])-lean(y,.15),outer=(y:number)=>pierHalf+lean(y,gableBatter)
-  const low=-.95
+  const low=-1.5
   for(const d of [-1,1]){
     const between=(a:number|((y:number)=>number),b:number|((y:number)=>number))=>{
       const f=(q:typeof a)=>(y:number)=>d*(typeof q==='number'?q:q(y))
       return d>0?[f(a),f(b)] as const:[f(b),f(a)] as const
     }
-    strip(e,...between(inner,outer),low,band[0],pier,tint.base)
-    strip(e,...between(jambX,inner),low,band[0],panel,tint.base)
+    strip(e,...between(inner,outer),low,plinth,pier,tint.base)
+    strip(e,...between(jambX,inner),low,plinth,panel,tint.base)
     // Upper pier, including the small step where it widens over the string.
-    strip(e,...between(pierInner,pierHalf),band[0],string[0],pierFace,tint.stucco)
+    strip(e,...between(pierInner,pierHalf),plinth,string[0],pierFace,tint.stucco)
     const top=studioFourRoof(main,pierHalf)-.13,turn=(main.ridge-.36-beam.low)/main.fall
     const upper:XY[]=[[pierInner(string[1]),string[1]],[pierHalf,string[1]],[pierHalf,top],[half,studioFourRoof(main,half)-.13],
-      [half,studioFourSoffit(main,half)+.07],[turn,beam.low+.07],[pierInner(beam.low),beam.low+.07]]
+      [half,studioFourSoffit(main,half)+.07],[turn,beam.low+.07],[pierInner(beam.low+.07),beam.low+.07]]
     plate(e,upper.map(([x,y]):XY=>[d*x,y]),[],pierFace,tint.stucco)
     // Returns between the pier and the recessed centre panel.
     const side=(y0:number,y1:number,x:(y:number)=>number,a:(y:number)=>number,b:(y:number)=>number)=>{
@@ -36,11 +36,11 @@ function gableWall(e:Section,detail:boolean){
       if(d>0)sheet(e,...p,tint.trim)
       else sheet(e,p[3],p[2],p[1],p[0],tint.trim)
     }
-    side(low,band[0],inner,panel,pier)
-    side(band[0],string[0],pierInner,()=>panelFace,()=>pierFace)
-    side(string[1],beam.low,pierInner,()=>panelFace,()=>pierFace)
-    side(low,band[0],jambX,()=>arch.back,panel)
-    side(band[0],arch.spring,()=>arch.half,()=>arch.back,()=>panelFace)
+    side(low,plinth,inner,panel,pier)
+    side(plinth,string[0],pierInner,()=>panelFace,()=>pierFace)
+    side(string[1],beam.low+.07,pierInner,()=>panelFace,()=>pierFace)
+    side(low,plinth,jambX,()=>arch.back,panel)
+    side(plinth,arch.spring,()=>arch.half,()=>arch.back,()=>panelFace)
     const ends=(a:number,b:number):[number,number]=>d>0?[a,b]:[-b,-a]
     courses(e,...ends(pierInner(band[1])-.01,pierHalf+.04),pierFace,false)
     e.block(...ends(pierInner(string[1])-.02,pierHalf+.045),...string,pierFace-.12,pierFace+.045,tint.trim)
@@ -49,16 +49,16 @@ function gableWall(e:Section,detail:boolean){
   }
   const n=detail?28:14,round=curveOf(n)
   const x0=pierInner(band[1])+.03,x1=pierInner(string[1])+.03
-  plate(e,[[arch.half,band[0]],[x0,band[0]],[x0,string[0]],[x1,string[1]],[x1,beam.low+.05],
-    [-x1,beam.low+.05],[-x1,string[1]],[-x0,string[0]],[-x0,band[0]],[-arch.half,band[0]],
+  plate(e,[[arch.half,plinth],[x0,plinth],[x0,string[0]],[x1,string[1]],[x1,beam.low+.05],
+    [-x1,beam.low+.05],[-x1,string[1]],[-x0,string[0]],[-x0,plinth],[-arch.half,plinth],
     ...[...round].reverse()],[],panelFace,tint.stucco)
   for(let i=0;i<n;i++){
     const [a,b]=[round[i],round[i+1]]
     sheet(e,[a[0],a[1],panelFace],[b[0],b[1],panelFace],[b[0],b[1],arch.back],[a[0],a[1],arch.back],tint.trim)
   }
   // Pediment above a dark beam with two shallow mouldings.
-  const base=(main.ridge-.36-beam.low)/main.fall
-  plate(e,[[-base,beam.low],[base,beam.low],[0,main.ridge-.3]],[],pierFace-.06,'#e3bca6')
+  const base=(main.ridge-.27-beam.low)/main.fall
+  plate(e,[[-base,beam.low],[base,beam.low],[0,main.ridge-.27]],[],pierFace-.06,'#e3bca6')
   e.block(-beam.reach,beam.reach,beam.low,beam.high,pierFace-.12,pierFace+.11,tint.timber,WOOD)
   if(detail){
     e.block(-beam.reach,beam.reach,beam.high-.075,beam.high-.02,pierFace+.1,pierFace+.145,'#4d3831',WOOD)
@@ -79,6 +79,7 @@ function backWall(e:Section,detail:boolean){
     const j=(i+1)%8,p=outside[i],q=outside[j],a=inside[i],b=inside[j],z=arch.back+.025
     sheet(e,[p[0],p[1],z],[q[0],q[1],z],[b[0],b[1],z],[a[0],a[1],z],tint.frame,ALUMINUM)
     sheet(e,[a[0],a[1],z],[b[0],b[1],z],[b[0],b[1],z-.2],[a[0],a[1],z-.2],tint.frame,ALUMINUM)
+    sheet(e,[q[0],q[1],z],[p[0],p[1],z],[p[0],p[1],z-.03],[q[0],q[1],z-.03],tint.frame,ALUMINUM)
   }
   const r=oculus.flat-.03
   for(const [w,h] of [[.05,r*2],[r*2,.045]] as const)e.box(0,oculus.y,arch.back-.055,w,h,.07,tint.frame,ALUMINUM)
@@ -88,7 +89,7 @@ function backWall(e:Section,detail:boolean){
 function leaves(e:Section,detail:boolean,text?:Inscriptions){
   const z=door.face
   for(const d of [-1,1]){
-    const x=d*door.half/2,width=door.half-.012
+    const x=d*door.half/2,width=door.half-(detail?.012:0)
     e.box(x,(door.sill+door.head)/2,z-.028,width,door.head-door.sill-.02,.05,tint.oak,WOOD)
     if(!detail)continue
     for(const k of [-1,1])for(const [a,b] of [[.38,.99],[1.24,1.79],[1.93,2.48]]){

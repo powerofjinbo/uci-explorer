@@ -48,17 +48,27 @@ export function timber(s:Section,a:XYZ,b:XYZ,width:number,height:number,tint:Tin
   s.g.quad(p[0],p[1],p[2],p[3],tint,finish)
   s.g.quad(q[3],q[2],q[1],q[0],tint,finish)
 }
-// A barrel tile with its lower, wider mouth closed. Overlapping tails hide
-// the other end, so only the visible disc needs faces.
-export function barrelTile(s:Section,mouth:XYZ,tail:XYZ,r:number,end:number,tint:Tint,sides:number){
-  s.pipe(mouth,tail,r,tint,sides,end)
+// The disc that closes a pipe where it starts, seen against its run.
+function disc(s:Section,mouth:XYZ,tail:XYZ,r:number,tint:Tint,sides:number){
   const run=new Vector3(tail[0]-mouth[0],tail[1]-mouth[1],tail[2]-mouth[2]).normalize()
-  const flank=new Vector3(0,1,0).cross(run).normalize(),rise=flank.clone().cross(run)
+  const flank=(Math.abs(run.y)>.999?new Vector3(1,0,0):new Vector3(0,1,0).cross(run)).normalize(),rise=flank.clone().cross(run)
   const rim=(i:number)=>{
     const a=2*Math.PI*i/sides,c=r*Math.cos(a),q=r*Math.sin(a)
     return s.at(mouth[0]+flank.x*c+rise.x*q,mouth[1]+flank.y*c+rise.y*q,mouth[2]+flank.z*c+rise.z*q)
   }
-  for(let i=0;i<sides;i++)s.g.tri(s.at(...mouth),rim(i),rim(i+1),'#7d4b3d')
+  for(let i=0;i<sides;i++)s.g.tri(s.at(...mouth),rim(i),rim(i+1),tint)
+}
+// A barrel tile with its lower, wider mouth closed. Overlapping tails hide
+// the other end, so only the visible disc needs faces.
+export function barrelTile(s:Section,mouth:XYZ,tail:XYZ,r:number,end:number,tint:Tint,sides:number){
+  s.pipe(mouth,tail,r,tint,sides,end)
+  disc(s,mouth,tail,r,'#7d4b3d',sides)
+}
+// Handrail tube with welded ends.
+export function tube(s:Section,a:XYZ,b:XYZ,r:number,tint:Tint,sides=8){
+  s.pipe(a,b,r,tint,sides)
+  disc(s,a,b,r,tint,sides)
+  disc(s,b,a,r,tint,sides)
 }
 export function octagon(y:number,flat:number,grow=0):XY[]{
   const r=(flat+grow)/Math.cos(Math.PI/8)
