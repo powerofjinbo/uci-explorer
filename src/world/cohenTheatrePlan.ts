@@ -72,15 +72,14 @@ export const nameLine={y:1.2,h:.307,words:[
 
 // One lettered steel beam passes in front of the annex and the theatre.
 export const sign={a:-47.25,b:-8.55,v:10.75,bar:11.3,top:2.04,low:1.545,
-  post:-15.65,radius:.137,letter:.635,step:1.24,word:2.31,last:-9.2,
-  text:'CLAIRE TREVOR SCHOOL OF THE ARTS'}
-export function signLetters(){
-  const list:{k:string,u:number}[]=[]
-  let u=sign.last
-  for(let i=sign.text.length-1;i>=0;i--){
-    if(sign.text[i]===' '){u-=sign.word-sign.step;continue}
-    list.unshift({k:sign.text[i],u})
-    u-=sign.step
-  }
-  return list
-}
+  post:-15.65,radius:.137,letter:.635}
+// Letter centres. The last thirteen average the photograph with two
+// aerials; those in front of the annex are legible only from the air.
+export const signWords:[string,number[]][]=[
+  ['CLAIRE',[-46.65,-45.4,-44.25,-43.15,-42,-40.78]],
+  ['TREVOR',[-38.48,-37.35,-36.15,-34.9,-33.72,-32.35]],
+  ['SCHOOL',[-30,-28.8,-27.5,-26.3,-24.9,-23.62]],
+  ['OF',[-21.28,-20.02]],
+  ['THE',[-17.72,-16.44,-15.2]],
+  ['ARTS',[-12.9,-11.64,-10.42,-9.2]],
+]

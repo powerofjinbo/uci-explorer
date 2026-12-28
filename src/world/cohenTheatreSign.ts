@@ -1,6 +1,6 @@
 import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,shade} from './mesh'
-import {nameLine,sign,signLetters,south} from './cohenTheatrePlan'
+import {nameLine,sign,signWords,south} from './cohenTheatrePlan'
 import {cohenTheatreGlyphs,cohenTheatreLetter,cohenTheatreWord,type Finish} from './cohenTheatreLetters'
 
 const red='#a8262f',under=shade(red,.8),bronze='#453b3b'
@@ -26,8 +26,10 @@ export function cohenTheatreSign(s:Section,detail:boolean){
   }
   for(const u of [post-.09,post+.09])s.box(u,(top+low)/2,v,.012,top-low-2*t,w-.03,red)
   s.box(post,low-.012,v,.4,.024,.36,bronze,ALUMINUM)
-  for(const {k,u} of signLetters())
+  for(const [word,centres] of signWords)for(const [i,u] of centres.entries()){
+    const k=word[i]
     cohenTheatreLetter(s,k,u,cohenTheatreGlyphs[k].w*.0108*letter,top,letter,v-.0375,brushed)
+  }
   // Small floodlights on the building side show as dark squares above
   // the court in both aerial photographs, at a regular 2.95 m.
   for(const u of lamps){

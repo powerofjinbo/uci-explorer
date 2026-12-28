@@ -1,5 +1,6 @@
+import {Vector3} from 'three'
 import type {Section} from './construction'
-import {ALUMINUM,LOUVER,MEMBRANE,shade,type XYZ} from './mesh'
+import {ALUMINUM,LOUVER,MEMBRANE,shade,type Tint,type XYZ} from './mesh'
 import {deck,east,north,plantDeck,porch,rimWidth,south,studioRoof,theatreRoof,west,wing} from './cohenTheatrePlan'
 
 const rust='#94604f',gravel='#b5afa3',buff='#c2b69f'
@@ -28,6 +29,38 @@ export function sweep(path:XYZ[],radius:number,n:number):XYZ[]{
   out.push(path[path.length-1])
   return out
 }
+// A closed round duct. Neighbouring lengths share the ring on the plane
+// that bisects their bend, so no gap opens on the outside of an elbow.
+export function tube(s:Section,run:XYZ[],r:number,c:Tint,sides:number){
+  const p=run.map(q=>new Vector3(...s.at(...q))),n=p.length
+  const dir=p.slice(1).map((q,i)=>q.clone().sub(p[i]).normalize())
+  let left=new Vector3(0,1,0)
+  if(Math.abs(dir[0].y)>.95)left.set(1,0,0)
+  left.cross(dir[0]).normalize()
+  const rings:XYZ[][]=[]
+  for(let i=0;i<n;i++){
+    const a=dir[Math.max(0,i-1)],b=dir[Math.min(n-2,i)],mid=a.clone().add(b).normalize()
+    if(i)left=left.addScaledVector(a,-left.dot(a)).normalize()
+    const up=left.clone().cross(a)
+    rings.push(Array.from({length:sides},(_,k):XYZ=>{
+      const t=2*Math.PI*k/sides
+      const q=left.clone().multiplyScalar(r*Math.cos(t)).addScaledVector(up,r*Math.sin(t))
+      // Slide along the incoming length onto the bisecting plane.
+      q.addScaledVector(a,-q.dot(mid)/a.dot(mid)).add(p[i])
+      return [q.x,q.y,q.z]
+    }))
+  }
+  const centre=(i:number):XYZ=>[p[i].x,p[i].y,p[i].z]
+  for(let i=1;i<n;i++)for(let k=0;k<sides;k++){
+    const j=(k+1)%sides
+    s.g.quad(rings[i-1][k],rings[i][k],rings[i][j],rings[i-1][j],c)
+  }
+  for(let k=0;k<sides;k++){
+    const j=(k+1)%sides
+    s.g.tri(centre(0),rings[0][k],rings[0][j],c)
+    s.g.tri(centre(n-1),rings[n-1][j],rings[n-1][k],c)
+  }
+}
 export type Duct={path:XYZ[],r:number,bend:number}
 // Coordinates are u, height, v on the centre line. Crowns of the runs
 // follow laser returns; widths come from both orthophotos.
@@ -44,7 +77,7 @@ export const ducts:Duct[]=[
 function ductwork(s:Section,detail:boolean){
   for(const {path,r,bend} of ducts){
     const run=sweep(path,bend,detail?6:2),sides=detail?18:8
-    for(let i=1;i<run.length;i++)s.pipe(run[i-1],run[i],r,white,sides)
+    tube(s,run,r,white,sides)
     if(!detail)continue
     // Raised joints every couple of metres on straight lengths.
     for(let i=1;i<run.length;i++){
@@ -54,7 +87,7 @@ function ductwork(s:Section,detail:boolean){
       for(let k=0;k<=n;k++){
         const t=Math.min(.985,Math.max(.015,k/n)),e=.02/l
         const q=(f:number)=>a.map((x,j)=>x+(b[j]-x)*f) as XYZ
-        s.pipe(q(t-e),q(t+e),r+.014,shade(white,.93),sides)
+        tube(s,[q(t-e),q(t+e)],r+.014,shade(white,.93),sides)
       }
     }
   }
@@ -86,7 +119,7 @@ function plant(s:Section,detail:boolean){
   s.lid(6.25,12.5,-10.12,-8.44,3.044,'#e5e0d4',ALUMINUM)
   for(const [a,b] of [[6.4,5.42],[12.35,12.95]]){
     const run=sweep([[a,2.16,-9.28],[b,2.16,-9.28],[b,1.15,-9.28]],.5,detail?6:2)
-    for(let i=1;i<run.length;i++)s.pipe(run[i-1],run[i],.47,white,detail?16:8)
+    tube(s,run,.47,white,detail?16:8)
   }
   // Roof ventilator on the studio.
   s.box(-1.9,2.72,4.65,1.02,.5,1.02,grey,ALUMINUM)

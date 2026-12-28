@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,SANDED,WALL,shade,type Tint} from './mesh'
 import {deck,deckLip,deckPath,deckRim,east,fascia,floor,footing,gallery,inner,lower,north,porch,
-  rimWidth,south,southDoor,studioPath,studioRim,studioSoffit,theatrePath,theatreRim,west,westDoor,wing,type P} from './cohenTheatrePlan'
+  plantDeck,rimWidth,south,southDoor,studioPath,studioRim,studioSoffit,theatrePath,theatreRim,west,westDoor,wing,type P} from './cohenTheatrePlan'
 
 // The two theatre walls are different paints. Against the cream wall in
 // the same shade their red ratio is 2.4 but their green ratio is 4.3.
@@ -116,7 +116,7 @@ function studioWalls(s:Section,detail:boolean){
   const face=(t:Section,w:number,foot:number,top=fascia)=>t.face(0,w,foot,top,0,cream,SANDED)
   const flank=s.turn(u,south,quarter)
   face(flank,v-south,footing+4)
-  face(s.turn(u,v),end-u,footing+3.4)
+  face(s.turn(u,v),end-u,footing+3)
   face(s.turn(end,v,-quarter),v-inner.s,footing+3,studioSoffit)
   face(s.turn(end,inner.s),inner.e-end,footing,studioSoffit)
   // Upper gallery walls, set back below the east eaves.
@@ -153,7 +153,11 @@ function studioWalls(s:Section,detail:boolean){
   under(inner.deckE,wing.n,inner.e,inner.n,studioSoffit)
   under(deck.w-.3,deck.n,inner.deckW,north,deckLip)
   under(inner.deckE,deck.n,deck.e+.35,wing.n,deckLip)
-  s.turn(inner.deckE,wing.n).face(0,deck.e-inner.deckE,deckLip,studioSoffit,0,cream,SANDED)
+  // Seen from the gallery, the edge of the plant deck closes the gap
+  // between the two soffits. It has the thickness of the wall above.
+  s.turn(inner.deckE,wing.n+.2).face(0,deck.e-inner.deckE,deckLip,studioSoffit,0,cream,SANDED)
+  s.turn(deck.e,wing.n+.2,-quarter).face(0,.2,deckLip,studioSoffit,0,cream,SANDED)
+  under(inner.deckE,wing.n,deck.e,wing.n+.2,deckLip)
   if(!detail)return
   // Two louvred vents low on the flank, a curb joint and a hose bibb.
   for(const a of [6.46,8.534]){
@@ -175,6 +179,14 @@ function plantEdges(s:Section){
   g.quad(p(e1,deckLip,n),p(e0,top,n),p(e0,top,wing.n),p(e1,deckLip,wing.n),cream,SANDED)
   g.quad(p(w1,deckLip,north),p(w0,top,north),p(w0,top,n),p(w1,deckLip,n),cream,SANDED)
   g.tri(p(e1,deckLip,wing.n),p(e0,top,wing.n),p(e0,deckLip,wing.n),cream,SANDED)
+  // The north end butts against the flytower of the Claire Trevor
+  // Theatre. Closing it keeps the wing solid whatever stands there.
+  const t=s.turn(e1,n,Math.PI),x=(u:number)=>e1-u,y=plantDeck(0,n),q=t.at
+  g.quad(q(x(w1),deckLip,0),q(x(w0),y,0),q(x(e0),y,0),q(0,deckLip,0),cream,SANDED)
+  for(const [a,b] of [[e0,e0-.28],[w0+.28,w0]])t.face(x(a),x(b),y,top,0,cream,SANDED)
+  t.face(x(inner.deckE),x(inner.deckW),floor-gallery.slab,deckLip,0,cream,SANDED)
+  t.face(x(gallery.deckE),x(inner.deckE),floor-gallery.slab,floor,0,concrete,EXPOSED)
+  t.face(x(lower.deck),x(inner.deckW),footing,floor-gallery.slab,0,cream,SANDED)
   // Only the two open ends have a curb. The rest abuts taller walls.
   parapet(s,deckPath,[0,2,3,4],1.1,top,.28,cream,SANDED,false)
 }
