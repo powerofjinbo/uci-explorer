@@ -87,7 +87,7 @@ export function studySlopeY(u:number){
   return galleryY+(low-galleryY)*Math.max(0,Math.min(1,(u-start)/(end-start)))
 }
 export function libraryUpper(u:number,v:number) {
-  if(u>=studySlope.start&&u<=studySlope.end&&v>=studySlope.v0&&v<=studySlope.v1)
+  if(u>=studySlope.start-1e-6&&u<=studySlope.end+1e-6&&v>=studySlope.v0-1e-6&&v<=studySlope.v1+1e-6)
     return studySlopeY(u)
   if(v>66.4&&v<=80.8){
     if(u>=188.19&&u<=208.39&&v<=68.08)return galleryY
