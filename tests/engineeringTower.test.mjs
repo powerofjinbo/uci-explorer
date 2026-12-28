@@ -157,6 +157,25 @@ test('tapered walls rise directly behind the rail and leave the bays between the
   assert.equal(base.pierEdge(p.longArm)-base.pierEdge(p.shortArm),p.pier.long-p.pier.short)
 })
 
+test('proposed collision walls match the pier feet and keep the arcade open on four sides',()=>{
+  const rings=p.engineeringTowerGroundWalls,y=p.ground+.1
+  assert.equal(rings.length,18)
+  for(const ring of rings.slice(1,-1)){
+    const us=ring.map(([u])=>u),vs=ring.map(([,v])=>v)
+    const [a,b,c,d]=[Math.min(...us),Math.max(...us),Math.min(...vs),Math.max(...vs)]
+    // The vestibule ends inside the two walls beside it.
+    const flanking=b<0&&Math.max(Math.abs(c),Math.abs(d))<3,away=Math.sign(c+d)
+    const sides=flanking?[[0,away,(d-c)/2]]:[[1,0,(b-a)/2],[-1,0,(b-a)/2],[0,1,(d-c)/2],[0,-1,(d-c)/2]]
+    for(const m of [near,far])for(const [du,dv,half] of sides)
+      close(ray(0,(a+b)/2,y,(c+d)/2,[du,0,dv],m).distance,half,.07)
+  }
+  const door=rings.at(-1).map(([u])=>u)
+  close(Math.min(...door),-p.door.front)
+  close(inward(1,1.3,p.ground+1.07,near),-Math.min(...door),.1)
+  for(const m of [near,far])for(const k of arms)for(const h of [.4,1.2,1.8])
+    assert.ok(!ray(k,-15,p.ground+h,base.pierEdge(reach(k))+.4,[1,0,0],m),'the outer walk is clear')
+})
+
 test('only the west arm has the glazed vestibule and its vaulted canopy',()=>{
   for(const m of [near,far])for(const k of arms){
     const roof=ray(k,.01,16.4,19,[0,-1,0],m)

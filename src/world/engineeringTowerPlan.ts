@@ -65,5 +65,20 @@ export const trench={north:-1.98,south:1.86,w:.42,top:46.71,floor:45.58,step:6.5
 export const door={half:2.52,front:16.35}
 export const canopy={half:2.55,rear:16.35,front:22.75,crown:15.64,rise:.55,fall:.07}
 
+// Enclosed area at ground level for the campus collision map: the glazed
+// core, sixteen bearing walls at their feet and the west vestibule. The
+// arcade between them stays open on all four sides.
+const area=(a:number,b:number,c:number,d:number):XY[]=>[[Math.min(a,c),Math.min(b,d)],[Math.max(a,c),Math.min(b,d)],
+  [Math.max(a,c),Math.max(b,d)],[Math.min(a,c),Math.max(b,d)]]
+export const engineeringTowerGroundWalls:XY[][]=[
+  [[coreFront,-core],[coreFront,core],[core,core],[core,coreFront],[-core,coreFront],[-core,core],
+    [-coreFront,core],[-coreFront,-core],[-core,-core],[-core,-coreFront],[core,-coreFront],[core,-core]],
+  ...[-1,1].flatMap(m=>[-1,1].flatMap(n=>[[slotWall.inner,slotWall.outer],[core,flank]].flatMap(([a,b])=>[
+    area(m*pier.inner,n*a,m*(pier.long-pier.taper),n*b),
+    area(n*a,m*pier.inner,n*b,m*(pier.short-pier.taper)),
+  ]))),
+  area(-door.front,-door.half,-coreFront,door.half),
+]
+
 // Braced screen in front of the slots of the two long arms.
 export const mast={half:1.66,front:.17,foot:32.05,step:1.318,panels:9,cap:43.87}
