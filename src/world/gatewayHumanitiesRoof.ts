@@ -63,7 +63,7 @@ function well(s:Section,film:Section|undefined,path:P[],curved:[number,number],d
 }
 function upstandOut(e:GatewayShell,top:number){
   const x=e.line.cuts(0,e.line.length,1.2)
-  for(let i=1;i<x.length;i++)e.s.g.quad(e.at(x[i-1],roofs.main,-.26),e.at(x[i-1],top,-.26),e.at(x[i],top,-.26),e.at(x[i],roofs.main,-.26),'#d9d5cb')
+  for(let i=1;i<x.length;i++)e.s.g.quad(e.at(x[i],roofs.main,-.26),e.at(x[i],top,-.26),e.at(x[i-1],top,-.26),e.at(x[i-1],roofs.main,-.26),'#d9d5cb')
 }
 
 function prism(s:Section,path:P[],lo:number,hi:number,c:string,m:number,top=hi){
@@ -91,7 +91,7 @@ function rooftop(s:Section,detail:boolean){
   e.deck(0,l.length,-.22,0,plant.rim,screen)
   for(let i=1;i<l.s.length;i++)e.s.g.quad(e.at(l.s[i-1],plant.pit,-.22),e.at(l.s[i-1],plant.rim,-.22),e.at(l.s[i],plant.rim,-.22),e.at(l.s[i],plant.pit,-.22),shade(screen,.88))
   gatewayPlate(s,outer.map(([u,v])=>[16.2+(u-16.2)*.965,-3.1+(v+3.1)*.965]),[pit],plant.deck,membrane,MEMBRANE)
-  const q=new GatewayLine(ring(pit.slice().reverse())),r=new GatewayShell(s,q,detail)
+  const q=new GatewayLine(ring(pit)),r=new GatewayShell(s,q,detail)
   r.face(0,q.length,plant.pit,plant.deck,0,tan,LOUVER)
   gatewayPlate(s,pit,[],plant.pit,'#6c6d6b',MEMBRANE)
   const t=s.turn(14.55,-.1,.45)

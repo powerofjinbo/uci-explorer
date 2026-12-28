@@ -14,7 +14,7 @@ const seam='#9fa3a8',post='#a7a49d'
 // Rooms stay clear of the sharp returns: there one looks through both faces.
 export type Wall={path:P[],panes:Panes[],level:number,rooms:[number,number,number][]}
 export const curtainWalls:Wall[]=[
-  {path:secondNorth,panes:panesOf(secondNorthPanes),level:1,rooms:[[0,44.2,4.4],[44.2,49.6,2.1]]},
+  {path:secondNorth,panes:panesOf(secondNorthPanes),level:1,rooms:[[3.7,44.2,4.4],[44.2,49.6,2.1]]},
   {path:secondSouth,panes:panesOf(secondSouthPanes),level:1,rooms:[[3.15,bayTips.second-3.3,4.4]]},
   {path:thirdNorth,panes:panesOf(thirdNorthPanes),level:2,rooms:[[5.31,48.4,3.8]]},
   {path:thirdSouth,panes:panesOf(thirdSouthPanes),level:2,rooms:[[9.1,bayTips.third-3.3,4.4]]},
@@ -224,8 +224,9 @@ export function gatewayGlass(s:Section,film:Section|undefined,detail:boolean){
   if(detail)guard(s,film)
   // Room behind the balcony, seen end-on past the box.
   if(detail){
-    const [u,v]=thirdSouth[0],t=s.turn(u,v,Math.atan2(-8.35-v,8.9-u))
+    const [u,v]=thirdSouth[0],t=s.turn(8.9,-8.35,Math.atan2(v+8.35,u-8.9))
     t.face(0,3,floors[2],soffits[2],0,cream)
+    s.turn(u,v,Math.atan2(-8.35-v,8.9-u)).face(0,3,floors[2],soffits[2],.05,cream)
     t.box(1.1,floors[2]+1.05,.04,.95,2.1,.06,'#4a4f50',ALUMINUM)
   }
 }

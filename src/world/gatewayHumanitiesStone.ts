@@ -55,7 +55,7 @@ const fourth=(centres:number[]):Storey=>({level:3,centres,w:.88,sill:12.27,head:
 
 // One cast concrete storey: tied panels, recessed sashes and the fluted
 // casting above each opening.
-function storey(e:GatewayShell,film:GatewayShell|undefined,a:number,b:number,q:Storey,seed:number){
+function storey(e:GatewayShell,film:GatewayShell|undefined,a:number,b:number,q:Storey,seed:number,from=a,to=b,corner:Corner={}){
   const lo=rowOf[(q.level-1)*2],mid=rowOf[(q.level-1)*2+1],hi=q.level===3?crown.lo:rowOf[q.level*2]
   const panel=(l:number,r:number,y:number,h:number)=>e.face(l,r,y,h,0,warm,TIED_PANEL,.77)
   const list=q.centres.filter(c=>c-q.w/2>a+.05&&c+q.w/2<b-.05)
@@ -91,25 +91,49 @@ function storey(e:GatewayShell,film:GatewayShell|undefined,a:number,b:number,q:S
   }else panel(a,b,mid,hi)
   // Reveals between the lifts are 30 mm wide in the photographs.
   for(const y of [lo,mid])if(y>5)e.face(a,b,y-.015,y+.015,.004,joint)
-  rooms(e,a,b,q.level,3.7,list.slice(1).map((c,i)=>(c+list[i])/2).filter((_,i)=>q.level<3||i%2===1),seed)
+  const walls=list.slice(1).map((c,i)=>(c+list[i])/2).filter((t,i)=>(q.level<3||i%2===1)&&t>from+1.2&&t<to-1.2)
+  if(to-from>.5)rooms(e,from,to,q.level,3.7,walls,seed,-.24,3,corner)
 }
 
 // The strip of rooms behind an elevation: carpet, ceiling, corridor wall,
 // cross walls and enough furniture to give the lit windows a depth.
-export function rooms(e:GatewayShell,a:number,b:number,level:number,depth:number,walls:number[],seed:number,front=-.24,ends=3){
+// Windows of the adjoining elevation, as distances from their corner.
+export type Corner={a?:number[][],b?:number[][]}
+const openings=[[.88,3.1],[4.95,6.73],[8.58,10.36],[12.27,14.03]]
+function lining(e:GatewayShell,t:number,back:number,front:number,lo:number,hi:number,side:number,holes:number[][],level:number){
+  const [sill,head]=openings[level]
+  e.cheek(t,back,front,lo,sill,side,cream)
+  e.cheek(t,back,front,head,hi,side,cream)
+  let x=back
+  for(const [n,f] of holes.slice().sort((p,q)=>q[0]-p[0])){
+    if(-f>x)e.cheek(t,x,-f,sill,head,side,cream)
+    x=Math.max(x,-n)
+  }
+  if(front>x)e.cheek(t,x,front,sill,head,side,cream)
+}
+export function rooms(e:GatewayShell,a:number,b:number,level:number,depth:number,walls:number[],seed:number,front=-.24,ends=3,corner:Corner={}){
   const lo=floors[level]+.012,hi=soffits[level]-.02,back=-depth
   e.deck(a,b,back,front,lo,carpet)
   e.deck(a,b,back,front,hi,soffit,EXPOSED,false)
   e.face(a,b,lo,hi,back,cream)
   // Partitions are also seen from the rooms of an adjoining elevation.
   const rear=e.line.cuts(a,b,1.2)
-  for(let i=1;i<rear.length;i++)e.s.g.quad(e.at(rear[i-1],lo,back),e.at(rear[i-1],hi,back),e.at(rear[i],hi,back),e.at(rear[i],lo,back),cream)
+  for(let i=1;i<rear.length;i++)e.s.g.quad(e.at(rear[i-1],lo,back-.05),e.at(rear[i-1],hi,back-.05),e.at(rear[i],hi,back-.05),e.at(rear[i],lo,back-.05),cream)
   const stops=[a,...walls,b]
   for(const t of walls){
     e.cheek(t-.05,back,front,lo,hi,-1,cream)
     e.cheek(t+.05,back,front,lo,hi,1,cream)
   }
-  for(const [t,bit] of [[a+.01,1],[b-.01,2]])if(ends&bit)for(const side of [-1,1])e.cheek(t,back,front,lo,hi,side,cream)
+  if(corner.a)lining(e,a+.27,back,front,lo,hi,1,corner.a,level)
+  else if(ends&1){
+    e.cheek(a+.05,back,front,lo,hi,1,cream)
+    e.cheek(a+.01,back,front,lo,hi,-1,cream)
+  }
+  if(corner.b)lining(e,b-.27,back,front,lo,hi,-1,corner.b,level)
+  else if(ends&2){
+    e.cheek(b-.05,back,front,lo,hi,-1,cream)
+    e.cheek(b-.01,back,front,lo,hi,1,cream)
+  }
   for(let i=1;i<stops.length;i++){
     const c=(stops[i]+stops[i-1])/2,w=stops[i]-stops[i-1],k=(seed*31+i*17+level*5)%7
     if(w<1.6)continue
@@ -185,44 +209,46 @@ function line(s:Section,film:Section|undefined,path:P[],detail:boolean):[Gateway
 function plazaFront(s:Section,film:Section|undefined,detail:boolean){
   const [e,f]=line(s,film,plazaFace,detail),w=e.line.length,{a,b}=opening
   brickStorey(e,f,0,9.15,plazaWindows.ground,2)
-  if(detail)rooms(e,0,9.1,0,3.6,[3.42,6.53],3)
+  if(detail)rooms(e,0,9.1,0,3.6,[3.42,6.53],3,-.24,3,{a:[[.84,2.32]]})
   for(const [l,r] of [[0,a],[b,w]]){
     gatewayBelt(e,l,r)
-    storey(e,f,l,r,second(plazaWindows.upper),11)
-    storey(e,f,l,r,third(plazaWindows.upper),23)
+    const corner=l?{b:[[1,2.2]]}:{a:[[.98,2.18]]}
+    storey(e,f,l,r,second(plazaWindows.upper),11,l,r,corner)
+    storey(e,f,l,r,third(plazaWindows.upper),23,l,r,corner)
     // Casting returns into the open bay.
     const side=l?-1:1,t=l?b:a
     e.cheek(t,-3.3,0,belt.lo,rowOf[4]-.55,side,warm,TIED_PANEL)
   }
-  storey(e,f,0,w,fourth(plazaWindows.fourth),37)
+  storey(e,f,0,w,fourth(plazaWindows.fourth),37,0,w,{a:[[1,1.88]],b:[[.46,1.34],[1.97,2.85]]})
   crowning(e,0,w)
   upstand(e,0,w,roofs.main,crown.hi)
   // The fourth floor spans the opening on a deep edge beam.
-  e.deck(a,b,-.6,0,rowOf[4]-.55,shade(cast,.8),EXPOSED,false)
-  e.face(a,b,rowOf[4]-.55,rowOf[4],0,warm)
+  e.deck(a,b,-.6,0,soffits[2],shade(cast,.8),EXPOSED,false)
+  e.face(a,b,soffits[2],rowOf[4],0,warm)
+  // Edge of the slab over the two loggias.
+  for(const [l,r] of [[9.15,a],[b,w]])e.face(l,r,soffits[0],belt.lo+.01,0,cast,EXPOSED)
   // Free-standing brick piers of the two loggias.
   for(const [i,t] of plazaPiers.entries()){
     const p=e.station(t,-.47),r=i===plazaPiers.length-1?.39:.42
     p.block(-r,r,-.55,belt.lo+.01,-.42,.42,brick,BOND)
-    if(detail)p.box(0,.1,.44,2*r+.12,.42,.1,cast,EXPOSED)
   }
 }
 
 function longFront(s:Section,film:Section|undefined,detail:boolean){
   const [e,f]=line(s,film,longFace,detail),w=e.line.length,start=southEnd-longFourth
   brickStorey(e,f,0,w,longWindows.ground,5)
-  if(detail)rooms(e,0,w,0,3.8,longWindows.ground.slice(1).map(c=>c-1.535),9)
+  if(detail)rooms(e,0,w-3.7,0,3.8,longWindows.ground.slice(1,-1).map(c=>c-1.49),9,-.24,3,{a:[[1.38,2.86]]})
   gatewayBelt(e,0,w)
-  storey(e,f,0,w,second(longWindows.upper),41)
-  storey(e,f,0,w,third(longWindows.upper),53)
+  storey(e,f,0,w,second(longWindows.upper),41,0,w-3.8,{a:[[1.52,2.72]]})
+  storey(e,f,0,w,third(longWindows.upper),53,0,w-3.8,{a:[[1.52,2.72]]})
   // The top floor starts one bay in from the south end.
   e.bar(0,start,rowOf[4]-.19,rowOf[4],-.45,.03,warm)
   upstand(e,0,start,roofs.fourth,rowOf[4])
-  storey(e,f,start,w,fourth(longWindows.fourth),67)
+  storey(e,f,start,w,fourth(longWindows.fourth),67,start,w-3.8,{a:[[.77,1.65],[2.47,3.35]]})
   crowning(e,start,w)
   upstand(e,start,w,roofs.main,crown.hi)
   const [g,h]=line(s,film,[southPoint(longFourth,-30.35),southPoint(longFourth,long)],detail)
-  storey(g,h,0,g.line.length,fourth([1.35,3.05]),71)
+  storey(g,h,0,g.line.length,fourth([1.35,3.05]),71,0,0)
   crowning(g,0,g.line.length)
   upstand(g,0,g.line.length,roofs.main,crown.hi)
   const [k]=line(s,undefined,[[31.6,24.1],southPoint(27.65,-30.35),southPoint(longFourth,-30.35)],detail)
@@ -237,10 +263,11 @@ function southFront(s:Section,film:Section|undefined,detail:boolean){
   ] as [P[],number[],number[],{at:number,w:number}[]][]){
     const [e,f]=line(s,film,path,detail),w=e.line.length
     brickStorey(e,f,0,w,ground,upper.length,doors)
-    if(detail)rooms(e,0,w,0,3.4,upper.length>1?[2.96,5.9]:[],6)
+    const end=upper.length>1?w:1.2
+    if(detail)rooms(e,0,end,0,3.4,upper.length>1?[2.96,5.9]:[],6)
     gatewayBelt(e,0,w)
-    storey(e,f,0,w,second(upper),73)
-    storey(e,f,0,w,third(upper),79)
+    storey(e,f,0,w,second(upper),73,0,end)
+    storey(e,f,0,w,third(upper),79,0,end)
     e.bar(0,w,rowOf[4]-.19,rowOf[4],-.45,.03,warm)
     upstand(e,0,w,roofs.fourth,rowOf[4])
   }
@@ -274,6 +301,7 @@ function southFront(s:Section,film:Section|undefined,detail:boolean){
   e.bar(a+.16,a+.9,.99,1.06,-.14,-.09,'#cfd2d0',ALUMINUM)
   for(const lvl of [0,1,2]){
     e.deck(a,b,-3,-.08,floors[lvl]+.02,carpet)
+    e.deck(a,b,-3,-.08,soffits[lvl],soffit,EXPOSED,false)
     e.face(a,b,floors[lvl],soffits[lvl],-3,cream)
     e.cheek(a+.01,-3,-.08,floors[lvl],soffits[lvl],1,cream)
     e.cheek(b-.01,-3,-.08,floors[lvl],soffits[lvl],-1,cream)
@@ -302,15 +330,15 @@ function hiddenFronts(s:Section,film:Section|undefined,detail:boolean){
     rooms(e,g0,w,0,3.9,[g1+.4,13.7,16.7,19.75,22.75,25.8],12)
   }
   gatewayBelt(e,0,w)
-  storey(e,f,0,w,second(northWindows.upper),83)
-  storey(e,f,0,w,third(northWindows.upper),89)
-  storey(e,f,0,w,fourth(northWindows.fourth),97)
+  storey(e,f,0,w,second(northWindows.upper),83,3.8,w,{b:[[1.3,2.5]]})
+  storey(e,f,0,w,third(northWindows.upper),89,3.8,w,{b:[[1.3,2.5]]})
+  storey(e,f,0,w,fourth(northWindows.fourth),97,3.8,w,{b:[[1.16,2.04],[2.67,3.55]]})
   crowning(e,0,w)
   upstand(e,0,w,roofs.main,crown.hi)
   const [n,m]=line(s,film,notchFace,detail),l=n.line.length
-  storey(n,m,0,l,second(notchWindows),101)
-  storey(n,m,0,l,third(notchWindows),103)
-  storey(n,m,0,l,fourth([1.6,3.11,4.62,6.13,7.64,9.15,10.66,12.17]),107)
+  storey(n,m,0,l,second(notchWindows),101,3.8,l)
+  storey(n,m,0,l,third(notchWindows),103,3.8,l)
+  storey(n,m,0,l,fourth([1.6,3.11,4.62,6.13,7.64,9.15,10.66,12.17]),107,3.8,l)
   crowning(n,0,l)
   upstand(n,0,l,roofs.main,crown.hi)
   // Stair tower beside the arcade, up to the main roof.

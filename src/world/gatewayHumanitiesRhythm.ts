@@ -69,7 +69,7 @@ export const directory={first:[[.95,1.78],[1.92,2.79]],second:[[.08,.95],[1.1,2.
 
 // Stone elevations: window centres from the left end of each face.
 const series=(first:number,step:number,n:number)=>Array.from({length:n},(_,i)=>first+step*i)
-export const longWindows={ground:series(1.78,3.07,12),upper:series(1.78,3.07,12),fourth:series(7.09,1.535,19)}
+export const longWindows={ground:series(1.8,2.98,12),upper:series(1.8,2.98,12),fourth:series(7.09,1.535,19)}
 export const plazaWindows={ground:series(1.87,3.11,3),upper:[...series(1.87,3.11,5),...series(1.87+8*3.11,3.11,3)],fourth:series(1.11,1.555,22)}
 export const opening={a:16.05,b:24.8}
 // No photograph faces the north front, the notch or the hall side.
