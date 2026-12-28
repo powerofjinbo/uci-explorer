@@ -1,6 +1,6 @@
 import {ShapeUtils,Vector2} from 'three'
 import {Section} from './construction'
-import {ALUMINUM,EXPOSED,SANDED,TERRAZZO,shade,type XYZ} from './mesh'
+import {ALUMINUM,EXPOSED,LIGHT,SANDED,shade,type XYZ} from './mesh'
 import {arcR,onArc,type MeragePoint as P} from './merageOnePlan'
 
 // Precast colours are read from sunlit faces in the two daylight photos,
@@ -13,7 +13,6 @@ export const mergePalette={
 }
 const c=mergePalette
 
-export const merageQuarter=Math.PI/2
 // A facade frame from its left to its right end, as seen from outside.
 export function facadeRun(s:Section,a:P,b:P):[Section,number]{
   return [s.turn(a[0],a[1],Math.atan2(b[1]-a[1],b[0]-a[0])),Math.hypot(b[0]-a[0],b[1]-a[1])]
@@ -58,6 +57,15 @@ export function reveal(s:Section,a:number,b:number,y:number,top:number,front:num
   g.quad(p(b,y,front),p(b,top,front),p(b,top,back),p(b,y,back),tint,finish,d,top-y)
   g.quad(p(a,top,back),p(b,top,back),p(b,top,front),p(a,top,front),shade(tint,.86),finish,b-a,d)
   g.quad(p(a,y,front),p(b,y,front),p(b,y,back),p(a,y,back),tint,finish,b-a,d)
+}
+
+// Lit underside of a round fitting. The shared cylinder only closes its top.
+export function lens(s:Section,u:number,y:number,v:number,r:number,tint='#fff0d2',sides=12){
+  for(let i=0;i<sides;i++){
+    const [a,b]=[i,i+1].map(j=>j*2*Math.PI/sides)
+    const at=(q:number)=>s.at(u+r*Math.cos(q),y,v+r*Math.sin(q))
+    s.g.tri(s.at(u,y,v),at(a),at(b),tint,LIGHT)
+  }
 }
 
 // Wall with rectangular openings. Every opening is a real hole.
@@ -109,7 +117,7 @@ export function dogleg(s:Section,d:Dogleg,detail:boolean){
         const x0=a+j*run,x1=x0+run,h=y+(j+1)*rise
         s.block(Math.min(x0,x1)-.012,Math.max(x0,x1)+.012,h-rise-.03,h,v+.05,w-.05,c.concrete,EXPOSED)
       }
-      const under=(x:number,h:number,z:number)=>p(x,h-.27,z)
+      const under=(x:number,h:number,z:number)=>p(x,h-t-.035,z)
       const over=(x:number,h:number,z:number)=>p(x,h+(detail?.05:0),z)
       const forward=b>a
       for(const [z,z1] of [[v,v+.05],[w-.05,w]]){
@@ -140,11 +148,6 @@ export function dogleg(s:Section,d:Dogleg,detail:boolean){
   for(let k=1;k<d.floors.length;k++){
     barGuard(s,[d.near+.04,d.floors[k],d.upper[0]<d.lower[0]?l+.04:r-.04],[d.start,d.floors[k],d.upper[0]<d.lower[0]?l+.04:r-.04])
   }
-}
-
-// Stone or concrete floor with coordinates in the building grid.
-export function floorQuad(s:Section,a:number,b:number,v:number,d:number,y:number,tint:string,finish=TERRAZZO){
-  s.lid(a,b,v,d,y,tint,finish)
 }
 
 export function metalDoor(s:Section,a:number,b:number,y:number,top:number,v:number,tint:string,n=1){

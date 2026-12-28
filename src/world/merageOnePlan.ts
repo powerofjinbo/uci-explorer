@@ -51,12 +51,15 @@ export const columnLines=[-29.6,-20.3,-11.09,-1.9,7.31,16.52,25.74,34.95,41.97]
 export const hallColumns:P[]=[-12.2,-3.02,6.18,15.37].map(u=>[u,14.18-slope*u])
 export const cornerSW:P=[-25.66,southV]
 
-// One curtain-wall module is a sixth of the column grid.
-export const mullion=9.2/6,glassEnd=31.95
-export const mullions=Array.from({length:33},(_,i)=>Math.max(wingCourt,glassEnd-mullion*i))
-export const moduleAt=(i:number)=>glassEnd-mullion*i
-export const vestibule:[number,number]=[moduleAt(25),moduleAt(23)]
-export const hallDoors:[number,number][]=[[moduleAt(22),moduleAt(21)],[moduleAt(20),moduleAt(19)]]
+// One curtain-wall module is a sixth of the column grid. Its phase comes
+// from image profiles of thirty-one mullions in each dusk photograph.
+export const mullion=9.2/6,glassEnd=31.95,firstMullion=31.7
+export const moduleAt=(i:number)=>firstMullion-mullion*i
+export const mullions=Array.from({length:32},(_,i)=>moduleAt(i+1))
+export const vestibule:[number,number]=[moduleAt(24),moduleAt(22)]
+// The hall repeats the same module along its own diagonal.
+export const hallModule=(k:number)=>-3.51+mullion*sc*k
+export const hallDoors:[number,number][]=[2,4].map(k=>[hallModule(k)-.95,hallModule(k)+.95])
 export const northDoor:[number,number]=[-5.5,-3.5]
 export const hallEnd=(11.91-court)/slope
 
@@ -82,10 +85,17 @@ for(let s=shopEnd;s<29;s+=2.64)drumLine.push(onArc(s,drumR))
 drumLine.push([-27.95,-.3],[-27.45,-3.1],[-26.5,-5.3],[-25.15,-7.15],[-23.3,-8.9],[-21.1,-10.05],[-18.7,groundNorth])
 
 // The auditorium drum as seen in the glazed hall, from the west end of
-// the glass wall round to the foot of the main stair.
-export const auditorium:P[]=[[-16.9,20.25],[-15.35,17.6],[-13.55,14.9],[-12.05,11.7],[-10.95,8.9],[-10.1,6.2],[-9.6,4.4],[-9.35,3.2]]
-export const mainStair={u:[-9.25,-7.35] as P,v:[4.3,-4.1] as P,risers:30}
-export const woodCore={u:[-2.85,4.6] as P,v:[-1.6,6.6] as P,top:14.7}
+// the glass wall round to the foot of the main stair. Twelve points on
+// its upper edge fit this circle to a few centimetres.
+export const drumArc={centre:[-24.6,6.2] as P,r:15.15,door:7}
+export const auditorium:P[]=[61.5,56,50.5,45,39.5,34,28.4,16.9,11.5,6,.5,-4,-8.6].map(q=>{
+  const a=q*Math.PI/180
+  return [drumArc.centre[0]+drumArc.r*Math.cos(a),drumArc.centre[1]+drumArc.r*Math.sin(a)]
+})
+export const mainStair={u:[-9.45,-7.6] as P,v:[4.3,-4.1] as P,risers:30,bend:.5}
+export const woodCore={u:[-2.85,4.6] as P,v:[-1.6,5.3] as P,top:15.1}
+export const galleryEdge=6.9
+export const hallPosts:P[]=[[-3.6,5.6],[-10.3,10]]
 export const cafe={u:[17.1,33.1] as P,v:2.6,back:-3.2}
 export const hallBack=1
 
@@ -102,6 +112,7 @@ export const columnFeet:P[][]=[
     const [a,b]=[arcPiers[i]-.36,arcPiers[i]+.36]
     return [onArc(b,arcR-.06),onArc(a,arcR-.06),onArc(a,arcR-.78),onArc(b,arcR-.78)]
   }),
+  rect(hallPosts[0][0]-.3,hallPosts[0][1]-.3,hallPosts[0][0]+.3,hallPosts[0][1]+.3),
 ]
 
 // Collision follows the ground-floor walls. The colonnades, the hall and

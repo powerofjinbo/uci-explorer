@@ -9,10 +9,10 @@ import {glassGuard} from './merageOneCourt'
 
 // Drainage falls are measured from several thousand roof returns.
 const valley=28.5
-function quadUp(s:Section,a:P,b:P,d:P,e:P,ya:number,yb:number,tint:string){
+function quadUp(s:Section,a:P,b:P,d:P,e:P,ya:number,yb:number,tint:string,far=ya){
   // a-b is the high side and d-e the low side, in the same direction.
   const p=s.at,turn=(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0])
-  const q=[p(a[0],ya,a[1]),p(b[0],ya,b[1]),p(e[0],yb,e[1]),p(d[0],yb,d[1])] as [XYZ,XYZ,XYZ,XYZ]
+  const q=[p(a[0],ya,a[1]),p(b[0],far,b[1]),p(e[0],yb,e[1]),p(d[0],yb,d[1])] as [XYZ,XYZ,XYZ,XYZ]
   if(turn>0)q.reverse()
   s.g.quad(...q,tint,MEMBRANE,Math.hypot(b[0]-a[0],b[1]-a[1]),Math.hypot(d[0]-a[0],d[1]-a[1]))
 }
@@ -26,13 +26,15 @@ function membranes(s:Section,detail:boolean){
   // Wing, in narrow rows between the inside of the eave and the court.
   const rows=detail?26:8,v0=k,v1=29.35
   const left=(v:number)=>eaveInner([arcCentre[0]-Math.sqrt(arcR**2-(v-arcCentre[1])**2),v])[0]
-  const right=(v:number)=>Math.min(wingCourt-(v>court-.3?.25:0),(16.55-v)/.5011)
+  const right=(v:number)=>Math.min(wingCourt-(v>court-.3?.25:-.01),(16.55-v)/.5011)
   for(let i=0;i<rows;i++){
     const a=v0+(v1-v0)*i/rows,b=v0+(v1-v0)*(i+1)/rows
     const la=left(a),lb=left(b),ra=Math.max(la+.01,right(a)),rb=Math.max(lb+.01,right(b))
     const va=Math.min(ra,Math.max(la,wingValley)),vb=Math.min(rb,Math.max(lb,wingValley))
-    quadUp(s,[la,a],[lb,b],[va,a],[vb,b],roof+.05,valley,m)
-    if(ra-va>.05)quadUp(s,[ra,a],[rb,b],[va,a],[Math.min(rb,vb),b],roof+.05,valley,m)
+    quadUp(s,[la-.05,a],[lb-.05,b],[va,a],[vb,b],roof+.015,valley,m)
+    // North of the inside corner the slopes of both wings share one edge.
+    const y=(v:number)=>v<court?Math.min(roof+.05,barRoof(v)):roof+.05
+    if(ra-va>.05)quadUp(s,[ra,a],[rb,b],[va,a],[Math.min(rb,vb),b],y(a),valley,m,y(b))
   }
   quadUp(s,[wingWest+2,k],[wingWest-.4,notchBack+.05],[wingWest+1.6,k],[left(k),k],mid,edgeB,m)
   if(!detail)return
@@ -51,10 +53,14 @@ function walls(s:Section,detail:boolean){
   wing.block(0,w,28.4,coping,-.0,.26,c.white,SANDED)
   const t=s.turn(barWest,court-.28)
   t.block(-(barWest-wingCourt),barEast-barWest-.3,28.4,coping,0,.26,c.white,SANDED)
-  // The glazed link and its upstand complete the north edge.
-  const back=s.turn(barWest,notchBack,Math.PI),n=barWest-wingWest+.6
-  back.block(0,n,28.3,coping,-.3,.02,c.metal,ALUMINUM)
-  if(detail)back.box(n/2,coping+.02,-.14,n,.045,.38,'#b0b6b8',ALUMINUM)
+  // A pale metal upstand closes the glazed link. A precast beam continues
+  // it above the terrace doors.
+  const back=s.turn(barWest,notchBack,Math.PI),n=barWest-wingWest-.05,k=barWest-notchWest
+  s.block(barWest+.005,barWest+.32,28.3,coping,north+.5,notchBack+.3,c.white,SANDED)
+  back.block(0,k,28.18,28.78,-.3,.02,'#b9c1c5',ALUMINUM)
+  back.block(k,n,28,28.5,-.3,.04,c.frame,SANDED)
+  back.block(k,n,28.5,coping,-.3,-.02,c.frame,SANDED)
+  if(detail)back.box(k/2,28.8,-.14,k,.045,.38,'#cdd3d5',ALUMINUM)
 }
 
 // Slender louvre roof above the north terrace.
@@ -76,13 +82,14 @@ function northTerrace(s:Section,film:Batch|undefined,detail:boolean){
       g.quad(p(u+x0,y+h0,f),p(u+x0,y+h0,r),p(u+x1,y+h1,r),p(u+x1,y+h1,f),c.louver,ALUMINUM)
       g.quad(p(u+x1,y+h1-.035,f),p(u+x1,y+h1-.035,r),p(u+x0,y+h0-.035,r),p(u+x0,y+h0-.035,f),shade(c.louver,.93),ALUMINUM)
     }
+    for(const x of [-.285,.285])s.box(u+x,y-.05,(f+r)/2,.014,.072,r-f,c.louver,ALUMINUM)
     s.box(u,y-.02,f,.6,.12,.045,c.louver,ALUMINUM)
     for(const v of [north+.24,-9.6])s.box(u,top+.05,v,.07,.12,.16,'#8f9698',ALUMINUM)
   }
   if(detail)for(const v of [-10.6,-9.1])s.box((a+b)/2,low+.36,v,b-a-.8,.16,.1,'#8f9698',ALUMINUM)
   // Set-back glass wall with folding doors, also closing the high notch.
   const t=s.turn(barWest,notchBack,Math.PI),x=(u:number)=>barWest-u
-  const lines:[number,number,number,number][]=[[x(b),x(a)-.45,24.6,28.05],[0,x(b),16.45,19.5],[0,x(b),20.6,23.5],[0,x(b),24.62,27.8]]
+  const lines:[number,number,number,number][]=[[x(b),x(a)-.45,24.52,28],[0,x(b),16.36,20.03],[0,x(b),20.52,23.89],[0,x(b),24.4,28.18]]
   for(const [l,r,lo,hi] of lines){
     const n=Math.round((r-l)/mullion),wide=l>0
     t.face(l,r,lo,hi,-.1,c.pane,GLASS,n)
@@ -97,8 +104,7 @@ function northTerrace(s:Section,film:Batch|undefined,detail:boolean){
       for(const h of [24.72,27])t.box(q+.48,h,-.02,.94,.16,.08,'#c1c6c6',ALUMINUM)
     }
   }
-  for(const [lo,hi] of [[19.5,20.6],[23.5,24.62],[27.8,28.35]])t.block(0,x(b),lo,hi,-.3,-.04,'#aab1b4',ALUMINUM)
-  t.block(x(b),x(a),28.05,28.35,-.3,-.02,c.frame,SANDED)
+  for(const [lo,hi] of [[20.03,20.52],[23.89,24.4]])t.block(0,x(b),lo,hi,-.3,-.04,'#b2babe',ALUMINUM)
   // Clear guards stand between the columns on both exposed sides.
   const g=s.turn(b,north+.34,Math.PI),n=columnLines.slice(0,3).map(u=>b-u).reverse()
   for(let i=1;i<n.length;i++)glassGuard(g,film,[n[i-1]+.42,24.6,0],[n[i]-.42,24.6,0],1.13,1.6)
@@ -177,6 +183,7 @@ function equipment(s:Section,film:Batch|undefined,detail:boolean){
   // Service doors, intakes and controls on the wing's packaged unit.
   const face=s.turn(west.u[0],west.v[0],Math.PI/2)
   for(const x of [2.35,4.65,7.5]){
+    // Doors read from the west plaza photograph.
     metalDoor(face,x-.42,x+.42,28.72,30.92,.02,shade(c.plant,.96).getStyle())
     face.box(x+.62,30.2,.09,.22,.34,.16,'#c6b48e',ALUMINUM)
   }

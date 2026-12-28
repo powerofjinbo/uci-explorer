@@ -1,10 +1,10 @@
 import type {Section} from './construction'
-import {ALUMINUM,EXPOSED,GLASS,LIGHT,LOUVER,PLINTH_BLOCK,SANDED,shade} from './mesh'
-import {arcCentre,arcEnd,arcPiers,arcR,bands,barEast,barWest,columnLines,coping,cornerSW,court,drumLine,
+import {ALUMINUM,EXPOSED,GLASS,LOUVER,PLINTH_BLOCK,SANDED,shade} from './mesh'
+import {arcCentre,arcEnd,arcPiers,arcR,bands,barEast,barWest,cafe,columnLines,coping,cornerSW,court,drumLine,
   eastBlock,eastDeck,floors,grade,groundNorth,lipCorner,lipLine,lipNorth,lipTop,north,northDoor,notchBack,
   notchWest,onArc,roof,shopEnd,southWall,wingCourt,wingWest,stairSW,toSkew,glassEnd,
   type MeragePoint as P} from './merageOnePlan'
-import {arcBand,arcRun,facadeRun,mergePalette as c,metalDoor,perforated,plate,reveal,type MerageHole} from './merageOneKit'
+import {arcBand,arcRun,facadeRun,lens,mergePalette as c,metalDoor,perforated,plate,reveal,type MerageHole} from './merageOneKit'
 
 // Depths behind the outer face of the precast bands.
 export const wallDepth={column:-.07,pier:-.17,panel:-.38,glass:-.52}
@@ -104,7 +104,8 @@ function parapet(t:Section,a:number,b:number,y:number,top:number,detail:boolean)
 
 function northSide(s:Section,detail:boolean){
   const t=s.turn(barEast,north,Math.PI),x=(u:number)=>barEast-u
-  const lines=columnLines.map(x).reverse(),notch=6,terrace=(i:number)=>i>notch
+  // Bays count from the east. The sixth is the recess beside the wing.
+  const lines=columnLines.map(x).reverse(),notch=5,terrace=(i:number)=>i>notch
   precastGrid(t,{
     lines,levels:[0,1,2,3],top:28,
     parts:(i)=>i===0?2:3,
@@ -116,9 +117,9 @@ function northSide(s:Section,detail:boolean){
   t.block(x(-1.9)+.1,x(-11.09)-.1,bands[1][1],16.72,-.32,-.05,c.frame,SANDED)
   // Exposed end wall, set back at the glazed link.
   const [end,w]=facadeRun(s,[barWest,north],[barWest,notchBack])
-  end.face(.02,w,bands[1][1]-.3,coping,0,c.stucco,SANDED,w,12.8)
-  if(detail)for(const y of [20.02,24.07])end.face(.02,w,y-.008,y+.008,.003,'#7d6239')
-  const [side,d]=facadeRun(s,[notchWest,notchBack],[notchWest,north])
+  end.face(.1,w,bands[1][1]-.3,coping,0,c.stucco,SANDED,w,12.8)
+  if(detail)for(const y of [20.02,24.07])end.face(.1,w,y-.008,y+.008,.003,'#7d6239')
+  const [side,d]=facadeRun(s,[notchWest,notchBack],[notchWest,north+.12])
   side.face(0,d,bands[1][1]-.3,24.61,0,c.stucco,SANDED,d,8.5)
   // One glazed bay on the short west return, then a wide pier.
   const [r,length]=facadeRun(s,[wingWest,north],[wingWest,notchBack])
@@ -130,6 +131,8 @@ function northSide(s:Section,detail:boolean){
   for(const [i,b] of bands.entries())r.block(.4,3.66,b[0],b[1],D.glass-.1,i===3?-.02:0,c.frame,SANDED)
   r.block(3.62,length+.35,10.6,24.61,-.82,-.03,c.frame,SANDED)
   r.block(3.62,length+.35,24.61,28.22,-.82,-.03,c.frame,SANDED)
+  // The curved bands end on this pier with a short square return.
+  s.block(-30.62,-29.3,10.62,28.2,notchBack+.27,notchBack+.75,c.frame,SANDED)
 }
 
 function groundWall(s:Section,detail:boolean){
@@ -138,10 +141,10 @@ function groundWall(s:Section,detail:boolean){
   drumLine.slice(1).forEach((q,i)=>{
     const [t,w]=facadeRun(s,q,drumLine[i]),holes:MerageHole[]=[]
     const mid=w/2,[u,v]=[(q[0]+drumLine[i][0])/2,(q[1]+drumLine[i][1])/2]
-    const main=i===2,service=u<-25&&v<-5.4,slits=v<-9?v<-10?[mid]:[mid-.72,mid+.72]:[]
+    const main=i===2,service=u<-25&&v<-5.4,slits=v<-9?v<-10?[mid+.66]:[mid-.72,mid+.72]:[]
     if(main)holes.push({a:mid-.99,b:mid+.99,y:grade,top:9.42})
     if(service)holes.push({a:mid-.78,b:mid+.78,y:grade,top:9.3})
-    for(const x of slits)holes.push({a:x-.28,b:x+.28,y:7.96,top:9.9})
+    for(const x of slits)holes.push({a:x-.29,b:x+.29,y:8.38,top:10.1})
     perforated(t,0,w,low,top,0,holes,wall,SANDED)
     for(const h of holes){
       reveal(t,h.a,h.b,h.y,h.top,0,-.22,shade(wall,.9).getStyle(),SANDED)
@@ -153,17 +156,18 @@ function groundWall(s:Section,detail:boolean){
   })
   const t=s.turn(41.9,groundNorth,Math.PI),x=(u:number)=>41.9-u
   const vents=[[-13.25,-11.8],[-8.75,-7.3],[1.6,3.05],[12.4,13.85],[21.6,23.05],[30.8,32.25]]
-  const holes:MerageHole[]=[{a:x(northDoor[1]),b:x(northDoor[0]),y:low,top:9.35},
+  const holes:MerageHole[]=[{a:x(northDoor[1]),b:x(northDoor[0]),y:low,top:9.95},
     ...vents.map(([a,b])=>({a:x(b),b:x(a),y:8.78,top:10.24}))]
   perforated(t,0,x(-18.7),low,top,0,holes,wall,SANDED)
+  s.turn(41.9,north+.06,Math.PI/2).face(0,groundNorth-north-.05,low,top,0,c.panel,SANDED)
   for(const h of holes.slice(1)){
     reveal(t,h.a,h.b,h.y,h.top,0,-.12,wall,SANDED)
     t.face(h.a,h.b,h.y,h.top,-.1,'#aeb2ae',LOUVER)
     if(detail)for(const q of [h.y+.03,h.top-.03])t.box((h.a+h.b)/2,q,.01,h.b-h.a+.08,.07,.06,c.louver,ALUMINUM)
   }
-  reveal(t,holes[0].a,holes[0].b,grade,9.35,0,-.35,wall,SANDED)
-  if(!detail){t.face(holes[0].a,holes[0].b,low,9.35,-.3,c.pane,GLASS,2,2);return}
-  t.box(x(-4.5),10.02,.2,3.1,.13,1.35,c.metal,ALUMINUM)
+  reveal(t,holes[0].a,holes[0].b,grade,9.95,0,-.35,wall,SANDED)
+  if(!detail){t.face(holes[0].a,holes[0].b,low,9.95,-.3,c.pane,GLASS,2,2);return}
+  t.box(x(-4.5),10.2,.2,3.1,.1,1.25,c.metal,ALUMINUM)
   for(let u=-27;u<40;u+=9.2)for(const du of [1.6,6.1])
     s.post(u+du,bands[0][0]-.34,-11.45,.08,.34,'#d9d6cb',10,.08,ALUMINUM)
 }
@@ -192,7 +196,7 @@ function westWing(s:Section,detail:boolean){
       pane(t,pn,detail)
       // One vertical blade shades each window from the south-west sun.
       const x=f===3?1.66:1.655,h=(pn.y+pn.top)/2
-      t.box(x,h,D.glass+.42,.055,pn.top-pn.y+.07,.8,c.fin,ALUMINUM)
+      t.box(x,h,D.glass+.36,.055,pn.top-pn.y+.07,.68,c.fin,ALUMINUM)
       if(f===3)continue
       t.box((pn.a+x)/2,pn.top+.035,D.panel+.3,x-pn.a+.06,.045,.62,c.fin,ALUMINUM)
       if(detail)t.box((pn.a+x)/2,pn.top-.01,D.panel+.6,x-pn.a+.06,.05,.03,c.metal,ALUMINUM)
@@ -225,8 +229,12 @@ function roofLip(s:Section,detail:boolean){
   const n0=lipNorth,n1=inner(lipNorth),e=lipCorner,e1=inner(lipCorner)
   const [t,w]=facadeRun(s,n1,n0)
   t.face(0,w,wallHead,roof+.02,0,c.lip,SANDED)
-  const [u,l]=facadeRun(s,e,[wingCourt,southWall(wingCourt)+.18])
-  u.face(0,l,edge,coping-.08,0,c.lip,SANDED,l,.5)
+  // The south edge starts as thin as the lip and rises to the roof coping.
+  const [u,l]=facadeRun(s,e,[wingCourt,southWall(wingCourt)+.18]),q=u.at,rise=2.1,high=coping-.08
+  g.quad(q(rise,edge,0),q(rise,high,0),q(0,lipTop,0),q(0,edge,0),c.lip,SANDED,rise,.5)
+  g.quad(q(0,lipTop,0),q(rise,high,0),q(rise,high,-.3),q(.25,lipTop,-.3),c.lip,SANDED,rise,.3)
+  g.quad(q(.25,edge,-.3),q(.25,lipTop,-.3),q(rise,high,-.3),q(rise,edge,-.3),c.lip,SANDED,rise,.5)
+  u.block(rise,l,edge,high,-.3,0,c.lip,SANDED)
   plate(s,[e,[wingCourt,southWall(wingCourt)+.18],[wingCourt,southWall(wingCourt)-.35],e1],edge-.01,shade(c.lip,.9).getStyle(),SANDED,true)
 }
 
@@ -247,8 +255,10 @@ function southEnd(s:Section,detail:boolean){
     for(let i=0;i<stops.length;i+=2)t.block(stops[i],stops[i+1],...b,-.4,0,c.frame,SANDED)
   }
   t.block(0,.42,grade-.6,28.2,-.6,.01,c.frame,SANDED)
+  t.block(w-.3,w+.02,floors[1],28.27,-.32,.02,c.frame,SANDED)
   reveal(t,shop.a,shop.b,shop.y,shop.top,-.03,-.3,c.concrete,EXPOSED)
   t.face(shop.a,shop.b,shop.y,shop.top,-.28,c.pane,GLASS,2,2)
+  t.turn(shop.b,-.3,Math.PI).face(0,shop.b-shop.a,shop.y,shop.top,0,c.pane,GLASS,2,2)
   if(!detail)return
   for(const x of [shop.a+.03,(shop.a+shop.b)/2,shop.b-.03])t.box(x,(shop.y+shop.top)/2,-.24,.06,shop.top-shop.y,.1,c.metal,ALUMINUM)
   t.box((shop.a+shop.b)/2,9.4,-.24,shop.b-shop.a,.06,.1,c.metal,ALUMINUM)
@@ -274,7 +284,8 @@ function eastEnd(s:Section,detail:boolean){
   }
   // Plain inner wall behind the open stair.
   const [inner,k]=facadeRun(s,e,d)
-  inner.face(0,k,grade-.6,eastDeck+.33,0,c.stucco,SANDED,k,14.5)
+  inner.face(0,k-.09,grade-.6,eastDeck-.2,0,c.stucco,SANDED,k,14.5)
+  inner.block(0,k-.09,eastDeck-.2,eastDeck+.33,-.34,0,c.stucco,SANDED)
   inner.box(k/2,eastDeck+.345,-.17,k,.05,.4,'#d9d2c0',ALUMINUM)
   if(detail)for(const y of [11.6,16.35])inner.face(0,k,y-.008,y+.008,.003,'#83673c')
 }
@@ -285,12 +296,15 @@ function southReturn(s:Section,detail:boolean){
   const cols=[[36.62,37.98],[38.86,40.22],[40.92,42.04]],doors=[2,3,4,1].map(i=>({a:.95,b:1.97,y:floors[i]+.01,top:floors[i]+2.2}))
   const windows=[2,3].flatMap(k=>cols.map(([a,b])=>({a:x(a),b:x(b),y:northPanes[k].y,top:northPanes[k].top,rail:northPanes[k].rail,split:x(a)+.88})))
   perforated(t,0,w,bands[0][0]-.05,28,-.01,[...doors,...windows],c.stucco,SANDED)
+  // Below the soffit it carries on as the wall beside the cafe.
+  t.face(x(cafe.u[1]),w,grade-.6,bands[0][0]-.05,-.01,c.stucco,SANDED)
   for(const q of windows)pane(t.turn(0,-.01-D.panel),q,detail)
   for(const d of doors){
     reveal(t,d.a,d.b,d.y,d.top,-.01,-.16,c.stucco)
     metalDoor(t,d.a+.05,d.b-.05,d.y,d.top-.05,-.16,'#a5814d')
   }
   parapet(t,0,w,28,coping,detail)
+  t.block(w-.45,w-.01,eastDeck-.2,28,-.5,-.012,c.frame,SANDED)
   for(const b of [bands[2],bands[3]])t.block(x(35.75),w,...b,-.3,.04,c.frame,SANDED)
 }
 
@@ -298,14 +312,17 @@ function southReturn(s:Section,detail:boolean){
 function soffits(s:Section,detail:boolean){
   const y=bands[0][0]+.012,tint='#c5bfae'
   const line=[0,shopEnd,19,28,arcEnd].map(q=>onArc(q,arcR-.05))
-  plate(s,[...line,[-30,-7.4],[-30,north+.03],[-9.3,north+.03],[-9.3,court],[wingCourt,court],[wingCourt,southWall(wingCourt)]],y,tint,SANDED,true)
-  plate(s,[[-9.3,-4.1],[-9.3,north+.03],[barEast-.03,north+.03],[barEast-.03,court],[-7.3,court],[-7.3,-4.1]],y,tint,SANDED,true)
+  // The hall ceiling is separate, so these stop at the ground-floor wall.
+  const v=groundNorth+.35
+  plate(s,[...line,[-30,notchBack],[-30,north+.03],[-9.3,north+.03],[-9.3,v],[wingCourt,v],[wingCourt,southWall(wingCourt)]],y,tint,SANDED,true)
+  plate(s,[[-9.3,v],[-9.3,north+.03],[barEast-.03,north+.03],[barEast-.03,v]],y,tint,SANDED,true)
   if(!detail)return
   for(const q of [4.2,7.1,12.9,16.3,22.4,25.6,31.4,34.6]){
     const [u,v]=onArc(q,arcR-1.7)
     s.post(u,y-.3,v,.08,.3,'#d9d6cb',10,.08,ALUMINUM)
-    s.post(u,y-.308,v,.062,.01,'#fff0d2',10,.062,LIGHT)
+    lens(s,u,y-.303,v,.07,'#fff0d2',10)
   }
+  for(let u=-27;u<40;u+=9.2)for(const du of [1.6,6.1])lens(s,u+du,bands[0][0]-.343,-11.45,.07,'#fff0d2',10)
 }
 
 export function merageOneWall(s:Section,detail:boolean){

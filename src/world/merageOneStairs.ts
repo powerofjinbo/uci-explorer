@@ -1,7 +1,7 @@
 import type {Section} from './construction'
-import {ALLOY_SCREEN,ALUMINUM,EXPOSED,LIGHT,type Batch} from './mesh'
+import {ALLOY_SCREEN,ALUMINUM,EXPOSED,type Batch} from './mesh'
 import {floors,grade,midLandings,sign,skew,stairSE,stairSW,deckLevel,eastDeck} from './merageOnePlan'
-import {dogleg,mergePalette as c} from './merageOneKit'
+import {dogleg,lens,mergePalette as c} from './merageOneKit'
 import {verticalSign} from './merageOneLetters'
 
 const quarter=Math.PI/2
@@ -12,7 +12,7 @@ export const landings=[grade,floors[1],deckLevel,eastDeck,24.55]
 function lights(s:Section,x:number,v:number,levels:number[]){
   for(const y of levels){
     s.post(x,y-.32,v,.11,.07,'#74797b',12,.11,ALUMINUM)
-    s.post(x,y-.327,v,.09,.008,'#ffe3b2',12,.09,LIGHT)
+    lens(s,x,y-.323,v,.11,'#ffe3b2')
   }
 }
 
@@ -23,8 +23,8 @@ function eastStair(s:Section,detail:boolean){
     lower:[.04,w/2-.05],upper:[w/2+.05,w-.02],width:[.01,w]},detail)
   // Floor landings run back to the angled south wall of the bar.
   for(const y of landings.slice(1))t.block(across[0]-.35,across[0]+.5,y-.24,y,w*.35,w,c.concrete,EXPOSED)
-  t.block(run[0]+.9,run[0]+1.15,grade-.5,midLandings[0]-.3,.1,w/2,c.concrete,EXPOSED)
-  t.block(run[1]+.7,run[1]+.95,grade-.5,midLandings[0]-.2,.2,w-.2,c.concrete,EXPOSED)
+  // Only the lowest half landing rests on posts; the rest cantilevers.
+  for(const v of [.25,w-.55])t.block(run[1]+.8,run[1]+1.1,grade-.5,midLandings[0]-.2,v,v+.3,c.concrete,EXPOSED)
   if(!detail)return
   lights(t,run[0]-1.1,w*.55,landings.slice(1))
   lights(t,run[1]+1.05,w/2,midLandings)

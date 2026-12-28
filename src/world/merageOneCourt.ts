@@ -1,15 +1,16 @@
 import type {Section} from './construction'
 import {ALUMINUM,EXPOSED,GLASS,LIGHT,RAIL_GLASS,SANDED,TERRAZZO,shade,type Batch,type XYZ} from './mesh'
 import {bridge,coping,court,deckEdge,deckLevel,deckTip,floors,glassEnd,grade,hallColumns,hallDoors,hallEnd,hallLine,
-  levelTwo,moduleAt,mullion,mullions,skew,southWall,terrace,vestibule,wingCourt,type MeragePoint as P} from './merageOnePlan'
-import {barGuard,dogleg,facadeRun,mergePalette as c,metalDoor,plate,reveal,rim} from './merageOneKit'
+  hallModule,levelTwo,mullion,mullions,skew,southWall,terrace,vestibule,wingCourt,type MeragePoint as P} from './merageOnePlan'
+import {barGuard,dogleg,facadeRun,lens,mergePalette as c,metalDoor,plate,reveal,rim} from './merageOneKit'
 
-// Vision glass between metal spandrels. Laser returns fix all shade heights.
-export const courtBands:[number,number][]=[[10.55,11.65],[15.3,16.41],[19.45,20.6],[23.45,24.62],[27.75,coping]]
+// Vision glass between shallow metal spandrels. Laser returns fix all shade
+// heights; both dusk cameras agree on the spandrels within six centimetres.
+export const courtBands:[number,number][]=[[10.55,11.7],[15.8,16.41],[20.03,20.6],[24.06,24.62],[28.2,coping]]
 export const shades=[14.1,18.86,22.96,27.06]
 export const shadeReach:P=[.45,1.4]
 export const slabEdge:P=[15.62,16.25]
-export const hallTransoms=[9.23,10.7,12.15,14.13],hallHead=15.56
+export const hallTransoms=[9.23,10.7,11.78,14.13],hallHead=15.56
 
 export function clearPane(film:Section,a:number,b:number,y:number,top:number,v:number,back=false,tint=c.film,finish=GLASS){
   film.face(a,b,y,top,v,tint,finish)
@@ -40,6 +41,7 @@ function curtain(t:Section,film:Section|undefined,o:Skin){
     const lo=courtBands[k][1],hi=courtBands[k+1][0],line=shades[k]
     const cuts=o.gap?.[0]===k?[[start,o.gap[1]],[o.gap[2],end]]:[[start,end]]
     if(!film)for(const [a,b] of cuts)t.face(a,b,lo,hi,-.03,c.court,GLASS,Math.max(1,Math.round((b-a)/mullion)))
+    if(!film&&o.gap?.[0]===k)t.face(o.gap[1],o.gap[2],line,hi,-.03,c.court,GLASS,2)
     const xs=[start,...posts.filter(x=>x>start+.2&&x<end-.2),end]
     if(film)for(let i=1;i<xs.length;i++){
       const a=xs[i-1],b=xs[i]
@@ -52,13 +54,13 @@ function curtain(t:Section,film:Section|undefined,o:Skin){
     t.box(mid,line,.02,w,.065,.16,c.metal,ALUMINUM)
     for(const y of [lo,hi])t.box(mid,y,.015,w,.07,.17,c.metal,ALUMINUM)
   }
-  const skins=o.skirt?[levels[0],...levels.map(k=>k+1)]:levels.map(k=>k+1)
+  const skins=o.skirt?levels:[levels[0],...levels.map(k=>k+1)]
   for(const k of skins){
     const [y,top]=courtBands[k]
     t.block(start,end,y,top,-.16,-.012,shade(c.metal,.96).getStyle(),ALUMINUM)
   }
   if(!film)return
-  const y=courtBands[skins[0]][0],top=courtBands[skins[skins.length-1]][1]
+  const y=courtBands[skins[0]][0],top=courtBands[levels[levels.length-1]+1][1]
   for(const x of [start+.04,...posts.filter(x=>x>start+.2&&x<end-.2),end-.04])t.box(x,(y+top)/2,.035,.065,top-y,.2,c.metal,ALUMINUM)
 }
 
@@ -70,23 +72,34 @@ function sunshade(t:Section,a:number,b:number,y:number,detail:boolean,posts:numb
   for(const x of [a+.03,...posts.filter(x=>x>a+.3&&x<b-.3),b-.03])t.box(x,y-.045,(out+.02)/2,.04,.07,out,c.fin,ALUMINUM)
 }
 
+// Corridor doors on the rear wall, as widths read from the raised view.
+export const corridorDoors:P[][]=[[],[[18.4,19.4],[22.9,23.9],[27.1,28.1],[30.3,31.4]],
+  [[-14.95,-13.95],[-9.2,-7.95],[14.85,16.05],[18.8,19.75],[22.2,23.15],[24.95,26],[28.5,29.6]],
+  [[-14.45,-13.5],[-9.15,-8.2],[17.8,18.95],[23.2,24.4],[27,28]],
+  [[-13.6,-12.6],[12.1,13.05],[13.75,14.6],[18,19.05],[28.1,29.2]]]
+export const officeStair:P=[-8,-3.4]
 function officeRooms(s:Section){
-  const wall='#d8cfb4',floor='#817a6d',ceiling='#e4e0d2',back=1.55,front=court-.17
-  const stair:P=[-11.75,-7.3]
+  const wall='#d8cfb4',floor='#817a6d',ceiling='#e4e0d2',back=1.55,front=court-.17,stair=officeStair
   for(const [k,y] of floors.entries()){
     if(k===0)continue
-    const a=k===1?hallEnd+.25:wingCourt-2.45,b=glassEnd-.06,top=courtBands[k][0]+.16
+    const a=k===1?hallEnd+.25:wingCourt-2.45,b=glassEnd-.06,top=courtBands[k][0]+.03
     s.lid(a,b,back,front,y,floor,TERRAZZO)
     plate(s,[[a,back],[b,back],[b,front],[a,front]],top,ceiling,SANDED,true)
     for(const [l,r] of k===1?[[a,b]]:[[a,stair[0]],[stair[1],b]])s.face(l,r,y,top,back,wall,SANDED)
-    for(let u=k===1?18.2:-15.4,i=0;u<30.6;u+=2.3,i++){
-      if(k>1&&u>stair[0]-1&&u<stair[1])continue
-      s.post(u,top-.02,2.7,.075,.012,'#fff0cd',8,.075,LIGHT)
-      if((i*5+k)%3===1)continue
-      s.block(u-.52,u+.52,y,y+2.18,back+.004,back+.045,i%4===2?'#4c504f':c.wood,SANDED)
-      s.box(u+.38,y+1.02,back+.075,.03,.16,.05,'#b8bab4',ALUMINUM)
+    for(let u=k===1?17.2:-16.1,i=0;u<31;u+=mullion,i++)if(k===1||u<stair[0]||u>stair[1])lens(s,u,top-.012,i%2?3.2:2.3,.075,'#fff0cd',8)
+    for(const [i,[l,r]] of corridorDoors[k].entries()){
+      s.block(l,r,y,y+2.2,back+.004,back+.045,i%4===2?'#4c504f':'#8a4f2b',SANDED)
+      s.box(r-.14,y+1.02,back+.075,.03,.16,.05,'#b8bab4',ALUMINUM)
     }
-    if(k===1)continue
+    if(k===1){s.turn(a,front,-Math.PI/2).face(-.17,front-back,y,top,0,wall,SANDED);continue}
+    // Two lifts and a lit directory repeat on each upper floor.
+    for(const [l,r] of [[1.5,2.7],[3.3,4.4]]){
+      s.block(l-.08,r+.08,y,y+2.25,back+.004,back+.03,'#2f3638',ALUMINUM)
+      s.face(l,r,y+.02,y+2.16,back+.04,'#59646b',ALUMINUM)
+    }
+    s.block(5,5.62,y+1.02,y+2.04,back+.004,back+.05,'#1f272b',ALUMINUM)
+    s.face(5.05,5.57,y+1.07,y+1.99,back+.055,'#a9d6e8',LIGHT)
+    s.block(6.98,7.36,y+.86,y+1.52,back+.004,back+.09,'#4a5152',ALUMINUM)
     // The corridor turns into the wing behind its own glass wall.
     const side=s.turn(wingCourt-2.45,southWall(wingCourt)-.3,-Math.PI/2),n=southWall(wingCourt)-.3-court
     s.lid(wingCourt-2.45,wingCourt-.17,front,southWall(wingCourt)-.3,y,floor,TERRAZZO)
@@ -94,17 +107,18 @@ function officeRooms(s:Section){
     side.face(0,n+court-back,y,top,0,wall,SANDED)
     for(let x=1.6,i=0;x<n;x+=3.07,i++){
       side.block(x-.5,x+.5,y,y+2.18,.004,.045,c.wood,SANDED)
-      s.post(wingCourt-1.2,top-.02,southWall(wingCourt)-.3-x-1.2,.075,.012,'#fff0cd',8,.075,LIGHT)
+      lens(s,wingCourt-1.2,top-.012,southWall(wingCourt)-.3-x-1.2,.075,'#fff0cd',8)
     }
   }
-  s.turn(glassEnd-.06,court-.15,Math.PI/2).face(back-court+.15,0,levelTwo,28,0,wall,SANDED)
-  s.turn(wingCourt-2.45,southWall(wingCourt)-.29,Math.PI).face(-2.3,0,16.35,28,0,wall,SANDED)
+  s.turn(glassEnd-.06,court,Math.PI/2).face(back-court,-.03,levelTwo,28.25,0,wall,SANDED)
+  s.turn(wingCourt-2.45,southWall(wingCourt)-.29,Math.PI).face(-2.3,0,16.35,28.25,0,wall,SANDED)
   // Open office stair visible through the glass beside the terrace door.
-  const [l,r]=stair,h=28
+  const [l,r]=stair,h=28.25
   s.face(l,r,16.35,h,-1.15,'#cdc4aa',SANDED)
   s.turn(l,back,-Math.PI/2).face(0,2.7,16.35,h,0,'#d3cab0',SANDED)
   s.turn(r,-1.15,Math.PI/2).face(0,2.7,16.35,h,0,'#d3cab0',SANDED)
   s.lid(l,r,-1.15,back,16.35,floor,TERRAZZO)
+  plate(s,[[l,-1.15],[r,-1.15],[r,back],[l,back]],h-.02,ceiling,SANDED,true)
   const t=s.turn(r,.2,Math.PI)
   dogleg(t,{floors:floors.slice(2),mids:[18.42,22.52],near:0,start:.45,end:3.3,far:4.4,
     lower:[-1.3,-.06],upper:[.06,1.3],width:[-1.33,1.33]},true)
@@ -133,8 +147,9 @@ function terraceDoor(s:Section,film:Section|undefined){
 
 // Unit pavers follow the bar grid and stop at the diagonal edge.
 function deckPaving(s:Section,detail:boolean){
-  if(!detail){plate(s,terrace,deckLevel,'#aaa396',EXPOSED);return}
-  const size=.6096,tones=['#b3aa99','#a39d93','#bca78d','#979894']
+  const bed=terrace.map(([u,v]):P=>[u,v>court?v-.12:v])
+  if(!detail){plate(s,bed,deckLevel,'#aaa396',EXPOSED);return}
+  const size=.6096,tones=['#b0a99c','#a8a298','#b3a794','#a0a09b']
   for(let i=0;wingCourt+i*size<deckTip;i++){
     const a=wingCourt+i*size,b=Math.min(deckTip,a+size)-.006
     for(let j=0;court+j*size<deckEdge(a)-.3;j++){
@@ -145,7 +160,7 @@ function deckPaving(s:Section,detail:boolean){
       if(l>v+.01)s.g.tri(p(a,y,v),p(a,y,l),p(Math.min(b,a+f),y,v),tint,EXPOSED)
     }
   }
-  plate(s,terrace,deckLevel-.025,'#6f6b64',SANDED)
+  plate(s,bed,deckLevel-.025,'#6f6b64',SANDED)
 }
 
 function terraceDeck(s:Section,film:Batch|undefined,detail:boolean){
@@ -166,16 +181,17 @@ function terraceDeck(s:Section,film:Batch|undefined,detail:boolean){
   for(const [u,v] of hallColumns){
     const q=s.turn(u,v,skew)
     q.block(-.31,.31,grade-.5,low+.02,-.31,.31,c.concrete,EXPOSED)
-    // Tapered beams widen the slab support between column and glazing.
-    const p=q.at,g=q.g,y=low,front=.55,rear=-1.98
+    // The slab folds down to each column as a shallow inverted pyramid,
+    // widest at the edge beam and coming to a point at the glazing.
+    const p=q.at,g=q.g,y=low+.005,h=low-.25,k=.31,front=.36,rear=-1.95,tone=c.concrete
+    const down=(a:XYZ,b:XYZ,d:XYZ)=>{g.tri(a,b,d,tone,EXPOSED)}
     for(const j of [-1,1]){
-      const face=[p(j*.36,y,front),p(j*.36,y-.42,.3),p(j*.52,y-.42,-.5),p(j*.95,y,rear)] as [XYZ,XYZ,XYZ,XYZ]
-      if(j>0)g.quad(face[3],face[0],face[1],face[2],c.concrete,EXPOSED)
-      else g.quad(face[2],face[1],face[0],face[3],c.concrete,EXPOSED)
+      const A=p(j*.92,y,front),B=p(0,y,rear),C=p(j*k,h,k),D=p(j*k,h,-k)
+      for(const f of [[A,C,D],[A,D,B]] as [XYZ,XYZ,XYZ][])if(j>0)down(f[0],f[1],f[2]);else down(f[2],f[1],f[0])
+      const E=p(0,y,front),F=p(0,h,k)
+      if(j>0){down(A,E,F);down(A,F,C)}else{down(F,E,A);down(C,F,A)}
     }
-    g.quad(p(-.36,y-.42,.3),p(.36,y-.42,.3),p(.52,y-.42,-.5),p(-.52,y-.42,-.5),shade(c.concrete,.95),EXPOSED)
-    g.quad(p(.36,y-.42,.3),p(-.36,y-.42,.3),p(-.36,y,front),p(.36,y,front),c.concrete,EXPOSED)
-    g.quad(p(.95,y,rear),p(.52,y-.42,-.5),p(-.52,y-.42,-.5),p(-.95,y,rear),shade(c.concrete,.95),EXPOSED)
+    g.tri(p(0,y,rear),p(k,h,-k),p(-k,h,-k),tone,EXPOSED)
   }
   if(!detail)return
   // Two cylindrical downlights in every structural bay.
@@ -183,7 +199,7 @@ function terraceDeck(s:Section,film:Batch|undefined,detail:boolean){
     const u=-12.2+9.19*(i+f),v=deckEdge(u)-1.62
     if(u<wingCourt+1||u>17.8)continue
     s.post(u,low-.42,v,.12,.42,'#686b69',14,.12,ALUMINUM)
-    s.post(u,low-.428,v,.095,.01,'#fff1d6',14,.095,LIGHT)
+    lens(s,u,low-.424,v,.108,'#fff1d6',14)
   }
 }
 
@@ -192,15 +208,13 @@ function hallGlass(s:Section,film:Section|undefined){
   const a:P=[wingCourt+.05,hallLine(wingCourt+.05)],b:P=[hallEnd,court]
   const [t,w]=facadeRun(s,a,b),k=w/(hallEnd-wingCourt-.05),x=(u:number)=>(u-a[0])*k
   const f=film&&facadeRun(film,a,b)[0]
-  const lines=[0,...Array.from({length:33},(_,i)=>moduleAt(32-i)).filter(u=>u>a[0]+.4&&u<b[0]-.3).map(x),w]
+  // Both pairs of doors are centred on a mullion, with narrow sidelights.
   const doors=hallDoors.map(([l,r])=>[x(l),x(r)])
+  const grid=Array.from({length:30},(_,i)=>hallModule(i-12)).filter(u=>u>a[0]+.4&&u<b[0]-.3).map(x)
+  const lines=[0,...grid.filter(q=>!doors.some(([l,r])=>q>l&&q<r)),...doors.flat(),w].sort((m,n)=>m-n)
   const rails=[grade+.06,...hallTransoms,hallHead]
-  if(!f){
-    let q=0
-    for(const [l,r] of doors){t.face(q,l,grade-.3,hallHead,0,c.court,GLASS,Math.round((l-q)/1.7),4);q=r}
-    t.face(q,w,grade-.3,hallHead,0,c.court,GLASS,Math.round((w-q)/1.7),4)
-    for(const [l,r] of doors)t.face(l,r,rails[1],hallHead,0,c.court,GLASS,1,3)
-  }else for(let i=1;i<lines.length;i++){
+  if(!f)t.face(0,w,grade-.3,hallHead,0,c.court,GLASS,Math.round(w/mullion),4)
+  else for(let i=1;i<lines.length;i++){
     const l=lines[i-1],r=lines[i],door=doors.some(d=>Math.abs(d[0]-l)<.1)
     for(let j=door?2:1;j<rails.length;j++)clearPane(f,l,r,rails[j-1],rails[j],0,true)
   }
@@ -210,7 +224,11 @@ function hallGlass(s:Section,film:Section|undefined){
       for(const [l,r] of [...doors,[w,w]]){if(l-last>.1)t.box((last+l)/2,q,.01,l-last,.13,.2,c.metal,ALUMINUM);last=r}
     }else if(f||i%2===1)t.box(w/2,q,.01,w,i===5?.16:.075,.19,c.metal,ALUMINUM)
   }
-  for(const q of lines)t.box(Math.min(w-.04,Math.max(.04,q)),(grade+hallHead)/2,.01,.085,hallHead-grade,.22,c.metal,ALUMINUM)
+  const upper=[0,...grid,w],jambs=doors.flat()
+  for(const q of [...new Set([...lines,...upper])]){
+    const lo=lines.includes(q)?grade:rails[1],hi=jambs.includes(q)?rails[1]:hallHead
+    t.box(Math.min(w-.04,Math.max(.04,q)),(lo+hi)/2,.01,.085,hi-lo,.22,c.metal,ALUMINUM)
+  }
   t.block(0,w,hallHead,slabEdge[0]+.02,-.1,.1,c.metal,ALUMINUM)
   if(!f)return
   for(const [l,r] of doors){
@@ -250,7 +268,9 @@ function cafeFront(s:Section,film:Section|undefined){
   plate(s,[[a,v],[b,v],[b,court],[a,court]],courtBands[0][0]+.01,'#cfc9b9',SANDED,true)
   const side=s.turn(b,v,Math.PI/2)
   side.face(0,court-v,y-.3,top+.2,0,c.stucco,SANDED)
-  if(f)for(let u=a+1;u<b;u+=2.3)s.post(u,courtBands[0][0]-.005,3.4,.09,.012,'#fff0cf',10,.09,LIGHT)
+  // The hall glass returns to the storefront behind the last column.
+  s.turn(a+.02,court,-Math.PI/2).face(0,court-v,y-.3,top+.02,0,c.court,GLASS,1,2)
+  if(f)for(let u=a+1;u<b;u+=2.3)lens(s,u,courtBands[0][0]-.002,3.4,.1,'#fff0cf',10)
 }
 const bands0=courtBands[0][0]
 
@@ -283,6 +303,8 @@ export function merageOneCourt(s:Section,film:Section|undefined,detail:boolean){
   curtain(t,f,{start:0,end:w,levels:[1,2,3],posts,gap:[1,x(vestibule[0]),x(vestibule[1])]})
   curtain(t,f,{start:x(hallEnd)+.02,end:w,levels:[0],posts,skirt:true})
   t.box(w+.03,(10.55+coping)/2,-.02,.13,coping-10.55,.28,c.metal,ALUMINUM)
+  // A square post closes the inside corner of the two glazed wings.
+  t.block(-.12,.07,16.3,coping,-.12,.07,c.metal,ALUMINUM)
   t.box(w/2,coping+.02,-.13,w,.05,.36,'#a9b0b3',ALUMINUM)
   for(const [i,y] of shades.entries()){
     const start=i?x(-16.8):x(17.75),stop=x(31.42)
