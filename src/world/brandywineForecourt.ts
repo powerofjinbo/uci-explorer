@@ -2,7 +2,7 @@ import {stations,triangulate} from './bonneyGrade'
 import {CourtGrade,profile} from './highBayGrade'
 import type {Ground} from './studentGradeField'
 import type {XY} from './surveySites'
-import {cheek,flights,front,frontage,gardenFront,stairLeft,stairRight,westLanding} from './brandywinePlan'
+import {cheek,flights,front,frontage,gardenFront,hallPoint,stairLeft,stairRight,westLanding} from './brandywinePlan'
 
 export const lowerGrade=new CourtGrade()
 const field=lowerGrade
@@ -23,9 +23,9 @@ export function oval(a:number,b:number,w:number,d:number,turn=0,n=18) {
 export const patioBed=oval(-34.82,17.443,.841,1.136)
 export const cornerBed:XY[]=[[-32.452,28.44],[-30.136,29.712],[-28.935,30.732],[-28.36,32.081],
   [-28.592,34.142],[-29.326,35.327],[-30.658,35.463],[-31.369,34.927],[-31.793,33.791]]
-export const outsideBed:XY[]=[[-17.832,34.945],[-12.077,34.96],[-9.47,35.316],
+export const outsideBed:XY[]=[hallPoint(5.618,2.095),[-12.077,34.96],[-9.47,35.316],
   [-9.151,36.473],[-9.806,37.088],[-14.541,37.467],[-14.805,38.423],
-  [-15.742,39.063],[-17.188,39.136],[-18.191,38.42],[-18.412,36.47]]
+  [-15.742,39.063],[-17.188,39.136],hallPoint(5.674,6.194),hallPoint(5.493,4.51)]
 const first=flights[0]
 const ringEdge:XY[]=[[-46.762,40.645],[-46.281,36],[-45.851,32.911]]
 const southRun=profile([[-44,10.466],[-41,10.313],[-38.11,10.205],[-35.484,10.135],[-32,10.143],[-21,10.116],[-12,10.141],[-9,10.286],[-6,10.566]])

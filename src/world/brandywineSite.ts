@@ -2,7 +2,7 @@ import {courtSurface} from './highBayGrade'
 import {brandywineGrid,metric,pivot,type XY} from './surveySites'
 import {lowerGrade,shortFlight,southPlanter,stepLine} from './brandywineForecourt'
 import {
-  diningFloor,flightY,flights,gardenBack,gardenEast,gardenFront,gardenY,hallDoor,
+  diningFloor,flightY,flights,gardenBack,gardenEast,gardenFront,gardenY,hallCos,hallDoor,hallSin,
   lowerWalls,marketDoor,northRoof,northStudio,outerLine,pierEnd,pillars,podiumTurn,
   shopA,shopB,slab,southStudio,stairLeft,stairRight,terrace,wells,westLanding,
 } from './brandywinePlan'
@@ -65,8 +65,8 @@ function foyer(a:number,b:number,r:number) {
   const dx=a-shopA[0],dz=b-shopA[1],cx=shopB[0]-shopA[0],cz=shopB[1]-shopA[1]
   const length=Math.hypot(cx,cz),t=(dx*cx+dz*cz)/length,d=(dx*cz-dz*cx)/length
   if(d> -r-.071&&d<1.798-r&&Math.abs(t-marketDoor+.461)<.43-r*.773)return true
-  const depth=pierEnd[1]-b
-  return depth> -r-.072&&depth<2.453-r&&Math.abs(a-pierEnd[0]-hallDoor+.457)<.437-r*.762
+  const u=a-pierEnd[0],v=b-pierEnd[1],depth=u*hallSin-v*hallCos
+  return depth> -r-.072&&depth<2.453-r&&Math.abs(u*hallCos+v*hallSin-hallDoor+.457)<.437-r*.762
 }
 export function brandywineObstacle(x:number,z:number,y:number,r=.24) {
   if(!near(x,z))return false
@@ -83,7 +83,7 @@ export function brandywineObstacle(x:number,z:number,y:number,r=.24) {
   const top=upper(a,b)
   if(top!==undefined&&y>top-.58) {
     for(const p of [northRoof,northStudio,southStudio])if(inside(a,b,p)||fencing(a,b,r,p))return true
-    for(const [x,z] of pillars)if((a-x)**2+(b-z)**2<(r+.369)**2)return true
+    for(const [x,z] of pillars)if((a-x)**2+(b-z)**2<(r+.3)**2)return true
     for(const [x,z] of wells)if((a-x)**2+(b-z)**2<(r+1.074)**2)return true
     // Leave both the western flight and the descending garden exit open.
     const flight=a<westLanding+1.336&&b>=stairLeft&&b<=stairRight

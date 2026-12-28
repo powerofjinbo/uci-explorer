@@ -66,7 +66,7 @@ test('the skewed south steps and east ramp remain traversable without a change o
 test('both entrance leaves admit a visitor and leave the glazed sidelights solid',()=>{
   for(let depth=-1.061;depth<1.22;depth+=.076) {
     const market=p.onBevel(.078+p.marketDoor-.453,-p.shopSetback-depth)
-    const hall=[p.pierEnd[0]+p.hallDoor-.451,p.pierEnd[1]-depth]
+    const hall=p.hallPoint(p.hallDoor-.451,-depth)
     for(const [a,b] of [market,hall]){
       const at=pos(a,b)
       assert.ok(!blocked(...at,p.diningFloor))
@@ -77,7 +77,7 @@ test('both entrance leaves admit a visitor and leave the glazed sidelights solid
   }
   assert.equal(blocked(...pos(...p.shopB),p.diningFloor),true)
   assert.equal(blocked(...pos(...p.onBevel(3.6,-p.shopSetback)),p.diningFloor),true)
-  assert.equal(blocked(...pos(p.pierEnd[0]+p.hallDoor+.523,p.pierEnd[1]),p.diningFloor),true)
+  assert.equal(blocked(...pos(...p.hallPoint(p.hallDoor+.523,0)),p.diningFloor),true)
 })
 
 test('terrain excavation remains local and never lifts the raw mesh',()=>{

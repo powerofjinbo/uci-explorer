@@ -63,7 +63,7 @@ test('the chamfered concrete fascia stands in front of the market glazing',()=>{
   assert.equal(face(closeMesh,3.48,11.49,1,-3.5).length,0)
   const p1=at(-15.77,11.487,34.881),p2=at(-15.77,11.487,27.221)
   const hitDoor=hit(clearMesh,p1,p2)[0]
-  assert.ok(hitDoor.distance>4.25&&hitDoor.distance<4.8)
+  assert.ok(hitDoor.distance>2.3&&hitDoor.distance<3.1)
 })
 
 test('ten raised channel letters, including the oversailing E, survive the LOD switch',()=>{

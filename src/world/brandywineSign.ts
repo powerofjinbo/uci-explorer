@@ -54,7 +54,8 @@ export function logo(s:Section,detail:boolean) {
   const scale=brandWidth/(widths.reduce((a,b)=>a+b,0)+21*(word.length-1))
   const y=soffit+.138
   let x=brandRight-brandWidth
-  for(const h of [y+.114,y+.439])s.box(brandRight-brandWidth*.5,h,.039,brandWidth-.072,.038,.048,'#393938',ALUMINUM)
+  for(const h of [y+.044,y+.513])
+    s.box(brandRight-.337,h,.032,.627,.025,.047,'#4b4843',ALUMINUM)
   word.forEach((rings,j)=>{
     const faces=ShapeUtils.triangulateShape(rings[0],rings.slice(1))
     const p=(v:number)=>rings.flat().map(a=>s.at(x+a.x*scale,y+a.y*.00551,v))
@@ -71,7 +72,10 @@ export function logo(s:Section,detail:boolean) {
       }
       off+=ring.length
     }
-    if(detail)s.box(x+widths[j]*scale/2,y+.24,.035,.044,.087,.086,'#555656',ALUMINUM)
+    if(detail&&j<word.length-1) {
+      const t=x+(brandLetters[j]==='Y'?33:8)*scale
+      s.box(t,y+.119,.033,.034,.071,.072,'#626362',ALUMINUM)
+    }
     x+=(widths[j]+21)*scale
   })
 }

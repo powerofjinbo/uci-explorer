@@ -3,7 +3,7 @@ import type {Inscriptions} from './craft'
 import {ALUMINUM,GLASS,RAIL_GLASS} from './mesh'
 import type {XY} from './surveySites'
 import {charcoal,faceOf,graphite,sheet,steel} from './brandywineDetail'
-import {cheek,diningEnd,diningFloor as floor,frontage,hallDoor,marketDoor,pierEnd,shopA,shopB,soffit,span} from './brandywinePlan'
+import {cheek,diningEnd,diningFloor as floor,frontage,glassEnd,hallDoor,marketDoor,pierEnd,shopA,shopB,soffit,span} from './brandywinePlan'
 import {directory} from './brandywineSign'
 
 const header=floor+2.354
@@ -94,13 +94,14 @@ export function storefront(s:Section,film:Section|undefined,detail:boolean,text?
   directory(corner,text)
   bank(s,film,pierEnd,frontage[4],[{at:hallDoor,open:true},{at:hallDoor+2.01,open:false}],detail)
   const x=shopA[0]
-  for(const [a,b] of [[x+.11,cheek+.146],[x+.153,shopA[1]-.058],[diningEnd,pierEnd[1]]])
+  for(const [a,b] of [[x+.11,cheek+.146],[x+.153,shopA[1]-.058],[diningEnd,glassEnd[1]]])
     s.box(a,(soffit+floor)/2,b,.235,soffit-floor,.303,bronze,ALUMINUM)
   if(!detail)return
   const outer=faceOf(s,shopA,shopB)
   innerDoors(outer,film&&faceOf(film,shopA,shopB),marketDoor,1.577)
   const entry=faceOf(s,pierEnd,frontage[4])
-  entry.box(hallDoor+1.005,soffit-.851,-.07,4.024,1.445,.141,'#29312f',ALUMINUM)
+  entry.box(hallDoor+1.005,header+.115,-.084,4.024,.177,.249,'#353836',ALUMINUM)
+  entry.box(hallDoor+1.005,header+.221,-.116,3.305,.019,.092,'#e8ddba',ALUMINUM)
   entry.box(hallDoor+1.005,header+.282,.037,.59,.101,.084,'#819250')
   text?.put(entry.at(hallDoor+1.005,header+.282,.081),entry.grid.angle,'ENTER',.404,.072,'#e8edde')
 }

@@ -4,7 +4,7 @@ import type {XY} from './surveySites'
 import {ALUMINUM,FORMED,GLASS,LIGHT,type Tint,type XYZ} from './mesh'
 import {span} from './brandywinePlan'
 
-export const graphite='#333837',charcoal='#424341',steel='#999a93',cement='#999794'
+export const graphite='#333837',charcoal='#424341',steel='#999a93',cement='#81817e'
 export function faceOf(s:Section,[a,b]:XY,q:XY) {
   return s.turn(a,b,Math.atan2(q[1]-b,q[0]-a))
 }

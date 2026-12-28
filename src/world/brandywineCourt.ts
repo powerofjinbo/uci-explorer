@@ -6,7 +6,7 @@ import {graphite,steel} from './brandywineDetail'
 import {lowerGrade,patioBed,southPlanter} from './brandywineForecourt'
 import {diningGrid} from './brandywineSite'
 import {stairs} from './brandywineStairs'
-import {pierEnd} from './brandywinePlan'
+import {hallPoint} from './brandywinePlan'
 
 const height=(a:number,b:number)=>{
   const h=lowerGrade.level(a,b)
@@ -70,9 +70,8 @@ function patio(s:Section) {
 function entryPaving(s:Section,mark:ReturnType<typeof courtPaving>) {
   // The tan exposed-aggregate panel runs past the return at the end of
   // the bevel. Follow the grade instead of balancing a horizontal box on it.
-  const a=-22.691,b=-17.856,z=pierEnd[1]+.188,end=39.075
   const point=(x:number,v:number,d:number)=>s.at(x,height(x,v)+d,v)
-  const grid=(i:number,j:number):XY=>[a+i*(b-a)/9-.202*j/17,z+j*(end-z)/17]
+  const grid=(i:number,j:number):XY=>hallPoint(-.236+i*.627,.033+j*.406)
   for(let j=0;j<17;j++)for(let i=0;i<9;i++) {
     const pts=[grid(i,j),grid(i,j+1),grid(i+1,j+1),grid(i+1,j)].map(([x,v])=>point(x,v,.006))
     s.g.quad(pts[0],pts[1],pts[2],pts[3],'#c9ae89',EXPOSED)
@@ -85,7 +84,7 @@ function entryPaving(s:Section,mark:ReturnType<typeof courtPaving>) {
     const from=a<-29.5?35.255:a<-28?35.332:a<-20?39.262:39.428
     mark([a,from],[a,41.513])
   }
-  mark([-44.396,38.115],[-23.081,38.115])
+  mark([-44.396,38.115],[-24.16,38.115])
   for(const [x,v] of [[-36.687,38.223],[-25.47,36.956],[-15.582,40.475],[-15.582,41.216]]) {
     const y=height(x,v)
     s.post(x,y-.034,v,.233,.047,'#73726b',16,.233,ALUMINUM)

@@ -6,8 +6,8 @@ import {
 import type {XY} from './surveySites'
 import {
   bevelA,bevelB,bevelLength,cheek,diningEnd,diningFloor,front,gardenBack,gardenEast,
-  gardenFront,gardenStations,gardenY,lip,northAndEast,northRoof,northStudio,onBevel,
-  parapet,pierEnd,pillars,shopA,slab,soffit,southStudio,span,terrace,upperRoof,west,westLanding,
+  gardenFront,gardenStations,gardenY,glassEnd,hallPoint,lip,northAndEast,northRoof,northStudio,onBevel,
+  parapet,shopA,slab,soffit,southStudio,span,terrace,upperRoof,west,westLanding,
 } from './brandywinePlan'
 import {cap,ceilingLight,cement,charcoal,faceOf,formed,graphite,guard,sheet} from './brandywineDetail'
 import {logo} from './brandywineSign'
@@ -34,16 +34,19 @@ function canopy(s:Section,detail:boolean) {
   end.face(0,westLanding-shopA[0],9.14,soffit,0,cement,FORMED)
   end.face(westLanding-shopA[0],0,9.14,soffit,-.204,'#948d80',FORMED)
   // This vertical return is visible behind the tree by the main doors.
-  const recess=s.turn(diningEnd,pierEnd[1],Math.PI/2)
-  formed(recess,front-pierEnd[1],9.24,soffit,1,detail,'#84817e',2)
-  recess.face(front-pierEnd[1],0,9.24,soffit,-.146,'#8c8984')
+  const recess=s.turn(diningEnd,glassEnd[1],Math.PI/2)
+  formed(recess,front-glassEnd[1],9.24,soffit,1,detail,'#767571',2)
+  recess.face(front-glassEnd[1],0,9.24,soffit,-.146,'#8c8984')
   const x=west+.369
   const first=onBevel(.107,-.369),last=onBevel(bevelLength-.106,-.369)
   const edge:XY[]=[[westLanding,cheek+.369],[x,cheek+.369],[x,first[1]],first,last,[last[0],front-.369],[lip[0],front-.369]]
   for(let i=0;i<edge.length-1;i++)if(span(edge[i],edge[i+1])>.008)
     guard(s,edge[i],edge[i+1],parapet-.065,parapet-.065,detail,.789)
   logo(faceOf(s,bevelA,bevelB),detail)
-  if(detail)for(let j=0;j<4;j++)ceilingLight(s,pierEnd[0]+1.135+j*2.471,pierEnd[1]+.771,soffit)
+  if(detail)for(let j=0;j<3;j++){
+    const [x,z]=hallPoint(.87+j*2.476,.813)
+    ceilingLight(s,x,z,soffit)
+  }
 }
 
 // Unlike the rectangular upper deck, this landscaped roof falls east by
@@ -125,7 +128,7 @@ function studio(s:Section,film:Section|undefined,p:XY[],detail:boolean) {
 }
 export function podium(s:Section,film:Section|undefined,detail:boolean,text?:Inscriptions) {
   cap(s,slab,terrace,'#b6afa3',TERRAZZO)
-  cap(s,slab,soffit,'#928c80',SANDED,true)
+  cap(s,slab,soffit,'#777169',SANDED,true)
   canopy(s,detail)
   fallingRoof(s,detail)
   lowerBlock(s,detail)
@@ -133,7 +136,6 @@ export function podium(s:Section,film:Section|undefined,detail:boolean,text?:Ins
   if(detail)interior(s,text)
   else cap(s,slab,diningFloor,'#b9b1a3')
   for(const p of [northStudio,southStudio])studio(s,film,p,detail)
-  for(const [x,z] of pillars)s.post(x,terrace,z,.367,upperRoof-terrace,'#c6b399',detail?20:10,.367,FORMED)
   cap(s,northRoof,upperRoof,'#a09977',MULCH)
   s.edges(northRoof,(e,_,l)=>{
     formed(e,l,terrace,upperRoof+.209,Math.max(1,Math.round(l/4)),detail,'#b4ac9a',2)

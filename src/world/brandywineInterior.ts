@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,CHECK_TILE,GLASS,GLAZED_TILE,LIGHT,POLISHED,WOOD} from './mesh'
 import {cap,disc,faceOf,graphite} from './brandywineDetail'
-import {diningFloor as floor,lowerWalls,shopA,shopB,soffit,wells} from './brandywinePlan'
+import {diningFloor as floor,glassEnd,lowerWalls,pierEnd,shopA,shopB,soffit,wells} from './brandywinePlan'
 
 const maple='#cb985f',black='#393838'
 function pendant(s:Section,x:number,z:number,y=soffit-.713,r=.358) {
@@ -55,7 +55,24 @@ function sideDoor(s:Section) {
     market.box(x,floor+2.051,-5.809,1.248,.151,.029,'#d1ebdc',LIGHT)
     for(let k=0;k<4;k++)market.box(x,floor+.333+k*.417,-5.801,1.225,.018,.021,'#a6baba')
   }
+  const stock=['#bd6931','#cdae56','#a23b34','#579687','#477d89']
+  for(let k=0;k<4;k++)for(let j=0;j<4;j++) {
+    const z=-5.788,x=3.694+1.337*k,h=floor+.378+j*.417
+    for(let i=0;i<4;i++){
+      const w=x+i*.273
+      market.face(w,w+.175,h,h+.234,z,stock[(i+2*j+k)%stock.length])
+      market.face(w+.012,w+.164,h+.064,h+.122,z+.004,'#d8ccb6')
+    }
+  }
   market.box(6.5,soffit-.05,-3.632,5.819,.045,.325,'#fff4d5',LIGHT)
+  market.box(3.786,soffit-.045,-5.858,6.582,.072,.21,'#fff2c6',LIGHT)
+  market.box(4.326,floor+2.683,-6.27,6.485,.407,.361,'#ab7747',WOOD)
+  for(let i=0;i<3;i++){
+    const x=2.171+i*2.153
+    market.box(x,floor+2.67,-6.079,1.851,.321,.026,'#334b4f',ALUMINUM)
+    for(let j=0;j<3;j++)market.face(x-.762,x+.583-.185*j,floor+2.571+j*.079,floor+2.594+j*.079,-6.057,'#e9dabc')
+  }
+  for(const x of [1.866,4.636,7.408])pendant(market,x,-3.487,soffit-.527,.214)
   for(let i=0;i<2;i++)table(market,2.246,-1.41-i*2.407,2.863)
 }
 export function interior(s:Section,text?:Inscriptions) {
@@ -91,5 +108,16 @@ export function interior(s:Section,text?:Inscriptions) {
   s.box(-14.607,floor+.497,24.91,1.283,.994,3.051,maple,WOOD)
   s.box(-14.607,floor+1.028,24.91,1.397,.068,3.164,black,POLISHED)
   s.box(-14.607,floor+1.291,25.58,.529,.434,.085,graphite,ALUMINUM)
+  const lobby=faceOf(s,pierEnd,glassEnd)
+  for(const x of [1.005,3.967,6.931,9.274])pendant(lobby,x,-1.168,soffit-.637,.284)
+  for(const x of [3.967,6.931,9.274])pendant(lobby,x,-3.86,soffit-.601,.284)
+  lobby.box(7.763,floor+.447,-2.088,3.798,.894,.872,maple,WOOD)
+  lobby.box(7.763,floor+.941,-2.088,3.871,.093,.947,black,POLISHED)
+  for(let i=0;i<26;i++)lobby.box(5.967+i*.143,floor+.478,-1.645,.015,.796,.02,'#8b5b3c',WOOD)
+  for(const x of [6.283,9.16]){
+    lobby.box(x,floor+1.171,-2.002,.254,.303,.163,graphite,ALUMINUM)
+    lobby.box(x,floor+1.361,-2.002,.521,.341,.068,black,ALUMINUM)
+    lobby.face(x-.229,x+.229,floor+1.223,floor+1.5,-1.964,'#86acad',LIGHT)
+  }
   sideDoor(s)
 }

@@ -23,7 +23,13 @@ export const shopA=onBevel(.078,-shopSetback),shopB=onBevel(10.846,-shopSetback)
 export const pierEnd=onBevel(11.766,-shopSetback)
 export const diningEnd=-10.874
 export const marketDoor=6.023,hallDoor=2.857
-export const frontage:XY[]=[[shopA[0],cheek],shopA,shopB,pierEnd,[diningEnd,pierEnd[1]],[diningEnd,front]]
+export const glassEnd:XY=[diningEnd,front-.392]
+const rake=Math.atan2(glassEnd[1]-pierEnd[1],glassEnd[0]-pierEnd[0])
+export const hallCos=Math.cos(rake),hallSin=Math.sin(rake)
+export function hallPoint(t:number,n:number):XY {
+  return [pierEnd[0]+t*hallCos-n*hallSin,pierEnd[1]+t*hallSin+n*hallCos]
+}
+export const frontage:XY[]=[[shopA[0],cheek],shopA,shopB,pierEnd,glassEnd,[diningEnd,front]]
 export const westLanding=-25.785
 export const westNook:XY=[westLanding,-11.99]
 export const northWest:XY=[-32.54,-11.99]
@@ -59,7 +65,7 @@ export const northRoof:XY[]=[northFace[2],northFace[3],northFace[4],[12.668,-28.
 export const northStudio:XY[]=[[-10.28,-14.06],[5.874,-10.305],[5.917,-9.497],[-10.334,-7.201],[-11.176,-13.859]].map(p=>podiumPoint(p as XY))
 export const southStudio:XY[]=[[-23.305,5.043],[-6.68,5.043],[-6.68,7.588],[-22.93,13.245],[-23.305,13.245]]
 export const wells:XY[]=[[-21.08,-5.65],[-16.147,-3.102],[-8.607,-4.761],[-2.165,-2.19],[-8.58,.074],[-17.339,3.564]]
-export const pillars:XY[]=[[11.16,-9.585],[11.16,-2.385]]
+export const pillars:XY[]=[[7.1943,-9.6922],[9.9837,-2.045],[17.4779,-2.2772],[17.8945,-7.9125]]
 export const flights=[
   {a:-38.959,end:-35.421,lo:10.917,hi:12.572,steps:11},
   {a:-33.786,end:-30.566,lo:12.572,hi:14.079,steps:10},
