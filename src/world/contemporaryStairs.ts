@@ -83,7 +83,7 @@ function exitRun(s:Section,detail:boolean){
     if(detail)s.box((u+end)/2,next-.252,(floor+back)/2,.6,.02,.16,'#fff3d8',LIGHT)
   }
   guard(s,[u+.05,floor+.06],[mid,floor+.06],four,detail)
-  for(const [a,b] of [[end-.12,v+.12],[end-.12,floor]])s.box(a,(plaza+four)/2,b,.16,four-plaza,.16,'#8f959a',ALUMINUM)}
+  for(const [a,b] of [[end-.12,v+.12],[end-.12,floor]])s.block(a-.08,a+.08,plaza,four-.03,b-.08,b+.08,'#8f959a',ALUMINUM)}
 
 export function contemporaryStairs(s:Section,detail:boolean){
   upperTerrace(s,detail)

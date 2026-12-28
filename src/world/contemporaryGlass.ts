@@ -45,7 +45,7 @@ function sash(e:Elevation,h:Hole,open:number|undefined,detail:boolean){
     e.face(h.a,h.b,h.y,h.top,ink,POLISHED)
     if(detail){
       border(e,h,.015,silver,.045,.07)
-      e.back(h.a,h.b,h.y,h.top,'#5b6062',-.05)
+      e.back(h.a,h.b,h.y,h.top,'#5b6062',-.04)
     }
     return
   }
@@ -61,7 +61,7 @@ function column(e:Elevation,film:Elevation|undefined,c:Column){
   const panel=(y:number,top:number,dark=false)=>{
     e.face(a,b,y,top,dark?ink:pale,POLISHED)
     // Rooms see an opaque lining behind every solid panel.
-    if(detail)e.back(a,b,y,top,dark?'#5b6062':'#d3ddd9',-.05)
+    if(detail)e.back(a,b,y,top,dark?'#5b6062':'#d3ddd9',-.04)
   }
   if(kind==='high'){
     panel(y0,y5,true)
@@ -168,7 +168,6 @@ function topFloor(s:Section,detail:boolean){
   run(new Elevation(s,'entry',loft.u),loft.v,box.end)
   run(new Elevation(s,'walk',loft.v),loft.u,exitStair.u)
   new Elevation(s,'garden',box.end).face(loft.u,balcony.back,four,soffit,cream,SANDED)
-  new Elevation(s,'south',exitStair.u).face(loft.v,exitStair.back,four,soffit,cream,SANDED)
   for(const v of [-14.1,-1.25])s.box(-20.6,(four+soffit)/2,v,.78,soffit-four,.78,cream,SANDED)
 }
 

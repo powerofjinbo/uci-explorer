@@ -71,7 +71,7 @@ function storefront(s:Section,film:Section,text?:Inscriptions){
   }
   glass.face(passage.a+.01,passage.b-.01,sill+.01,top,'#b9c6c0',COATED_GLASS,-.03)
   face.block(passage.a,passage.b,sill,sill+.035,-.06,0,steel,ALUMINUM)
-  s.block(front-.28,front+.3,plaza-.02,sill,lobby.a,lobby.b,'#8b8a85',ALUMINUM)
+  s.block(front-.28,front+.04,plaza-.02,sill,lobby.a,lobby.b,'#8b8a85',ALUMINUM)
   for(const [a,b] of doors){
     const m=(a+b)/2
     for(const [l,r,q] of [[a,m-.006,m-.1],[m+.006,b,m+.1]]){
