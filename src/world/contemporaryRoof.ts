@@ -25,7 +25,8 @@ function mainRoof(s:Section,detail:boolean){
   g.quad(p(tower.u,soffit,c.end),p(tower.u,roof,c.end),p(c.u+1.2,roof,c.end),p(c.u+1.2,soffit,c.end),zinc,ALUMINUM)
   g.quad(p(c.u+1.2,soffit,c.end),p(c.u+1.2,roof,c.end),p(c.u,eave,c.end),p(c.u,soffit,c.end),zinc,ALUMINUM)
   // The soffit closes the open terrace and all of the overhangs.
-  under(s,c.u,c.back,c.v,c.end,soffit,'#cfc8bc',SANDED)
+  under(s,c.u,c.back,c.v,block.v,soffit,'#cfc8bc',SANDED)
+  under(s,c.u,c.step,block.v,c.end,soffit,'#cfc8bc',SANDED)
   under(s,-1,c.step,c.end,c.garden,soffit,'#cfc8bc',SANDED)
   if(!detail)return
   const seam='#8d877c'
