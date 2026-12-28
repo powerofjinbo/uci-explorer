@@ -27,6 +27,8 @@ function pans(s:Section,v:Vault,start:number,end:number,n:number,detail:boolean)
       const p=at(x,y+.032,z),q=at(u,h+.032,z)
       g.quad(at(x,y-.004,z-.012),p,q,at(u,h-.004,z-.012),ribDark,ALUMINUM)
       g.quad(p,at(x,y-.004,z+.012),at(u,h-.004,z+.012),q,ribLight,ALUMINUM)
+      if(!i)g.tri(at(x,y-.004,z-.012),at(x,y-.004,z+.012),p,ribDark,ALUMINUM)
+      if(i===n-1)g.tri(at(u,h-.004,z+.012),at(u,h-.004,z-.012),q,ribDark,ALUMINUM)
     }
   }
 }
@@ -75,6 +77,9 @@ function walls(s:Section,detail:boolean){
     t.face(a,b,flat,bottom,0,buff,BOND)
     soldiers(t,a,b,bottom,sideCap-coping,0)
     t.box((a+b)/2,sideCap-coping/2,(lip-copingDepth)/2,b-a,coping,copingDepth+lip,trim,ALUMINUM)
+    // At its rear end this wall stands a little above the stepped coping.
+    const [p,q]=d>0?[-body,-front.edge]:[front.edge,body]
+    s.turn(0,spring,Math.PI).face(p,q,arch(body,wide),sideCap-coping,0,buff,BOND)
   }
 }
 
@@ -97,7 +102,7 @@ function fins(s:Section,detail:boolean){
     const x=d*fin.inner,u=d*fin.outer,mid=(x+u)/2,half=(fin.outer-fin.inner)/2+.025
     for(let i=0;i<n;i++){
       const z=start+(fin.end-start)*i/n,q=start+(fin.end-start)*(i+1)/n
-      const y=finTop(z),h=finTop(q)
+      const y=finTop(z),h=i===n-1?cap-.004:finTop(q)
       for(const e of signs){
         const w=mid+e*(half-.025),c=mid+e*half
         const side=[at(w,flat-.02,z),at(w,y-coping,z),at(w,h-coping,q),at(w,flat-.02,q)] as XYZ[]

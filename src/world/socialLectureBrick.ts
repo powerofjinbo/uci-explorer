@@ -37,13 +37,14 @@ export function plinthed(s:Section,u:number,end:number,low:number,top:number,v:n
 }
 
 export function joint(s:Section,x:number,y:number,top:number,v:number,c:Tint=groove){
-  s.face(x-.0055,x+.0055,y,top,v+.0025,c)
+  s.face(x-.0055,x+.0055,y,top,v+.004,c)
 }
 
 export function pillar(s:Section,points:XY[],top:number,detail:boolean,grooves=false){
-  s.edges(points,(t,_,w)=>{
+  // Movement joints show on the two sides of a pier, not on its face.
+  s.edges(points,(t,i,w)=>{
     plinthed(t,0,w,4.94,top,0,true,detail)
-    if(detail&&grooves&&w>.9)for(const x of [.2032,w-.2032])joint(t,x,bandTop,top,0)
+    if(detail&&grooves&&i%2)for(const x of [.2032,w-.2032])joint(t,x,bandTop,top,0)
   })
 }
 

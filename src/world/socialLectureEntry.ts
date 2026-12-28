@@ -3,7 +3,7 @@ import {ALUMINUM,BOND,GLAZED_TILE,HALL_PAVING,SANDED} from './mesh'
 import {signs} from './plazaPlan'
 import {channelLetters} from './studentLetters'
 import type {XY} from './surveySites'
-import {abutment,alcove,alcoveBack,bandTop,bay,bayLines,cap,ceiling,coping,corner,cornerPier,
+import {alcove,alcoveBack,bandTop,bay,bayLines,body,cap,ceiling,coping,corner,cornerPier,
   course,crownBand,door,doorWall,eastChain,eastEnd,exits,grade,lintel,pierHalf,plinth,plinthFoot,plinthSoldier,
   soffit,stucco,wall,westChain,westReturn,wing} from './socialLecturePlan'
 import {buff,ceilingTint,groove,joint,ochre,pillar,plinthed,shadow,soldiers,stuccoTint,umber,under} from './socialLectureBrick'
@@ -34,9 +34,13 @@ function arcade(s:Section,detail:boolean){
     g.quad(at(a,soffit,-wall),at(a,ceiling,-wall),at(a,ceiling,back),at(a,soffit,back),ceilingTint)
     g.quad(at(b,soffit,back),at(b,ceiling,back),at(b,ceiling,-wall),at(b,soffit,-wall),ceilingTint)
   }
-  under(s,[[-corner,doorWall],[corner,doorWall],[corner,-wall],[-corner,-wall]],ceiling)
-  under(s,[[-12.491,doorWall],[-corner,doorWall],[-corner,wing]],ceiling)
-  under(s,[[corner,doorWall],[eastEnd,doorWall],[abutment[0],abutment[1]],[corner,wing]],ceiling)
+  under(s,[[-body,doorWall],[body,doorWall],[body,-wall],[-body,-wall]],ceiling)
+  // The wing ceilings stop inside their lintels, clear of the brick face.
+  const edge=wing-.4,slope=(x:number)=>edge-(x-corner)
+  under(s,[[-corner,doorWall],[-body,doorWall],[-body,edge],[-corner,edge]],ceiling)
+  under(s,[[-(corner+edge-doorWall),doorWall],[-corner,doorWall],[-corner,edge]],ceiling)
+  under(s,[[body,doorWall],[corner,doorWall],[corner,edge],[body,edge]],ceiling)
+  under(s,[[corner,doorWall],[eastEnd,doorWall],[eastEnd,slope(eastEnd)],[corner,edge]],ceiling)
 }
 
 // The open corner bays share a five-sided pier that follows the chamfer.
@@ -212,13 +216,13 @@ export const marks=[2,8,10,8,2]
 export const markFoot=119*course
 function facade(s:Section,detail:boolean){
   for(const [i,x] of bayLines.entries()){
-    const top=markFoot+marks[i]*course,r=course,v=.004
+    const top=markFoot+marks[i]*course,r=course,v=.007
     if(!detail){
-      if(marks[i]>2)s.face(x-r,x+r,markFoot,top-.2032,v,ochre)
-      s.face(x-r,x+r,top-.2032,top,v,accent)
+      if(marks[i]>2)s.face(x-r,x+r,markFoot,top-.2032,.015,ochre)
+      s.face(x-r,x+r,top-.2032,top,.015,accent)
       continue
     }
-    s.face(x-r,x+r,markFoot,top,v-.002,groove)
+    s.face(x-r,x+r,markFoot,top,.004,groove)
     for(let k=0;k<marks[i]/2;k++){
       const y=markFoot+k*.2032
       s.box(x,y+.1016,v,.1972,.1972,.007,k===marks[i]/2-1?accent:ochre)
