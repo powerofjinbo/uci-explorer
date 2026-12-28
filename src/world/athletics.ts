@@ -21,7 +21,7 @@ export const athleticsDoors=[
   {name:'court',u:12.55,v:block.d,y:.04,nx:0,nz:1},
   {name:'gallery',u:wing.b,v:1.55,y:.04,nx:1,nz:0},
   {name:'east',u:block.b,v:-9.7,y:lower,nx:1,nz:0},
-  {name:'passage',u:undercroft,v:4.65,y:-3.46,nx:1,nz:0},
+  {name:'passage',u:undercroft,v:4.65,y:-3.44,nx:1,nz:0},
 ] as const
 
 export function athletics(g:Batch,text?:Inscriptions,film?:Batch){
@@ -131,7 +131,7 @@ export function athletics(g:Batch,text?:Inscriptions,film?:Batch){
   // Enclosed lower storey below the raised court, facing the sunken trees.
   function lowerCourt(){
     face(undercroft,bar.v,-quarter,bar.v-court.v,footing,-.1,stucco,[
-      {a:.45,b:1.5,y:-3.46,top:-1.25,kind:'door'},
+      {a:.45,b:1.5,y:-3.44,top:-1.25,kind:'door'},
       ...[1.9,-1.1].map(c=>both(bar.v-c)[0]),
     ])
   }

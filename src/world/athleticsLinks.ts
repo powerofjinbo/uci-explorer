@@ -5,7 +5,7 @@ import {metric,type XY} from './surveySites'
 import {
   atBridge,block,cellar,court,courtLevel,eave,entryOrigin,entryPoint,entryTurn,footOf,half,hillStair,lodge,northDeck,northDeckY,
   northLanding,northLower,northUpper,porch,porchY,runOf,shade as cover,shadeY,span,turnAt,undercroft,upper,
-  walk,westDeck,westLanding,westStair,wing,type Flight,
+  walk,westDeck,westLanding,westStair,westSteps,wing,type Flight,
 } from './athleticsPlan'
 import {inclined,pour,redRoof,teal,timber} from './athleticsWall'
 
@@ -92,8 +92,8 @@ function underside(s:Section,a:number,v:number,b:number,d:number,y:number){
   s.box((a+b)/2,y-slabEdge/2-.01,(v+d)/2,b-a,slabEdge-.02,d-v,pour,FORMED)
 }
 
-// The walk enters from the hillside, crosses above the front steps, then
-// follows the bar below a canopy into the upper court.
+// The hill stair climbs to the closed east end of the bridge. The walk then
+// crosses above the ramp and follows the bar below a canopy to the court.
 function bridge(s:Section,detail:boolean){
   const y=upper
   sheet(s,[[walk.a,walk.v],[lodge.b,walk.v],[lodge.b,walk.d],[walk.a,walk.d]],()=>y,paving,SANDED)
@@ -109,6 +109,8 @@ function bridge(s:Section,detail:boolean){
   guard(south,.01,corner,y,detail,true,.4)
   guard(south,end,span.b-span.a,y,detail)
   guard(north,0,span.b-court.b,y,detail)
+  guard(s.turn(span.b,span.d,-quarter),0,span.d-span.v,y,detail)
+  s.block(span.b-.36,span.b-.04,-2.9,y-slabEdge-beam,span.v+.1,span.d-.1,pour,EXPOSED)
   if(!detail)return
   // Saw cuts, cross beams and the posts of the covered lower passage.
   for(let u=walk.a+1.9;u<span.b;u+=1.83){
@@ -185,6 +187,10 @@ function westEntry(s:Section,detail:boolean){
   for(const [t,w] of [[south,l.b-l.a],[east,l.d-l.v],[back,l.b-l.a]] as const)deckEdge(t,0,w,l.y,detail)
   guard(south,0,l.b-l.a,l.y,detail)
   guard(east,0,l.d-l.v,l.y,detail)
+  const down=s.turn(l.a,0,quarter)
+  deckEdge(s.turn(l.a,l.v,quarter),0,l.d-l.v,l.y,detail)
+  treads(down,westSteps,detail)
+  handrails(down,westSteps,detail,undefined,false)
   for(const v of [l.v+.25,l.d-.25])s.box(l.b-.2,(l.y-slabEdge-beam-4.1)/2,v,.2,4.1-slabEdge-beam+l.y,.2,pour,EXPOSED)
 }
 

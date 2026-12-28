@@ -75,7 +75,10 @@ export type Flight={a:number,b:number,from:number,n:number,rise:number,tread:num
 export const hillStair:Flight={a:.45,b:1.65,from:.33,n:16,rise:.1748,tread:.272,y:upper}
 export const westDeck={a:-27.79,b:wing.a,v:-.58,d:3.32,y:upper}
 export const westStair:Flight={a:westDeck.a,b:westDeck.b,from:westDeck.d,n:10,rise:.172,tread:.2794,y:upper}
-export const westLanding={a:-27.79,b:-25.65,v:5.835,d:8.1,y:-1.62}
+export const westLanding={a:-28.1,b:-25.65,v:5.835,d:8.1,y:-1.62}
+// Four low risers continue west to the public sidewalk. In this frame a and
+// b follow the building's second axis.
+export const westSteps:Flight={a:5.985,b:7.95,from:0,n:4,rise:.16,tread:.28,y:westLanding.y}
 export const northDeck:XY[]=[[1.87,-14.6],[block.a,-14.6],[block.a,-8.75],[4.36,-8.75],[3.63,-8.02],[2.26,-9.39],[1.87,-9]]
 export const northDeckY=.08
 // A dog-leg turned forty-five degrees descends to the north garden.
