@@ -1,13 +1,13 @@
 import type {Inscriptions} from './craft'
 import type {Section} from './construction'
-import {ALUMINUM,PLINTH_BLOCK,CONCRETE,LIGHT,SANDED} from './mesh'
+import {ALUMINUM,PLINTH_BLOCK,CONCRETE,GLASS,SANDED} from './mesh'
 import {channelLetters} from './studentLetters'
 import {
   blockBack,blockCorner,blockEnd,blockTop,redZ,titleCorner,titleEnd,titleReturn,
   titleTop,westBack,westGrade as y,westX,whiteTop,wingA,
 } from './servicesPlan'
 import {
-  black,bone,cmu,cream,frame,offwhite,openings,plaster,redMetal,right,scores,
+  black,bone,cmu,cream,frame,lens,offwhite,openings,plaster,redMetal,right,scores,
   side,silver,stone,trim,
 } from './servicesFabric'
 
@@ -36,8 +36,10 @@ function seat(t:Section){
 function lowWing(s:Section,detail:boolean){
   const {t,w}=side(s,blockCorner,blockEnd)
   const left=side(s,blockBack,blockCorner)
-  openings(t,0,w,y-.583,blockTop,[[.959,1.839,1.61,2.881],[2.123,3.087,1.61,2.881]],detail,cmu,PLINTH_BLOCK,.256)
-  openings(left.t,0,left.w,y-.652,blockTop,[[left.w-1.882,left.w-.992,1.61,2.881]],detail,'#89878b',PLINTH_BLOCK,.256)
+  openings(t,0,w,y-.583,blockTop,[
+    [.929,1.837,1.632,2.863],[2.141,3.071,1.632,2.863],
+  ],detail,cmu,PLINTH_BLOCK,.256,'#69615b')
+  openings(left.t,0,left.w,y-.652,blockTop,[[left.w-1.894,left.w-.993,1.632,2.863]],detail,'#89878b',PLINTH_BLOCK,.256)
   const rear=side(s,blockEnd,[westX,blockEnd[1]])
   rear.t.block(0,rear.w+.15,y-.477,blockTop,-.231,.004,cmu,PLINTH_BLOCK)
   const edge=side(s,[blockBack[0],redZ],blockBack)
@@ -49,8 +51,15 @@ function lowWing(s:Section,detail:boolean){
   }
   if(!detail)return
   seat(t)
+  // Returns have visible flat stops and an ivory rail just under the glass.
+  for(const x of [1.383,2.606]){
+    t.box(x,1.654,-.042,.925,.028,.199,bone,ALUMINUM)
+    t.box(x,2.831,-.042,.913,.022,.155,frame,ALUMINUM)
+  }
+  t.box(1.381,2.794,-.057,.247,.061,.111,trim,ALUMINUM)
+  lens(t,1.381,2.766,-.059,.144,.026,.082,'#f4e2c8')
   left.t.box(left.w-.236,4.423,.037,.116,.156,.091,frame,ALUMINUM)
-  left.t.box(left.w-.236,4.352,.085,.088,.027,.041,'#f0ddbc',LIGHT)
+  lens(left.t,left.w-.236,4.352,.085,.088,.027,.041,'#f0ddbc')
 }
 
 function titleWing(s:Section,text?:Inscriptions){
@@ -62,33 +71,46 @@ function titleWing(s:Section,text?:Inscriptions){
     k.t.box(k.w/2,titleTop-.017,-.119,k.w+.061,.048,.282,stone,ALUMINUM)
   }
   if(!text)return
-  channelLetters(t.turn(3.489),'STUDENT SERVICES II',2.666,2.886,.159,.004,black,trim,frame,.022)
-  text.put(t.at(3.509,2.551,.012),t.grid.angle,
-    'DIVISION OF UNDERGRADUATE EDUCATION PROGRAMS',4.882,.152,black)
-  channelLetters(t.turn(w-.464),'105',.434,3.282,.172,.004,black,frame,trim,.021)
+  // Both lines are individually fixed Roman capitals. The address
+  // sits close to the outer arris above the smaller line of lettering.
+  channelLetters(t.turn(3.514),'STUDENT SERVICES II',2.725,2.853,.156,.004,
+    black,trim,frame,.022,0,false,25)
+  channelLetters(t.turn(3.478),'DIVISION OF UNDERGRADUATE EDUCATION PROGRAMS',
+    5.026,2.401,.108,.004,black,trim,frame,.014,0,false,21)
+  channelLetters(t.turn(w-.394),'105',.385,3.268,.155,.004,black,frame,trim,.021)
 }
 
 function shoulders(s:Section,detail:boolean){
   const t=s.turn(titleCorner[0],0,right)
-  openings(t,titleCorner[1],westBack,3.458,whiteTop,[[12.11,13.912,5.269,6.82,2]],detail)
+  openings(t,titleCorner[1],westBack,3.458,whiteTop,[[12.11,13.936,5.091,6.778,2]],detail,
+    plaster,SANDED,.262,'#5d5955')
   const a=s.turn(westX,titleCorner[1],Math.PI),d=westX-titleCorner[0]
   a.block(0,d,y-.51,whiteTop,-.248,0,stone,SANDED)
   const b=s.turn(wingA[0],0,right)
-  openings(b,wingA[1],redZ,4.051,8.501,[[1.555,3.274,5.133,6.713,2]],detail,plaster)
+  openings(b,wingA[1],redZ,4.051,8.501,[[1.351,3.228,5.133,6.754,2]],detail,plaster)
   if(detail){
     for(const [f,start,end] of [[t,titleCorner[1],westBack],[a,0,d]] as const)
-      scores(f,start,end,[4.078,4.27,7.546,7.672])
+      scores(f,start,end,[4.166,4.342,7.47,7.671])
     scores(b,wingA[1],redZ,[7.735,7.882])
-    for(const x of [1.531,3.314]){
-      b.box(x,5.653,.382,.043,.874,.061,frame,ALUMINUM)
-      b.pipe([x,5.561,.377],[x,6.046,.043],.022,trim)
+    // The top-hinged frame stands open above the return roof.
+    for(const x of [1.413,3.144]){
+      b.pipe([x,6.709,.019],[x,6.167,.492],.033,frame)
+      b.pipe([x,6.056,.014],[x,6.167,.492],.018,trim)
     }
-    b.box(2.42,5.639,.394,1.796,.041,.054,trim)
+    b.box(2.279,6.167,.492,1.781,.054,.067,frame,ALUMINUM)
+    b.box(2.279,6.708,.029,1.781,.053,.065,trim,ALUMINUM)
+    b.g.quad(b.at(1.414,6.164,.488),b.at(3.144,6.164,.488),
+      b.at(3.144,6.704,.018),b.at(1.414,6.704,.018),'#596371',GLASS)
+    b.g.quad(b.at(1.414,6.69,.014),b.at(3.144,6.69,.014),
+      b.at(3.144,6.15,.484),b.at(1.414,6.15,.484),'#353d48',GLASS)
     // Entry call station on the return. A protected downlight sits
     // above the switch, out of the lettering on the angled face.
     a.box(.934,.201,.032,.086,.441,.078,silver,ALUMINUM)
     a.box(.934,.091,.08,.076,.096,.034,black,ALUMINUM)
     a.box(.934,.14,.089,.04,.017,.014,offwhite)
+    a.box(.934,.447,.044,.032,.38,.036,frame,ALUMINUM)
+    a.box(.934,.643,.037,.121,.132,.113,silver,ALUMINUM)
+    lens(a,.934,.577,.056,.075,.017,.057,'#ffe4b9')
   }
 }
 

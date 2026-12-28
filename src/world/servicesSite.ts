@@ -1,5 +1,6 @@
 import type {Tree} from './campus'
 import {includes} from './plazaSite'
+import {courtEdge} from './servicesSeats'
 import {servicesGrid,metric,plan,type XY} from './surveySites'
 import {blockCorner,blockEnd,officeR,officeSouth,titleCorner,titleEnd,westGrade,wing,wingC} from './servicesPlan'
 import {approachFields,counselArm,counselY,courtY} from './servicesPaths'
@@ -20,7 +21,8 @@ export const westApron:XY[]=[
 // The eastern terrace opens towards the service road. Its two parts
 // touch at the shaded corner where the office wing changes direction.
 export const careerCourt:XY[]=[
-  [wingC[0]-.011,wingC[1]],[-11.45,-4.025],[-9.753,-3.787],[-5.227,-4.536],
+  wingC,[-11.45,-4.025],[-9.753,-3.787],[-9.224,-4.664],
+  [-8.168,-4.412],[-7.234,-4.269],[-6.181,-4.584],[-5.227,-4.536],
   [-3.079,-4.413],[-1.499,-4.113],[1.087,-3.726],[3.74,-2.133],
   [4.38,-.225],[4.38,2.862],[wingC[0]-.012,2.862],
 ]
@@ -43,6 +45,8 @@ export function serviceSurface(x:number,z:number){
   const [u,v]=metric(servicesGrid,x,z)
   if(u< -59||u>4.49||v< -16.2||v>14.488)return
   if(u< -46&&includes(bedLip,u,v))return bedSoil
+  const edge=courtEdge(u,v)
+  if(edge!==undefined)return edge
   if(u> -17&&u< -10&&includes(eastBed,u,v))return eastSoil(u,v)
   for(const p of porchGrades)if(includes(p.path,u,v))return p.level(u,v)
 }
@@ -69,6 +73,8 @@ export function serviceSubstrate(x:number,z:number,actual:number){
     // Match its own plane before looking at the outermost grid corners.
     for(const p of approachFields)if(includes(p.path,u,v))
       return Math.min(actual,p.level(u,v)-.062)
+    const edge=courtEdge(u,v)
+    if(edge!==undefined)actual=Math.min(actual,edge-.213)
     if(at(eastBed))actual=Math.min(actual,eastSoil(u,v)-.121)
     if(at(eastCourt))return Math.min(actual,counselY(u,v)-.077)
     if(at(careerCourt))return Math.min(actual,courtY(u,v)-.077)

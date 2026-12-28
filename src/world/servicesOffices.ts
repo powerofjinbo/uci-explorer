@@ -8,7 +8,7 @@ import {
 import {serviceBays} from './servicesBays'
 import {storefront} from './servicesShopfront'
 import {
-  bone,cream,frame,offwhite,openings,plaster,right,scores,stone,tint,trim,type Bay,
+  bone,cream,frame,offwhite,openings,plaster,right,scores,stone,trim,type Bay,
 } from './servicesFabric'
 
 // The roof and the upper office project well past the lower ribbons.
@@ -56,12 +56,16 @@ function counseling(s:Section,text?:Inscriptions,film?:Batch){
   // Five recessed bays turn into the shaded corner of the court.
   const k=v.turn(-17.134,officeSouth)
   serviceBays(k,officeR+17.134,5,!!text)
-  const u=wingC[0],w=courtZ-wingC[1]
-  const bay=s.turn(u,courtZ,-right)
-  bay.block(0,w,-.227,1.372,-.351,0,stone,SANDED)
-  bay.ribbon(.013,w-.071,1.358,2.663,-.219,5,tint,frame,.063)
-  bay.block(0,w,2.662,4.532,-.39,0,plaster,SANDED)
-  for(const x of [.076,w-.076])bay.box(x,1.009,-.107,.152,3.683,.278,stone,SANDED)
+  // A pair of divided windows looks onto the raised bed. A narrow
+  // last light runs to the pier beneath the rotated office wall.
+  const u=wingC[0],w=courtZ-wingC[1],bay=s.turn(u,courtZ,-right)
+  openings(bay,-.675,w,-.227,4.532,[
+    [.343,2.304,1.153,2.979,2],[3.275,5.216,1.153,2.979,2],[5.401,w-.074,1.153,2.979],
+  ],!!text,plaster,SANDED,.308,'#474440')
+  if(text){
+    bay.box(.166,.536,.027,.094,.131,.052,trim,ALUMINUM)
+    bay.box(.166,.546,.057,.072,.065,.011,frame,ALUMINUM)
+  }
   const end=s.turn(wingD[0],stepZ,-right)
   end.block(0,stepZ-wingD[1],4.129,7.919,-.247,0,plaster,SANDED)
   s.block(linkX,wingD[0],4.146,8.047,stepZ,stepZ+.287,plaster,SANDED)

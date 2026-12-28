@@ -26,16 +26,25 @@ export function serviceBays(t:Section,length:number,n:number,detail:boolean){
   const lip=(height:number,v:number)=>Array.from([0,length],x=>t.at(x,height,v)) as [XYZ,XYZ]
   const [a,b]=lip(high,front),[c,d]=lip(7.863,-.239)
   t.g.quad(a,b,d,c,offwhite,SANDED,length,.816)
+  t.g.tri(a,c,t.at(0,high,-.239),bone,SANDED)
+  t.g.tri(b,t.at(length,high,-.239),d,bone,SANDED)
   // The shadow line under the apron continues around all four indents.
   t.block(0,length,4.065,low,-.717,front,stone,SANDED)
   t.block(0,length,7.722,7.944,-.713,-.228,offwhite,SANDED)
   for(let i=0;i<n;i++){
     const x=w*(i+.5),p=x-w*.26,q=x+w*.26
     surround(t,x,w)
-    t.face(p,q,sill,head,back-.012,tint,GLASS)
+    // The vertical blinds seen on the office band close behind select
+    // lights. Keep clear glass between the open slats and the sash.
+    const blind=(i===n-6||i===n-9||i===n-2)&&n>=8
+    t.face(p,q,sill,head,back-.012,blind?'#454743':tint,GLASS)
     if(detail){
       for(const u of [p,q])t.box(u,(head+sill)*.5,back,.045,head-sill,.117,trim,ALUMINUM)
       for(const h of [sill+.039,head-.031])t.box(x,h,back,w*.52,.074,.107,frame,ALUMINUM)
+      if(blind)for(let j=1;j<9;j++){
+        const u=p+(q-p)*j/9
+        t.face(u-.007,u+.008,sill+.067,head-.062,back-.004,'#68665e',ALUMINUM)
+      }
     }
   }
   for(let i=0;i<=n;i++){
@@ -46,6 +55,10 @@ export function serviceBays(t:Section,length:number,n:number,detail:boolean){
       t.box(x,5.933,front+.004,.011,3.362,.01,'#b1a99e')
       t.box(x,4.175,front+.004,.013,.225,.011,'#aca08f')
     }
+  }
+  if(detail){
+    t.box(length/2,4.098,front+.001,length,.016,.008,'#ada597')
+    t.box(length/2,7.555,front-.013,length,.027,.042,cream,SANDED)
   }
   for(const x of [0,length])
     t.box(x,5.827,-.089,.052,3.487,1.202,offwhite,SANDED)

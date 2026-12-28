@@ -1,5 +1,5 @@
 import type {XY} from './surveySites'
-import {officeR,upperGrade,wing} from './servicesPlan'
+import {officeR,officeSouth,upperGrade,wing} from './servicesPlan'
 
 export const courtY=(_x:number,z:number)=>upperGrade+.0066*(z-2.316)
 export const counselY=(x:number,z:number)=>upperGrade+.014*(.866025404*x-.5*z-officeR)
@@ -54,4 +54,16 @@ const outline=(rows:Row[])=>[
   ...rows.map(r=>stationPoint(r[0])),...rows.map(r=>stationPoint(r[1])).reverse(),
 ]
 export const careerArm=outline(careerPath),counselArm=outline(counselPath)
-export const approachFields=[...arm(careerPath),...arm(counselPath)]
+// A third, short walk passes between the two porches. The return
+// under the office is slightly higher than the far side of the
+// curved seat. Follow both door datums along the shared boundaries.
+const corner=atWing(officeR,officeSouth)
+const returnA=atWing(-7.356,officeSouth),returnB=atWing(-5.844,-11.718)
+const seatA=atCourt(-11.45,-4.025),seatB=atCourt(-9.753,-3.787)
+const outsideA:Station=[-9.432,-6.401,.362],outsideB=atCourt(-9.224,-4.664)
+export const cornerWalk=[
+  grade(corner,returnA,seatA),grade(returnA,returnB,outsideA),
+  grade(returnA,outsideA,outsideB),grade(returnA,outsideB,seatA),
+  grade(outsideB,seatB,seatA),
+]
+export const approachFields=[...arm(careerPath),...arm(counselPath),...cornerWalk]
