@@ -1,7 +1,12 @@
+import type {Campus} from './campus'
+import {axis} from './surveySites'
+import {channelLetters} from './studentLetters'
+import {verge} from './jaoBridgeVerge'
+import {trailingPlants} from './jaoBridgeGarden'
 import {Section} from './construction'
 import {ALUMINUM,ASPHALT,EXPOSED,FORMED,LIGHT,MOWN,SANDED,type Batch,type XYZ} from './mesh'
 import {divisions} from './studentGradeField'
-import {bridgeLamps,jaoEdge,jaoGrid,mallWest,mouth,rim,soffit,span,stations,wallEast,wallTop} from './jaoBridgePlan'
+import {bridgeLamps,jaoEdge,jaoGrid,mallWest,mouth,rim,signLamp,soffit,span,stations,wallEast,wallTop} from './jaoBridgePlan'
 import {upper,lower,overhang} from './jaoBridgeSite'
 
 // Keep the surveyed ground triangles. In particular, a patch spanning the
@@ -12,9 +17,9 @@ function ground(s:Section){
       const low=field===lower
       const u=(a[0]+b[0]+c[0])/3,v=(a[2]+b[2]+c[2])/3
       const road=finish==='stall'
-      const turf=low?Math.abs(v)<12?'#635841':v>12&&u>-.1?'#729043':'#7c9854':
-        v<0?'#687e45':Math.abs(u)<6.45?'#7e904f':'#718d4c'
-      const color=road?low?(v< -14?'#97908a':'#797779'):'#59585b':
+      const turf=low?Math.abs(v)<12?'#594e3d':v>12&&u>-.1?'#5d7838':'#76904a':
+        v<0?'#5a7438':Math.abs(u)<6.45?'#637e41':u<0?'#607c38':'#577334'
+      const color=road?low?(v< -14?'#716e69':'#5c5a5a'):'#59585b':
         finish==='red'?'#aa775e':finish==='stone'?'#c0b297':turf
       s.g.tri(s.at(...a),s.at(...b),s.at(...c),color,road?ASPHALT:finish==='road'?MOWN:EXPOSED)
     }
@@ -46,10 +51,12 @@ function vault(s:Section){
     for(let i=1;i<l.length;i++){
       const p=[edge(a,l[i-1]),edge(b,r[i-1]),edge(b,r[i]),edge(a,l[i])]
       const n=[normal(a,l[i-1]),normal(b,r[i-1]),normal(b,r[i]),normal(a,l[i])]
-      s.g.smoothPanel(p,n,i===1||i===l.length-1?'#c3b797':'#b7ab91',FORMED,l[i-1],a,l[i]-l[i-1],b-a)
+      const depth=Math.min(i,l.length-i)
+      const color=depth===1?'#847967':depth===2?'#625f57':depth===3?'#55544c':'#514e49'
+      s.g.smoothPanel(p,n,color,FORMED,l[i-1],a,l[i]-l[i-1],b-a)
       if(i===l.length-1)continue
       const at=(u:number,d:number)=>s.at(u,soffit(u,l[i])-.007,l[i]+d)
-      s.g.quad(at(a,-.008),at(b,-.008),at(b,.008),at(a,.008),'#817868')
+      s.g.quad(at(a,-.008),at(b,-.008),at(b,.008),at(a,.008),'#433d35')
     }
     for(const side of [-1,1]){
       const line=(u:number)=>{
@@ -60,7 +67,7 @@ function vault(s:Section){
       }
       const p=line(side>0?a:b),q=line(side>0?b:a)
       for(let i=1;i<p.length;i++){
-        const color=i===1?'#d0bea3':i===2?'#988672':i===5?'#ded2b9':'#d8c8b1'
+        const color=i===1?'#e0d3b9':i===2?'#988672':i===5?'#ded2b9':'#d8c8b1'
         s.g.quad(p[i-1],q[i-1],q[i],p[i],color,i===1?FORMED:SANDED)
       }
       if(j%6===0&&j<stations.length){
@@ -118,29 +125,57 @@ function parapet(s:Section,side:number){
   }
 }
 
-function lamps(s:Section){
-  for(const [x,z] of bridgeLamps){
-    const y=lower.level(x,z)!
-    const e=s.turn(x,z,.1)
-    e.post(0,y-.09,0,.146,.37,'#ada58f',12,.138,EXPOSED)
-    e.post(0,y+.273,0,.088,2.663,'#ada897',12,.068,EXPOSED)
-    e.post(0,y+2.904,0,.073,.085,'#323030',10,.143,ALUMINUM)
-    e.post(0,y+2.983,0,.149,.754,'#f2ecd9',8,.149,LIGHT)
-    for(let j=0;j<8;j++){
-      const a=j*Math.PI*.25
-      e.post(.151*Math.sin(a),y+2.98,.151*Math.cos(a),.014,.764,'#29282a',6)
-    }
-    e.post(0,y+3.735,0,.177,.069,'#343331',8,.171,ALUMINUM)
-    e.post(0,y+3.802,0,.138,.043,'#403e3d',8,.033,ALUMINUM)
-    e.post(0,y+2.964,0,.169,.047,'#343331',8,.168,ALUMINUM)
+function lantern(e:Section,y:number){
+  e.post(0,y-.09,0,.146,.37,'#ada58f',12,.138,EXPOSED)
+  e.post(0,y+.273,0,.088,2.663,'#ada897',12,.068,EXPOSED)
+  e.post(0,y+2.904,0,.073,.085,'#323030',10,.143,ALUMINUM)
+  e.post(0,y+2.983,0,.149,.754,'#f2ecd9',8,.149,LIGHT)
+  for(let j=0;j<8;j++){
+    const a=j*Math.PI*.25
+    e.post(.151*Math.sin(a),y+2.98,.151*Math.cos(a),.014,.764,'#29282a',6)
   }
+  e.post(0,y+3.735,0,.177,.069,'#343331',8,.171,ALUMINUM)
+  e.post(0,y+3.802,0,.138,.043,'#403e3d',8,.033,ALUMINUM)
+  e.post(0,y+2.964,0,.169,.047,'#343331',8,.168,ALUMINUM)
 }
 
-export function jaoBridge(g:Batch){
+function sharedPath(e:Section,y:number){
+  const gold='#f3b526',ink='#302d29',panel='#232426'
+  lantern(e,y)
+  for(const h of [.522,2.101,2.559])e.post(0,y+h,0,.093,.028,'#d7d2bb',12,.093,ALUMINUM)
+  e.box(0,y+2.345,.103,.354,.544,.021,ink,ALUMINUM)
+  e.face(-.169,.169,y+2.083,y+2.609,.115,gold)
+  e.face(-.162,.162,y+2.339,y+2.602,.117,panel)
+  for(const [word,h,width] of [['SHARED',2.469,.297],['PATH',2.362,.205]] as const)
+    channelLetters(e,word,width,y+h,.082,.119,gold,gold,gold,.002)
+  const line=(a:number,b:number,c:number,d:number,w=.006)=>
+    e.pipe([a,y+2.153+b,.122],[c,y+2.153+d,.122],w,ink,5)
+  const circle=(x:number,h:number,r:number)=>{
+    for(let j=0;j<11;j++){
+      const a=j*Math.PI*2/11,b=(j+1)*Math.PI*2/11
+      line(x+r*Math.cos(a),h+r*Math.sin(a),x+r*Math.cos(b),h+r*Math.sin(b),.003)
+    }
+  }
+  for(const x of [-.124,-.032])circle(x,0,.033)
+  line(-.124,0,-.064,.052);line(-.064,.052,-.033,.003)
+  line(-.064,.052,-.113,.054);line(-.113,.054,-.077,.012)
+  line(-.077,.012,-.124,0);line(-.077,.012,-.063,.051)
+  line(.062,-.043,.098,.036,.009);line(.098,.036,.144,-.04,.009)
+  line(.098,.036,.107,.105,.012);line(.107,.093,.046,.042)
+  line(.107,.087,.145,.047);circle(.111,.13,.013)
+}
+
+export function jaoBridge(g:Batch,world?:Campus){
   const s=new Section(g,jaoGrid)
   ground(s)
   vault(s)
   parapet(s,-1)
   parapet(s,1)
-  lamps(s)
+  for(const [x,z] of bridgeLamps)lantern(s.turn(x,z,.1),lower.level(x,z)!)
+  if(world){
+    verge(s,world)
+    trailingPlants(s,world)
+    const {x,z}=signLamp
+    sharedPath(new Section(g,axis(x,z,-.277)),world.ground(x,z))
+  }
 }

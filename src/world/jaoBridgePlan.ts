@@ -62,3 +62,6 @@ export function soffit(u:number,v:number){
 export const bridgeLamps=[
   [-3.744,17.949], [-.717,-21.644],
 ] as const
+// Position of the black and yellow sign on the park approach, measured
+// from its sightline to the arch. It is outside the lowered terrain.
+export const signLamp={x:-14.256,z:-209.918}

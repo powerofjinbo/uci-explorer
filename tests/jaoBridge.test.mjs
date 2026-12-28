@@ -8,7 +8,7 @@ const [{Campus,distance,bearing},{plan,metric},p,s,{jaoBridge},{Batch},
   'world/jaoBridge','world/mesh','sim/motion','sim/walkway','sim/walkTo')
 const w=createCampus(Campus)
 const batch=new Batch()
-jaoBridge(batch)
+jaoBridge(batch,w)
 const model=new Mesh(batch.geo(),new MeshBasicMaterial())
 const at=(u,v)=>plan(p.jaoGrid,u,v)
 const point=(u,v,y)=>{
@@ -193,5 +193,20 @@ test('the campus route keeps arrows on the selected walk and can replan from ins
       near(w.deck(b.x,b.z,b.y),y,.045)
     }
     near(y,to.y,.05)
+  }
+})
+
+test('the signed lamp lies outside the clear lane and both verges follow the one-metre grid',()=>{
+  const lamp=p.signLamp
+  const y=w.ground(lamp.x,lamp.z)
+  assert.ok(w.blockedAt(lamp.x,lamp.z,y))
+  assert.ok(!w.blockedAt(lamp.x-1.3,lamp.z,y))
+  const head=ray({x:lamp.x,y:y+5,z:lamp.z},{x:lamp.x,y:y+.723,z:lamp.z})[0]
+  near(head.point.y,y+3.845,.013)
+  for(const [u,v] of [[14,14],[-15,16],[-11,-8],[-3,36.9],[3,41.14],[.176,42.1]]){
+    const [x,z]=at(u,v)
+    const y=w.ground(x,z),q={x,z,y}
+    const floor=ray(lift(q,.61),lift(q,-.17))
+    assert.ok(floor.some(hit=>Math.abs(hit.point.y-y-.017)<.009))
   }
 })

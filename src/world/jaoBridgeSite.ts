@@ -3,7 +3,7 @@ import {divisions,type Finish} from './studentGradeField'
 import type {XYZ} from './mesh'
 import {metric} from './surveySites'
 import {bridgeLamps,jaoEdge,jaoGrid,mallEast,mallRow,mallWest,mallY,mouth,pathAxis,pathHalf,
-  pathHeight,rim,soffit,span,spring,stations,wallEast,wallTop} from './jaoBridgePlan'
+  pathHeight,rim,signLamp,soffit,span,spring,stations,wallEast,wallTop} from './jaoBridgePlan'
 
 // Two independently triangulated surfaces. Do not bridge from one to
 // the other at the portals: that would put a triangle across the opening.
@@ -120,6 +120,7 @@ function vault(u:number,v:number){
   return Math.abs(u)<=span&&v>=mouth(u,-1)&&v<=mouth(u,1)
 }
 export function jaoBridgeObstacle(x:number,z:number,y:number,r=.24){
+  if(Math.abs(z-signLamp.z)<r+.143&&(x-signLamp.x)**2+(z-signLamp.z)**2<(r+.143)**2&&y< -3.31)return true
   if(!nearJaoBridge(x,z))return false
   const [u,v]=metric(jaoGrid,x,z)
   for(const side of [-1,1]){
