@@ -287,6 +287,8 @@ export const rims:Rim[]=[
 // Terrace storey. Shopfronts are openings in the shell between the sill
 // and head heights; `east` rooms drop to street level below this model.
 export const shopHead=18.65
+// Doors stand level with the podium paving at 15.586 m.
+export const threshold=15.59
 export type Shop={wall:string,span:Span,y:number,top:number,n:number,doors?:number[],back?:number}
 export const shops:Shop[]=[
   {wall:'se-south',span:[17.45,30.05],y:terrace+.3,top:shopHead,n:9,doors:[6]},
@@ -303,6 +305,14 @@ export const shops:Shop[]=[
   // A gap in the wall returns between 16 and 18.3 m marks this window.
   {wall:'ne-step',span:[-11.4,-6.3],y:16,top:18.3,n:4},
 ]
+// Door panes [from, to] of a glazed front, and the lengths between them.
+export const doorways=(span:Span,n:number,doors:number[]=[]):Span[]=>[...doors].sort((p,q)=>p-q)
+  .map(i=>[span[0]+(span[1]-span[0])*i/n,span[0]+(span[1]-span[0])*(i+1)/n])
+export function besideDoors(span:Span,n:number,doors?:number[]):Span[]{
+  const cuts=[span[0],...doorways(span,n,doors).flat(),span[1]],out:Span[]=[]
+  for(let i=0;i<cuts.length;i+=2)if(cuts[i+1]-cuts[i]>.01)out.push([cuts[i],cuts[i+1]])
+  return out
+}
 // Set-back rooms under the two west boxes: a metal band over tall glass.
 export type BoxRoom={name:string,grid:GridName,a:Span,b:Span,n:[west:number,side:number]}
 export const boxRooms:BoxRoom[]=[

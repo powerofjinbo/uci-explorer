@@ -215,6 +215,28 @@ test('terrace openings hold glass at the plan depth and keep the service thresho
   }
   assert.ok(tower.boxRoomHead<tower.towerUnder&&tower.shopHead<tower.towerUnder)
 })
+test('every terrace door is level with the podium paving, with no sill across it',()=>{
+  let doors=0
+  for(const s of tower.shops)for(const [p,q] of tower.doorways(s.span,s.n,s.doors)){
+    const w=tower.wall(s.wall),[a,b]=OUT[w.side],flat=w.side==='n'||w.side==='s',back=s.back??.14
+    doors++
+    for(const m of [near,far]){
+      for(const t of [.25,.75])for(const d of [.06,-.06]){
+        const n=w.plane-(flat?b:a)*(back+d),u=p+(q-p)*t
+        // Inside the opening the first surface below knee height is the threshold.
+        const hit=ray(w.grid,flat?u:n,flat?n:u,15.594,[0,-1,0],m)
+        close(hit.point.y,tower.threshold,.001,s.wall)
+      }
+      const rail=at(w,w.plane,p+(q-p)*.3,15.64,m,.4)
+      assert.equal(finish(rail),mesh.ALUMINUM,s.wall+' door is blocked by its sill')
+      close(rail.distance,.4+back-.048,.006)
+    }
+    const beside=at(w,w.plane,p-.4,s.y-.03,near,.3)
+    if(s.y>tower.terrace)assert.equal(finish(beside),mesh.SANDED)
+  }
+  assert.equal(doors,6)
+  assert.ok(tower.threshold-15.586<.006&&tower.threshold>15.586)
+})
 test('DOME OF STARS climbs both sides of the blade sign, only in the near mesh',()=>{
   const s=tower.starSign,word='DOME OF STARS'
   const lettered=(side,q)=>{

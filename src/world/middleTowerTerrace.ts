@@ -1,38 +1,49 @@
 import {ALUMINUM,COATED_GLASS,GLASS,LIGHT,MEMBRANE,MULCH,SANDED} from './mesh'
-import {boxRoomHead,boxRooms,pavilionEave,pavilionRim,pavilions,pavilionTop,shops,starSign,terrace,terraceDoor,
-  towerUnder,wall,type BoxRoom,type Pavilion,type Shop,type Span} from './middleTowerPlan'
-import {farGlass,filmTint,frameDark,paleRoof,panelDark,soffitDark,TowerFace,towerReveal,towerRoom,finDark} from './middleTowerSkin'
+import {besideDoors,boxRoomHead,boxRooms,doorways,pavilionEave,pavilionRim,pavilions,pavilionTop,shops,starSign,terrace,terraceDoor,
+  threshold,towerUnder,wall,type BoxRoom,type Pavilion,type Shop,type Span} from './middleTowerPlan'
+import {farGlass,filmTint,frameDark,paleRoof,panelDark,precast,soffitDark,TowerFace,towerReveal,towerRoom,finDark} from './middleTowerSkin'
 import {faceOf,towerPlate,type Films,type Wings} from './middleTowerShell'
 import {towerWord} from './middleTowerLetters'
 import {Section} from './construction'
 import {pivot} from './surveySites'
 
 type Front={a:number,b:number,y:number,top:number,back:number,n:number,doors?:number[],rail?:number,room?:number,foot?:number}
-// Tall framed glazing with a head transom. Doors are full-height leaves.
+// Tall framed glazing with a head transom. Pairs of doors reach the paving.
 export function shopfront(e:TowerFace,o:Front){
   const {a,b,y,top,back,n,doors=[],room=0}=o,w=(b-a)/n,near=!!e.film,d=-back
   const foot=o.foot??.09,transom=Math.min(top-.32,y+2.3)
-  for(const h of [y+foot/2,top-.04])e.block(a,b,h-(h<top-1?foot/2:.04),h+(h<top-1?foot/2:.04),d-.07,d+.06,frameDark)
+  e.block(a,b,top-.08,top,d-.07,d+.06,frameDark)
+  for(const [p,q] of besideDoors([a,b],n,doors))e.block(p,q,y,y+foot,d-.07,d+.06,frameDark)
   for(let i=0;i<=n;i++){
-    const q=Math.min(b-.03,Math.max(a+.03,a+w*i))
-    if(near)e.block(q-.03,q+.03,y+foot,top-.08,d-.06,d+.045,frameDark)
-    else e.face(q-.03,q+.03,y+foot,top-.08,frameDark,ALUMINUM,d+.045)
+    const q=Math.min(b-.03,Math.max(a+.03,a+w*i)),low=doors.includes(i)||doors.includes(i-1)?threshold:y+foot
+    if(near)e.block(q-.03,q+.03,low,top-.08,d-.06,d+.045,frameDark)
+    else e.face(q-.03,q+.03,low,top-.08,frameDark,ALUMINUM,d+.045)
   }
   if(near)e.block(a+.03,b-.03,transom-.03,transom+.03,d-.055,d+.038,frameDark)
   else e.face(a+.03,b-.03,transom-.03,transom+.03,frameDark,ALUMINUM,d+.038)
-  if(o.rail)e.block(a+.03,b-.03,y+o.rail-.025,y+o.rail+.025,d-.05,d+.034,frameDark)
+  if(o.rail)for(const [p,q] of besideDoors([a,b],n,doors))e.block(p+.03,q-.03,y+o.rail-.025,y+o.rail+.025,d-.05,d+.034,frameDark)
   if(near)e.film!.face(a,b,y+foot,top-.08,filmTint,COATED_GLASS,d)
   else e.face(a,b,y+foot,top-.08,farGlass,GLASS,d,n)
-  for(const i of doors){
-    const l=a+w*i+.03,r=l+w-.06,m=(l+r)/2
-    for(const q of [l+.045,m-.045,m+.045,r-.045])e.block(q-.04,q+.04,y+foot+.004,transom-.034,d-.045,d+.052,frameDark)
+  for(const [p,s] of doorways([a,b],n,doors)){
+    const l=p+.03,r=s-.03,m=(l+r)/2,leaf=threshold+.008
+    e.block(p,s,terrace,threshold,d-.07,d+.12,'#85867f')
+    for(const q of [l+.045,m-.045,m+.045,r-.045])e.block(q-.04,q+.04,leaf,transom-.034,d-.045,d+.052,frameDark)
+    for(const [u,v] of [[l+.085,m-.085],[m+.085,r-.085]])e.block(u,v,leaf,leaf+.1,d-.04,d+.048,frameDark)
+    if(near)e.film!.face(l,r,leaf+.1,y+foot,filmTint,COATED_GLASS,d)
+    else e.face(l,r,leaf+.1,y+foot,farGlass,GLASS,d,2)
     if(near)for(const q of [m-.13,m+.13])e.block(q-.014,q+.014,y+.85,y+1.45,d+.07,d+.098,'#b4b7b5')
   }
-  if(near&&room)towerRoom(e,a,b,y+.02,top-.02,d-.07,room,{},'#cfc6b2')
+  if(near&&room)towerRoom(e,a,b,doors.length?threshold:y+.02,top-.02,d-.07,room,{},'#cfc6b2')
 }
 function shop(s:Wings,f:Films,o:Shop){
   const e=faceOf(s,f,wall(o.wall)),[a,b]=o.span,back=o.back??.14
-  towerReveal(e,{a,b,y:o.y,top:o.top},back+.06)
+  towerReveal(e,{a,b,y:o.y,top:o.top},back+.06,precast,SANDED,false)
+  for(const [p,q] of besideDoors(o.span,o.n,o.doors))e.lid(p,q,-back-.06,0,o.y,precast,SANDED)
+  if(o.y>terrace)for(const [p,q] of doorways(o.span,o.n,o.doors))for(const [u,side] of [[p,'e'],[q,'w']] as const){
+    // The cut sill returns beside each doorway.
+    const w=wall(o.wall),s0=w.side==='s'||w.side==='e'?-1:1,k=w.plane,t=back+.06
+    new TowerFace(s[w.grid],undefined,side,u).face(Math.min(k,k+s0*t),Math.max(k,k+s0*t),terrace,o.y,precast,SANDED)
+  }
   shopfront(e,{a,b,y:o.y,top:o.top,back,n:o.n,doors:o.doors,room:back>.5?2.6:4.2,foot:.12})
   if(!f||back<.5)return
   for(let i=1;i<o.n;i+=2)e.block(a+(b-a)*i/o.n-.09,a+(b-a)*i/o.n+.09,o.top-.014,o.top-.004,-.6,-.42,'#fff0d2',LIGHT)

@@ -1,6 +1,6 @@
 import type {Section} from './construction'
 import {ALUMINUM,COATED_GLASS,GLASS,LIGHT,MEMBRANE,SANDED,shade,type Tint} from './mesh'
-import {awningDepth,bands,cantilever,kindOn,bayColumns,bayProjection,bayRoof,bays,bayShades,bendStack,boxes,corners,fascia,
+import {awningDepth,bands,cantilever,kindOn,bayColumns,bayProjection,bayRoof,bays,bayShades,bendStack,boxes,corners,doorways,fascia,
   joints,linkRoof,northBox,parapet,shops,southBox,stairs,storeys,terrace,terraceDoor,towerUnder,walls,wall,
   type Bay,type Box,type Corner,type GridName,type Span,type Wall} from './middleTowerPlan'
 import {awning,chance,crease,curtain,filmTint,fin,floorTop,roomWall,frameDark,paleRoof,precast,soffitDark,
@@ -30,7 +30,11 @@ export function wallGaps(w:Wall):Gap[]{
     full(b.span[0]+(b.low==='none'?0:lap),b.fill??b.span[1]-(b.high==='none'?0:lap)))
   for(const s of strips)if(s.wall===w.name)for(let k=1;k<=storeys;k++)
     gaps.push({a:s.a,b:s.b,y:joints[k],top:joints[k]+stripHeight})
-  for(const s of shops)if(s.wall===w.name)gaps.push({a:s.span[0],b:s.span[1],y:s.y,top:s.top})
+  for(const s of shops)if(s.wall===w.name){
+    gaps.push({a:s.span[0],b:s.span[1],y:s.y,top:s.top})
+    // Doorways cut through the sill.
+    if(s.y>terrace)for(const [a,b] of doorways(s.span,s.n,s.doors))gaps.push({a,b,y:terrace,top:s.y})
+  }
   const south=southBox,north=northBox
   switch(w.name){
     case 'sw-north':gaps.push(full(south.shell,south.back-lap),terraceDoor);break
