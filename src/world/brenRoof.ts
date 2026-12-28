@@ -90,7 +90,7 @@ export function brenRoof(s:Section,detail:boolean){
     eave(w,{from,to,reach:2.5,start:r.start,end:r.end,y:36.08,ribs:r.ribs},detail)
   }
   // The plant room steps around the stair. A lower service well stays open.
-  const shaft=rect(-1.047,1.599,4.126,7.632).reverse()
+  const shaft=rect(-.9,1.599,4.126,6.79).reverse()
   s.g.cap(outlineAt(s.grid,enclosure),[outlineAt(s.grid,shaft)],plant,'#dbd9d1',MEMBRANE)
   for(const r of plantRuns){
     const w=side(s,r),length=span(r)
@@ -110,7 +110,7 @@ export function brenRoof(s:Section,detail:boolean){
     s.turn(x,z,Math.atan2(z-b,x-a)).face(-Math.hypot(a-x,b-z),0,main,plant,0,'#7e807b',LOUVER)
   }
   s.block(4.07,7.88,plant-.05,41.44,3.9,6.69,light)
-  s.block(1.1,4.06,main-.02,37.52,3.6,7.1,metal,LOUVER)
+  s.block(1.1,4.06,main-.02,37.52,3.6,6.72,metal,LOUVER)
   if(!detail)return
   s.block(4,7.95,41.36,41.47,3.83,6.76,cream)
   for(const [x,z,y] of [[-9.25,-15.35,main],[-22.3,-7.9,main],[3.9,-10,main],[-19.25,11.3,main],

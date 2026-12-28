@@ -2,7 +2,7 @@ import type { Section } from './construction'
 import { ALUMINUM, BRICK, BRONZE, FORMED, GLASS, LIGHT, LOUVER, MASONRY, SOLDIERS } from './mesh'
 import { pier } from './craft'
 import { channelLetters } from './studentLetters'
-import { awningFoot, awningReach, awningTop, bandFoot, bandLedge, bandStep, copingY, courtFace, floors, glassFour, halfBay, officeGlass, plinthTop, sideDoor, sides, sillFive, sillThree, stairNorth, terraceY, wingFace } from './brenHallPlan'
+import { awningFoot, awningReach, awningTop, bandFoot, bandLedge, bandStep, copingY, courtFace, floors, glassFour, halfBay, officeGlass, plinthTop, sideDoor, sides, sillFive, sillThree, stairDepth, stairNorth, terraceY, wingFace } from './brenHallPlan'
 
 const stone='#c1927a',stoneBand='#c4967a',coping='#e4dac6',brick='#9f6a58',slate='#8a8c90'
 const frame='#4b5258',panel='#6d747b',glass='#678393',ochre='#92633a',seam='#d9c7ad',plinth='#a08b78'
@@ -189,7 +189,7 @@ export function arcade(s:Section,detail:boolean){
   const side=s.turn(wingFace,stairNorth,-Math.PI/2),length=stairNorth+29.061
   const {bays,slot}=sides[0]
   const openings=[...bays.map(u=>[u-halfBay,u+halfBay]),[slot!.from,slot!.to]]
-  const back=-3.1,end=slot!.from-.95
+  const back=-3.1,end=length-stairDepth
   side.block(0,end,9.247,15.8,back-.3,back,ochre,FORMED)
   side.block(0,end,15.56,15.8,back,0,'#7d6251')
   // Brick piers with projecting bases stand clear of the inner wall.

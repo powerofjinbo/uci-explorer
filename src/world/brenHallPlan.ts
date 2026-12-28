@@ -62,5 +62,6 @@ export const doorHead=13.72
 // Half landings of the open escape stairs, from returns on their treads.
 export const northLandings=[14.66,18.48,22.42,26.43,29.88]
 export const eastLandings=[15.06,18.6,22.57,26.5]
+export const stairDepth=6.35
 // The last flight of the north stair climbs through the terrace.
 export const stairwell={west:3.98,east:5.45,north:-28.45,south:-23.3}

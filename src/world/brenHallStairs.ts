@@ -1,6 +1,6 @@
 import type { Section } from './construction'
 import { ALUMINUM, CONCRETE, FORMED, LIGHT, PERFORATED_STEEL } from './mesh'
-import { copingY, eastLandings, floors, northLandings, stairwell, terraceY } from './brenHallPlan'
+import { copingY, eastLandings, floors, northLandings, stairDepth, stairwell, terraceY } from './brenHallPlan'
 
 const plate='#565d61',tread='#a5a299',rail='#b4b6af',tube='#7f868a',render='#a4745a',shade='#4b4139'
 
@@ -73,9 +73,9 @@ function escape(s:Section,detail:boolean,o:{grade:number;base:number;mids:number
 
 export function escapeStairs(s:Section,detail:boolean){
   const north=s.turn(5.871,-29.061,Math.PI)
-  escape(north,detail,{grade:10.79,base:12.72,mids:northLandings,tops:[...floors.slice(1,5),terraceY],roof:terraceY,back:-6.35})
+  escape(north,detail,{grade:10.79,base:12.72,mids:northLandings,tops:[...floors.slice(1,5),terraceY],roof:terraceY,back:-stairDepth})
   const east=s.turn(37.916,.426,Math.PI)
-  escape(east,detail,{grade:11.45,base:13.05,mids:eastLandings,tops:floors.slice(1,5),back:-6.35})
+  escape(east,detail,{grade:11.45,base:13.05,mids:eastLandings,tops:floors.slice(1,5),back:-stairDepth})
   if(!detail)return
   // Handrail of the stairwell, a little above the parapet on the terrace.
   const {west,north:a,south:b}=stairwell
