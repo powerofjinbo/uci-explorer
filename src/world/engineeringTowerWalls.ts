@@ -46,12 +46,12 @@ function openings(s:Section,sign:number,e:number,detail:boolean){
     sweep(s,a,b,[[e+back,low],[e+back,sill]],white)
     // Soffit, projecting nose and the curved face up to the next pane.
     sweep(s,a,b,[[e+back-.09,head],...out(j===storeys-1?topSill:profile,noses[j])],white)
+    if(!detail){s.face(a,b,sill,head,e+back,glass,GLASS,bays);continue}
     // Each narrow pane sits against the jamb behind its own blade.
     for(let i=0;i<bays;i++){
       const l=firstBlade+i*bay+bladeWidth/2,r=l+bay-bladeWidth
       const x0=sign>0?l:-r,x1=sign>0?r:-l
-      s.face(x0,x1,sill,head,e+back-(detail?.07:0),glass,GLASS)
-      if(!detail)continue
+      s.face(x0,x1,sill,head,e+back-.07,glass,GLASS)
       for(const x of [x0+.025,x1-.025])s.box(x,(sill+head)/2,e+back-.03,.05,head-sill,.08,frame,ALUMINUM)
       s.box((x0+x1)/2,sill+.03,e+back+.01,x1-x0,.06,.12,'#c9c5bb')
     }
@@ -90,10 +90,10 @@ function flanks(s:Section,e:number,long:boolean,detail:boolean){
     const t=s.turn(sign*flank,0,-sign*Math.PI/2)
     const place=(r:number)=>-sign*r
     const a=Math.min(place(near),place(far)),w=far-near
-    if(!detail){t.face(a,a+w,band,capLip-.06,0,aggregate,PRECAST,n,6);continue}
     // The panel next to the corner continues behind its glazed spandrels.
     const inside=cornerNose-spandrelDepth-.05-near
     const p0=sign>0?0:inside,p1=sign>0?-inside:0
+    if(!detail){t.face(a+p0,a+w+p1,band,capLip-.06,0,aggregate,PRECAST,n,6);continue}
     for(let i=0;i<n;i++)for(let j=0;j<storeys;j++){
       const y=j?floorAt(j):band,h=j===storeys-1?capLip-.06:floorAt(j+1)
       t.face(a+w*i/n+(i?0:p0),a+w*(i+1)/n+(i===n-1?p1:0),y,h,0,shade(aggregate,.965+.03*((i*5+j*3+(long?1:0))%4)/1.5),PRECAST)
@@ -108,7 +108,7 @@ function slotRoom(s:Section,v:number,y:number,top:number){
   s.lid(-w,w,r,v,y+lightSill-.02,'#9b9384')
   under(s,-w,w,r,v,top,'#d6d1c5',WALL)
   s.face(-w,w,y+1.3,top,r,'#c3b8a4',SANDED)
-  for(const sign of [-1,1])s.turn(sign*w,0,sign*Math.PI/2).face(sign*(v+r)/2-1.2,sign*(v+r)/2+1.2,y+1.3,top,0,'#b9ae9b',SANDED)
+  for(const sign of [-1,1])s.turn(sign*w,0,sign*Math.PI/2).face(sign*(v+r)/2-1.4,sign*(v+r)/2+1.4,y+1.3,top,0,'#b9ae9b',SANDED)
   s.box(0,top-.04,v-1.2,1.24,.05,.32,'#fff0d6',LIGHT)
 }
 
@@ -196,6 +196,9 @@ function lantern(s:Section,q:number,detail:boolean,film?:Section){
   }
   t.lid(a-.7,cornerNose-.05,a-.7,cornerNose-.05,lanternCap[4][1],'#cfcabf')
   under(t,a,g+.07,a,g+.07,floorAt(0)+spandrel[0][1],'#b39d8c')
+  // The walls rise behind the lowest soffit and close the corner.
+  t.face(core,g,band-.1,floorAt(0)+.1,a-.004,rose,SANDED)
+  t.turn(a-.004,0,-Math.PI/2).face(-g,-core,band-.1,floorAt(0)+.1,0,rose,SANDED)
   if(!detail)return
   t.box(g,(floorAt(0)+lanternHead)/2,g,.13,lanternHead-floorAt(0)-.3,.13,frame,ALUMINUM)
   s.turn(0,0,q*Math.PI/2).box(13.05,floorAt(0)-.07,13.05,.3,.08,.3,'#4a4743')

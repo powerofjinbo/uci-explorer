@@ -75,7 +75,7 @@ function upperFront(s:Section,detail:boolean){
       s.lid(x0-.2,x1+.2,v,coreFront-.42,deck+.004,'#a08271',TILES)
       under(s,x0-.2,x1+.2,v,coreFront-.42,head+.1,cream)
       for(const x of [x0-.18,x1+.18])s.box(x,(deck+head+.1)/2,12.72,.06,head+.1-deck,.62,rose,SANDED)
-    }else s.face(x0-.2,x1+.2,deck,head+.1,v,dark,GLASS,5)
+    }else s.face(x0-.2,x1+.2,deck,head+.1,coreFront-.41,dark,GLASS,5)
   }
   // A header spans the slot. The glass behind it is another step back.
   const w=slotFace+.02
@@ -133,12 +133,9 @@ function posts(t:Section,d:number,detail:boolean){
       if(i%2===0)t.block(u-.17,u+.17,toe,rail.foot+.02,front-.4,front-.004,white)
       continue
     }
-    const foot:XY[]=[[u-.085,front-.36],[u-.085,front-.004],[u+.085,front-.004],[u+.085,front-.36]]
-    const neck:XY[]=[[u-.135,front-.4],[u-.135,front-.004],[u+.135,front-.004],[u+.135,front-.4]]
-    const head:XY[]=[[u-.2,front-.46],[u-.2,front-.004],[u+.2,front-.004],[u+.2,front-.46]]
-    loft(t,foot,toe-.02,neck,rail.foot-.08,white)
-    loft(t,neck,rail.foot-.08,head,rail.foot+.01,white)
-    t.turn(0,0,Math.PI).face(-u-.12,-u+.12,terrace.top-.05,rail.foot+.01,-(front-.38),shade(white,.92),SANDED)
+    const ring=(w:number,back:number):XY[]=>[[u-w,front-back],[u-w,front-.004],[u+w,front-.004],[u+w,front-back],[u-w,front-back]]
+    loft(t,ring(.085,.36),toe-.02,ring(.135,.4),rail.foot-.08,white)
+    loft(t,ring(.135,.4),rail.foot-.08,ring(.2,.46),rail.foot+.01,white)
   }
 }
 

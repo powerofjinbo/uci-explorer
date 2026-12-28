@@ -12,7 +12,7 @@ export const floorAt=(j:number)=>slab+rise*j
 // Plan of half an arm end. The two outer corners are cut at 45 degrees and
 // both sides of the central slot at a flatter angle.
 export const flank=11.25,slotSide=1.62
-export const lip=.17,blade=.15,back=-.74
+export const lip=.17,blade=.166,back=-.74
 export const outerCut={u:10.72,v:-.4},innerCut={u:1.97,v:-.85}
 export const slotDepth=2.26
 export const bays=6,firstBlade=2.05,bay=1.458,bladeWidth=.23
