@@ -109,6 +109,7 @@ function edges(s:Section,detail:boolean){
   for(const path of [thirdLipNorth,thirdLipSouth]){
     const e=shell(path)
     edge(e,0,e.line.length,8.45,8.06,soffits[1],-.42)
+    if(path===thirdLipNorth)upstand(e,0,e.line.length,roofs.third,8.45,-.42)
   }
   const fourth=shell(fourthLip)
   edge(fourth,0,fourth.line.length,12.08,11.7,soffits[2],-.45)
@@ -118,7 +119,6 @@ function edges(s:Section,detail:boolean){
   // Inner faces along the two third-floor roofs and the west terrace.
   upstand(fourth,0,17.2,roofs.fourth,12.08)
   upstand(fourth,near(fourth.line,[14.2,13.2]),fourth.line.length,roofs.fourth,12.08)
-  upstand(second,0,1,roofs.third,8.4)
 }
 
 // Glass guard along the balcony that opens beside the third-floor box.
@@ -150,7 +150,16 @@ function guard(s:Section,film:Section|undefined){
   e.bar(a,b,8.42,8.53,-.34,-.27,frame,ALUMINUM)
 }
 
-// Shallow drums and round columns under the exposed soffits.
+// Shallow drum lamp hanging below a ceiling at height y.
+export function gatewayDrum(s:Section,u:number,v:number,y:number,r=.29,h=.14){
+  s.post(u,y-h+.01,v,r,h,'#d9d4c4',20)
+  s.post(u,y-h-.01,v,r-.025,.02,'#fff3d6',20,r-.025,LIGHT)
+  // The lit disc faces down.
+  const at=(j:number)=>s.at(u+(r-.028)*Math.cos(j*Math.PI/6),y-h-.012,v+(r-.028)*Math.sin(j*Math.PI/6))
+  for(let i=0;i<12;i++)s.g.tri(s.at(u,y-h-.012,v),at(i),at(i+1),'#fff3d6',LIGHT)
+}
+
+// Drums and round columns under the exposed soffits.
 function underside(s:Section,detail:boolean){
   for(const p of tallColumns)s.post(p[0],-.4,p[1],.23,soffits[1]+.4,post,detail?20:8,.23,EXPOSED)
   for(const p of lowColumns)s.post(p[0],-.4,p[1],.23,soffits[0]+.4,post,detail?20:8,.23,EXPOSED)
@@ -158,17 +167,8 @@ function underside(s:Section,detail:boolean){
   // Lamps marked by triangulation, then the same spacing along the bay.
   const low:P[]=[[-.29,-7.6],[2.2,-8.4],[-6.4,-5.4],[-10.6,-3.1],[-14.4,-1.5],[-17.6,-.4],[9.07,-13.68],[4.84,-5.7],[7.22,-5.4],[10.7,-5.9],
     [12.96,-8.6],[10.22,-10.9],[13.8,3.6],[15,9.6],[17.6,10.6],[17.4,14.4],[17.2,18.2],[17.6,22],[16.3,24.6]]
-  const drum=(u:number,v:number,y:number)=>{
-    s.post(u,y-.13,v,.29,.14,'#d9d4c4',20)
-    s.post(u,y-.15,v,.265,.02,'#fff3d6',20,.265,LIGHT)
-    // The lit disc faces down.
-    for(let i=0;i<12;i++){
-      const at=(j:number)=>s.at(u+.262*Math.cos(j*Math.PI/6),y-.152,v+.262*Math.sin(j*Math.PI/6))
-      s.g.tri(s.at(u,y-.152,v),at(i),at(i+1),'#fff3d6',LIGHT)
-    }
-  }
-  for(const [u,v] of low)drum(u,v,soffits[0])
-  for(const [u,v] of [[1.1,-7.55],[4.58,-7.25]])drum(u,v,soffits[2])
+  for(const [u,v] of low)gatewayDrum(s,u,v,soffits[0])
+  for(const [u,v] of [[1.1,-7.55],[4.58,-7.25]])gatewayDrum(s,u,v,soffits[2])
 }
 
 // Above the passage the plaza front opens through two recessed glass

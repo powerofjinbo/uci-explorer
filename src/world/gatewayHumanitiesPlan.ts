@@ -72,11 +72,13 @@ export const north=-28.73,long=-34.61,southEnd=34.64
 export const west=-45.78,hallNorth=-9.52,notch=-19.92,arcade=-23.17
 
 const back=(s:Sweep,d:number)=>sweep(s,d).reverse()
+// The top floor on the long wall starts one bay in from the south end.
+export const longFourth=28.35
 export const mainRoof:P[]=[
-  [-20.18,-29.02],...plazaArc(31.5,-29.02,-34.82),southPoint(28.85,-34.82),
-  [33.53,24.89],[33.35,23.8],[31.8,24],[31.6,24.72],[29.3,24.76],[26.6,24.55],[24,23.95],[20.7,22.6],
-  [22.05,18],[22.85,18.1],...back(roofSweep,.2),[-19.6,-3.9],[-19.3,-4.75],
-  [-23.4,-4.75],[-23.4,-11.2],[-20.18,-11.2],
+  [notch,north],...plazaArc(plaza.r,north,long),southPoint(longFourth,long),southPoint(longFourth,-30.1),
+  southPoint(27.65,-30.1),[31.6,24.1],[31.6,24.55],[29.3,24.6],[26.6,24.39],[24,23.79],[20.95,22.5],
+  [22.05,18],[22.85,18.1],...back(roofSweep,-.05),[-19.5,-4],[-19.45,-5],
+  [arcade,-5],[arcade,-11.05],[notch,-11.05],
 ]
 export const fourthNorth:P[]=[
   [-32.75,-9.72],[-23.3,-9.72],[-23.3,-4.5],[-19.3,-4.5],[-12,-3.4],
@@ -97,6 +99,8 @@ export const wellNorth:P[]=[[-12.95,-15.68],[-5.05,-15.68],[-4.75,-14.2],[-5.5,-
 export const wellSouth:P[]=[[21.1,5.82],[28.35,4.93],[28.95,10.85],[27.9,10.85],[26.6,10.6],[25.2,10.1],
   [23.9,9.6],[22.6,8.95],[21.35,8.05],[21.05,7.1]]
 // A planted court cut out of the lecture hall roof.
+// Its soil lies 0.75 m below the floors.
+export const courtFloor=-.73
 export const hallCourt:P[]=[[-45.3,3.6],[-41.6,3.6],[-41.6,7.1],[-45.3,7.1]]
 
 export const gatewayHumanitiesOutline:P[]=[
@@ -117,7 +121,6 @@ export const longFace:P[]=[southPoint(southEnd,long),plazaSouth]
 export const slot={a:-29.54,b:-28.02,deep:.95}
 export const southBlock:P[]=[southPoint(southEnd,-18.72),southPoint(southEnd,slot.b)]
 export const southCorner:P[]=[southPoint(southEnd,slot.a),southPoint(southEnd,long)]
-export const longFourth=28.35
 
 // Glass storeys, each one line with its corners. The third floor leaves
 // its ledge behind the balcony and ends at the box. Those points were
@@ -166,7 +169,11 @@ export const courtFace:P[]=[[11.1,-1.95],[12,-.75],[12.75,.6],[13.4,1.9],[14.04,
 export const terraceFace:P[]=[[16.4,8.02],[20.25,8.3],[20.36,10.07],[20.53,11.63],[20.74,13.21],[21.1,16.44],[21.4,18.1],
   [21.62,19.9],[21.87,21.76],[22.06,23.72],[22.08,24.8],[14.05,25.8]]
 export const hallFace=-22.6
-export const hallPiers=[.9,4.1,7.3,10.5,13.45]
+// Two photographs from opposite ends give the same pier spacing, 3.42 m. The
+// ceiling behind the fascia panels hangs 1.2 m below the roof slab.
+export const hallPiers=[-.12,3.34,6.72,10.13,13.55]
+export const hallCeiling=2.93
+export const hallDoors=[1.49,12.47]
 export const arcadePiers=[-28.4,-25.2,-22,-18.8,-15.6,-12.4]
 // Arc length from the south corner of the plaza to each brick pier.
 export const plazaPiers=[12.62,15.72,25.3,28.42,31.54,34.42]
@@ -175,9 +182,9 @@ export const plazaPiers=[12.62,15.72,25.3,28.42,31.54,34.42]
 const head:P[]=[[arcade,hallNorth],[arcade,-11.05],[notch,-11.05],[notch,north],...arcFace.slice().reverse()]
 const tail:P[]=[southPoint(southEnd,long),southPoint(southEnd,slot.a),southPoint(southEnd-slot.deep,slot.a),
   southPoint(southEnd-slot.deep,slot.b),southPoint(southEnd,slot.b),southPoint(southEnd,-18.72),[22.8,31.1],[21.35,31.1]]
-export const secondPlate:P[]=[[-38.1,hallNorth],...head,...tail,[21.3,33.95],...back(southSecond,-.1),...back(northSweep,-.15),
+export const secondPlate:P[]=[[-38.1,hallNorth],...head,...tail,[21.3,33.95],...back(southSecond,-.1),[6.35,-3.6],...back(northSweep,-.15),
   [-37.35,-4.4],[-38.1,-4.75]]
-export const thirdPlate:P[]=[[-38.1,hallNorth],...head,...tail,[21.3,33.6],...back(southThird,.05),
+export const thirdPlate:P[]=[[-38.1,hallNorth],...head,...tail,[21.3,33.6],...back(southThird,.05),[4.3,-4.85],
   ...back(northSweep,-.15).filter(([u,v])=>u<4.1&&!(u>2.4&&v>-4.9)),[-37.35,-4.4],[-38.1,-4.75]]
 export const fourthPlate:P[]=[[-32.85,hallNorth],...head,...tail,[21.3,33.6],...back(bayFourth,.1),
   ...back(roofSweep,.2).filter(([u])=>u<13.6&&u>-7.4),...back(fourthSweep,.2).filter(([u])=>u<-7.4),
@@ -197,6 +204,6 @@ export const gatewayHumanitiesGroundWalls:P[][]=[
   [...coreFace,...courtFace.slice(1),...terraceFace.slice(1),...sweep(southSecond,-.35).filter(([,v])=>v>26),[21.2,33.7],[21.3,31.1],[22.8,31.1],
     southPoint(southEnd,-18.72),southPoint(southEnd,long),...arcFace.filter((_,i)=>i*.5975<9.1),plazaStation(9.35,-.1)],
   ...tallColumns.map(p=>disc(p,.23)),...lowColumns.map(p=>disc(p,.23)),
-  ...hallPiers.map(v=>square([-19.62,v],.42,.42)),...arcadePiers.map(v=>square([arcade+.3,v],.3,.42)),
+  ...hallPiers.map(v=>square([-19.52,v],.42,.31)),...arcadePiers.map(v=>square([arcade+.3,v],.3,.42)),
   ...plazaPiers.map(t=>disc(plazaStation(t,-.4),.5)),
 ]

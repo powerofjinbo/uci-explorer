@@ -1,9 +1,9 @@
 import type {Section} from './construction'
-import {ALUMINUM,BOND,EXPOSED,LIGHT,MULCH,SANDED,TIED_PANEL,WOOD,shade,type Tint} from './mesh'
+import {ALUMINUM,BOND,EXPOSED,LIGHT,MULCH,SANDED,TIED_PANEL,WOOD,type Tint} from './mesh'
 import {GatewayLine,GatewayShell,gatewayPlate} from './gatewayHumanitiesShell'
-import {curtain,slab,under} from './gatewayHumanitiesGlass'
-import {belt,brick,brickStorey,cast,frame,gatewayBelt,gatewayPane,rooms,upstand,white} from './gatewayHumanitiesStone'
-import {arcade,arcadePiers,coreFace,courtFace,hallCourt,hallFace,hallNorth,hallPiers,lobbyFace,lobbySide,loungeFace,north,notch,
+import {curtain,gatewayDrum,slab,under} from './gatewayHumanitiesGlass'
+import {belt,brick,brickStorey,cast,frame,gatewayBelt,gatewayPane,inside,rooms,upstand,white} from './gatewayHumanitiesStone'
+import {arcade,arcadePiers,coreFace,courtFace,courtFloor,hallCeiling,hallCourt,hallDoors,hallFace,hallNorth,hallPiers,lobbyFace,lobbySide,loungeFace,north,notch,
   plazaStation,roofs,secondSouth,soffits,terraceFace,west,type GatewayPoint} from './gatewayHumanitiesPlan'
 import {bayPanes,bayPanesInferred,courtPanes,directory,lobbyDoors,lobbyPanes,loggiaPanes,loungePanes,passageDoors,terraceDoors,
   terracePanes,type Panes} from './gatewayHumanitiesRhythm'
@@ -21,6 +21,7 @@ function face(s:Section,film:Section|undefined,path:P[],detail:boolean):Pair{
 function castWall(e:GatewayShell,a:number,b:number,seams:number[]=[]){
   for(const [y,h] of [[foot,.75],[.75,transom],[transom,top]])e.face(a,b,y,h,0,concrete,TIED_PANEL,1.25)
   if(!e.detail)return
+  inside(e,a,b,0,top,-.12)
   for(const y of [.75,transom])e.face(a,b,y-.012,y+.012,.004,joint)
   for(const t of seams)e.chord(t-.01,t+.01,0,top,.005,joint)
 }
@@ -76,11 +77,7 @@ function lobby(s:Section,film:Section|undefined,detail:boolean){
   if(detail){
     rooms(e,d.a-.6,w-.1,0,4.6,[17.6,21.7],8,-.12)
     // Rows of drum lamps over the doors and tables further in.
-    for(let t=10.6;t<17;t+=1.55)for(const v of [-1.7,-3.5]){
-      const k=e.station(t,v)
-      k.post(0,3.5,0,.24,.13,'#e8e2d2',14)
-      k.post(0,3.48,0,.2,.02,'#fff0cd',14,.2,LIGHT)
-    }
+    for(let t=10.6;t<17;t+=1.55)for(const v of [-1.7,-3.5])gatewayDrum(e.station(t,v),0,0,3.62,.24)
     for(const t of [11.4,13.6,15.7]){
       const k=e.station(t,-2.7)
       k.box(0,.74,0,1.05,.04,.75,'#9b6c43',WOOD)
@@ -131,7 +128,7 @@ function lounge(s:Section,film:Section|undefined,detail:boolean){
   const pair=face(s,film,loungeFace,detail),[e]=pair,w=e.line.length
   tall(pair,loungePanes,0,w,21)
   if(!detail)return
-  rooms(e,0,w-.1,0,3.1,[5.9],14,-.12,2)
+  rooms(e,0,w-.1,0,3.45,[5.9],14,-.12,2)
   // Blue oval transfers on two of the panes; their words are illegible.
   for(const t of [.45,4.95]){
     const k=e.station(t,.004),at=(i:number,r:number,v:number)=>k.at(.25*r*Math.cos(i*Math.PI/12),1.62+.14*r*Math.sin(i*Math.PI/12),v)
@@ -199,6 +196,7 @@ function terrace(s:Section,film:Section|undefined,detail:boolean){
   // Seminar room: one inner wall, tables and lights.
   const k=s.turn(21.9,28,Math.PI/2)
   k.face(-3.1,2.9,.03,top,0,'#cdc0a6')
+  s.turn(21.96,28,-Math.PI/2).face(-2.9,3.1,.03,top,0,'#cdc0a6')
   k.box(0,1.55,.03,2.6,1.15,.04,'#e9ece9')
   for(const [u,v] of [[17.2,27.6],[19.6,27.6],[18.6,30.2]]){
     s.box(u,.75,v,1.5,.04,.7,'#a27a52',WOOD)
@@ -213,45 +211,51 @@ function terrace(s:Section,film:Section|undefined,detail:boolean){
 function lecture(s:Section,film:Section|undefined,detail:boolean){
   const curve:P[]=[[-39.4,10.85],[-37.6,11.55],[-35.8,12.05],[-34.1,12.55],[-32.3,12.9],[-30.2,13.17],[-28.2,13.35],[-26.3,13.5],[-24.5,13.6]]
   const [e]=face(s,undefined,[[hallFace,hallNorth],[west,hallNorth],[west,7.4],[-37.8,7.4],[-37.8,8.1],...curve,[hallFace,13.6]],detail),w=e.line.length
-  e.face(0,w,foot,belt.lo+.01,0,brick,BOND)
+  e.face(0,w,-1.1,belt.lo+.01,0,brick,BOND)
   const [i,g]=face(s,film,[[hallFace,13.6],[hallFace,hallNorth]],detail)
-  brickStorey(i,g,0,i.line.length,[],4,[{at:1.7,w:1.75},{at:9.7,w:1.75}])
+  brickStorey(i,g,0,i.line.length,[],4,hallDoors.map(v=>({at:13.6-v,w:1.88,head:2.52})))
   const [b]=face(s,undefined,[[arcade,hallNorth],[west,hallNorth],[west,7.4],[-37.8,7.4],[-37.8,8.1],...curve,[-19.36,13.62],[-19.36,1.25]],detail),n=b.line.length
   gatewayBelt(b,0,n)
   const parapet=b.line.s[2]-3.3
   upstand(b,parapet-13,n,roofs.hall,belt.hi,-.02)
-  // Soffit, white fascia panels and five square brick piers.
-  gatewayPlate(s,[[hallFace,1.1],[-19.36,1.1],[-19.36,13.62],[hallFace,13.6]],[],4.06,under,SANDED,false)
-  const [p]=face(s,undefined,[[-19.42,13.6],[-19.42,1.2]],detail)
-  p.face(0,p.line.length,3.1,4.1,0,white,ALUMINUM)
-  p.deck(0,p.line.length,-.12,0,3.1,shade(white,.8),ALUMINUM,false)
-  if(detail)for(let i=1;i<p.line.s.length;i++)p.s.g.quad(p.at(p.line.s[i-1],3.1,-.12),p.at(p.line.s[i-1],4.06,-.12),p.at(p.line.s[i],4.06,-.12),p.at(p.line.s[i],3.1,-.12),shade(white,.9),ALUMINUM)
-  for(const v of hallPiers){
-    s.box(-19.62,1.78,v,.84,4.66,.84,brick,BOND)
-    if(detail)s.box(-19.62,.06,v,.94,.34,.94,cast,EXPOSED)
+  // Low ceiling, dark reveal, white fascia panels and five brick piers.
+  const [n0,s0]=[hallPiers[0]-.31,13.27],y=hallCeiling
+  gatewayPlate(s,[[hallFace,1.1],[-19.36,1.1],[-19.36,13.62],[hallFace,13.6]],[],4.099,under,SANDED,false)
+  gatewayPlate(s,[[hallFace,n0],[-19.42,n0],[-19.42,s0],[hallFace,s0]],[],y,'#5b4a3e',SANDED,false)
+  const [p]=face(s,undefined,[[hallFace,s0],[-19.42,s0],[-19.42,n0],[hallFace,n0]],detail)
+  p.face(0,p.line.length,y,4.1,0,'#54555a',ALUMINUM)
+  const panel=(a:number,b:number)=>p.bar(a,b,y,y+1,.005,.15,white,ALUMINUM)
+  panel(.02,hallFace*-1-19.96)
+  if(detail)p.face(.02,hallFace*-1-19.96,y+.19,y+.2,.153,joint)
+  for(const [i,v] of hallPiers.entries()){
+    s.box(-19.52,1.78,v,.84,4.66,.62,brick,BOND)
+    if(i)panel(p.line.s[1]+s0-v+.31+.17,p.line.s[1]+s0-hallPiers[i-1]-.33)
   }
-  if(detail)for(const v of [2.5,5.7,8.9,12]){
-    s.post(-21.1,3.9,v,.2,.15,'#d9d4c4',16)
-    s.post(-21.1,3.89,v,.18,.012,'#fff3d6',16,.18,LIGHT)
+  if(detail){
+    for(const v of [1.8,5.2,8.6,12])gatewayDrum(s,-20.7,v,y,.38,.1)
+    // Room plates and switches beside the doors, too small to read.
+    for(const [v,h,w,k] of [[2.79,1.72,.3,.12],[2.6,1.3,.06,.12],[10.6,1.6,.3,.12],[10.32,1.12,.12,.12],[10.1,1.12,.12,.12]])
+      s.box(hallFace+.015,h,v,.03,k,w,'#a9a59b',ALUMINUM)
   }
-  gatewayPlate(s,hallCourt,[],.05,'#6b5a45',MULCH)
+  gatewayPlate(s,hallCourt,[],courtFloor,'#6b5a45',MULCH)
 }
 
 // Arcade along the west side, open at both ends.
 function westArcade(s:Section,detail:boolean){
-  const [e]=face(s,undefined,[[notch,north],[notch,-3]],detail)
-  e.face(0,e.line.length,foot,top,0,brick,BOND)
-  if(detail)e.bar(0,e.line.length,foot,.2,0,.05,cast,EXPOSED)
+  const [e]=face(s,undefined,[[notch,north],[notch,-2.99],lobbyFace[0]],detail)
+  e.face(0,e.line.length,foot,4.1,0,brick,BOND)
+  face(s,undefined,[[notch,-10.9],[arcade,-10.9]],detail)[0].face(0,notch-arcade,soffits[0],4.1,0,cast,EXPOSED)
+  if(detail){
+    e.bar(0,e.line.length,foot,.2,0,.05,cast,EXPOSED)
+    inside(e,0,e.line.length,0,top,-.12)
+  }
   const [b]=face(s,undefined,[[notch,north],[arcade,north],[arcade,hallNorth]],detail),w=b.line.length
   gatewayBelt(b,0,w)
   upstand(b,.02,w,roofs.dock,belt.hi,-.02)
-  gatewayPlate(s,[[arcade,north],[notch,north],[notch,-10.9],[arcade,-10.9]],[],4.08,under,SANDED,false)
+  gatewayPlate(s,[[arcade,north],[notch,north],[notch,-10.9],[arcade,-10.9]],[],4.099,under,SANDED,false)
   for(const v of arcadePiers){
     s.box(arcade+.3,1.79,v,.6,4.66,.84,brick,BOND)
-    if(!detail)continue
-    s.box(arcade+.3,.06,v,.7,.34,.94,cast,EXPOSED)
-    s.post(-21.5,3.93,v+1.6,.19,.15,'#d9d4c4',14)
-    s.post(-21.5,3.92,v+1.6,.17,.012,'#fff3d6',14,.17,LIGHT)
+    if(detail)gatewayDrum(s,-21.5,v+1.6,4.099,.2)
   }
 }
 
