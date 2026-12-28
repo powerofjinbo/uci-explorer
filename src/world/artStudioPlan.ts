@@ -14,6 +14,7 @@ export const studioLine=-1.927,studioCorner=5.28,westEdge=-12.68,eastEdge=.824
 export const overpass=[5.91,11.932] as const
 export const westWall=-21.544,returnWall=17.209
 export const stair={left:-5.755,right:-3.377,base:.106,foot:19.225,count:15,going:.3175}
+export const rearFlight={left:-.855,right:.974,base:.114,foot:16.093,count:15,going:.315}
 export const upperEnd=stair.foot-stair.count*stair.going
 export const throat=14.635,terraceWall=25.422,terraceLip=33.785
 export const nixonFloor=2.509

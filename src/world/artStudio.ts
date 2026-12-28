@@ -84,7 +84,7 @@ function southCore(s:Section,detail:boolean){
   t.box(-13.435,5.615,.025,.074,.084,.129,'#8f8576')
   for(const h of [1.826,4.937])for(const x of [-18.814,-12.561])t.face(x,x+.024,h,h+.024,.003,'#aca38f')
   const back=s.turn(0,10.535,north)
-  leaf(back,16.79,1.921,-.248,2.223,detail,frame,true)
+  leaf(back,16.79,1.921,floor,2.223,detail,frame,true)
   louvres(back,13.821,1.816,1.116,1.685,detail)
 }
 

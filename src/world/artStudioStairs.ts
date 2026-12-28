@@ -1,12 +1,11 @@
 import type {Section} from './construction'
 import {ALUMINUM,CONCRETE,FORMED,LIGHT} from './mesh'
 import {beam,frame,louvres,north,putty,steel,stone,west,east} from './artStudioConcrete'
-import {landing,stair,upperEnd} from './artStudioPlan'
+import {landing,stair,upperEnd,rearFlight} from './artStudioPlan'
 import {leaf} from './artStudioOpenings'
 
 // Two stairs arrive at different sides of the landing. Only the broad
 // central flight is reached from the path directly in front of the sign.
-export const rearFlight={left:-.855,right:.974,base:.114,foot:16.093,count:15,going:.315}
 function flight(s:Section,run:typeof stair,detail:boolean,solid:boolean){
   const {left:l,right:r,base,foot,count,going}=run,rise=(landing-base)/count
   const p=s.at,end=foot-going*count
