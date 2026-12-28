@@ -9,6 +9,7 @@ import {icsTwo} from './icsTwo'
 import {gatewayHumanities} from './gatewayHumanities'
 import {humanitiesHall} from './humanitiesHall'
 import {krieger} from './krieger'
+import {crawfordHall,crawfordLink,crawfordSantora} from './crawfordHall'
 import {rockwellAuditorium} from './rockwellAuditorium'
 import {audId} from './rockwellAuditoriumPlan'
 import {rockwellCenter} from './rockwell'
@@ -357,6 +358,7 @@ const models:Partial<Record<string,Builder>>={
   '501':schneiderman,'502':steinhaus,'503':mcgaugh,'506':qureshey,'512':bonney,'517':naturalOne,'519':bioThree,'520':scienceLibrary,
   '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
   '610':instructional,'157979896':instructionalNorth,
+  '903':crawfordHall,'171170901':crawfordLink,'171170903':crawfordSantora,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()
