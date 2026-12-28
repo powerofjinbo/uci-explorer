@@ -101,8 +101,8 @@ export const northFall=(v:number)=>v< -4?33.514-.0207*v:33.568-.0067*v
 export const eastFall=(u:number)=>u>6.6?33.43+.0206*u:33.528+.0058*u
 export const roofY=(u:number,v:number)=>u<courtEast?northFall(v):v>-4?eastFall(u):Math.max(eastFall(u),northFall(v))
 export const plants=[
-  {u0:-22.75,u1:-6.2,v0:-13.1,v1:-5.25,y:37.74,shelf:-4.35},
-  {u0:9.05,u1:24.7,v0:8.4,v1:13.6,y:38,shelf:14.35},
+  {u0:-22.75,u1:-6.15,v0:-13.1,v1:-5.3,y:37.735,shelf:-4.35,ledge:35.04},
+  {u0:9.05,u1:24.78,v0:8.58,v1:13.58,y:37.99,shelf:14.3,ledge:35.09},
 ]
 export const stairHead={u0:-30.8,u1:-25.62,v0:-7.47,v1:-1.7}
 export const crown={u0:7.35,u1:20.76,v0:-22.74,v1:-9.22,rim:39.46,deck:39.29,soffit:38.5}

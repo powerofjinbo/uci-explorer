@@ -5,7 +5,7 @@ import {faces,coping,overhang,wallTop,windowRows,joints,openingWidth,storefront,
 
 export const buff='#bf9a7b',brick='#9b7060',pale='#ddd8cd',frame='#3d4346',gold='#c8923f'
 const glass='#5f7785',smoke='#3a4d55',seam='#80604c',flute='#cbaa8b'
-const half=openingWidth/2,wall=.38,reveal=.25,tie=.16
+const half=openingWidth/2,wall=.26,reveal=.25,tie=.16
 const storeSill=16.55,storeHead=19.48,lightHead=15.3
 type Piece={l:number,r:number,foot:number,window?:number}
 
