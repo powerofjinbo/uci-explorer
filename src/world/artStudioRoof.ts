@@ -1,11 +1,15 @@
 import type {Section} from './construction'
-import {ALUMINUM,CONCRETE,DISPLAY_GLASS,LOUVER,MEMBRANE,ROOF} from './mesh'
+import {ALUMINUM,CONCRETE,LOUVER,MEMBRANE,ROOF} from './mesh'
 import type {XY} from './surveySites'
 import {downlight,fascia,steel,waffle} from './artStudioConcrete'
 import {eastEdge,edge,membrane,overpass,slab,throat,westEdge} from './artStudioPlan'
 
 function duct(s:Section,l:number,r:number,n:number,f:number,h:number,detail:boolean){
   s.block(l,r,h-.793,h,n,f,'#c1c7c4',ALUMINUM)
+  for(const u of [.16,.83]){
+    const support=h-.766-membrane
+    s.box(l+(r-l)*u,membrane+support/2,n+(f-n)*u,.094,support,.09,'#737873')
+  }
   if(!detail)return
   const across=r-l>f-n
   const count=Math.floor((across?r-l:f-n)/1.22)
@@ -13,7 +17,6 @@ function duct(s:Section,l:number,r:number,n:number,f:number,h:number,detail:bool
     const x=across?l+i*1.22:(l+r)*.5,z=across?(n+f)*.5:n+i*1.22
     s.box(x,h-.397,z,across?.025:r-l+.03,.822,across?f-n+.03:.025,'#a2a9a7',ALUMINUM)
   }
-  for(const u of [.16,.83])s.box(l+(r-l)*u,h-.841,n+(f-n)*u,.094,.829,.09,'#737873')
 }
 
 function plant(s:Section,detail:boolean){
@@ -28,32 +31,37 @@ function plant(s:Section,detail:boolean){
     s.post(x,membrane+.072,v,.192,.196,steel,10)
     s.post(x,membrane+.232,v,.291,.077,'#d6d9d1',10,.276,ALUMINUM)
   }
-  duct(s,-12.121,-10.876,4.493,10.994,10.114,detail)
-  duct(s,-10.876,-2.174,6.214,7.472,10.071,detail)
-  duct(s,-10.876,-2.174,9.815,11.061,10.052,detail)
+  duct(s,-12.119,-11.291,4.537,10.732,10.114,detail)
+  duct(s,-11.293,-10.389,4.535,5.934,10.124,detail)
+  duct(s,-11.291,-2.174,6.34,7.235,10.071,detail)
+  duct(s,-11.291,-2.174,9.788,10.642,10.052,detail)
   duct(s,-2.174,-.466,5.691,12.15,10.459,detail)
   s.block(-10.762,-10.259,9.003,9.572,5.125,9.68,'#acb4ad',ALUMINUM)
   s.block(-10.264,-4.803,9.002,9.576,9.182,9.68,'#b2b9ae',ALUMINUM)
-  for(const z of [4.908,8.848,12.87]){
-    const x=-3.671
-    s.box(x,8.845,z,2.507,.429,2.561,'#a39d8e',ROOF)
-    s.box(x,9.506,z,2.179,.974,2.188,'#626d70',LOUVER,2,9)
-    s.lid(x-1.09,x+1.09,z-1.1,z+1.1,10.006,'#394550',DISPLAY_GLASS)
-    s.box(-2.471,9.789,z,.789,.867,1.5,'#c7cbc5',ALUMINUM)
-    if(!detail)continue
-    for(const dx of [-1.08,1.08]){
-      for(const dz of [-1.08,1.08])s.post(x+dx,9.933,z+dz,.034,1.039,steel,6)
-      for(const h of [10.033,10.461,10.949]){
-        s.pipe([x+dx,h,z-1.08],[x+dx,h,z+1.08],.032,steel)
-        s.pipe([x-1.08,h,z+dx],[x+1.08,h,z+dx],.032,steel)
-      }
+  // The three dark areas inside the perimeter have returns at the
+  // membrane elevation. They are shadows cast by a raised louvre
+  // screen, its steel frame and the two transmission ducts.
+  for(const [x,z,angle,length] of [[-4.628,3.841,0,4.346],[-4.628,13.858,0,4.346],
+    [-4.628,3.841,Math.PI/2,10.017]]){
+    const t=s.turn(x,z,angle),count=Math.round(length/1.424)
+    for(let i=0;i<=count;i++)t.box(i*length/count,9.805,0,.062,2.323,.069,'#818989',ALUMINUM)
+    for(const h of [8.761,10.338,10.917])t.box(length/2,h,0,length,.074,.091,steel,ALUMINUM)
+    if(!detail){
+      t.box(length/2,9.748,0,length,2.177,.047,'#757979',LOUVER,count,12)
+      continue
+    }
+    for(let j=0;j<15;j++){
+      const y=8.83+j*.141
+      t.box(length/2,y,.038,length,.083,.074,'#9ca5a2',ALUMINUM)
+      t.box(length/2,y-.046,.072,length,.017,.059,'#737b7d',ALUMINUM)
     }
   }
+  const rail=s.turn(.651,5.657,-Math.PI/2)
+  for(const h of [9.048,9.389,9.715])rail.box(2.758,h,0,5.568,.046,.044,'#727b7c',ALUMINUM)
+  for(let i=0;i<=4;i++)rail.post(i*1.379,8.635,0,.027,1.091,steel,6)
   if(detail){
     for(const x of [-11.489,-8.084,-6.605])s.post(x,8.633,11.266,.36,.392,'#bec0b9',10,.236,ALUMINUM)
-    for(const z of [4.177,5.833,7.771,10.082,12.172,13.731]){
-      for(const x of [-4.928,-2.261])s.box(x,9.246,z,.061,1.206,.063,'#787d7a')
-    }
+    for(const z of [6.218,8.988,11.441])s.box(-1.303,8.969,z,1.634,.681,.069,'#878f91')
   }
 }
 

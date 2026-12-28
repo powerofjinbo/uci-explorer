@@ -60,6 +60,8 @@ test('roof steps and the raised terrace survive at both drawing distances',()=>{
     assert.equal(down(6,-9),undefined)
     close(down(-9.27,-6.42),9.552,.027)
     close(down(-.91,6.53),10.459,.028)
+    for(const z of [5.041,8.995,12.441])close(down(-3.347,z),8.643)
+    close(down(-4.628,7.587),10.954,.02)
   }
   for(const {down} of nixon){
     close(down(22.4,7),8.586)
@@ -67,7 +69,12 @@ test('roof steps and the raised terrace survive at both drawing distances',()=>{
     close(down(24.96,22.78),5.239)
     close(down(41,-27),5.137)
     close(down(31.18,3.71),7.379)
-    close(down(30.43,6.932),8.091,.025)
+    close(down(29.701,9.042),8.629,.026)
+    close(down(29.061,12.926),7.807)
+    close(down(29.273,16.279),6.792)
+    close(down(36.136,-18.78),6.672)
+    close(down(31.822,-17.899),6.029)
+    close(down(33.826,-19.091),6.557)
     assert.equal(down(11,1),undefined)
   }
 })

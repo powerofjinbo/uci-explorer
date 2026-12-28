@@ -52,6 +52,8 @@ test('rendered risers, covered landings and upper doors follow the same walker h
   close(level(...corner,undefined,2.29),field.level(.613,7.409))
   assert.equal(blocked(...at(1.419,7.88),p.floor),false)
   assert.equal(blocked(...at(1.419,7.88),p.landing),true)
+  assert.equal(blocked(...at(.36,4.775),p.floor),false)
+  assert.equal(blocked(...at(.36,4.775),p.landing),true)
   for(const [u,v,y] of [[19.371,17.159,p.floor],[-17.157,-21.32,p.floor],[-1.911,3.813,p.floor],
     [33.659,-5.959,-1.272],[-4.559,p.stair.foot+.018,p.stair.base],[-4.656,9.47,p.landing]])
     close(level(...at(u,v)),y,.008)

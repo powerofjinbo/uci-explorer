@@ -16,7 +16,7 @@ const near=(x:number,z:number)=>Math.abs(x-artStudioGrid.x)<62&&Math.abs(z-artSt
 // same plan coordinates. The previous step keeps a walker on their deck.
 function upper(u:number,v:number){
   const box=(l:number,r:number,a:number,b:number)=>u>=l-1e-7&&u<=r+1e-7&&v>=a-1e-7&&v<=b+1e-7
-  if(box(-11.308,-1.205,9.432,upperEnd)||box(-1.205,1.518,4.107,rearEnd)||
+  if(box(-11.308,-1.205,9.432,upperEnd)||box(-1.205,1.518,5.28,rearEnd)||box(.669,1.518,4.107,5.28)||
     box(-1.927,-1.205,5.272,9.433))return landing
   for(const {left,right,foot,count,base,going} of [stair,rearFlight]){
     if(!box(left,right,foot-going*count,foot))continue
@@ -34,6 +34,7 @@ export function artStudioLevel(x:number,z:number,previous?:number,ceiling=Infini
 
 type Edge=[number,number,number,number]
 const high:Edge[]=[
+  [-1.937,4.107,.669,5.28],[-1.962,5.28,-1.862,9.438],
   [-11.31,upperEnd-.095,stair.left,upperEnd-.095],[stair.right,upperEnd-.095,-1.304,upperEnd-.095],
   [-1.298,rearEnd,-1.298,upperEnd],[-1.298,rearEnd,rearFlight.left,rearEnd],
   [rearFlight.right,rearEnd,1.414,rearEnd],[1.414,4.21,1.414,rearEnd],[.661,4.21,1.414,4.21],
@@ -41,7 +42,8 @@ const high:Edge[]=[
 const low:Edge[]=[
   [lowerSteps.l-.071,lowerSteps.v,lowerSteps.l-.071,lowerSteps.to],
   [lowerSteps.r+.068,lowerSteps.v,lowerSteps.r+.068,lowerSteps.to],
-  [rampX,divider,rampEnd,divider],[3.483,10.177,8.013,10.177],[8.013,10.177,8.013,10.177],
+  [rampX,divider,rampEnd,divider],[3.49,10.177,7.218,10.953],
+  [-21.645,20.535,-21.613,20.726],[-22.864,-25.001,-22.48,-22.174],
 ]
 export function artStudioObstacle(x:number,z:number,y:number,r=.24){
   if(!near(x,z))return false
