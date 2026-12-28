@@ -8,7 +8,7 @@ import { plainMap } from './ui/flat'
 import { Game } from './sim/game'
 
 const splash = el('splash'),
-  profile = new Profile()
+  profile = new Profile(document.documentElement.lang === 'en')
 const { t } = profile
 el<HTMLImageElement>('cover').src = campusImage('welcome.webp')
 async function progress(n: number, zh: string, en: string) {

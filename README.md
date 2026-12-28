@@ -1,5 +1,7 @@
 # UC Irvine Explorer · 尔湾校园漫游
 
+[Play in English](https://powerofjinbo.github.io/uci-explorer/?en) · [中文版试玩](https://powerofjinbo.github.io/uci-explorer/?zh)
+
 [人文区、艺术学院与商学院的实景参考和测量](docs/arts-and-merage.md)
 
 [工程区、科学区与人文区的实景参考及两版测量结果](docs/science-courts.md)
@@ -123,6 +125,10 @@ npm run dev
 打开终端打印的本机网址。三维模式需要 WebGL 2。如果画面卡顿，可以在设置里选择「流畅」并关闭行人。没有 WebGL 2 时会自动打开二维地图，仍可搜索、查看路线和打卡。
 
 ### 发布与离线版
+
+[GitHub Pages](https://powerofjinbo.github.io/uci-explorer/) 使用 `npm run build:pages` 生成英文版入口。将 `dist/` 中的静态文件及 `.nojekyll` 一起发布到 `gh-pages` 分支的根目录即可。首次访问自动进入英文校园，之后沿用浏览器内保存的语言。链接中可用 `?en` 或 `?zh` 指定本次启动语言。
+
+常规构建和离线版默认使用中文。
 
 ```bash
 npm run build

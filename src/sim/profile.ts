@@ -14,11 +14,12 @@ export class Profile {
   tours = new Set<string>()
   best: Record<string, number> = {}
   storage = true
-  constructor() {
+  constructor(defaultEnglish = false) {
+    this.english = defaultEnglish
     const query = new URLSearchParams(location.search)
     try {
       const data = JSON.parse(localStorage.getItem(id) || '{}')
-      this.english = !!data.english
+      if (typeof data.english === 'boolean') this.english = data.english
       if (['auto', 'low', 'medium', 'high', 'ultra'].includes(data.quality)) this.quality = data.quality
       this.first = !!data.first
       this.labels = data.labels !== false
