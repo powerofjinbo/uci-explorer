@@ -195,7 +195,7 @@ export type LinkFace={grid:GridName,side:Side,plane:number,ends:Span,cuts:number
 // Opening lights and rails count panes from the north, first for the
 // lowest floor and then for the four floors above it.
 export const linkFaces:LinkFace[]=[
-  {grid:'b',side:'w',plane:9.08,ends:[-8.3,3.1],cuts:[-8.25,-7.2,-6.2,-5.2,-4.2,-3.2,-2,-1,0,1,1.95,2.95],
+  {grid:'b',side:'w',plane:9.08,ends:[-8.32,3.12],cuts:[-8.25,-7.2,-6.2,-5.2,-4.2,-3.2,-2,-1,0,1,1.95,2.95],
     open:[[1,4,6,9],[1,3,7,9]],rails:[[2,3,7,8],[4,5,6]]},
   // The east front is not photographed; it repeats the west front's rhythm.
   {grid:'a',side:'e',plane:19.45,ends:[-10.2,-.93],cuts:[-9.98,-8.99,-8,-7.01,-6.02,-5.03,-4.04,-3.05,-2.06,-1.17],
@@ -205,6 +205,11 @@ export const linkKinds=(f:LinkFace,floor:number):Cell[]=>f.cuts.slice(1).map((_,
   f.open[floor?1:0].includes(i)?'o':f.rails[floor?1:0].includes(i)?'r':'f')
 export const linkRing=[['b',9.08,-9.35],['a',19.45,-13.37],['a',19.45,2.44],['b',9.08,5.9]] as [GridName,number,number][]
 export const linkBeam=19.18
+// Two beams carry the link along its columns, from wall to wall on the west
+// side and from the south wall to the stair screen on the east side.
+export const linkBeams:{grid:GridName,a:Span,b:Span}[]=[
+  {grid:'b',a:[9.61,10.55],b:[-9.1,4.1]},{grid:'a',a:[17.01,17.95],b:[-12.65,2.45]},
+]
 // Round concrete columns under the link: zero-rotation centre and radius.
 export const towerColumns:{u:number,v:number,r:number,base:number,top:number}[]=
   ([[10.08,-6.64],[10.08,1.5],[17.2,3.85]] as XY[]).map(p=>towerPlan('b',...p))
@@ -309,11 +314,14 @@ export const terraceDoor={wall:'sw-north',a:-28,b:-27.15,y:terrace,top:18.05}
 
 // Single-storey rooms between the wings and the courtyard. They sit on the
 // terrace, so the podium model may replace them with its own.
-export type Pavilion={name:string,grid:GridName,ring:XY[],glass:boolean[],planted:boolean}
+export type Pavilion={name:string,grid:GridName,ring:XY[],glass:boolean[],planted:boolean
+  // Edges that pass below a bay keep their raised rim for this length only.
+  rim?:Record<number,number>
+}
 export const pavilions:Pavilion[]=[
   {name:'south-pavilion',grid:'a',planted:false,
     ring:[[-23.35,5.5],[-5.85,5.5],towerSwap('b',-7.38,4.05),towerSwap('b',-26.32,4.05)],glass:[true,true,false,true]},
-  {name:'north-pavilion',grid:'b',planted:true,
+  {name:'north-pavilion',grid:'b',planted:true,rim:{0:16.1,1:0},
     ring:[[-8.94,-8.75],[8.9,-8.75],[8.9,-9.37],[-8.94,-15.86]],glass:[true,true,false,true]},
 ]
 export const pavilionEave=18.7,pavilionRim=19.88
@@ -321,11 +329,13 @@ export const pavilionEave=18.7,pavilionRim=19.88
 export const starSign={grid:'a' as GridName,a:-10.18,b:5.5,y:18.55,top:19.62,w:.26,t:.06}
 
 // Interface for the podium. All plan values are in the zero-rotation
-// frame of `towerOrigin`; every wall carries down to the terrace.
+// frame of `towerOrigin`. Walls carry down to the terrace except around the
+// cantilever, where the north wall is listed in two lengths.
 export type Support={name:string,a:XY,b:XY,y:number,top:number}
-export const towerSupports:Support[]=walls.map(w=>{
+export const towerSupports:Support[]=walls.flatMap(w=>{
   const at=(q:number):XY=>w.side==='n'||w.side==='s'?towerPlan(w.grid,q,w.plane):towerPlan(w.grid,w.plane,q)
-  return {name:w.name,a:at(w.span[0]),b:at(w.span[1]),y:w.y??terrace,top:w.top??parapet}
+  const run=(a:number,b:number,y=w.y??terrace):Support=>({name:w.name,a:at(a),b:at(b),y,top:w.top??parapet})
+  return w.name==='se-north'?[run(w.span[0],34.489),run(34.489,w.span[1],cantilever)]:[run(...w.span)]
 })
 const ring=(points:[GridName,number,number][]):XY[]=>points.map(p=>towerPlan(...p))
 export const northShell=ring([['a',-32.938,-11.889],['a',-32.938,-19.24],['a',-25.2,-19.24],['a',-25.2,-27.686],

@@ -49,19 +49,21 @@ function serviceDoor(s:Wings,f:Films){
 // Set-back rooms below the glass boxes, with a deep metal head.
 function underBox(s:Wings,f:Films,o:BoxRoom){
   const g=s[o.grid],film=f?.[o.grid],[a0,a1]=o.a,[b0,b1]=o.b,head=boxRoomHead
-  const w=new TowerFace(g,film,'w',a0),n=new TowerFace(g,film,'n',b0),t=new TowerFace(g,film,'s',b1)
+  const w=new TowerFace(g,film,'w',a0)
+  // The north room ends against the wall of its wing.
+  const sides=[new TowerFace(g,film,'n',b0),...b1===wall('nw-return').plane?[]:[new TowerFace(g,film,'s',b1)]]
   w.block(b0,b1,head,towerUnder,-.16,0,panelDark)
-  for(const e of [n,t])e.block(a0+.16,a1,head,towerUnder,-.16,0,panelDark)
+  for(const e of sides)e.block(a0+.16,a1,head,towerUnder,-.16,0,panelDark)
   shopfront(w,{a:b0+.02,b:b1-.02,y:terrace,top:head,back:.08,n:o.n[0]})
-  for(const e of [n,t])shopfront(e,{a:a0+.12,b:a1,y:terrace,top:head,back:.08,n:o.n[1]})
+  for(const e of sides)shopfront(e,{a:a0+.12,b:a1,y:terrace,top:head,back:.08,n:o.n[1]})
   if(!f)return
   for(let i=1;i<o.n[0];i++){
     const q=b0+(b1-b0)*i/o.n[0]
     w.block(q-.008,q+.008,head+.04,towerUnder-.03,0,.01,finDark)
   }
-  g.lid(a0+.1,a1+2,b0+.1,b1-.1,terrace+.02,'#8f8472',SANDED)
-  const p=g.at
-  g.g.quad(p(a0+.1,head-.03,b0+.1),p(a1+2,head-.03,b0+.1),p(a1+2,head-.03,b1-.1),p(a0+.1,head-.03,b1-.1),'#e6e1d6')
+  const p=g.at,end=sides.length>1?b1-.1:b1+.01
+  g.lid(a0+.1,a1+2,b0+.1,end,terrace+.02,'#8f8472',SANDED)
+  g.g.quad(p(a0+.1,head-.03,b0+.1),p(a1+2,head-.03,b0+.1),p(a1+2,head-.03,end),p(a0+.1,head-.03,end),'#e6e1d6')
 }
 
 // Lounges between a wing and the court. The ring runs clockwise on plan.
@@ -75,12 +77,16 @@ export function middleTowerPavilion(s:Wings,f:Films,p:Pavilion){
     const [u,v,t]=area>0?[c,d,angle+Math.PI]:[a,b,angle]
     const make=(q:Section)=>new Section(q.g,pivot(q.grid,u,v,t))
     const e=new TowerFace(make(g),film&&make(film),'s',0),n=Math.max(1,Math.round(len/1.52))
-    e.block(0,len,pavilionEave,pavilionRim,-.22,0,panelDark)
-    e.block(0,len,pavilionRim-.05,pavilionRim+.02,-.23,.02,frameDark)
+    const keep=p.rim?.[i]??len,from=area>0?len-keep:0
+    if(keep>0){
+      e.block(from,from+keep,pavilionEave,pavilionRim,-.22,0,panelDark)
+      e.block(from,from+keep,pavilionRim-.05,pavilionRim+.02,-.23,.02,frameDark)
+    }
+    if(keep<len)e.block(area>0?0:keep,area>0?from:len,pavilionEave,towerUnder-.015,-.22,0,panelDark)
     shopfront(e,{a:.02,b:len-.02,y:terrace,top:pavilionEave,back:.16,n,rail:1.02,
       doors:len>9?[Math.floor(n*.62)]:undefined})
     if(!f)continue
-    for(let j=1;j<n;j+=2)e.block(len*j/n-.007,len*j/n+.007,pavilionEave+.03,pavilionRim-.06,0,.008,finDark)
+    for(let j=1;j<n;j+=2)e.block(len*j/n-.007,len*j/n+.007,pavilionEave+.03,len*j/n>from&&len*j/n<from+keep?pavilionRim-.06:towerUnder-.045,0,.008,finDark)
   }
   const mid=ring.reduce(([x,y],[a,b])=>[x+a/ring.length,y+b/ring.length],[0,0])
   const inset=ring.map(([a,b]):Span=>{const l=Math.hypot(a-mid[0],b-mid[1]);return [a+(mid[0]-a)*.2/l,b+(mid[1]-b)*.2/l]})

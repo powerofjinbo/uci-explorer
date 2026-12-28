@@ -7,6 +7,19 @@ export const paleRoof='#dcdbd5',roomWall='#d6cfc2',filmTint='#9db4b8',farGlass='
 // Opening lights are painted by floor, from lime at the terrace to teal.
 export const casementTints=['#d0d23c','#a9c03f','#5db3a0','#4aa6c0','#2f7390']
 
+// A metal member without the faces its neighbours bury: posts leave out
+// both ends, rails their ends and, against a backing, the rear.
+export function towerBar(s:Section,l:number,r:number,y:number,top:number,d:number,front:number,c:Tint,run:'post'|'rail'|'trim',m=ALUMINUM){
+  const p=s.at,g=s.g,ring=[[l,d],[r,d],[r,front],[l,front]]
+  for(let i=run==='trim'?1:0;i<4;i++){
+    if(run!=='post'&&i%2)continue
+    const [u,v]=ring[i],[w,q]=ring[(i+1)%4]
+    g.quad(p(u,y,v),p(u,top,v),p(w,top,q),p(w,y,q),c,m,-1,-1,.8)
+  }
+  if(run==='post')return
+  g.quad(p(l,top,d),p(l,top,front),p(r,top,front),p(r,top,d),c,m,-1,-1)
+  g.quad(p(l,y,d),p(r,y,d),p(r,y,front),p(l,y,front),shade(c,.66),0,-1,-1)
+}
 // One plane of a wing. q stays in the wing's own coordinate and d is
 // measured outwards from the finished face.
 export class TowerFace{
@@ -35,6 +48,9 @@ export class TowerFace{
   }
   block(a:number,b:number,y:number,top:number,d:number,front:number,c:Tint,m=ALUMINUM){
     this.s.block(...this.span(a,b),y,top,d,front,c,m)
+  }
+  bar(a:number,b:number,y:number,top:number,d:number,front:number,c:Tint,run:'post'|'rail'|'trim',m=ALUMINUM){
+    towerBar(this.s,...this.span(a,b),y,top,d,front,c,run,m)
   }
   lid(a:number,b:number,d:number,front:number,y:number,c:Tint,m=0){this.s.lid(...this.span(a,b),d,front,y,c,m)}
   under(a:number,b:number,d:number,front:number,y:number,c:Tint,m=0){
@@ -119,7 +135,7 @@ export function chance(key:string,i:number,j:number){
 }
 
 export const pane=-.1
-const deep=-.15,tuck=.25
+const deep=-.15
 export type Curtain={
   name:string,a:number,b:number,columns:Column[]
   // Window kinds for one floor, when they do not follow the pair rule.
@@ -133,19 +149,20 @@ export const floorTop=(floor:number)=>floor<storeys-1?bands[floor]+cell.top:fasc
 export const glassFoot=(floor:number)=>bands[floor]+cell.glass
 
 function swing(e:TowerFace,c:Column,floor:number,y:number,top:number,angle:number){
-  const hinge=e.sign*c.b,dir=-e.sign,w=c.b-c.a-.05
+  // The hinge side stands clear of a blade beside it.
+  const gap=.07,hinge=e.sign*(c.b-gap),dir=-e.sign,w=c.b-c.a-gap-.045
   const turn=Math.atan2(Math.sin(angle),dir*Math.cos(angle)),tint=casementTints[floor],f=.055
-  const t=e.s.turn(hinge-e.sign*.025,-.02,turn)
+  const t=e.s.turn(hinge,-.02,turn)
   if(e.film){
     for(const q of [0,w-f])t.block(q,q+f,y,top,-.026,.026,tint,ALUMINUM)
-    for(const h of [y,top-f])t.block(f,w-f,h,h+f,-.026,.026,tint,ALUMINUM)
-    const g=e.film.s.turn(hinge-e.sign*.025,-.02,turn),p=g.at
+    for(const h of [y,top-f])towerBar(t,f,w-f,h,h+f,-.026,.026,tint,'rail')
+    const g=e.film.s.turn(hinge,-.02,turn),p=g.at
     g.face(f,w-f,y+f,top-f,.006,filmTint,COATED_GLASS)
     g.g.quad(p(f,y+f,-.006),p(f,top-f,-.006),p(w-f,top-f,-.006),p(w-f,y+f,-.006),filmTint,COATED_GLASS)
     return
   }
-  t.block(0,w,y,top,-.02,.02,tint,ALUMINUM)
-  for(const d of [-.024,.024]){
+  t.block(0,w,y,top,-.012,.012,tint,ALUMINUM)
+  for(const d of [-.034,.034]){
     const p=t.at,q=[p(f,y+f,d),p(f,top-f,d),p(w-f,top-f,d),p(w-f,y+f,d)] as const
     if(d<0)t.g.quad(q[0],q[1],q[2],q[3],farGlass,GLASS)
     else t.g.quad(q[3],q[2],q[1],q[0],farGlass,GLASS)
@@ -154,8 +171,8 @@ function swing(e:TowerFace,c:Column,floor:number,y:number,top:number,angle:numbe
 function casement(e:TowerFace,c:Column,floor:number,y:number,top:number){
   const w=.06,tint=casementTints[floor],l=c.a+.045,r=c.b-.045
   if(e.film){
-    for(const q of [l,r-w])e.block(q,q+w,y,top,deep+.04,-.045,tint)
-    for(const h of [y,top-w])e.block(l+w,r-w,h,h+w,deep+.04,-.045,tint)
+    for(const q of [l,r-w])e.bar(q,q+w,y,top,deep+.04,-.045,tint,'post')
+    for(const h of [y,top-w])e.bar(l+w,r-w,h,h+w,deep+.04,-.045,tint,'rail')
     return
   }
   for(const q of [l,r-w])e.face(q,q+w,y,top,tint,ALUMINUM,-.05)
@@ -168,12 +185,12 @@ export function curtain(e:TowerFace,o:Curtain){
   const first=columns[0].a,last=columns.at(-1)!.b
   const foot=glassFoot(0),crown=fascia
   // Vertical members run past the floors behind the spandrel bands.
-  if(first-a>.01)e.block(a,first,foot,crown,deep,-.006,frameDark)
-  if(b-last>.01)e.block(last,b,foot,crown,deep,-.006,frameDark)
+  if(first-a>.01)e.bar(a,first,foot,crown,deep,-.006,frameDark,'post')
+  if(b-last>.01)e.bar(last,b,foot,crown,deep,-.006,frameDark,'post')
   for(let i=1;i<columns.length;i++){
     const l=columns[i-1].b,r=columns[i].a
     const w=Math.max(.04,(r-l)/2),q=(l+r)/2
-    if(near)e.block(q-w,q+w,foot,crown,deep,-.016,frameDark)
+    if(near)e.bar(q-w,q+w,foot,crown,deep,-.016,frameDark,'post')
     else e.face(q-w,q+w,foot,crown,frameDark,ALUMINUM,-.016)
   }
   for(let floor=0;floor<storeys;floor++){
@@ -181,23 +198,12 @@ export function curtain(e:TowerFace,o:Curtain){
     e.block(a,b,floor?bands[floor]-storeyDrop:towerUnder,y,deep-.01,0,frameDark)
     if(near){
       // A narrow outer lip divides each spandrel into two shallow planes.
-      e.block(a+.01,b-.01,y-.075,y-.03,0,.03,frameDark)
-      e.block(first,last,head-.035,head+.035,deep,-.022,frameDark)
+      e.bar(a+.01,b-.01,y-.075,y-.03,0,.03,frameDark,'trim')
+      e.bar(first,last,head-.035,head+.035,deep,-.022,frameDark,'rail')
     }else e.face(first,last,head-.035,head+.035,frameDark,ALUMINUM,-.022)
     const kinds=o.kinds?.(floor)??columns.map(k=>kindOn(k.kind,floor))
-    if(!near){
-      // Join neighbouring lights into one sheet behind the mullions.
-      for(let i=0;i<columns.length;i++){
-        let j=i
-        while(j+1<columns.length&&kinds[j+1]!=='p')j++
-        if(kinds[i]!=='p'){
-          // A sheet runs on behind the panels beside it, which stand forward.
-          const l=columns[i].a-(i?tuck:0),r=columns[j].b+(j<columns.length-1?tuck:0)
-          e.face(l,r,y,top,farGlass,GLASS,pane,j-i+1)
-          i=j
-        }
-      }
-    }
+    // From afar one sheet runs behind the mullions and the forward panels.
+    if(!near)e.face(first,last,y,top,farGlass,GLASS,pane,columns.length)
     for(const [i,k] of columns.entries()){
       const kind=kinds[i],{a:l,b:r}=k
       if(kind==='p'){
@@ -205,12 +211,12 @@ export function curtain(e:TowerFace,o:Curtain){
         if(near){
           e.back(l,r,y,head,'#c9c4b9',0,-.13)
           e.film!.face(l,r,head,top,filmTint,COATED_GLASS,pane)
-        }else e.face(l+(i?tuck:0),r-(i<columns.length-1?tuck:0),head,top,farGlass,GLASS,pane)
+        }
         continue
       }
       const opening=kind==='o'||kind==='v',open=opening&&(o.open?.some(([f,q])=>f===floor&&q===i)??chance(name,floor,i)<ajar)
       if(kind!=='f'){
-        if(near)e.block(l,r,sill-.035,sill+.035,deep,-.028,frameDark)
+        if(near)e.bar(l,r,sill-.035,sill+.035,deep,-.028,frameDark,'rail')
         else e.face(l,r,sill-.035,sill+.035,frameDark,ALUMINUM,-.028)
       }
       if(kind==='v'){
@@ -222,7 +228,7 @@ export function curtain(e:TowerFace,o:Curtain){
         else casement(e,k,floor,sill+.04,head-.04)
       }
       if(!near){
-        if(open)e.face(l,r,sill,head,'#23282b',0,pane+.012)
+        if(open)e.face(l,r,sill,head,'#23282b',0,pane+.03)
         continue
       }
       const film=e.film!
@@ -248,15 +254,16 @@ const storeyDrop=.17
 // Perforated blades and awnings are folded plate with a slim edge.
 export function fin(e:TowerFace,q:number,floor:number){
   const y=glassFoot(floor)+.01,top=bands[floor]+cell.head
-  e.block(q-.025,q+.025,y,top,.002,finDepth,finDark,PERFORATED_STEEL)
-  if(!e.film)return
-  for(const d of [.002,finDepth-.028])e.block(q-.034,q+.034,y-.004,top+.004,d,d+.03,finDark)
+  if(!e.film)return e.block(q-.025,q+.025,y,top,.002,finDepth,finDark,PERFORATED_STEEL)
+  // The sheet stays inside its frame.
+  e.block(q-.022,q+.022,y+.01,top-.01,.012,finDepth-.012,finDark,PERFORATED_STEEL)
+  for(const d of [.002,finDepth-.03])e.block(q-.034,q+.034,y-.004,top+.004,d,d+.03,finDark)
   for(const h of [y-.004,top-.026])e.block(q-.032,q+.032,h,h+.03,.034,finDepth-.03,finDark)
 }
 export function awning(e:TowerFace,[a,b]:Span,floor:number,depth:number){
   const y=bands[floor]+cell.head+.04
-  e.block(a,b,y,y+.035,.002,depth,finDark,PERFORATED_STEEL)
-  if(!e.film)return
+  if(!e.film)return e.block(a,b,y,y+.035,.002,depth,finDark,PERFORATED_STEEL)
+  e.block(a+.01,b-.01,y,y+.03,.012,depth-.01,finDark,PERFORATED_STEEL)
   e.block(a-.01,b+.01,y-.03,y+.045,depth-.02,depth+.012,finDark)
   for(const q of [a,b-.03])e.block(q,q+.03,y-.028,y+.043,.002,depth-.02,finDark)
 }

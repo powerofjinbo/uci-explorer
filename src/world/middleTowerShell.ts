@@ -93,7 +93,8 @@ function folds(e:TowerFace,a:number,b:number,key:string,levels:number[],list?:Fo
       for(const [p,q,r,y,h] of list)crease(e,a+w*p,a+w*q,j+y,h,.095,a+w*r)
       continue
     }
-    // Short piers fold at alternate edges.
+    // Short piers fold at alternate edges, too finely to read from afar.
+    if(!e.film)return
     const reach=Math.min(1.35,w*.52),turn=chance(key,k,0)<.5
     const left=j+(turn?1.42:.98),right=j+(turn?.86:1.62)
     crease(e,a,a+reach,left,.72,.085,a+.01)
@@ -131,7 +132,7 @@ const glow=(g:Section,u:number,v:number,r:number,y:number,n:number)=>plate(g,Arr
 // Small floodlights hang below the overhangs.
 function lamp(e:TowerFace,q:number,d:number){
   e.s.post(e.sign*q,towerUnder-.17,d,.055,.17,'#28292c',e.film?10:5)
-  if(e.film)glow(e.s,e.sign*q,d,.045,towerUnder-.168,10)
+  if(e.film)glow(e.s,e.sign*q,d,.055,towerUnder-.168,10)
 }
 
 function bayBody(s:Wings,f:Films,b:Bay){

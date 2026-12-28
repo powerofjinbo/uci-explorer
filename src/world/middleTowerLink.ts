@@ -1,5 +1,5 @@
 import {ALUMINUM,COATED_GLASS,GLASS,LIGHT,MEMBRANE,SANDED,STANDING_SEAM,shade,type Tint,type XYZ} from './mesh'
-import {bands,deck,fascia,linkBeam,linkFaces,linkKinds,linkRing,linkRoof,stairRoof,stairs,storeys,
+import {bands,deck,fascia,linkBeam,linkBeams,linkFaces,linkKinds,linkRing,linkRoof,stairRoof,stairs,storeys,
   terrace,towerColumns,towerPlan,towerUnder,towerWing,type Column,type Span,type Stair} from './middleTowerPlan'
 import {curtain,farGlass,filmTint,floorTop,frameDark,pane,paleRoof,panelDark,precast,roomWall,soffitDark,TowerFace,finDark} from './middleTowerSkin'
 import {towerPlate,type Films,type Wings} from './middleTowerShell'
@@ -13,9 +13,9 @@ function bridge(s:Wings,f:Films){
     const columns:Column[]=l.cuts.slice(1).map((b,i)=>({kind:'f',a:l.cuts[i]+.03,b:b-.03}))
     curtain(e,{name:'link-'+l.side,a:l.ends[0],b:l.ends[1],columns,kinds:i=>linkKinds(l,i),
       open:l.side==='w'?[[0,1],[0,6],[1,7],[2,3],[4,1]]:undefined,ajar:.12})
-    // The floor carries on a shaped concrete beam set back from the glass.
-    e.block(l.ends[0]-.5,l.ends[1]+.5,linkBeam,towerUnder,-1.55,-.62,precast,SANDED)
   }
+  // The floor carries on concrete beams set back over the columns.
+  for(const {grid,a,b} of linkBeams)s[grid].block(a[0],a[1],linkBeam,towerUnder,b[0],b[1],precast,SANDED)
   // The floor plate stops at both glass planes and at the two stair bays.
   const to=(q:number,b:number)=>towerWing('b',...towerPlan('a',q,b)),east=linkFaces[1]
   const inside:Span[]=linkRing.map(([g,a,b])=>g==='b'?[a+.16,b]:to(a-.16,b))
@@ -122,7 +122,7 @@ function stairBay(s:Wings,f:Films,p:Stair){
   if(!f)return
   g.lid(a+.12,b-.12,Math.min(inner,out-sign*.16),Math.max(inner,out-sign*.16),towerUnder+.03,'#a7a49b',SANDED)
   // Dog-leg flights and landings, seen through the glazed side.
-  const l=Math.min(inner,out-sign*.17),h=Math.max(inner,out-sign*.17),mid=(l+h)/2
+  const l=Math.min(inner,out-sign*.17)+.03,h=Math.max(inner,out-sign*.17)-.03,mid=(l+h)/2
   const flight=(u:number,to:number,y0:number,y1:number,v0:number,v1:number)=>{
     const q=(x:number,h:number,z:number)=>g.at(x,h,z),t=.2
     const [x0,x1,h0,h1]=u<to?[u,to,y0,y1]:[to,u,y1,y0]
