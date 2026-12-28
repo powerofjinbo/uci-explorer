@@ -2,7 +2,7 @@ import {ALUMINUM,FORMED,GLASS,LOUVER,MEMBRANE} from './mesh'
 import {channelLetters} from './studentLetters'
 import type {Section} from './construction'
 import {plan} from './surveySites'
-import {eastFloor,rehearsal,smithRight,studioFloor} from './musicMediaPlan'
+import {eastFloor,rehearsal,smithRight,studioFloor,galleryPosts} from './musicMediaPlan'
 import {white,cream,coping,lights,roofGrid,roofUnit,type Detail} from './musicMediaShared'
 
 const concrete='#ada99e',oxide='#aa776b',blue='#222b43',cobalt='#183272'
@@ -68,7 +68,7 @@ function teaching(t:Section,d:Detail,a:number,b:number,n:number,doors=false){
     }
     if(j===0&&doors){
       t.face(start,end,eastFloor-.015,1.824,0,cream)
-      doubleDoor(t,d,start+w*.55,eastFloor)
+      doubleDoor(t,d,start+w*.598,eastFloor)
     }else window(eastFloor-.015,.833,1.706,1.824,4)
     window(2.406,2.448,4.532,ceiling,4)
     if(d.near)t.box(end-.171,2.223,.091,.117,6.757,.205,cream)
@@ -79,38 +79,38 @@ function teaching(t:Section,d:Detail,a:number,b:number,n:number,doors=false){
 // The stair at the north end has daylight coming through a slit and a
 // deep blue corner opening, with the landing visible behind both returns.
 function stair(s:Section,d:Detail) {
-  const x=35.496,z=19.557
+  const x=35.496,z=18.454
   const a=s.turn(x,z,Math.PI/2),b=s.turn(x,z,Math.PI)
-  a.block(0,4.575,-4.624,2.713,-.227,0,concrete,FORMED)
+  a.block(0,5.678,-4.624,2.713,-.227,0,concrete,FORMED)
   b.block(-3.874,0,-4.624,2.713,-.234,0,concrete,FORMED)
-  a.block(1.373,4.575,2.713,ceiling,-.227,0,concrete,FORMED)
+  a.block(1.373,5.678,2.713,ceiling,-.227,0,concrete,FORMED)
   b.block(-2.422,-.748,2.713,ceiling,-.234,0,concrete,FORMED)
+  b.block(-3.693,-2.422,2.674,2.713,-.501,-.234,concrete,FORMED)
   b.block(-3.874,-2.422,3.325,ceiling,-.234,0,concrete,FORMED)
   b.block(-3.874,-3.672,2.713,3.325,-.234,0,concrete,FORMED)
   b.block(-.748,0,2.713,3.201,-.234,0,concrete,FORMED)
   for(const w of [.748,2.422])b.box(-w,4.321,-.335,.067,2.67,.713,w<1?cobalt:concrete)
   a.block(1.317,1.395,2.713,ceiling,-.653,.021,cobalt)
   a.block(0,1.373,2.713,3.189,-.452,0,concrete,FORMED)
-  s.block(35.721,39.33,2.485,2.717,19.781,23.933,'#73716b')
+  s.block(35.721,39.33,2.485,2.717,18.683,23.933,'#73716b')
   s.block(35.496,39.355,-5.14,ceiling,23.861,24.132,concrete,FORMED)
-  s.block(39.187,39.421,-5.14,ceiling,19.557,24.132,concrete,FORMED)
+  s.block(39.187,39.421,-5.14,ceiling,18.454,24.132,concrete,FORMED)
   if(!d.near)return
   for(let i=0;i<10;i++)a.block(1.382+i*.27,1.652+i*.27,2.568+i*.175,2.733+i*.175,-2.67,-1.297,concrete)
-  a.box(4.062,.607,.015,.274,.424,.024,'#6c3431')
-  a.box(4.062,.251,.017,.207,.245,.025,'#c2bbaa')
+  a.box(5.164,.607,.015,.274,.424,.024,'#6c3431')
+  a.box(5.164,.251,.017,.207,.245,.025,'#c2bbaa')
 }
 
 function teachingWing(s:Section,d:Detail){
   roofGrid(s,[33.625,47.586],[16.386,49.041],()=>6.191,oxide,ceiling)
   roofGrid(s,[39.967,42.42],[49.041,51.929],()=>6.194,oxide,ceiling)
-  for(const x of [34.865,46.281])for(const z of [17.932,25.362,32.791,40.221,47.65])
-    capital(s,d,x,z,z<33?-2.445:-4.848)
+  for(const [x,z] of galleryPosts)capital(s,d,x,z,z<33?-2.445:-4.848)
+  for(const z of [24.219,32.791,40.221,47.65])capital(s,d,46.281,z,-4.848)
   const t=s.turn(36.217,0,Math.PI/2)
   teaching(t,d,24.132,47.463,4,true)
   teaching(s.turn(46.558,0,-Math.PI/2),d,-47.463,-18.454,5)
   teaching(s.turn(0,18.454,Math.PI),d,-46.558,-39.37,2)
   teaching(s.turn(0,47.463),d,36.217,46.558,2)
-  s.block(36.217,39.37,-4.624,ceiling,18.454,19.557,cream)
   stair(s,d)
   if(!d.near)return
   coffer(s,33.625,47.586,16.386,19.557)
@@ -128,7 +128,6 @@ function teachingWing(s:Section,d:Detail){
 
 function gallery(s:Section,d:Detail){
   roofGrid(s,[smithRight,10.29,25.42,33.625],[33.828,39.796],(x,z)=>6.240963+.002469*x-.002756*z,oxide,ceiling)
-  for(const x of [11.485,18.865,26.245,32.328])capital(s,d,x,35.061,-3.993)
   // Deep gallery beneath the overhead span, open to the small light court.
   const t=s.turn(0,37.442,Math.PI)
   for(const [a,b,n] of [[-36.217,-30.386,4],[-30.386,-15.185,10],[-15.185,-10.163,3]]){
@@ -165,7 +164,10 @@ function studios(s:Section,d:Detail){
   const low=1.238
   roofGrid(s,[-1.806,7.237,10.85,15.185],[39.796,42.217,47.457],
     (x,z)=>1.941344+.014116*x-.009933*z,'#978b7c',low)
+  roofGrid(s,[-2.38,-1.806],[42.39,45.921],
+    (x,z)=>1.941344+.014116*x-.009933*z,'#978b7c',low)
   s.block(-1.806,15.185,-5.216,low,39.796,47.457,cream)
+  s.block(-2.38,-1.806,-5.216,low,42.39,45.921,cream)
   s.block(36.345,39.309,-4.25,6.824,50.335,53.688,cream)
   s.block(36.272,39.38,6.824,7.143,50.269,53.757,concrete)
   s.lid(36.442,39.208,50.435,53.589,7.148,oxide,MEMBRANE)

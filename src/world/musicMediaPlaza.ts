@@ -1,5 +1,6 @@
 import {profile} from './highBayGrade'
 import {smithFloor} from './musicMediaPlan'
+import {stairZ} from './musicMediaLanding'
 import {court,mix,alongV,even,garden,flight,panel} from './musicMediaGrade'
 import type {XY} from './surveySites'
 
@@ -46,8 +47,8 @@ export function plazaGrade(){
   const approach=(x:number,v:number)=>mix(forecourt(x,v),front(x,v),(v-20.56)/1.73)
   court.pad(cuts(-54,bed0),[20.56,21.656,24,26,28,30.025,32.355,34.51,36.745],approach,'walk',.462)
   garden(bed0,28.018,-44.35,36.745,alongV([[28.018,-.903],[32,-.87],[36.745,-.843]]))
-  court.pad([-54,-52.04,bed0,-44.35],[36.745,38.834,40.61],
-    alongV([[36.745,-.858],[38.834,-.848],[40.61,-.83]]),'red',.537)
+  court.pad([-54,-52.04,bed0,-44.35],[36.745,38.834,stairZ],
+    alongV([[36.745,-.858],[38.834,-.848],[stairZ,-.83]]),'red',.537)
   // Alley behind the perforated side gate between the two rehearsal rooms.
   const entry=alongV([[26.562,smithFloor],[27.036,-1.12],[29.95,-.957],[31.045,-.984]])
   panel(bed1,26.562,-27.772,28.018,entry,'stone')

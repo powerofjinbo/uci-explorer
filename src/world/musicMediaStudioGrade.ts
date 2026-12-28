@@ -21,7 +21,7 @@ const courtLine=34.368
 function teachingGround(){
   const vs=[...eastSeam.map(([v])=>v),21.141,22.103,24.132]
   court.pad([33.4,34.084,35.496],vs,entrance,'walk')
-  court.pad([35.496,36.217],vs.slice(0,4).concat(19.557),entrance,'walk')
+  court.pad([35.496,36.217],vs.slice(0,4).concat(18.454),entrance,'walk')
   court.pad([36.217,37.986,38.795],[14,15.74,16.253,16.721,18.454],entrance,'walk')
   const north=profile([[38.795,-1.875],[42,-2.024],[46.558,-2.377],[49.921,-2.619]])
   court.pad([38.795,42,46.558,49.921],[14,15.74],north,'walk',.418)

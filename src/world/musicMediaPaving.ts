@@ -4,7 +4,7 @@ import type {CourtGrade} from './highBayGrade'
 import type {Finish} from './studentGradeField'
 import type {XY} from './surveySites'
 import {court,upper,underpass,flights} from './musicMediaSite'
-import {stairRun,stairX,stairZ,stairTop,stairBottom} from './musicMediaLanding'
+import {stairRun,stairX,stairZ,stairTop,stairBottom,lowerLanding} from './musicMediaLanding'
 import {rail} from './musicMediaShared'
 
 const palette:Record<Finish,[string,number]>={
@@ -20,8 +20,16 @@ function surfaces(s:Section,field:CourtGrade){
   for(const {a,b,c,finish} of field.faces){
     s.g.tri(p(a),p(b),p(c),...palette[finish])
     if(field===upper||field===court&&a[0]< -34&&a[2]>47.9){
-      const lower=finish==='red'?.484:finish==='curb'?.422:.447
-      s.g.tri(p(a,lower),p(c,lower),p(b,lower),'#a29784',CONCRETE)
+      // The cast underside is continuous even where the tread on top
+      // changes height. Both arms of the corner stair meet at its mitre.
+      const soffit=(q:XYZ)=>{
+        if(finish!=='curb')return p(q,finish==='red'?.484:.447)
+        const [u,,v]=q
+        const t=field===upper?Math.min(u-stairX,v-stairZ):u-stairX
+        const h=field===upper?stairTop:lowerLanding
+        return s.at(u,stairBottom-.447+(h-stairBottom)*t/stairRun,v)
+      }
+      s.g.tri(soffit(a),soffit(c),soffit(b),'#a29784',CONCRETE)
     }
   }
   for(const {a,b,finish,drop} of field.edges){
@@ -83,7 +91,7 @@ export function plazaPavement(s:Section){
     joint(s,v>40?upper:court,[-53.964,v],[x,v],.074,'#d7c9b2')
   }
   for(const x of [-56.248,-54.032,-52.644]){
-    joint(s,upper,[x,40.619],[x,60.965],.074,'#d5bd9f')
+    joint(s,upper,[x,stairZ+.012],[x,60.965],.074,'#d5bd9f')
   }
   for(const v of [25.807,28.988,32.196,35.404,38.612,41.82,45.028])
     joint(s,court,[33.422,v],[36.209,v])

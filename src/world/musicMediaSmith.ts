@@ -1,6 +1,6 @@
 import type {Section} from './construction'
 import {ALUMINUM,GLASS,LIGHT,MEMBRANE,SMOKED_GLASS,type XYZ} from './mesh'
-import {channelLetters} from './studentLetters'
+import {smithName} from './musicMediaName'
 import {smithFloor,smithLeft,smithRight,smithFront,smithDoors,doorDepth,doorHalf} from './musicMediaPlan'
 import {white,cream,sheet,type Detail} from './musicMediaShared'
 
@@ -67,7 +67,7 @@ function canopy(t:Section,d:Detail){
   for(const x of [-1.373,0,1.373])t.box(x,1.361,.946,.241,.027,.261,'#e7d6ac',LIGHT)
   for(const x of [-1.751,-.878,0,.878,1.751])t.box(x,1.947,1.769,.023,.125,.028,frame)
   t.box(0,2.005,1.767,4.296,.024,.035,frame)
-  channelLetters(t,'WINIFRED SMITH HALL',4.203,2.011,.201,1.759,'#b9b8ad','#484b4a','#5b5d5a',.033,.001,true,31)
+  smithName(t)
 }
 function doors(t:Section,d:Detail){
   const p=t.at,Y=smithFloor,H=1.44
@@ -130,7 +130,8 @@ function blade(t:Section,d:Detail) {
     t.pipe([x,y,.296],[x,y,.374],.032,'#b7b9ad')
   }
   t.box(0,3.802,.312,.617,5.192,.033,'#cdd2c3',ALUMINUM)
-  t.face(-.285,.285,1.218,6.383,.331,'#dadecd')
+  t.face(-.285,.285,1.218,6.383,.331,'#d4d7c2')
+  t.box(0,3.805,.329,.605,.026,.032,'#8e9491',ALUMINUM)
   for(const x of [-.308,.308])t.box(x,3.802,.32,.021,5.214,.049,'#8c9388',ALUMINUM)
 }
 
@@ -158,12 +159,18 @@ export function smithHall(s:Section,d:Detail) {
     t.face(0,42.39-smithFront,-3.64,eave,0,cotton)
   }
   s.face(smithLeft,smithRight,5.625,eave,42.39,white)
+  s.face(-2.38,smithRight,1.235,5.625,42.39,white)
   if(!d.near)return
+  // Two round vent cowls near the rear drain are clear in both orthos.
+  for(const u of [-25.85,-5.79]){
+    s.post(u,8.991,40.38,.35,.318,'#aaa89d',14,.375,ALUMINUM)
+    s.post(u,9.294,40.38,.448,.111,'#e4e2d8',17,.464,ALUMINUM)
+  }
   for(const u of [8.965,12.242,15.524,18.754]){
     const t=f.turn(u)
-    t.block(-.363,.363,-.174,.466,0,.378,'#66625c',ALUMINUM)
-    t.face(-.292,.292,-.12,.411,.381,'#383834')
-    for(let j=0;j<7;j++)t.box(0,-.08+j*.074,.394,.593,.017,.043,'#55534b')
+    t.block(-.337,.337,-.137,.441,0,.378,'#796f66',ALUMINUM)
+    t.face(-.28,.28,-.082,.392,.381,'#403d37')
+    for(let j=0;j<7;j++)t.box(0,-.055+j*.068,.394,.564,.017,.043,'#55534b')
     t.box(.206,-.673,.051,.037,1.011,.046,'#8f8270')
   }
 }

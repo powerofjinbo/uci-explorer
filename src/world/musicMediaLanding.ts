@@ -1,10 +1,10 @@
 import {upper,court,underpass,even,alongV,flight,mix} from './musicMediaGrade'
 import {bridgeEdge,bridgeFloor} from './musicMediaPlan'
 
-export const stairX=-51.076,stairZ=40.61,stairRun=4.966,turnCount=15
+export const stairX=-50.899,stairZ=40.76,stairRun=5.055,turnCount=14
 export const stairEdge=47.994,stairBottom=-.83,stairTop=1.406,lowerLanding=-3.048
 export const galleryEdge=-44.262
-export const approachY=alongV([[36.745,-.858],[38.834,-.848],[40.61,stairBottom],
+export const approachY=alongV([[36.745,-.858],[38.834,-.848],[stairZ,stairBottom],
   [48.243,stairBottom],[56.746,-.811],[59.7,bridgeFloor],[bridgeEdge,bridgeFloor]])
 
 // Both arms rise to the same landing. Each triangular corner is split
@@ -12,6 +12,8 @@ export const approachY=alongV([[36.745,-.858],[38.834,-.848],[40.61,stairBottom]
 export function landingGrade(){
   const x=stairX,z=stairZ,w=stairRun
   const west=-57.284,face=-44.35
+  // The dark edges in the two orthos are 0.36–0.37 metres apart.
+  // Fit both arms to the same diagonal and fourteen equal rises.
   upper.pad([west,-54],[36.745,38.834,z],approachY,'red',.484)
   upper.pad([west,-54,x],[z,44.6,47.994,48.243,52.443,56.746,57.145],approachY,'red',.484)
   upper.pad([west,-54,-51.506],[57.145,59.7,bridgeEdge],approachY,'red',.484)
@@ -34,7 +36,7 @@ export function landingGrade(){
   upper.pad([-39.988,-34.868],[57.665,59.954],even(stairTop),'stone',.46)
   // Reverse flight descends by the outside of the lift to a second
   // circulation deck concealed below the steel canopy.
-  flight(true,x,x+w,48.243,57.145,15,stairBottom,lowerLanding,[48.389,52.716,56.997])
+  flight(true,x,x+w,48.243,57.145,turnCount,stairBottom,lowerLanding,[48.389,52.716,56.997])
   court.pad([x+w,galleryEdge,-38.718],[48.243,57.145],even(lowerLanding),'stone',.457)
   court.pad([galleryEdge,-38.718],[stairEdge,48.243],even(lowerLanding),'stone',.422)
   court.pad([-38.718,-34.868],[stairEdge,49.937],even(lowerLanding),'stone',.455)
@@ -48,8 +50,8 @@ export function landingGrade(){
     [59.715,-6.89],[61.12,-7.051]])
   const ground=(u:number,v:number)=>bank(u,v)+mix(0,-.493,(u+56.88)/6.67)
   underpass.pad([west,-54],[36.745,38.834,z],ground,'road',.443)
-  underpass.pad([west,-54,x,-46.11,face],[z,42.162,44,46,48.243],ground,'road',.443)
-  underpass.pad([west,-54,x,-46.11,-38.718],[48.243,51.23,54.464,57.145],ground,'road',.443)
+  underpass.pad([west,-54,x,x+w,face],[z,42.162,44,46,48.243],ground,'road',.443)
+  underpass.pad([west,-54,x,x+w,-38.718],[48.243,51.23,54.464,57.145],ground,'road',.443)
   underpass.pad([west,-54,-51.506],[57.145,59.715,bridgeEdge],ground,'road',.357)
   underpass.pad([-47.301,-39.988],[57.145,60.254],even(-7.55),'road',.22)
 }

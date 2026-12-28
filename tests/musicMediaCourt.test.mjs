@@ -105,3 +105,16 @@ test('the two doors, bicycle lane and disc lamp pedestals remain clear of the un
     assert.ok(u> -48.2)
   }
 })
+
+test('the two opposing stair soffits are continuous when seen from under the loggia',()=>{
+  const {stairX,stairRun,stairBottom,stairTop,lowerLanding}=landing
+  for(const [v,end] of [[46.435,stairTop],[51.835,lowerLanding]]){
+    for(let i=1;i<=31;i++){
+      const fraction=i/32
+      const [x,z]=p(stairX+fraction*stairRun,v)
+      const h=stairBottom-.447+(end-stairBottom)*fraction
+      const hit=new Raycaster(new Vector3(x,h-.181,z),new Vector3(0,1,0)).intersectObject(court,false)[0]
+      close(hit?.point.y,h)
+    }
+  }
+})

@@ -35,6 +35,8 @@ test('both distances preserve the hipped roof, raised rim, low connector and sep
     close(down(40,31),6.191)
     close(down(28,35.99),6.211,.04)
     close(down(1,46),1.498,.02)
+    close(down(-2.164,44.22),1.472,.02)
+    close(down(-41.825,27.939),5.35)
     close(down(25.2,48.2),4.616)
     close(down(38,52),7.148)
     assert.equal(down(32,52),undefined)
@@ -62,7 +64,7 @@ test('all three rows of narrow windows return into the curved bond brickwork',()
     const slope=parts.bendSlope(u),scale=Math.hypot(1,slope)
     const panel=(m,y)=>shot(m,u-2*slope/scale,y,parts.musicFront(u)+2/scale,slope,0,-1)
     const brick=panel(near,.62)
-    assert.equal(finish(brick),mat.BOND)
+    assert.equal(finish(brick),mat.CURVED_BLOCK)
     close(brick.distance,2,.02)
     for(const y of [-5.826,-1.864,2.866]){
       const glass=panel(film,y),simple=panel(far,y)
@@ -79,8 +81,26 @@ test('collision follows the occupied rooms and leaves the porticos and courts op
   const building=campus.byId.get(157979871)
   assert.ok(building)
   const hit=(u,v)=>campus.obstacle(...world(u,v),.168)?.building
-  for(const [u,v] of [[-11,27],[-37,36],[-49,58],[-15,60],[23,52],[1,45],[45,26],[38,51]])
+  for(const [u,v] of [[-11,27],[-37,36],[-49,58],[-15,60],[23,52],[1,45],[45,26],[38,51],[-28.8,30.101],...parts.galleryPosts])
     assert.equal(hit(u,v)?.id,building.id,[u,v].join())
   for(const [u,v] of [[-23.962,26.112],[-28.866,40],[-44,53],[19,35.69],[31.8,49.47],[34.99,30.383]])
     assert.equal(hit(u,v),undefined,[u,v].join())
+})
+
+test('bricks maintain their course length around both bends of the road elevation',()=>{
+  for(const model of [near,far]){
+    const coordinates=model.geometry.getAttribute('uv')
+    let previous
+    for(let u=-39.89;u< -2;u+=.174){
+      const hit=shot(model,u,.611,68,0,0,-1)
+      assert.equal(finish(hit),mat.CURVED_BLOCK)
+      const along=hit.uv.x/1.5
+      if(previous){
+        const d=Math.hypot(.174,parts.musicFront(u)-parts.musicFront(u-.174))
+        close(previous-along,d,.022)
+      }
+      previous=along
+      assert.ok(Number.isFinite(coordinates.getX(hit.face.a)))
+    }
+  }
 })

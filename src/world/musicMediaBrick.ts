@@ -1,4 +1,4 @@
-import {ALUMINUM,BOND,MEMBRANE,type XYZ} from './mesh'
+import {ALUMINUM,BOND,CURVED_BLOCK,MEMBRANE,type XYZ} from './mesh'
 import type {Section} from './construction'
 import {channelLetters} from './studentLetters'
 import {bendSlope,musicWest,musicEast,musicLights,musicFront} from './musicMediaPlan'
@@ -26,11 +26,17 @@ function facade(s:Section,d:Detail){
     const steps=Math.ceil((v-u)/(d.near?.76:1.36))
     for(let k=1;k<=steps;k++)cuts.push(u+(v-u)*k/steps)
   }
+  // Unroll the changing tangent into one continuous set of masonry
+  // coordinates. The curved material uses 12-inch units. Scale only
+  // the horizontal coordinate for the measured eight-inch face brick.
+  let course=0
   for(let j=1;j<cuts.length;j++){
     const a=cuts[j-1],b=cuts[j],mid=(a+b)/2
-    const skin=(y:number,h:number,tint:string,depth=0,m=BOND)=>{
+    const width=1.5*Math.hypot(b-a,musicFront(b)-musicFront(a))
+    course+=width
+    const skin=(y:number,h:number,tint:string,depth=0,m=CURVED_BLOCK)=>{
       s.g.smoothPanel([P(b,y,depth),P(b,h,depth),P(a,h,depth),P(a,y,depth)],
-        [n(b),n(b),n(a),n(a)],tint,m,a,y,b-a,h-y)
+        [n(b),n(b),n(a),n(a)],tint,m,-course,y-.003658,width,h-y)
     }
     const sill=(y:number,start:number,end:number,tint:string,m=0)=>
       s.g.quad(P(a,y,start),P(a,y,end),P(b,y,end),P(b,y,start),tint,m)
@@ -117,12 +123,14 @@ export function musicBrick(s:Section,d:Detail){
   facade(s,d)
   roofs(s,d)
   // End walls follow the change in level at the smaller service projection.
-  s.turn(musicEast,0,-Math.PI/2).face(-musicFront(musicEast),-42.39,base,crown,0,brick,BOND)
+  s.turn(musicEast,0,-Math.PI/2).face(-musicFront(musicEast),-45.921,base,crown,0,brick,BOND)
+  s.turn(-2.38,0,-Math.PI/2).face(-45.921,-42.39,base,5.731,0,cream)
+  s.turn(0,45.921,Math.PI).face(-musicEast,2.38,base,6.048,0,brick,BOND)
   s.turn(musicWest,0,Math.PI/2).face(59.954,musicFront(musicWest),base,crown,0,brick,BOND)
   s.turn(-34.868,0,Math.PI/2).face(45.921,59.954,base,6.19,0,brick,BOND)
   s.turn(0,59.954,Math.PI).face(34.868,-musicWest,base,6.174,0,brick,BOND)
   s.turn(0,45.921,Math.PI).face(29.888,34.868,base,6.163,0,brick,BOND)
-  s.turn(0,42.39,Math.PI).face(1.806,29.888,base,6.015,0,brick,BOND)
+  s.turn(0,42.39,Math.PI).face(2.38,29.888,base,6.015,0,brick,BOND)
   s.turn(5.272,0,-Math.PI/2).face(-60.563,-55.081,base,5.045,0,cream)
   s.turn(0,55.081,Math.PI).face(-5.272,1.806,base,5.045,0,cream)
   s.face(musicEast,5.272,base,5.045,60.563,cream)

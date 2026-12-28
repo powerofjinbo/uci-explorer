@@ -1,4 +1,4 @@
-import {ALUMINUM,CONCRETE,EXPOSED,LOUVER,SANDED,type Batch} from './mesh'
+import {ALUMINUM,CONCRETE,EXPOSED,LOUVER,PERFORATED_STEEL,SANDED,type Batch} from './mesh'
 import {Section} from './construction'
 import {musicMediaGrid} from './surveySites'
 import {plazaPavement} from './musicMediaPaving'
@@ -28,8 +28,8 @@ function bridgeSupport(s:Section){
     pipeRail(s,l+.075,r-.052,h,60.145,true)
   }
   const west=s.turn(-57.227,0,Math.PI/2)
-  pipeRail(west,38.883,59.827,bridgeFloor-.04,0,true)
-  s.box(-57.211,-.906,49.338,.237,.278,20.911,trim)
+  pipeRail(west,38.883,60.57,bridgeFloor-.04,0,true)
+  s.box(-57.211,-.906,49.726,.237,.278,21.689,trim)
   pipeRail(s.turn(galleryEdge,0,Math.PI/2),stairEdge,57.443,stairTop,-.089,true)
   pipeRail(s,-47.197,galleryEdge,stairTop,57.527,true)
   pipeRail(s,-52.011,-51.606,bridgeFloor,60.996,true)
@@ -64,7 +64,7 @@ function blueGate(s:Section){
   const low=-.953,high=1.714
   for(const dir of [-1,1]){
     const w=t.turn(dir*.518)
-    w.block(-.481,.481,low+.108,high,-.129,-.113,'#243443')
+    w.block(-.481,.481,low+.108,high,-.129,-.113,'#3d5671',PERFORATED_STEEL)
     for(const x of [-.479,.479])w.box(x,.423,0,.062,high-low,.074,grille)
     for(const h of [low+.142,.493,high-.015])w.box(0,h,0,.976,.057,.068,grille)
     for(let x=-.387;x<.4;x+=.096)w.box(x,.414,-.049,.035,2.496,.032,grille,ALUMINUM)

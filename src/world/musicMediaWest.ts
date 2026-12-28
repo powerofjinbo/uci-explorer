@@ -27,6 +27,7 @@ function practice(s:Section,d:Detail){
     }
   })
   s.curb(-44.35,-29.888,28.018,45.921,4.408,5.294,cream,white,.436)
+  s.block(-44.4,-29.785,5.209,5.35,27.863,27.998,white,ALUMINUM)
   const west=s.turn(-44.35,0,Math.PI/2)
   west.block(37.657,39.838,westFloor,1.473,-.016,.079,metal)
   west.ribbon(37.743,39.752,westFloor+.097,1.415,.081,2,'#444741',metal,.059)
