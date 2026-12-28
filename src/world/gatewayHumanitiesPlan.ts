@@ -169,7 +169,11 @@ export const courtFace:P[]=[[11.1,-1.95],[12,-.75],[12.75,.6],[13.4,1.9],[14.04,
 export const terraceFace:P[]=[[16.4,8.02],[20.25,8.3],[20.36,10.07],[20.53,11.63],[20.74,13.21],[21.1,16.44],[21.4,18.1],
   [21.62,19.9],[21.87,21.76],[22.06,23.72],[22.08,24.8],[14.05,25.8]]
 export const hallFace=-22.6
-export const hallPiers=[.9,4.1,7.3,10.5,13.45]
+// Two photographs from opposite ends give the same pier spacing, 3.42 m. The
+// ceiling behind the fascia panels hangs 1.2 m below the roof slab.
+export const hallPiers=[-.12,3.34,6.72,10.13,13.55]
+export const hallCeiling=2.93
+export const hallDoors=[1.49,12.47]
 export const arcadePiers=[-28.4,-25.2,-22,-18.8,-15.6,-12.4]
 // Arc length from the south corner of the plaza to each brick pier.
 export const plazaPiers=[12.62,15.72,25.3,28.42,31.54,34.42]
@@ -200,6 +204,6 @@ export const gatewayHumanitiesGroundWalls:P[][]=[
   [...coreFace,...courtFace.slice(1),...terraceFace.slice(1),...sweep(southSecond,-.35).filter(([,v])=>v>26),[21.2,33.7],[21.3,31.1],[22.8,31.1],
     southPoint(southEnd,-18.72),southPoint(southEnd,long),...arcFace.filter((_,i)=>i*.5975<9.1),plazaStation(9.35,-.1)],
   ...tallColumns.map(p=>disc(p,.23)),...lowColumns.map(p=>disc(p,.23)),
-  ...hallPiers.map(v=>square([-19.62,v],.42,.42)),...arcadePiers.map(v=>square([arcade+.3,v],.3,.42)),
+  ...hallPiers.map(v=>square([-19.52,v],.42,.31)),...arcadePiers.map(v=>square([arcade+.3,v],.3,.42)),
   ...plazaPiers.map(t=>disc(plazaStation(t,-.4),.5)),
 ]

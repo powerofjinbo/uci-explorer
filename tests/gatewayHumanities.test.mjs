@@ -81,6 +81,25 @@ test('walkers can cross the passage, the arcade, the loggias and the covered ter
   for(const p of [hall.plazaStation(20.4),[12,-11],[8,-3],[-21.3,-20],[-21.3,-6],[-21,7],[17,12],[17,20],hall.plazaStation(14.2,-1)])assert.equal(blocked(p),false,'closed at '+p)
   for(const p of [[0,-20],[-35,0],[28,10],[30,28],[18.5,29.5],...hall.tallColumns,...hall.lowColumns])assert.equal(blocked(p),true,'open at '+p)
 })
+test('five brick piers, fascia panels and a low ceiling front the lecture hall doors',()=>{
+  const {hallPiers,hallDoors,hallCeiling,hallFace}=hall
+  for(const m of both){
+    // Look west from the lawn at a pier, a panel and the wall behind them.
+    for(const v of hallPiers)close(ray(-15,v,1.5,[-1,0,0],m).distance,4.1,.01,'pier '+v)
+    for(const [i,v] of hallPiers.entries())if(i){
+      const middle=(v+hallPiers[i-1])/2
+      close(ray(-15,middle,3.4,[-1,0,0],m).distance,4.27,.01,'panel '+middle)
+      close(-15-ray(-15,middle,1.5,[-1,0,0],m).distance,hallFace,.2,'wall '+middle)
+      close(above(-20.2,middle,1.5,m),hallCeiling,.01)
+    }
+    for(const v of hallDoors){
+      const door=ray(-21,v+.5,1.5,[-1,0,0],m),lintel=ray(-21,v+.5,2.7,[-1,0,0],m)
+      assert.equal(finish(door),mesh.ALUMINUM)
+      assert.equal(finish(lintel),mesh.BOND)
+      close(-21-door.distance,hallFace-.16,.05)
+    }
+  }
+})
 test('the slab edges overhang the recessed glass on every courtyard storey',()=>{
   // The lips project in front of the panes; the mitred box starts at 5.6 m.
   for(const [path,y,below,range] of [[hall.secondNorth,6,4.1,[9,40]],[hall.secondSouth,6,4.1,[8,30]],[hall.thirdSouth,9.8,7.8,[12,40]],[hall.fourthGlass,13.4,15.1,[8,50]]])for(const m of both){

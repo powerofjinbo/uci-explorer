@@ -182,20 +182,23 @@ export function upstand(e:GatewayShell,a:number,b:number,lo:number,hi:number,off
 }
 
 // Brick storey with its projecting sills and corrugated heads.
-export function brickStorey(e:GatewayShell,film:GatewayShell|undefined,a:number,b:number,centres:number[],seed:number,doors:{at:number,w:number}[]=[]){
+export function brickStorey(e:GatewayShell,film:GatewayShell|undefined,a:number,b:number,centres:number[],seed:number,doors:{at:number,w:number,head?:number}[]=[]){
   const lo=-.55,hi=belt.lo+.01
   let x=a
-  const items=[...centres.map(at=>({at,w:1.5,door:false})),...doors.map(d=>({...d,door:true}))].sort((p,q)=>p.at-q.at)
-  for(const [i,{at,w,door}] of items.entries()){
-    const l=at-w/2,r=at+w/2,foot=door?-.05:.88,head=door?2.2:3.1
+  const items=[...centres.map(at=>({at,w:1.5,door:false,head:3.1})),...doors.map(d=>({head:0,...d,door:true}))].sort((p,q)=>p.at-q.at)
+  for(const [i,{at,w,door,head:high}] of items.entries()){
+    const l=at-w/2,r=at+w/2,foot=door?-.05:.88,head=high||2.2
     e.chord(x,l,lo,hi,0,brick,BOND)
     if(e.detail){
       inside(e,x,l,0,soffits[0],-.29)
       if(!door)inside(e,l,r,head,soffits[0],-.29)
       e.cheek(l,-.3,0,foot,hi,1,brick,BOND)
       e.cheek(r,-.3,0,foot,hi,-1,brick,BOND)
-      e.folds(l,r,head,hi,-.07,.03,.09,ribMetal,ALUMINUM)
-    }else e.chord(l,r,head,hi,-.07,ribMetal,ALUMINUM)
+    }
+    // Brick closes the wall above a door of given height, ribbed metal the rest.
+    if(door&&high)e.bar(l,r,head,hi,-.2,0,brick,BOND,false)
+    else if(e.detail)e.folds(l,r,head,hi,-.07,.03,.09,ribMetal,ALUMINUM)
+    else e.chord(l,r,head,hi,-.07,ribMetal,ALUMINUM)
     if(door){
       e.chord(l,r,lo,head,-.16,'#d7d8d6',ALUMINUM)
       if(e.detail){
