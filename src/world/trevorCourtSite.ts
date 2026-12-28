@@ -4,13 +4,23 @@ import {bridge,floorY,house,southBlock,stairWell} from './trevorTheatrePlan'
 import {forecourtBeds,galleryEntry} from './trevorCourtEntry'
 import {galleryLevel,galleryObstacle} from './trevorCourtClimbs'
 import {galleryLawn,lawnBeds} from './trevorCourtLawn'
+import {dock723,house723,production,productionGrid,rearGarden} from './trevorCourtStudio'
+import {driveBeds,productionDock} from './trevorCourtDock'
+import {ivyBed,laneLimit,productionLane} from './trevorCourtMesa'
 import {arts,grid,mix,type Bed} from './trevorCourtPlan'
 import {crossing,backBeds} from './trevorCourtLane'
 import {alleyBeds,equipment,theatreEntry} from './trevorCourtEast'
 import {theatreSouth,southBeds} from './trevorCourtSouth'
 
 export const galleryBeds:Bed[]=[...forecourtBeds,...lawnBeds]
+export const productionBeds:Bed[]=[...driveBeds,ivyBed]
+export const studioGrade=new CourtGrade()
+rearGarden(studioGrade)
+productionDock(studioGrade)
+productionLane(studioGrade)
+const productionSurface=courtSurface(studioGrade,productionGrid,95)
 export const trevorCourtBeds:Bed[]=[...backBeds,...alleyBeds,...southBeds,
+  ...productionBeds.map(b=>({...b,ring:b.ring.map(([u,v])=>production(u,v))})),
   ...galleryBeds.map(b=>({...b,ring:b.ring.map(([u,v])=>arts(u,v))}))]
 export const gardenGrade=new CourtGrade()
 galleryEntry(gardenGrade)
@@ -22,7 +32,7 @@ theatreEntry(theatreField)
 theatreSouth(theatreField)
 const pavement=courtSurface(theatreField,grid,120)
 export const underTrevorCourt=(x:number,z:number,raw:number)=>
-  gallerySurface.under(x,z,pavement.under(x,z,raw))
+  productionSurface.under(x,z,gallerySurface.under(x,z,pavement.under(x,z,raw)))
 const near=(x:number,z:number)=>Math.abs(x-grid.x)<120&&Math.abs(z-grid.z)<120
 
 // Map the short exposed stair to the upper grate. With no previous
@@ -44,12 +54,18 @@ export function trevorCourtLevel(x:number,z:number,previous?:number,ceiling=Infi
   }
   const [a,b]=metric(contemporaryGrid,x,z)
   const l=Math.round(a*1e9)/1e9,h=Math.round(b*1e9)/1e9
-  return galleryLevel(l,h,previous,ceiling)??theatreField.level(u,v)??gardenGrade.level(l,h)
+  return galleryLevel(l,h,previous,ceiling)??theatreField.level(u,v)??gardenGrade.level(l,h)??productionSurface.level(x,z)
 }
 
 export function trevorCourtObstacle(x:number,z:number,y:number,r=.24){
   if(!near(x,z))return false
   if(galleryObstacle(...metric(contemporaryGrid,x,z),y,r))return true
+  if(y< -3.32&&x< -245&&z< -357){
+    const [a,b]=metric(productionGrid,x,z)
+    if(b>5-r&&b<15.139+r&&Math.abs(a-laneLimit+.05)<.059+r)return true
+    if(Math.abs(b-dock723.s)<r&&a>dock723.w-r&&a<house723.w+r)return true
+    if(b> -1.69-r&&b< -1.69+r&&a> -27.29-r&&a< -25.13+r)return true
+  }
   const [u,v]=metric(grid,x,z)
   const box=(a:number,b:number,c:number,d:number)=>u>a-r&&u<b+r&&v>c-r&&v<d+r
   if(box(equipment.w,equipment.e,equipment.n,equipment.s)||

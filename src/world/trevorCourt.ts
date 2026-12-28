@@ -1,6 +1,8 @@
 import {Section} from './construction'
 import type {Batch} from './mesh'
 import {contemporaryGrid} from './surveySites'
+import {productionGrid} from './trevorCourtStudio'
+import {studioPaving} from './trevorCourtStudioDetails'
 import {galleryGarden} from './trevorCourtGarden'
 import {galleryPaving} from './trevorCourtFittings'
 import {grid} from './trevorCourtPlan'
@@ -14,4 +16,5 @@ export function trevorCourt(g:Batch,_film?:Batch){
   const garden=new Section(g,contemporaryGrid)
   galleryPaving(garden)
   galleryGarden(garden)
+  studioPaving(new Section(g,productionGrid))
 }

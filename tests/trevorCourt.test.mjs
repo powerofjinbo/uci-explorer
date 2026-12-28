@@ -235,3 +235,65 @@ test('paths reach the terrace, garden, theatre and exit landings on every visibl
   close(gallery(24.3,10.6,-4.15),-4.14,.027)
   close(gallery(24.3,10.6,-2.56),-4.2+2.94*11/18)
 })
+
+const [ps,mesa,cohen]=await modules('world/trevorCourtStudio','world/trevorCourtMesa','world/cohenTheatreSite')
+const productionXY=(u,v)=>sites.plan(ps.productionGrid,u,v)
+const prod=(u,v)=>level(...productionXY(u,v))
+
+test('the studio court ends exactly at the gallery, Cohen planters and surveyed Mesa gutter',()=>{
+  const moved=(f,turn)=>f.faces.map(({a,b,c,det})=>{
+    const pos=([u,y,v])=>{
+      const [x,z]=turn(u,v)
+      return [x,y,z]
+    }
+    return {a:pos(a),b:pos(b),c:pos(c),det}
+  })
+  areaAndSeparation({faces:[...field.faces,...moved(site.gardenGrade,p.arts),
+    ...moved(site.studioGrade,ps.production)]},5347.86944997)
+  for(const u of [-34,-31,-29,-27.961]){
+    const z=lane.gardenJoin
+    close(height(u,z-.001),height(u,z+.001),.006)
+  }
+  for(const x of mesa.roadU){
+    const z=mesa.roadV(x)
+    close(prod(x,z),mesa.roadY(x),.00001)
+    assert.equal(prod(x,z+.006),undefined)
+  }
+  for(const [u,v] of [[-30,14.32],[-20.19,13.36],[-14.93,9.13]]){
+    const [x,z]=sites.plan(sites.cohenTheatreGrid,u,v)
+    assert.equal(level(x,z),undefined)
+    assert.ok(Number.isFinite(cohen.cohenTheatreLevel(x,z)))
+  }
+})
+
+test('studio doors and truck pit stay separate from the two upper aprons',()=>{
+  close(prod(-21,-7.2),-3.53)
+  close(prod(-21,0),-4.83)
+  assert.ok(prod(-21,8)>prod(-21,3)+.41)
+  for(const [u,v,h] of [[17.51,-4.31,-3.56],[-17.64,-6,-3.56],[20,1.7,-3.56],[21.33,10.8,-3.66]])
+    close(prod(u,v),h)
+  close(prod(21.514,11.29),-3.66,.001)
+  assert.ok(obstacle(...productionXY(-21,-.8),-4.76))
+  assert.ok(!obstacle(...productionXY(25,8.52),-4.03))
+  assert.ok(obstacle(...productionXY(23.71,10),-3.79))
+  for(const v of mesa.stairPoints){
+    const low=prod(25.72,v+.013),high=prod(25.72,v-.013)
+    assert.ok(high-low>.075&&high-low<.128,'unexpected riser at '+v+' m')
+    close(hit(...ps.production(25.72,v+.22),-3.35),prod(25.72,v+.22),.011)
+    close(hit(...ps.production(25.72,v-.22),-3.35),prod(25.72,v-.22),.011)
+  }
+})
+
+test('studio service lanes never enter the occupied footprints or expose terrain triangles',()=>{
+  for(const {a,b,c} of site.studioGrade.faces){
+    const [u,y,v]=a.map((x,i)=>(x+b[i]+c[i])/3)
+    const [x,z]=productionXY(u,v)
+    close(prod(u,v),y,.00001)
+    assert.equal(cohen.cohenTheatreLevel(x,z),undefined)
+    const i=Math.floor(x),j=Math.floor(z),dx=x-i,dz=z-j
+    const right=cut(i+1,j,12),below=cut(i,j+1,12)
+    const t=dx+dz<=1?cut(i,j,12)*(1-dx-dz)+right*dx+below*dz:
+      cut(i+1,j+1,12)*(dx+dz-1)+right*(1-dz)+below*(1-dx)
+    assert.ok(t<y-.027&&t>-5.47,'terrain interpolation at '+[u,v,t,y])
+  }
+})
