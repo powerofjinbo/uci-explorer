@@ -1,9 +1,10 @@
+import {lightCentres} from './reinesSite'
 import {nearSocial,bottom,elevated} from './socialSite'
 import {metric,socialGrid} from './surveySites'
 import { theatreBulbs } from './theatreCourt'
 import { footlights } from './watson'
 import { figRow, shrubs } from './gardenSites'
-import { barVia, barRails, paved, onAxis, physical, via } from './terraces'
+import { barVia, barRails, paved, via } from './terraces'
 import * as T from 'three'
 import { type Campus, clamp } from './campus'
 import { canvas, trace } from './paint'
@@ -106,10 +107,7 @@ export function bakeSite(world: Campus, lamps: Luminaire[], small: boolean) {
       }
     }
   }
-  for (let i = 0; i < 30; i += 2) {
-    const a = 2.695 + (i + 0.5) * 0.068
-    pool(...onAxis(physical, -43.612 + 16.884 * Math.cos(a), 42.969 + 16.884 * Math.sin(a)), 6.16, 0.492)
-  }
+  for(const p of lightCentres) pool(...p,4.95,.468)
   for (const u of barRails) pool(...barVia(u, 14.331), 4.014, 0.594)
   for (let i = 0; i < 7; i++) {
     const u = -10.877 + i * 3.429

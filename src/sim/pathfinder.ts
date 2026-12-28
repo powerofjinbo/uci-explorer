@@ -1,4 +1,4 @@
-import { scienceGrid } from '../world/surveySites'
+import { kriegerGrid, metric, plan, scienceGrid, steinhausGrid, type Axis } from '../world/surveySites'
 import { beds } from '../world/pineCourt'
 import {parkObstacles} from '../world/parkSite'
 import {bankLines} from '../world/flowerBanks'
@@ -167,6 +167,20 @@ export class Pathfinder {
     // semicircular seat wall cuts through the centre of a few grid cells.
     for (let i = col(scienceGrid.x - 17); i <= col(scienceGrid.x + 17); i++)
       for (let j = row(scienceGrid.z - 17); j <= row(scienceGrid.z + 17); j++) cells.add(j * nx + i)
+    // Along the loading dock and the split-level Humanities court
+    // the old path centre lines cut across the new retaining walls.
+    // Include both sides of each edge in the same rise and rail test.
+    const court=(grid:Axis,u:number,v:number,x:number,z:number)=>{
+      const corners=[plan(grid,u,v),plan(grid,u,z),plan(grid,x,v),plan(grid,x,z)]
+      const xs=corners.map(p=>p[0]),zs=corners.map(p=>p[1])
+      const right=col(Math.max(...xs)),bottom=row(Math.max(...zs))
+      for(let j=row(Math.min(...zs));j<=bottom;j++)for(let i=col(Math.min(...xs));i<=right;i++){
+        const k=j*nx+i,p=coords(k),[a,b]=metric(grid,p.x,p.z)
+        if(a>=u&&a<=x&&b>=v&&b<=z)cells.add(k)
+      }
+    }
+    court(steinhausGrid,-38,-43,43,39)
+    court(kriegerGrid,-54,-24,42,88)
     for (const k of cells) {
       const from = coords(k)
       for (const i of [1, 2, 4, 5]) {

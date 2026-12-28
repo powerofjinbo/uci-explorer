@@ -1,5 +1,6 @@
 import {cafeTables,chairAngle} from './studentCafe'
-import {studentMainGrid,plan} from './surveySites'
+import {arcShadows,columnFeet} from './reinesSite'
+import {studentMainGrid,reinesGrid,plan} from './surveySites'
 import {serviceContact} from './studentDelivery'
 import {socialMulch} from './socialGarden'
 import {Habit} from './species'
@@ -130,8 +131,8 @@ export class ContactField {
     }
     for(const p of bankPlants) {
        if(p.elevated)continue
-       blob(p.x,p.z,p.w*.779,p.d*.779,p.yaw,.453)
-       blob(p.x,p.z,p.w*.373,p.d*.373,p.yaw,.547)
+       blob(p.x,p.z,p.w*.779,p.d*.779,p.yaw,p.ivy?.15:.453)
+       blob(p.x,p.z,p.w*.373,p.d*.373,p.yaw,p.ivy?.137:.547)
     }
     for (const { x, z, yaw } of this.seats) {
       if (Math.abs(x - x0) > 71 || Math.abs(z - z0) > 71) continue
@@ -221,16 +222,11 @@ export class ContactField {
       blob(x, z, 0.592, 0.592, 0, 0.567)
     }
     // A portico blocks skylight even when the late sun reaches underneath.
-    const [cx, cz] = onAxis(physical, -43.612, 42.969)
-    blob(cx, cz, 29.61, 29.61, 0, 0.796)
-    for (let i = 0; i < 30; i++) {
-      const a = 2.695 + i * 0.068
-      const spot = (r: number) => onAxis(physical, -43.612 + r * Math.cos(a), 42.969 + r * Math.sin(a))
-      blob(...spot(15.588), 7.33, 7.33, 0, 0.208)
-      if (i % 5 === 0) {
-        blob(...spot(20.666), 2.02, 2.02, 0, 0.426)
-        blob(...spot(20.666), 1.055, 1.055, 0, 0.769)
-      }
+    blob(reinesGrid.x, reinesGrid.z, 29.61, 29.61, 0, 0.796)
+    for(const p of arcShadows) blob(...p,7.33,7.33,0,.208)
+    for(const p of columnFeet) {
+      blob(...p,2.02,2.02,0,.426)
+      blob(...p,1.055,1.055,0,.769)
     }
     blob(...onAxis(physical, roses.u, roses.v), 4.513, 4.513, 0, 0.437)
     for (const k of [-1, 1]) {
@@ -248,9 +244,9 @@ export class ContactField {
       const fig=form===Habit.Fig
       const width=Math.min(r*.532,Math.max(.783,thick*(fig?3.98:2.437)+.579))
       blob(x,z,width,width*.941,angle??0,.964,this.roots)
-      blob(x,z,r*.716,rx*.722,angle??0,kind==='palm'?.121:fig?.881:.662,this.litter)
+      blob(x,z,r*.716,rx*.722,angle??0,kind==='palm'?.121:fig?.563:.662,this.litter)
     }
-    for(const p of bankPlants)if(!p.elevated)blob(p.x,p.z,p.w*.758,p.d*.753,p.yaw,.868,this.roots)
+    for(const p of bankPlants)if(!p.elevated)blob(p.x,p.z,p.w*.758,p.d*.753,p.yaw,p.ivy?.271:.868,this.roots)
     c.globalCompositeOperation='source-over'
     this.tex.needsUpdate = true
   }

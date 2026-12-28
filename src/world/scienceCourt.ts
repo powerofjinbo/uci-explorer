@@ -98,7 +98,7 @@ function approach(s:Section){
   }
 
   // Rectangular panels change grade and crossfall at each row of oak wells.
-  const steps=[nose,47.744,50.637,51.994,54.675,58.526,60.731,63.734,66.2,69.877,72.913,75.44,78.923,81.662,84.857,88,91.559,95.911,99.511,103.881,108.347,mallEnd]
+  const steps=[nose,47.744,50.637,51,51.994,54.675,58.526,60.731,63.734,66.2,69.877,72.913,75.44,78.923,81.662,83.262,84.857,86.424,88,91.559,95.911,star,99.511,103.881,108.347,mallEnd]
   const bands=[northLimit,-15.331,-12.24,-9.973,-6.116,-4.278,-3.441,-1.693,0,1.693,3.441,4.278,6.116,9.973,12.24,southLimit]
   for(let i=1;i<steps.length;i++){
     const a=steps[i-1],b=steps[i]
@@ -106,8 +106,10 @@ function approach(s:Section){
       const v=bands[k-1],d=bands[k]
       const east=a>=78.923,edge=Math.abs((v+d)/2)
       const border=edge>=15.3||edge>3.442&&edge<4.273
-      const ground=east?walk:border?stoneBand:edge>6.11?'#bc8566':'#c58a69'
-      const mode=east?COMPASS:border?TERRAZZO:TILES
+      // The library tile field ends short of the lecture hall canopy.
+      const apron=a>=50.637&&v>=9.973&&!east
+      const ground=apron?'#c6b9aa':east?walk:border?stoneBand:edge>6.11?'#bc8566':'#c58a69'
+      const mode=apron?CONCRETE:east?COMPASS:border?TERRAZZO:TILES
       patch(s,stoa,a,b,v,d,ground,mode)
       if(a===nose)skirt(s,stoa,[a,v],[a,d])
       if(b===mallEnd)skirt(s,stoa,[b,d],[b,v])

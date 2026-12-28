@@ -51,6 +51,7 @@ export function treeTemplate(form:Habit,lod:number) {
   const trunkRadius=(h:number)=>{
     const taper=palm?(.951-.111*h+.185*Math.abs(h-.327)**2):1.038-.834*clamp((h-.084)/(top-.051))**1.069
     const root=Math.max(0,1-h*12.3)
+    if(fig&&lod<=1)return radius*(.531*taper+.898*Math.min(1,root*root))
     return radius*(taper+(fig?1.058:palm?.278:.584)*Math.min(1,root*root))
   }
   const stem=(ys:number[],sides:number)=>{
@@ -84,12 +85,13 @@ export function treeTemplate(form:Habit,lod:number) {
   levels.sort((a,b)=>a-b)
   stem(levels.filter((a,i)=>!i||a-levels[i-1]>.0044),near?15:medium?7:4)
   if(near&&!palm){
-    // Fluting follows the trunk down to the soil. Figs have longer fins.
+    // Buttresses end below the soil close to the stem. A long flare can
+    // otherwise pass through the low coping around mature ficus trees.
     const count=fig?10:cone?5:8
     for(let i=0;i<count;i++){
       const a=i*TAU/count+axis+detail(-.173,.173)
-      const l=radius*detail(2.813,fig?8.2:4.912)
-      const h=detail(.042,fig?.164:.093)
+      const l=radius*detail(fig?2.31:2.813,fig?4.06:4.912)
+      const h=detail(.042,fig?.129:.093)
       const s=radius*detail(.48,.789)
       limb([center(h),along(center(h*.42),a,radius*.898,h*-.048),at(a,l*.46,.012),at(a+.128,l*.763,.001),at(a+.215,l,-.023)],
        [s*.295,s,s*.79,s*.411,s*.11],7,.848)
@@ -214,7 +216,24 @@ export function treeTemplate(form:Habit,lod:number) {
       const join=high&&!cap?shoulders[j]:pivot
       const elbow=high?joint(join,tip,.53,a+1.429,r(-.037,.043),r(-.05,.013)):knuckle
       if(!cap){
-        if(near){
+        if(fig&&!high&&!outer){
+          // The old ficus at the science steps split much lower than
+          // oaks. Several fused stems grow out of one buttressed foot,
+          // weaving past the central leader into the measured shoulders.
+          const twist=Math.sin(j*2.671)
+          const spur=(h:number,d:number,b:number)=>along(center(h),turn+twist*b,d*radius,0)
+          const base=spur(-.037,1.263,.794),heel=spur(.009,.985,.638)
+          const knurled=spur(.049,.926,.478),splay=spur(fork*.61,1.417,-.231)
+          const inner=spur(fork*.867,1.963,-.267)
+          const bridge=joint(inner,join,.53,turn+1.571,.007*twist,.003)
+          if(near){
+            const spline=new T.CatmullRomCurve3([base,heel,knurled,splay,inner,bridge,join,elbow,tip])
+            const widths=[1.324,1.443,1.097,1.027,.939,.897,.797,.449,.174]
+            const path=spline.getPoints(16)
+            limb(path,path.map((_,k)=>thick*(widths[k>>1]+widths[(k+1)>>1])*.5),9,.976+.081*twist)
+          }else limb([base,knurled,splay,inner,join,elbow,tip],
+            [thick*1.381,thick*1.092,thick,thick*.945,thick*.817,thick*.474,thick*.175],5)
+        }else if(near){
           if(!high){
             const crook=joint(ankle,join,.58,turn-.32,.006,-.006)
             limb([foot,ankle,crook,join,elbow,tip],

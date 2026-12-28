@@ -149,7 +149,7 @@ export class Groves {
       counts[form]++
     }
     const foliage=[0,1,2,3,4,5].map(i=>foliageMaterial(sky,i))
-    const bark=[0,1,2,3].map(i=>trunkMaterial(sky,i))
+    const bark=[0,1,2,3,4].map(i=>trunkMaterial(sky,i))
     for(let lod=0;lod<4;lod++)for(let form=0;form<profiles;form++){
       this.batches.push(new Grove(this.group,form,lod,counts[form],bark[species[form].bark],foliage[flowerKind(form)]))
     }

@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {plazaGrasses} from './humanitiesGarden'
+import {mstbGrasses} from './mstbGarden'
 import {northGrasses} from './northGrasses'
 import {type Campus,random,TAU} from './campus'
 import {meadow,lantern,grassLevel} from './ecologySite'
@@ -171,6 +173,11 @@ function scatter(world:Campus){
   for(const [g,x,z,h,blond,base] of northGrasses(rnd)){
     place(g,x,z,h,base)
     if(blond)list[list.length-1].tint.multiply(dry)
+  }
+  const summer=new T.Color(.875,1.044,.667)
+  for(const {grid,u,v,size,base,width} of [...mstbGrasses(random(415)),...plazaGrasses(random(601))]){
+    place(grid,u,v,size,base,width)
+    list[list.length-1].tint.multiply(summer)
   }
   return list
 }

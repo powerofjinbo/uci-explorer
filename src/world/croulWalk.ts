@@ -1,7 +1,29 @@
 import type {Section} from './construction'
-import {EXPOSED,MULCH,RING_PANEL,type XYZ} from './mesh'
+import {EXPOSED,FORK_PAVING,MULCH,RING_PANEL,type XYZ} from './mesh'
 import {bikeCourt,crossCuts,eastArc,mall,mallEdge,plazaTree,terrace,walkArc,walkGrade} from './croulMall'
+import {forkStrips,type Skin} from './croulFork'
 import type {P} from './croulPlan'
+
+// Two concrete borders enclose the warm aggregate of each ramp. Use the
+// same diagonal as forkLevel, including at the narrowing sidewalk ends.
+const palette:Record<Skin,[string,number]>={
+  oxide:['#aa8a76',FORK_PAVING],cement:['#c2b6a1',FORK_PAVING],bed:['#6b4e39',MULCH],island:['#75604a',MULCH],
+}
+export function forkWalk(s:Section){
+  const {g}=s
+  const skirt=(a:XYZ,b:XYZ)=>g.quad([a[0],a[1]-.41,a[2]],[b[0],b[1]-.41,b[2]],b,a,'#ac9a7f',EXPOSED)
+  for(const {a,b,skins} of forkStrips){
+    const start=a.p.map(p=>s.at(p.u,p.y,a.v)),end=b.p.map(p=>s.at(p.u,p.y,b.v))
+    for(let i=0;i<skins.length;i++){
+      const [tint,m]=palette[skins[i]]
+      g.tri(start[i],end[i],start[i+1],tint,m)
+      g.tri(start[i+1],end[i],end[i+1],tint,m)
+      if(a===forkStrips[0].a)skirt(start[i+1],start[i])
+      if(i===skins.length-1)skirt(end[i+1],start[i+1])
+      if(!i)skirt(start[0],end[0])
+    }
+  }
+}
 
 const slab='#bdb19e',edge='#bdb19f'
 

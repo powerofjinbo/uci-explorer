@@ -1,7 +1,7 @@
 import {pereiraPaint} from './studentStreet'
 import {plazaWater} from './plazaSite'
 import {socialLamps} from './socialGarden'
-import {plan,socialGrid,behaviorGrid,studentGrid,metric} from './surveySites'
+import {plan,rockwellGrid,naturalOneGrid,mstbGrid,quresheyGrid,parkviewGrid,socialGrid,behaviorGrid,studentGrid,metric} from './surveySites'
 import {laneMarkings} from './innerRing'
 import { mesaID } from './mesaSite'
 import { nearWatson, onWatson, axes } from './watsonSite'
@@ -277,7 +277,7 @@ function signs(world: Campus, guide: Guide, parent: T.Group) {
   }
   const frame = new Batch()
   for (const p of entries) {
-    if (['400', '401', '111', '1', '520', '605', '103'].includes(p.no ?? '') || ['park', 'ring', 'utc'].includes(p.id)) continue
+    if (['400', '401', '111', '1', '308', '311', '323', '519', '520', '605', '103'].includes(p.no ?? '') || ['park', 'ring', 'utc'].includes(p.id)) continue
     const yaw = bearing(p.entry, p)
     const theta = -yaw
     const offset = local(p.entry.x, p.entry.z, theta)
@@ -310,6 +310,15 @@ function lighting(world: Campus, g: Batch) {
   for (const [x, z] of world.data.trees) trees.insert(x, z)
   function place(x: number, z: number, small: boolean, banner: boolean, precise = false) {
     if (!precise && paved(x, z) != null) return false
+    if(!precise&&x> -252&&x< -189&&z>121&&z<182){
+      const [u,v]=metric(naturalOneGrid,x,z)
+      if(u>33.77&&u<69.44&&v> -2.84&&v<32.77)return false
+    }
+    if(!precise&&x> -282&&x< -251&&z> -72&&z< -42){
+      // The post faces the bend, clear of the sloping name wall.
+      const [u,v]=metric(quresheyGrid,x,z)
+      if(u>15.2&&u<32&&v> -12&&v<14)return false
+    }
     if(!precise&&x>20&&x<70&&z>-282&&z< -248){
       const [u,v]=metric(studentGrid,x,z)
       // Keep the measured opening between the two banks of planters clear.
@@ -342,6 +351,14 @@ function lighting(world: Campus, g: Batch) {
     })
     return true
   }
+  // The Parkview fixtures face the glazed returns across the path.
+  // Their occupied radii also keep generic light poles off the doors.
+  for(const [u,v] of [[6.11,-18.95],[-19.99,-6.1]])
+    place(...plan(parkviewGrid,u,v),false,false,true)
+  for(const [u,v] of [[-38.056,-20.467],[42.722,5.037]])
+    place(...plan(mstbGrid,u,v),false,false,true)
+  place(...plan(rockwellGrid,15.93,18.98),false,false,true)
+  place(...plan(quresheyGrid,23.32,9.88),false,false,true)
   for(const [u,v] of socialLamps)place(...plan(socialGrid,u,v),false,true,true)
   for (const [x,z] of parkLamps) place(x,z,true,false,true)
   for(const [u,v] of gardenLights)place(...via(u,v),false,false,true)

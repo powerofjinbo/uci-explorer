@@ -1,10 +1,11 @@
 import {bedArc,mallEdge,onMall,onRim,rimArc,terrace,terracePlane,walkGrade} from './croulMall'
+import {eastLevel,eastPad,forkLevel,walkFoot} from './croulFork'
 import {includes} from './plazaSite'
 import {rect} from './plazaPlan'
 import {croulGrid,metric} from './surveySites'
 import {bend,cellar,croulOutline,diagonal,eastPier,glassEnd,glassV,namePier,onGlass,out,run,slotU,type P} from './croulPlan'
 
-export {mallEdge,onRim,terrace,terracePlane}
+export {eastLevel,eastPad,mallEdge,onRim,terrace,terracePlane}
 
 // Finished ground around Croul Hall. Levels follow bare-earth returns.
 // Paving outlines come from the 2026 orthophoto, checked in street photos.
@@ -18,8 +19,6 @@ export const southLevel=(u:number,v:number)=>
 // The approach starts just above the mulch and is flush at the sidewalk.
 export const padLevel=(u:number,v:number)=>
   southLevel(u,v)+.016+.009*clamp((mallEdge-v)/(mallEdge-28.6))
-export const eastLevel=(u:number,v:number)=>
-  14.55-.052*(u-26.5)-.07*Math.max(0,-11-v)
 export const westLevel=(_u:number,v:number)=>14.36+(v< -10?.029:.0055)*(v+10)
 export const hedgeLevel=(u:number,v:number)=>14.47+.0108*u+.04*(v+16)
 export const pathLevel=(u:number)=>14.41+.0122*Math.min(u,3)
@@ -53,7 +52,6 @@ export const bikePads=[
   {a:-20.2,b:-17,v:28.6,racks:8},{a:-11.1,b:-8,v:28.9,racks:0},
   {a:-1.7,b:1.4,v:28.6,racks:8},{a:7.5,b:10.6,v:28.9,racks:0},
 ]
-export const eastPad={a:27.9,b:34.8,v:-7.4,d:-4.4}
 // Red-brown grass shows on both sides of the round planter, as far as
 // the east lamp. Its extent was estimated by eye from two photographs.
 export const fountain={a:29,b:33.6,v:2.2,d:5.2}
@@ -116,8 +114,6 @@ export const slabs:Slab[]=[
   box('bed',26.4,eastPad.v,eastPad.a,eastPad.d,eastLevel),
   box('walk',eastPad.a,eastPad.v,eastPad.b,eastPad.d,(u,v)=>eastLevel(u,v)+.02),
   box('bed',slotU,eastPad.d,31.5,5.5,eastLevel),
-  // Mulch continues behind the lamp, where fountain grass stands.
-  box('bed',31.5,1.2,fountain.b+.7,5.5,eastLevel),
 ]
 const limits=slabs.map(({path})=>({
   a:Math.min(...path.map(p=>p[0])),b:Math.max(...path.map(p=>p[0])),
@@ -127,6 +123,12 @@ const limits=slabs.map(({path})=>({
 export const nearCroul=(x:number,z:number)=>Math.abs(x+167)<60&&Math.abs(z-258)<78
 export function hallLevel(u:number,v:number){
   if(onMall(u,v))return walkGrade(u,v)
+  // The inverse world transform at the end joint may put a query
+  // a few ulps beyond the last triangle.
+  if(v>=walkFoot-1e-7&&v<=12.51&&u>=eastPier.b){
+    const path=forkLevel(u,Math.max(walkFoot,v))
+    if(path!==undefined)return path
+  }
   if(u< -26.1||u>36.3||v< -23.1||v>mallEdge)return
   if(Math.hypot(u-planter.u,v-planter.v)<planter.r)return planter.soil
   for(const p of wells)if(u>p.a&&u<p.b&&v>p.v&&v<p.d)return p.floor
@@ -151,10 +153,38 @@ export function croulGround(x:number,z:number,raw:number){
   if(u>namePier.a&&v>-2&&includes(croulOutline,u,v))return Math.min(raw,14.3)
   // The bare-earth grid includes the raised planter as a small mound.
   if(Math.hypot(u-planter.u,v-planter.v)<planter.r+margin)raw=Math.min(raw,terracePlane(v)-.17)
+  // The bicycle stand is on a short retaining bank. Pull the grid
+  // below the lower toe on the ramp side, including the last cell
+  // whose centre is still under the higher concrete.
+  if(u>33.4&&u<37.5&&v>eastPad.v-1.65&&v<eastPad.d+2)
+    raw=Math.min(raw,13.857+.047*v)
+  // Beyond the last station the bare earth rises to the service
+  // approach. Cut the three vertices supporting the end of each walk.
+  if(v<walkFoot&&v>walkFoot-margin&&u>30&&u<55){
+    const end=forkLevel(clamp(u,31.5,53.56),walkFoot)
+    if(end!==undefined)raw=Math.min(raw,end-.097)
+  }
+  // The inside bend starts climbing before it reaches the bike racks.
+  if(u>34.8&&u<37.2&&v> -11.83&&v<eastPad.v){
+    const edge=forkLevel(37.437,v)
+    if(edge!==undefined)raw=Math.min(raw,edge-.082)
+  }
   if(onMall(u,v,margin))raw=Math.min(raw,walkGrade(u,v)-.033)
   if(onMall(u,v))return raw
   const h=hallLevel(u,v)
-  if(h!==undefined)return Math.min(raw,h-.17)
+  if(h!==undefined){
+    // A shallow setback under the long ramps avoids a trench along
+    // their east verge. The drop behind the racks is steeper.
+    if(v>=walkFoot&&v<=12.51&&u>34.97)return Math.min(raw,h-.063)
+    return Math.min(raw,h-.17)
+  }
+  if(u>29&&u<55&&v>walkFoot-margin&&v<13){
+    // The outside grass follows the descending east ribbon. The last
+    // bare-earth vertex is one terrain cell beyond the visible paving.
+    const z=clamp(v,walkFoot,12.51)
+    const near=forkLevel(u-margin,z)??forkLevel(u+margin,z)
+    if(near!==undefined)raw=Math.min(raw,near-.067)
+  }
   const d=Math.hypot(u-terrace.u,v-terrace.v)
   if(d<terrace.r+margin&&v>5)raw=Math.min(raw,terracePlane(v)-.03)
   for(let i=0;i<slabs.length;i++){

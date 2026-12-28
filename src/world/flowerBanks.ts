@@ -1,3 +1,11 @@
+import {kriegerGarden,hallGarden} from './humanitiesGarden'
+import {biologyGarden} from './bioThreeGarden'
+import {engineeringLabGarden} from './engineeringLabGarden'
+import {rockwellGarden} from './rockwellGarden'
+import {mstbGarden} from './mstbGarden'
+import {mstbVines} from './mstbVines'
+import {labPlanting} from './labPlanting'
+import {scienceGardens} from './scienceGardens'
 import {servicesGarden} from './servicesGarden'
 import {culturalGarden} from './culturalGarden'
 import {studentGarden} from './studentGarden'
@@ -47,6 +55,7 @@ export type BankPlant={
   flower:number
   gold?:boolean
   light:number
+  ivy?:boolean
   hedge?:boolean
   trained?:boolean
   climber?:boolean
@@ -102,6 +111,15 @@ function layout(){
   croulGarden(plant,rng)
   culturalGarden(plant,rng)
   servicesGarden(plant,rng)
+  scienceGardens(plant,random(417411))
+  labPlanting(plant,random(517512))
+  biologyGarden(plant,random(519519))
+  mstbVines(plant,random(415))
+  mstbGarden(plant,random(415415))
+  rockwellGarden(plant,random(311311))
+  engineeringLabGarden(plant,random(323323))
+  kriegerGarden(plant,random(600601))
+  hallGarden(plant,random(601600))
   return plant
 }
 export const bankPlants=layout()

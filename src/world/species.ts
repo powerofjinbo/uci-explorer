@@ -9,7 +9,7 @@ export enum Habit {
 
 type Form={
   trunk:string
-  bark:0|1|2|3
+  bark:0|1|2|3|4
   base:number
   radius:number
   leaf:number
@@ -31,7 +31,7 @@ export const species=[
  form('#9b8d75',3,.772,.031,7,7,15,'#efead2'),
  form('#946f56',2,.526,.0155,6,23,35,'#e0ebd0'),
  form('#a0856a',2,.389,.0265,6,23,14,'#cbdcbb'),
- form('#aba08e',0,.242,.024,1,16,9,'#d1e0c8'),
+ form('#c9beab',4,.242,.024,1,16,9,'#c8dac0'),
  form('#88725d',0,.293,.0195,1,21,9,'#ecedd6'),
  form('#baae97',1,.34,.022,0,17,8,'#f6f1c6'),
  form('#a28c76',0,.328,.017,4,17,12,'#fdf7ed'),
