@@ -34,6 +34,7 @@ import {audId,auditoriumOutline,auditoriumWalls,audFloor,towerTop as audTop,
 import {recId,recOutline,recWalls,floor as recBase,parapet as recCap} from './rockwellPlan'
 import {engineeringGatewayOutline,engineeringGatewayWalls} from './engineeringGatewayPlan'
 import {labPlan as elfOutline,labWalls as elfWalls} from './engineeringLabPlan'
+import {gillespieOutline,gillespieWalls,copingHigh as gillespieTop,highRoof as gillespieRoof} from './gillespiePlan'
 import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEastAngle} from './bioThreePlan'
 import {naturalOutline,naturalWalls} from './naturalPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
@@ -165,6 +166,8 @@ export const highBayGrid=axis(-235.37,256.92,-.77773)
 export const pscbGrid=axis(-68.97,279.89,-1.2363)
 export const pslhGrid=pivot(croulGrid,2.1,73.1)
 
+export const gillespieGrid=axis(-230.66,-517.63,-.46803)
+
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
 export const socialLectureGrid=axis(269.88234,-131.55829,.64627716)
@@ -233,6 +236,10 @@ export const surveys:Record<string,Survey>={
   '213':{
     axis:plazaGrid,base:6.489,roof:32.264,top:32.538,levels:5,
     outline:plazaBOutline,groundWalls:wallsB,label:[45.72,15.24],
+  },
+  '728':{
+    axis:gillespieGrid,base:-.46,roof:gillespieRoof(0),top:gillespieTop,levels:2,label:[.948,.713],
+    outline:gillespieOutline,groundWalls:gillespieWalls,
   },
   '605':{
     axis:pavilionGrid,base:1.913,roof:16.911,top:20.615,levels:3,label:[-1.175,-6.147],

@@ -7,6 +7,7 @@ import {mstb} from './mstb'
 import {instructional,instructionalNorth} from './instructional'
 import {icsTwo} from './icsTwo'
 import {gatewayHumanities} from './gatewayHumanities'
+import {gillespie} from './gillespie'
 import {humanitiesHall} from './humanitiesHall'
 import {krieger} from './krieger'
 import {rockwellAuditorium} from './rockwellAuditorium'
@@ -356,7 +357,7 @@ const models:Partial<Record<string,Builder>>={
   '411':physicalLecture,'413':pscb,'415':mstb,'417':croul,'419':iseb,
   '501':schneiderman,'502':steinhaus,'503':mcgaugh,'506':qureshey,'512':bonney,'517':naturalOne,'519':bioThree,'520':scienceLibrary,
   '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
-  '610':instructional,'157979896':instructionalNorth,
+  '610':instructional,'157979896':instructionalNorth,'728':gillespie,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()

@@ -1,0 +1,87 @@
+// William J. Gillespie Performance Studios (728), in metres. +u runs along
+// the long axis to the east-north-east, +v to the lane beside building 727.
+// The wall planes are fits to 343 + 389 + 129 + 82 lidar wall returns (5 cm
+// rms). The elevations come from resecting the photograph of the south-west
+// corner (0.7 pixel rms) and tying it to the laser sills and copings.
+export type GillespiePoint=[number,number]
+type P=GillespiePoint
+
+export const west=-35.872,east=37.768,north=-7.141,south=8.566
+// The roof drops by one band pitch where the taller block ends.
+export const step=12.9
+
+// Eight-by-sixteen block. A pitch is one double band of three half courses
+// plus four full courses. The datum is the underside of the first band.
+export const block=.4064,course=.2032,pitch=5.5*course,datum=8.27
+export const bandHeight=course/2,bandProud=.025
+export const bandPair=(k:number)=>[datum-k*pitch,datum-k*pitch-course] as const
+// First and last pairs carried by each block. The photograph shows five and
+// the proud laser returns repeat on the same pitch down to the walks.
+export const highPairs=[0,7],lowPairs=[1,7]
+
+// Copings: 100 mm face, projecting 28 mm.
+export const copingHigh=datum+.16,copingLow=copingHigh-pitch
+export const copingFace=.1,copingLip=.028,copingWidth=.44
+// Monopitch membranes, fitted panel by panel (2 cm rms).
+export const highRoof=(v:number)=>7.818+.0243*v
+export const lowRoof=(v:number)=>6.72+.0267*v
+// Upstands across the roof: centre, width and top.
+export const crossWalls=[
+  {u:-16.9,w:.82,top:8.372},{u:1.7,w:.44,top:8.305},{u:25.4,w:.44,top:7.222},
+]
+
+// Every opening repeats one bay: 8.5 blocks clear on an 11 block spacing,
+// counted from the south-west corner.
+export const bayWidth=8.5*block,bayPitch=11*block
+export const bay=(k:number)=>west+bayWidth+k*bayPitch
+
+export const foundation=-3.2
+export const floorHigh=-.38,floorLow=-.86
+export const ribbonSill=bandPair(3)[1],ribbonHead=bandPair(2)[1]-course
+export const lowHead=bandPair(5)[1]-course
+export const tallSill=bandPair(6)[1]-2*course,tallHead=bandPair(3)[1]
+
+export type Fitting='ribbon'|'tall'|'window'|'front'|'doors'|'alcove'
+export type Opening={a:number,b:number,lo:number,hi:number,kind:Fitting}
+const span=(k:number,lo:number,hi:number,kind:Fitting):Opening=>({a:bay(k),b:bay(k)+bayWidth,lo,hi,kind})
+export const southOpenings:Opening[]=[
+  ...[0,1,4,5,6].map(k=>span(k,ribbonSill,ribbonHead,'ribbon')),
+  span(5,floorHigh,lowHead,'alcove'),span(6,floorHigh,lowHead,'alcove'),
+  span(11,floorLow,lowHead,'doors'),
+]
+export const northOpenings:Opening[]=[
+  span(4,tallSill,lowHead,'window'),
+  span(5,floorHigh,lowHead,'front'),span(6,floorHigh,lowHead,'front'),span(7,floorHigh,lowHead,'front'),
+  span(8,floorHigh,lowHead,'doors'),
+  // Two tall studio windows, nine blocks wide, off the bay spacing.
+  {a:17.35,b:21.008,lo:tallSill,hi:tallHead,kind:'tall'},
+  {a:29.436,b:33.094,lo:tallSill,hi:tallHead,kind:'tall'},
+]
+// Open metal shades above the heads. The returns are too sparse for a slab.
+export const shadeDepth=.38
+export const southShades=[
+  {a:bay(5),b:bay(12)+bayWidth,y:2.46},{a:bay(4),b:bay(6)+bayWidth,y:5.97},
+]
+export const northShades=[
+  {a:bay(4),b:bay(8)+bayWidth,y:2.46},{a:17.35,b:21.008,y:4.76},{a:29.436,b:33.094,y:4.76},
+]
+
+// A low platform against the lane wall, 42 cm above the paving.
+export const platform={a:-5.3,b:-2.55,front:9.2,top:-.04}
+
+export const gillespieOutline:P[]=[[west,north],[east,north],[east,south],[west,south]]
+export const gillespieWalls:P[][]=[gillespieOutline]
+
+// Name signs, 300 mm capitals. Offsets of the two sides of each letter from
+// the start of its line, averaged over both photographed elevations.
+export const letterHeight=.305
+export const signLines=[
+  {start:1.512,length:4.69,y:datum-1.684,text:'WILLIAMJ.GILLESPIE',at:[
+    [0,.375],[.407,.521],[.563,.792],[.807,1.042],[1.057,1.167],[1.21,1.49],[1.51,1.875],[2.084,2.28],[2.285,2.345],
+    [2.567,2.86],[2.89,3],[3.05,3.278],[3.297,3.525],[3.54,3.765],[3.79,4.01],[4.035,4.275],[4.295,4.41],[4.44,4.69]]},
+  {start:1.207,length:5.3,y:datum-2.082,text:'PERFORMANCESTUDIOS',at:[
+    [0,.233],[.26,.497],[.518,.78],[.802,1.035],[1.04,1.365],[1.39,1.68],[1.69,2.04],[2.055,2.355],[2.37,2.65],
+    [2.675,2.967],[2.995,3.238],[3.45,3.672],[3.683,3.962],[3.99,4.245],[4.275,4.57],[4.595,4.715],[4.737,5.062],[5.085,5.3]]},
+]
+// Street number, only on the end wall, distances from the corner.
+export const numerals={y:datum-1.983,height:.167,at:[['7',.967,.852],['2',.845,.733],['8',.721,.602]] as [string,number,number][]}
