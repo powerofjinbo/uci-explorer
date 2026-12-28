@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {modules} from './load.mjs'
 
-const [sites,mesh,p,site,central,north,south,arc,west,one,two,model,behavior]=await modules(
+const [sites,mesh,p,site,central,north,south,arc,west,one,two,model,behavior,furn,details]=await modules(
   'world/surveySites','world/mesh','world/merageCampusPlan','world/merageCampusSite',
   'world/merageCampusCentral','world/merageCampusNorth','world/merageCampusSouth',
   'world/merageCampusArc','world/merageCampusWest','world/merageOnePlan','world/merageTwoPlan',
-  'world/merageCampusCourt','world/behaviorSite')
+  'world/merageCampusCourt','world/behaviorSite',
+  'world/merageCampusFurniture','world/merageCampusDetails')
 const {merageGrades:field,merageCampusLevel:level,underMerageCampus:cut}=site
 const world=(u,v)=>sites.plan(p.campusGrid,u,v)
 const height=(u,v)=>level(...world(u,v))
@@ -57,8 +58,8 @@ test('the glass foyer, stair landings and northwest shop have independent thresh
   for(const [x,z] of [[-22.884,-20.973],[34.041,-11.082],[33.982,-17.375],[-28.633,-26.458]])
     close(height(x,z),one.grade,.096)
   for(const x of [-5.24,-4.52,-3.661]){
-    close(height(...p.fromOne(x,-10.948)),one.grade+.015)
-    close(height(...p.fromOne(x,-10.979)),one.grade,.028)
+    close(height(...p.fromOne(x,one.groundNorth+.024)),one.grade+.015)
+    close(height(...p.fromOne(x,one.groundNorth-.024)),one.grade,.028)
   }
   assert.equal(height(...p.fromOne(13,-3)),undefined)
 })
@@ -144,7 +145,20 @@ test('finished triangles, pedestrian heights and the metre terrain cut agree',()
     assert.ok(terrain<y-.027)
     assert.ok(terrain>2.65)
   }
-  close(area,5367.12,.012)
+  // Count each covered floor independently. The auditorium survey may
+  // move the curved wall without changing any exterior paving.
+  const l=one.mainStair.u[0]-.4,[a,b]=one.woodCore.u,d=one.woodCore.v[1],v=one.groundNorth
+  const hall=[[l,v],[a,v],[a,d],[b,d],[b,one.hallBack],[one.hallEnd,one.hallBack],
+    [one.hallEnd,one.court],[one.wingCourt+.05,one.hallLine(one.wingCourt+.05)],...one.auditorium,[l,3]]
+  const hallArea=Math.abs(hall.reduce((sum,[x,z],i)=>{
+    const [u,v]=hall[(i+1)%hall.length]
+    return sum+x*v-z*u
+  },0))*.5
+  const arcades=(two.east-two.chequer.u-.01)*(two.recessN-two.north)+
+    (two.east-two.west)*(two.south-two.recessS)+(two.hall.u-two.east)*(two.hall.v-two.recessS)
+  const exterior=4792.54874666
+  close(field.faces.reduce((a,f)=>a+(f.finish==='step'?0:-.5*f.det),0),exterior,.0001)
+  close(area,exterior+arcades+hallArea,.0001)
 })
 test('the courtyard is a finite front-facing campus batch with distinct paving, seats and soil',()=>{
   for(const a of ['normal','position','finish','color']){
@@ -154,5 +168,69 @@ test('the courtyard is a finite front-facing campus batch with distinct paving, 
   const finishes=new Set(court.geometry.getAttribute('finish').array)
   for(const m of [mesh.GATEWAY_PAVING,mesh.HALL_PAVING,mesh.MULCH,mesh.ASPHALT,mesh.SANDED,mesh.ALUMINUM])
     assert.ok(finishes.has(m))
-  assert.ok(court.geometry.index.count/3<75000)
+  assert.ok(court.geometry.index.count/3<51000)
+})
+test('no two floor triangles, including the glazed hall and north landing, overlap in plan',()=>{
+  const faces=field.faces.map(({a,b,c})=>{
+    const x=[a[0],b[0],c[0]],z=[a[2],b[2],c[2]]
+    return {p:[a,b,c],x:Math.min(...x),r:Math.max(...x),z:Math.min(...z),d:Math.max(...z)}
+  }).sort((a,b)=>a.x-b.x)
+  function apart(a,b){
+    for(let i=0;i<3;i++){
+      const [x,,z]=a[i],[u,,v]=a[(i+1)%3]
+      if(b.every(([r,,q])=>(u-x)*(q-z)-(v-z)*(r-x)>=-1e-8))return true
+    }
+    return false
+  }
+  for(let i=0;i<faces.length;i++){
+    const a=faces[i]
+    for(let j=i+1;j<faces.length&&faces[j].x<a.r-1e-8;j++){
+      const b=faces[j]
+      if(b.z>=a.d-1e-8||b.d<=a.z+1e-8)continue
+      if(!apart(a.p,b.p)&&!apart(b.p,a.p))assert.fail('overlapping panels '+JSON.stringify([a.p,b.p]))
+    }
+  }
+})
+
+test('terrace café clears the parapet, fixed lamp posts, planter boxes and door swing',()=>{
+  assert.equal(furn.deckTables.length,4)
+  for(const [i,[x,z]] of furn.deckTables.entries()){
+    for(let k=0;k<40;k++){
+      const phi=k*Math.PI/20,[u,v]=p.toOne(x+1.49*Math.cos(phi),z+1.49*Math.sin(phi))
+      assert.ok(u>one.wingCourt&&u<one.deckTip&&v>one.court&&v<one.deckEdge(u)-.12)
+    }
+    for(const [u,v] of one.terraceLamps??[]){
+      const [a,b]=p.fromOne(u,v)
+      assert.ok(Math.hypot(x-a,z-b)>1.61)
+    }
+    for(const {at:[u,v],size} of one.terracePlanters??[]){
+      const [a,b]=p.toOne(x,z)
+      assert.ok(Math.hypot(Math.max(0,Math.abs(u-a)-size/2),Math.max(0,Math.abs(v-b)-size/2))>1.31)
+    }
+    for(const [u,v] of furn.deckTables.slice(i+1))assert.ok(Math.hypot(u-x,v-z)>2.965)
+    close(hit(x,z,19.161).point.y,18.854,.078)
+  }
+  const [l,r]=one.vestibule
+  for(let u=l+.053;u<r;u+=.279){
+    const [x,z]=p.fromOne(u,one.court+1.58)
+    const [a,b]=world(x,z)
+    const top=new Raycaster(new Vector3(a,19.411,b),new Vector3(0,-1,0)).intersectObject(court,false)[0]
+    assert.ok(!top||top.point.y<one.deckLevel)
+  }
+})
+
+test('ground furniture and memorial stay out of both glazed door paths',()=>{
+  for(const [l,r] of one.hallDoors)for(let j=0;j<4;j++){
+    const u=(l+r)*.5,[x,z]=p.fromOne(u,one.hallLine(u))
+    const v=z+.315+.454*j
+    close(hit(x,v,9.528).point.y,height(x,v),.046)
+  }
+  for(const [x,z] of furn.ringTables)close(hit(x,z,12.81).point.y,height(x,z)+.791)
+  for(const [x,z] of details.tablets)close(hit(x,z,10).point.y,8.674)
+  for(const [x,z] of furn.lowerTables)close(hit(x,z,10.022).point.y,height(x,z)+2.524,.045)
+  for(const {start,end} of details.wireEnds){
+    close(start[1],16.167)
+    close(end[1],14.574)
+    assert.ok(end[2]>start[2]+12.5)
+  }
 })

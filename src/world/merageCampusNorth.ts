@@ -51,7 +51,7 @@ export const northBeds:Bed[]=[
 ]
 const end:XY=[driveEdge,eastTop[1]],last=toOne(...end)
 const walker=[northL,-32.52,-30.185,-29.965,-26.518,-23.031,-19.568,-18.7,-16.366,-13.512,
-  -11.694,-9.65,-7.871,-6.175,northLo,-2.85,northHi,-.908,1.772,4.119,6.082,8.973,11.655,14.589,17.07,
+  -11.694,mainStair.u[0]-.4,-7.871,-6.175,northLo,woodCore.u[0],northHi,-.908,1.772,4.119,6.082,8.973,11.655,14.589,17.07,
   18.305,21.711,23.845,26.172,28.625,31.071,33.277,34.946,36.61,38.676,northR,42.37,last[0]]
 const lip=(x:number)=>curbZ(x)+.264
 const planting=(x:number)=>curbZ(x)+1.318
@@ -91,8 +91,7 @@ export function northCourt(field:CourtGrade){
         pad(a,b,z,v,northBank,'earth',.341)
     }
     if(mid< -18.7)continue
-    const inside=mid>mainStair.u[0]-.4&&mid<woodCore.u[0]
-    pad(a,b,northLanding,inside?groundNorth-.36:groundNorth,apron,'walk',.356)
+    pad(a,b,northLanding,groundNorth,apron,'walk',.356)
   }
   // The last flight meets the oblique path from the Gateway. Match each
   // tread end on the west and the last five posts of the adjacent plaza.

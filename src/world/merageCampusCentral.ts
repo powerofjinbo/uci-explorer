@@ -38,7 +38,7 @@ function covered(field:CourtGrade){
   field.pad([chequer.u+.01,east],[north,recessN],()=>court,'step',0)
   field.pad([west,east],[recessS,south],()=>terrace,'step',0)
   field.pad([east,hall.u],[recessS,hall.v],()=>terrace,'step',0)
-  const l=mainStair.u[0]-.4,[a,b]=woodCore.u,v=groundNorth-.36
+  const l=mainStair.u[0]-.4,[a,b]=woodCore.u,v=groundNorth
   const points:XY[]=[[l,v],[a,v],[a,woodCore.v[1]],[b,woodCore.v[1]],
     [b,hallBack],[hallEnd,hallBack],[hallEnd,cafeFront],[wingCourt+.05,hallLine(wingCourt+.05)],
     ...auditorium,[l,3]]
