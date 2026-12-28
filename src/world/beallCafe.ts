@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import type {XYZ} from './mesh'
 import {ALUMINUM,DISPLAY_GLASS,LIGHT,PLINTH_BLOCK,SANDED,SAIL} from './mesh'
-import {base,cafe as b,cafeDoor as west,cafeBays,gallery as g} from './beallPlan'
+import {base,cafe as b,cafeDoor as west,cafeBays,patioPosts,shadeRow,gallery as g} from './beallPlan'
 import {bronze,lamp,pull,quarter,reveal} from './beallTrim'
 
 export const lime='#89a94e'
@@ -77,8 +77,6 @@ function westAwning(t:Section,detail:boolean){
   if(detail)for(const u of [-4.069,-2.079])t.box(u,y-.011,.425,.138,.036,.138,lamp,LIGHT)
 }
 
-export const shadeRow=(u:number)=>6.783-.177*(u+27.901)
-export const patioPosts=[-27.879,-22.957,-18.034]
 function framework(s:Section,detail:boolean){
   const station=(j:number)=>patioPosts[0]+j*2.46125
   const h=2.688

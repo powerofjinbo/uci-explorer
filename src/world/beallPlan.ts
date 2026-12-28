@@ -23,3 +23,5 @@ export const redDeck=(v:number)=>6.257+.01835*v
 export const cafeDeck=(v:number)=>3.475+.01875*v
 export const linkDeck=(v:number)=>4.391+.01946*v
 export const rearDeck=(v:number)=>4.27-.00754*v
+export const shadeRow=(u:number)=>6.783-.177*(u+27.901)
+export const patioPosts=[-27.879,-22.957,-18.034]
