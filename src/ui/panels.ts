@@ -636,7 +636,16 @@ export class Panels {
       'Info',
       `
       <div class="byline"><img src="./mark.svg" alt=""><b>UC Irvine Explorer</b></div>
-      <p>UC Irvine Explorer is an independent project. The campus layout and terrain use geographic data. Facades, landscaping, interiors and characters are artistic interpretations. For directions on campus, use the official UCI map.</p>
+      <section class="creator" aria-labelledby="creator-name">
+        <h3 id="creator-name">Created by Jinbo Zhang</h3>
+        <p>B.S. Physics with Honors, Class of 2027<br>University of California, Irvine</p>
+        <p>An independent student project.</p>
+        <div class="creator-links">
+          ${link('https://powerofjinbo.github.io/', 'Personal website' + icon('ExternalLink'))}
+          ${link('https://github.com/powerofjinbo', 'GitHub' + icon('ExternalLink'))}
+        </div>
+      </section>
+      <p>The campus layout and terrain use geographic data. Facades, landscaping, interiors and characters are artistic interpretations. For directions on campus, use the official UCI map.</p>
       <p>Choose from ${vistas.length} starting points and search ${this.guide.places.length} places. Press X to change your view or Y to see ${panoramas.length} UCI panoramas online.</p>
       <p>Stamps, settings and records are stored in this browser.</p>
       <h4>Map and sources</h4>

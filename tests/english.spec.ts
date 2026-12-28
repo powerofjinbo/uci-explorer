@@ -41,6 +41,22 @@ test('the public entry, map, gallery and panel labels stay English for returning
   ]) {
     await action(id).click()
     await expect(page.locator('.panel:visible h2')).toHaveText(heading)
+    if (id === 'about') {
+      const author = page.getByRole('region', { name: 'Created by Jinbo Zhang' })
+      await expect(author).toBeVisible()
+      await expect(author).toContainText('B.S. Physics with Honors, Class of 2027')
+      await expect(author).toContainText('University of California, Irvine')
+      await expect(author).toContainText('An independent student project.')
+      for (const [name, href] of [
+        ['Personal website', 'https://powerofjinbo.github.io/'],
+        ['GitHub', 'https://github.com/powerofjinbo'],
+      ]) {
+        const link = author.getByRole('link', { name })
+        await expect(link).toHaveAttribute('href', href)
+        await expect(link).toHaveAttribute('target', '_blank')
+        await expect(link).toHaveAttribute('rel', /noopener/)
+      }
+    }
     await checkEnglish(page)
   }
   await action('close').click()

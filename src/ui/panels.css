@@ -862,6 +862,36 @@ input[type='range'] {
 .byline img {
   width: 43px;
 }
+.creator {
+  margin-bottom: 17px;
+  padding: 14px 16px 4px;
+  border-radius: 12px;
+  background: #edf5fb;
+}
+.about .creator p {
+  margin: 5px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.creator-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 18px;
+}
+.creator-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  color: #12588c;
+  font-size: 14px;
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+.creator-links svg {
+  width: 14px;
+  height: 14px;
+}
 .sources {
   padding-left: 19px;
   line-height: 1.95;
