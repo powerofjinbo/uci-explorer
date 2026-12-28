@@ -3,7 +3,7 @@ import {ALUMINUM,GLASS,GRANITE,SANDSTONE,type Tint} from './mesh'
 import type {XY} from './surveySites'
 import {polar} from './arcs'
 import {
-  drum,heel,heights,ink,ivory,lime,nose,plum,returnEnd,roof,rust,shoulder,shoulderX,slot,span,spine,stack,stone,
+  drum,heel,heights,ink,ivory,lime,nose,returnEnd,roof,rust,shoulder,shoulderX,slot,span,spine,stack,stone,
 } from './sciencePlan'
 import {
   bay,bayEdge,bridgeX,drumBays,facet,gate,gatePorts,headLine,ledge,lowerSills,openBay,parapet,perimeter,
@@ -140,19 +140,18 @@ function slotWalls(s:Section,detail:boolean){
 }
 
 function coping(s:Section,detail:boolean){
-  const line=perimeter(detail?48:16),{out,foot,lip,top}=ledge
-  trace(s,line,[[0,foot],[out,foot],[out,lip],[0,top]],plum,GRANITE)
+  const line=perimeter(detail?48:16),{out,foot,lip,top,colour}=ledge
+  trace(s,line,[[0,foot],[out,foot],[out,lip],[0,top]],colour,GRANITE)
   // The upper wall ends in a thin parapet with its own inside face.
   trace(s,line,[[0,parapet],[-.31,parapet],[-.31,roof-.02]],'#d5cbb9',SANDSTONE)
   if(!detail)return
-  // A drip runs under the weathered top, over evenly spaced butt joints.
-  trace(s,line,[[out-.001,lip-.052],[out+.013,lip-.052],[out+.013,lip],[out-.02,lip+.02]],'#936256',GRANITE)
+  // Square tiles, half a metre wide, face the kerb with pale joints.
   for(let i=1;i<line.length;i++){
     const f=facet(s,line[i-1],line[i])
-    const n=Math.max(1,Math.round(f.w/.86))
+    const n=Math.max(1,Math.round(f.w/.5))
     for(let j=0;j<n;j++){
       const x=j*f.w/n
-      f.q.face(x,x+.012,foot,lip-.055,out+.003,'#513b37')
+      f.q.face(x,x+.012,foot,lip,out+.003,'#9b7f80')
     }
   }
 }

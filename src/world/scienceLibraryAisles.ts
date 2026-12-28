@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {ALUMINUM,GLASS,GRANITE,LIGHT,SANDSTONE} from './mesh'
 import type {XY} from './surveySites'
 import {cream,halfPi,heights,ink,ivory,lime,nose,plum,shoulder,slate,slot,stone,tile} from './sciencePlan'
-import {aisle,facet,ledge,soffitLine} from './scienceLibraryPlan'
+import {aisle,downlight,facet,ledge,soffitLine} from './scienceLibraryPlan'
 
 const base=1.583,change=15.8,pane='#3e545c',ceiling='#d7d0bd'
 
@@ -58,9 +58,9 @@ function aisles(s:Section,side:number,detail:boolean){
   const w=aisle.back-3.302
   rear.face(0,w,base,soffitLine,0,stone,SANDSTONE)
   if(detail)rear.face(0,w,base,4.62,.01,plum,GRANITE)
-  // One continuous soffit follows the sloping room wall.
-  const p=(u:number,v:number)=>s.at(u,soffitLine,side*v)
-  const pts=[p(aisle.end,slot),p(nose,slot),p(nose,aisle.front),p(aisle.end,aisle.back)] as const
+  // One continuous soffit follows the sloping room wall, over the windows.
+  const p=(u:number,v:number)=>s.at(u,soffitLine,side*v),over=.54
+  const pts=[p(aisle.end,slot),p(nose,slot),p(nose,aisle.front+over),p(aisle.end,aisle.back+over)] as const
   if(side>0)s.g.quad(pts[0],pts[1],pts[2],pts[3],ceiling,SANDSTONE)
   else s.g.quad(pts[3],pts[2],pts[1],pts[0],ceiling,SANDSTONE)
   for(let i=0;i<5;i++){
@@ -69,11 +69,10 @@ function aisles(s:Section,side:number,detail:boolean){
     if(!detail)continue
     s.post(x,soffitLine-.13,v,.36,.13,lime,22,.36,SANDSTONE)
     const u=x-1.86,wall=aisle.front-(aisle.front-aisle.back)*(nose-u)/(nose-aisle.end)
-    for(const t of [.42,.8]){
-      const z=side*(slot+(wall-slot)*t)
-      s.post(u,soffitLine-.028,z,.13,.03,slate,12)
-      s.post(u,soffitLine-.036,z,.095,.012,'#ffebc6',12,.095,LIGHT)
-    }
+    // A single row of downlights runs beside the windows.
+    const z=side*(slot+(wall-slot)*.8)
+    downlight(s,u,soffitLine-.006,z,.13,slate,0,12)
+    downlight(s,u,soffitLine-.012,z,.095,'#ffebc6',LIGHT,12)
     if(i)s.box((x*2+3.77)/2,soffitLine-.004,side*(slot+wall)/2,.016,.01,wall-slot,tile)
   }
 }

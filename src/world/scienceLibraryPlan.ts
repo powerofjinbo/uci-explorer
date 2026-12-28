@@ -5,11 +5,13 @@ import {
   arcPoints,corner,drum,halfPi,heel,nose,returnEnd,shoulder,slot,span,spine,stack,tau,
 } from './sciencePlan'
 
-// Levels read from wall and ledge returns. The visible wall head stands
-// above the membrane, while the coping between the pink base and the pale
-// upper floors slopes from the wall out to a half metre lip.
-export const parapet=28.55,soffitLine=11.4,headLine=7.28,stoneTop=9.3
-export const ledge={out:.5,foot:15.45,lip:16.02,top:16.55}
+// Levels read from wall returns and calibrated photographs. The visible wall
+// head stands above the membrane. A square tiled kerb separates the pink base
+// from the pale upper floors. In the court, the stone wall is a parapet: the
+// ring of glass starts lower, behind a narrow gutter.
+export const parapet=28.55,soffitLine=11.3,headLine=7.3,stoneTop=9.41
+export const ledge={out:.27,foot:15.68,lip:16.2,top:16.27,colour:'#7c595d'}
+export const gutter={y:8.55,inside:14.72}
 
 // The circular wall is set out in 48 equal bays. Every seventh pair opens
 // into one of three loggias, which face the three hanging rooms.
@@ -78,6 +80,14 @@ export function trace(s:Section,line:XY[],section:XY[],colour:Tint,material=0){
 export function facet(s:Section,[a,b]:XY,[u,v]:XY){
   const w=Math.hypot(a-u,b-v)
   return {q:s.turn(u,v,Math.atan2(b-v,a-u)),w,along:([x,z]:XY)=>((x-u)*(a-u)+(z-v)*(b-v))/w}
+}
+
+// Posts have no underside, so a round lamp needs a disc that faces the floor.
+export function downlight(s:Section,u:number,y:number,v:number,r:number,colour:Tint,material=0,n=10){
+  for(let i=0;i<n;i++){
+    const [p,q]=[i,i+1].map(k=>s.at(u+r*Math.cos(k*tau/n),y,v+r*Math.sin(k*tau/n)))
+    s.g.tri(s.at(u,y,v),p,q,colour,material)
+  }
 }
 
 // Local (right, outwards) axes for anything facing a compass angle.

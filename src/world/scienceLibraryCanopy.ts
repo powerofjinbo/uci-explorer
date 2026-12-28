@@ -5,21 +5,24 @@ import {arcPoints,cap,ink,roof,slate,zinc} from './sciencePlan'
 import {parapet} from './scienceLibraryPlan'
 
 type Pair=[outer:XY,inner:XY]
-const top=30.434,rim=28.716,upper=26.116,outer=29.734
+// One plane was fitted to each of nineteen runs of sheet. They share this rim
+// level, this fall, and a width of 3.8 m in plan.
+export const canopySheet={rim:28.675,slope:.489,width:3.8,outer:29.734}
+const {rim,outer,width}=canopySheet,top=rim+canopySheet.slope*width,upper=outer-width
 const shade='#767d7d',steel='#6b7475'
 
 // At every fold the mitres meet along a line from the low outer rim to the
 // high inner edge. The entrance roof is a separate piece of the same cone.
 function stations(detail:boolean):Pair[][]{
-  const n=detail?72:28
-  const p=Math.asin(16.191/outer),q=Math.asin(12.396/upper)
+  const n=detail?72:28,w=width
+  const p=Math.asin(16.191/outer),q=Math.asin((16.191-w)/upper)
   const begin=arcPoints(outer,p,Math.PI-p,n),end=arcPoints(upper,q,Math.PI-q,n)
+  const fold=(u:number,v:number,a:number,b:number):Pair=>[[u,v],[u+a*w,v+b*w]]
   const south:Pair[]=[
-    [[47.573,3.598],[43.968,3.598]],[[47.573,16.191],[43.968,12.396]],
+    fold(47.573,3.598,-1,0),fold(47.573,16.191,-1,-1),
     ...begin.map((pt,i):Pair=>[pt,end[i]]),
-    [[-29.388,16.191],[-33.061,12.396]],[[-29.388,43.684],[-33.061,40.074]],
-    [[-56.17,43.684],[-52.553,40.074]],[[-56.17,29.391],[-52.553,33.019]],
-    [[-43.982,29.391],[-40.36,33.019]],
+    fold(-29.388,16.191,-1,-1),fold(-29.388,43.684,-1,-1),
+    fold(-56.17,43.684,1,-1),fold(-56.17,29.391,1,1),fold(-43.982,29.391,1,1),
   ]
   const north=south.map(([[x,v],[u,z]]):Pair=>[[x,-v],[u,-z]]).reverse()
   const m=detail?8:3,a=Math.asin(3.598/outer),b=Math.asin(3.598/upper)
@@ -55,6 +58,9 @@ function canopy(s:Section,line:Pair[],detail:boolean,pitch:number){
     g.quad(down(a.low,.16),a.low,b.low,down(b.low,.16),zinc,ALUMINUM)
     g.quad(down(b.high,.21),b.high,a.high,down(a.high,.21),cap,ALUMINUM)
     if(!detail)continue
+    // The lips turn down below the sheet, so their backs show from the ground.
+    g.quad(down(b.low,.16),down(b.low,.08),down(a.low,.08),down(a.low,.16),zinc,ALUMINUM)
+    g.quad(down(a.high,.21),down(a.high,.1),down(b.high,.1),down(b.high,.21),cap,ALUMINUM)
     g.rod(a.high,b.high,.045,cap,6)
     // Purlins and the long tube seen from the plaza along the wall head.
     for(const t of [.28,.7])g.rod(down(mid(a.low,a.high,t),.17),down(mid(b.low,b.high,t),.17),.046,steel,5)
@@ -65,9 +71,12 @@ function canopy(s:Section,line:Pair[],detail:boolean,pitch:number){
     }
     travelled+=w
   }
-  if(detail)for(const pair of [line[0],line[line.length-1]]){
-    const {low,high}=row(pair)
-    frame(s,low,high)
+  // Close the cut ends beside the entrance slot.
+  for(const [pair,first] of [[line[0],true],[line[line.length-1],false]] as [Pair,boolean][]){
+    const {low,high}=row(pair),under=level(low,rim-.16),over=level(high,top-.21)
+    if(first)g.quad(under,over,high,low,zinc,ALUMINUM)
+    else g.quad(over,under,low,high,zinc,ALUMINUM)
+    if(detail)frame(s,low,high)
   }
 }
 

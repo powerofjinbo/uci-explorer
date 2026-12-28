@@ -2,7 +2,7 @@ import type {Section} from './construction'
 import {ALUMINUM,GRANITE,LIGHT,RAIL_GLASS,SANDSTONE,TILES,type Tint,type XYZ} from './mesh'
 import {channelLetters} from './studentLetters'
 import {cream,drum,heights,ink,ivory,lime,plum,roof,slate,slot,stone,tile} from './sciencePlan'
-import {facing,headLine,ledge,loggia,loggias,parapet} from './scienceLibraryPlan'
+import {bay,facing,headLine,ledge,loggia,loggias,parapet} from './scienceLibraryPlan'
 import {port} from './scienceLibraryWalls'
 
 const inset='#cdbfa9',pane='#3d5963'
@@ -94,11 +94,11 @@ function room(s:Section,k:number,detail:boolean,film?:Section){
 // The three stacks of balconies share one section. Only the one above the
 // entrance passage is set back between towers and carries the pink wall.
 export function scienceLibraryLoggias(s:Section,detail:boolean,film?:Section){
-  const {half,gap}=loggia,edge=Math.PI/48
+  const {half}=loggia,edge=bay
   loggias.forEach((angle,i)=>{
     const g=facing(s,angle),q=sector(g),n=detail?4:2
     const side=i?edge:Math.asin(slot/drum)
-    const low=i?ledge.top-.72:heights[3]
+    const low=i?ledge.foot+.12:heights[3]
     for(const sign of [-1,1]){
       const [a,b]=sign<0?[-side,-half]:[half,side]
       q.front(drum,a,b,low,parapet,lime,SANDSTONE,1)
@@ -116,7 +116,6 @@ export function scienceLibraryLoggias(s:Section,detail:boolean,film?:Section){
       q.front(drum+.004,a,b,y-.01,y+.01,'#a29a8e',0,1)
     }
   })
-  return gap
 }
 
 function portal(s:Section,detail:boolean){

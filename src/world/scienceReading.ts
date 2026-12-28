@@ -10,7 +10,7 @@ import { fold, ledge, parapet } from './scienceLibraryPlan'
 // sky and the depth of the shadow below the lintel.
 const metal='#637178', pewter='#a6abad', varnish='#ab8261'
 const bindings=['#613a33','#b79c71','#52686e','#666b58','#a45339','#827054','#c2b99b']
-const head=27.526,sill=ledge.top-.02,deep=-1.92
+const head=27.526,sill=ledge.top-.01,deep=-1.92
 function stacks(s:Section,x:number,y:number,v:number,n:number){
   const w=2.269,h=2.134
   s.box(x,y+h*.5,v,w,h,.369,'#776c59',WOOD)
@@ -53,7 +53,9 @@ function readingFloors(s:Section,w:number,tall:boolean){
       s.box(0,y-.143,-4.492,2*w,.327,4.983,'#a89a85')
       s.box(0,y-.062,-1.981,2*w,.215,.119,zinc,ALUMINUM)
     }
-    s.box(0,ceiling-.042,-4.508,2*w,.096,5.057,'#d6cebd')
+    // The highest ceiling laps under the lintel; the others stop at the rail.
+    const front=last?-1.86:-1.98
+    s.box(0,ceiling-.042,(front-7.037)/2,2*w,.096,front+7.037,'#d6cebd')
     const count=Math.floor(w/1.323)
     for(let j=0;j<count;j++){
       const x=(j-(count-1)/2)*(1.86*w/count)

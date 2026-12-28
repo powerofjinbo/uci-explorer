@@ -4,10 +4,10 @@ import {channelLetters} from './studentLetters'
 import {ROSE_STONE, CERAMIC, SANDSTONE, GLASS, LIGHT, ALUMINUM, GRANITE, WOOD, type XYZ} from './mesh'
 import {inner,glassRadius,chord,courtAngle,angles,halfPi,tau,heights,
   tile,cap,plum,earth,slate,green,zinc,ink,ivory} from './sciencePlan'
-import {court,facing,headLine,panes,stoneTop} from './scienceLibraryPlan'
+import {court,downlight,facing,gutter,headLine,panes,stoneTop} from './scienceLibraryPlan'
 
 const lamp='#3d3c41',glass='#425961',alum='#bfc4bd',shade='#a69884',white='#e4e1d8'
-const foot=2.613,rim=28.62,ceramic=[panes.datum,28.3] as const,soffit=15.56
+const foot=2.613,rim=28.62,ceramic=[panes.datum,28.3] as const,soffit=15.53
 function strip(s:Section,a:number,b:number,y:number,top:number){
   const n=Math.max(1,Math.ceil((b-a)*inner/.777))
   for(let k=0;k<n;k++){
@@ -125,8 +125,8 @@ function porch(s:Section,a:number,depth:number,floor:number,detail:boolean){
       const p=gt+(t-gt)*i/steps,e=gt+(t-gt)*(i+1)/steps
       const xp=g+(x-g)*i/steps,xe=g+(x-g)*(i+1)/steps
       const pts=[point(p,floor,.1),back(xp,floor),back(xe,floor),point(e,floor,.1)] as const
-      if(side>0)s.g.quad(pts[0],pts[3],pts[2],pts[1],'#c9b7a2',SANDSTONE)
-      else s.g.quad(pts[0],pts[1],pts[2],pts[3],'#c9b7a2',SANDSTONE)
+      if(side>0)s.g.quad(pts[0],pts[1],pts[2],pts[3],'#c9b7a2',SANDSTONE)
+      else s.g.quad(pts[0],pts[3],pts[2],pts[1],'#c9b7a2',SANDSTONE)
     }
     const z=inner*Math.cos(gt)
     const curb=[q.at(g,3.3,z),q.at(g,floor,z),q.at(g,floor,depth),q.at(g,3.3,depth)] as const
@@ -189,13 +189,15 @@ function readingWing(s:Section,a:number,detail:boolean){
     for(let j=-3;j<=3;j++){
       const x=j*2.664,depth=Math.sqrt(glassRadius**2-x*x)-chord
       q.box(x,b-.005,-depth*.498,.018,.016,depth,shade)
-      if(j===0)continue
-      q.box(x,b-.019,-depth*.488,.137,.047,.139,ink)
-      q.box(x,b-.046,-depth*.488,.107,.033,.109,'#f0e3cf',LIGHT)
+      // Small round downlights sit in the middle of the soffit panels.
+      if(j===3)continue
+      const mid=x+1.332,far=chord-Math.sqrt(glassRadius**2-mid*mid)
+      downlight(q,mid,b-.006,far*.45,.062,ink)
+      downlight(q,mid,b-.012,far*.45,.043,'#f0e3cf',LIGHT)
     }
   }
   q.post(0,3.976,0,.56,11.05,'#dfbda3',detail?30:14,.56,SANDSTONE)
-  q.post(0,15.026,0,.57,.05,'#e7c5a7',detail?30:14,.54,SANDSTONE)
+  q.post(0,15.026,0,.56,.05,'#e7c5a7',detail?30:14,.54,SANDSTONE)
   q.post(0,15.07,0,.275,soffit-15.07,alum,16,.275,ALUMINUM)
 }
 
@@ -203,33 +205,46 @@ function readingWing(s:Section,a:number,detail:boolean){
 // courses of the hanging walls, so only the bottom row is cut short.
 function glassWall(s:Section,f:Section|undefined,a:number,b:number,n:number,tall:boolean){
   const r=glassRadius,step=(b-a)/n,w=2*r*Math.sin(step/2)
-  const y=stoneTop,h=tall?ceramic[1]:soffit
+  const y=f?gutter.y:stoneTop,h=tall?ceramic[1]:soffit
   const courses=Array.from({length:12},(_,k)=>panes.datum+panes.row*(k-4)).filter(v=>v>y+.3&&v<h-.3)
   for(let i=0;i<n;i++){
     const t=a+step*(i+.5),d=r*Math.cos(step/2)
     const q=s.turn(...polar(d,t),t+halfPi)
     const film=f?.turn(...polar(d,t),t+halfPi)
     const side=i===0||i===n-1
-    // A sloping sill carries water back over the edge of the stone wall.
-    const lip=(r-inner)*Math.cos(step/2),wide=w*inner/r
-    s.g.quad(q.at(w/2,y+.05,-.09),q.at(-w/2,y+.05,-.09),q.at(-wide/2,y,lip),q.at(wide/2,y,lip),'#956a5d',GRANITE)
+    // The stone parapet has a level top. Near the viewer its back drops into
+    // the gutter at the foot of the glass, which the far model bridges over.
+    const from=(radius:number,x:number,height:number)=>q.at(x*w*radius/r/2,height,(r-radius)*Math.cos(step/2))
+    const level=(a:number,b:number,ya:number,yb:number,c:string)=>
+      s.g.quad(from(b,1,yb),from(b,-1,yb),from(a,-1,ya),from(a,1,ya),c,GRANITE)
+    if(!film)level(inner,r+.05,stoneTop,stoneTop,'#956a5d')
     if(film){
+      level(inner+.015,gutter.inside,stoneTop,stoneTop,'#956a5d')
+      level(gutter.inside,r+.05,y,y,'#8d8378')
+      s.g.quad(from(gutter.inside,1,y),from(gutter.inside,-1,y),from(gutter.inside,-1,stoneTop),from(gutter.inside,1,stoneTop),earth,ROSE_STONE)
       film.face(-w*.5,w*.5,y,h,0,green,GLASS,1,tall?5:2)
       const outer=1+3.851/d
-      q.face(-w*outer*.505,w*outer*.505,y,h,-3.779,side?'#8b7a68':'#998d76')
+      q.face(-w*outer*.505,w*outer*.505,y,tall?h:heights[3]-.2,-3.779,side?'#8b7a68':'#998d76')
       for(let j=1;j<(tall?6:3);j++){
-        const z=heights[j],top=heights[j+1]
+        const z=heights[j],top=heights[j+1],last=j===5
         q.box(0,z-.114,-2.377,w*outer,.269,3.163,'#a7a18d')
-        q.box(0,top-.267,-2.12,w*outer,.087,3.284,'#e6dfd0')
+        q.box(0,top-.267,last?-1.93:-2.12,w*outer,.087,last?3.68:3.284,'#e6dfd0')
         if(i%3===0)q.post(.134,z,-2.718,.246,top-z,ivory,10,.246,SANDSTONE)
         if((i+j)%2===0){
-          q.box(-.047,top-.58,-1.923,.104,.068,1.833,'#ffebc7',LIGHT)
+          // Bell lamps hang in the lowest rooms, with strip lights above.
+          if(j===1)for(const [x,drop,v] of [[-.31,.41,-1.27],[.34,.56,-2.16]]){
+            q.post(x,top-.31-drop,v,.012,drop,slate,4)
+            q.post(x,top-.31-drop,v,.062,.045,slate,8)
+            q.post(x,top-.58-drop,v,.125,.27,'#ffe2ab',10,.088,LIGHT)
+            downlight(q,x,top-.575-drop,v,.12,'#fff0cf',LIGHT)
+          }else q.box(-.047,top-.58,-1.923,.104,.068,1.833,'#ffebc7',LIGHT)
           q.box(0,z+.794,-2.401,w*.869,.112,.776,'#bb976d',WOOD)
           q.box(.306,z+.567,-2.761,.534,1.134,.296,'#73594f')
         }
         if(i%3===1)q.box(0,z+1.527,-3.478,1.208,2.179,.256,'#ac9c89')
         q.box(0,z+.021,-.786,w*1.079,.319,.155,'#a69e90')
-        const k=(i*17+13*j+Math.round(a*42))%27
+        // Positive for every bay: a negative drop would turn a blind inside out.
+        const k=((i*17+13*j+Math.round(a*42))%27+27)%27
         if(k<5){
           const drop=.781+.424*k
           q.box(0,top-.373-drop*.5,-.251,w-.056,drop,.078,'#c4c0b2')
@@ -238,10 +253,17 @@ function glassWall(s:Section,f:Section|undefined,a:number,b:number,n:number,tall
       }
       for(const z of courses)q.box(0,z,-.027,w+.032,.051,.154,alum,ALUMINUM)
       q.box(0,y+.05,-.03,w+.03,.1,.16,alum,ALUMINUM)
-      if(!tall)q.box(0,h-.04,-.05,w+.03,.08,.2,alum,ALUMINUM)
+      if(tall)q.box(0,h-.24,-.15,w+.02,.48,.08,slate)
+      else q.box(0,h-.04,-.05,w+.03,.08,.2,alum,ALUMINUM)
     }else q.face(-w*.5,w*.5,y,h,0,green,GLASS,1,tall?5:2)
     q.box(-w*.5,(y+h)*.5,-.015,.063,h-y,.173,alum,ALUMINUM)
     if(tall)q.box(0,(h+rim)/2,-.13,w+.04,rim-h,.42,white,ALUMINUM)
+  }
+  if(!f||!tall)return
+  // Partitions divide the tall bays from the rooms behind the hanging walls.
+  for(const [angle,p,q] of [[a,r-.06,r+3.86],[b,r+3.86,r-.06]]){
+    const at=(radius:number,height:number)=>radial(s,radius,angle,height)
+    s.g.quad(at(p,15.95),at(q,15.95),at(q,h),at(p,h),'#b3a68f',SANDSTONE)
   }
 }
 
