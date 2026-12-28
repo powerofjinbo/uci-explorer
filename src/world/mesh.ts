@@ -92,7 +92,9 @@ export const WALL = 0,
   RAIL_GLASS = 67,
   LECTURE_PAVING = 68,
   FORK_PAVING = 69,
-  LAB_PAVING = 70
+  LAB_PAVING = 70,
+  ARTS_PAVING = 71,
+  GLASS_BLOCK = 72
 // Build directly in single-precision pages. A large plaza can contain over
 // half a million vertices. Growing twelve arrays of JS numbers in parallel
 // would keep old allocations alive at the same time as the WebGL buffers.

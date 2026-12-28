@@ -34,6 +34,21 @@ import {audId,auditoriumOutline,auditoriumWalls,audFloor,towerTop as audTop,
 import {recId,recOutline,recWalls,floor as recBase,parapet as recCap} from './rockwellPlan'
 import {engineeringGatewayOutline,engineeringGatewayWalls} from './engineeringGatewayPlan'
 import {labPlan as elfOutline,labWalls as elfWalls} from './engineeringLabPlan'
+import {merageTwoOutline,merageTwoWalls} from './merageTwoPlan'
+import {merageOneOutline,merageOneWalls} from './merageOnePlan'
+import {annexPlan,annexShell,detachedShell,annexFloor,trailerPlan,trailerShell,trailerFloor} from './engineeringAnnexPlan'
+import {beallOutline,red as beallHost} from './beallPlan'
+import {contemporaryOutline,contemporaryWalls,plaza as artsPlaza,roof as artsRoof,tower as artsTower} from './contemporaryPlan'
+import {trevorTheatreOutline,trevorTheatreWalls} from './trevorTheatrePlan'
+import {artsOutline,artsWalls,artsLightwell,smithFloor} from './musicMediaPlan'
+import {cohenTheatreOutline,cohenTheatreWalls,floor as cohenTheatreFloor,theatreRim} from './cohenTheatrePlan'
+import {athleticsAngle,athleticsOutline,lower as athleticsFloor,tower as athleticsTower} from './athleticsPlan'
+import {productionStudioAngle,productionStudioCrest,productionStudioFloor,productionStudioOutline,productionStudioWalls} from './productionStudioPlan'
+import {gillespieOutline,gillespieWalls,copingHigh as gillespieTop,highRoof as gillespieRoof} from './gillespiePlan'
+import {studioOutline,studioWalls,nixonId,nixonOutline,nixonWalls,floor as studioFloor,
+  edge as studioEave,theatreEdge} from './artStudioPlan'
+import {studioFourMain,studioFourOutline,studioFourWalls,lowerFloor as studioFourBase} from './studioFourPlan'
+import {artTechnologyOrigin,artTechnologyOutline,artTechnologyWalls,floors as artFloors,rim as artRim,tower as artTower} from './artTechnologyPlan'
 import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEastAngle} from './bioThreePlan'
 import {naturalOutline,naturalWalls} from './naturalPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
@@ -150,6 +165,20 @@ export const auditoriumGrid=axis(184.974,218.292,.99742)
 export const rockwellGrid=axis(206.384,224.635,.90766)
 export const engineeringLabGrid=axis(287.913,238.311,-.66176)
 export const engineeringGatewayGrid=engineeringLabGrid
+export const merageTwoGrid=axis(432.602,-81.069,-.1352)
+export const merageOneGrid=axis(434.23,-118.31,.336391)
+export const engineeringAnnexGrid=axis(216.46,197.79,-.66176)
+export const beallGrid=axis(-159.62,-437.52,-.469212)
+export const contemporaryGrid=axis(-231.64,-453.28,1.1)
+export const trevorTheatreGrid=axis(-223.37,-401.72,-.46899719495754355)
+export const musicMediaGrid=axis(-159.62,-437.52,-.469212)
+export const cohenTheatreGrid=axis(-260.03,-374.4,1.101985)
+export const athleticsGrid=axis(-256.15,-251.62,athleticsAngle)
+export const productionStudioGrid=axis(-280.57,-420,productionStudioAngle)
+export const gillespieGrid=axis(-230.66,-517.63,-.46803)
+export const artStudioGrid=axis(-183.13,-466.14,-.469212)
+export const studioFourGrid=axis(-273.4588,-466.985,-.47027)
+export const artTechnologyGrid=axis(...artTechnologyOrigin)
 export const kriegerGrid=axis(-70.314,-187.726,1.1021)
 export const bioThreeGrid=axis(-311.44,63.42,bioAngle)
 export const bioThreeEastGrid=axis(-311.44,63.42,bioEastAngle)
@@ -283,6 +312,64 @@ export const surveys:Record<string,Survey>={
   '323':{
     axis:engineeringLabGrid,base:11.932,roof:21.834,top:30.392,levels:2,
     outline:elfOutline,groundWalls:elfWalls,
+  },
+  '221':{
+    axis:merageTwoGrid,base:6.42,roof:19.66,top:26.8,levels:4,
+    outline:merageTwoOutline,groundWalls:merageTwoWalls,
+  },
+  '222':{
+    axis:merageOneGrid,base:6.36,roof:28.6,top:32.24,levels:5,label:[8,-4],
+    outline:merageOneOutline,groundWalls:merageOneWalls,
+  },
+  '313':{axis:engineeringAnnexGrid,base:annexFloor,roof:15.37,top:15.55,levels:1,
+    outline:annexPlan,groundWalls:[annexShell,detachedShell]},
+  '317':{axis:engineeringAnnexGrid,base:trailerFloor,roof:15.664,top:15.99,levels:1,
+    outline:trailerPlan,groundWalls:[trailerShell],label:[10.42,24.06]},
+  '712':{
+    axis:beallGrid,base:beallHost.floor,roof:beallHost.h,top:8.312,levels:1,label:[18.414,4.381],
+    outline:beallOutline,groundWalls:[beallOutline],
+  },
+  '721':{
+    axis:contemporaryGrid,base:artsPlaza,roof:artsRoof,top:artsTower.rim,levels:4,label:[-4.2,-4.6],
+    outline:contemporaryOutline,groundWalls:contemporaryWalls,
+  },
+  '711':{
+    axis:trevorTheatreGrid,base:-1.12,roof:19.127,top:19.75,levels:2,label:[-6,5],
+    outline:trevorTheatreOutline,groundWalls:trevorTheatreWalls,
+  },
+  '726':{axis:musicMediaGrid,base:smithFloor,roof:6.19,top:10.04,levels:3,
+    outline:artsOutline,groundWalls:artsWalls,holes:[artsLightwell],label:[-17.84,54.627]},
+  '713':{
+    axis:cohenTheatreGrid,base:cohenTheatreFloor,roof:theatreRim,top:5.8,levels:2,label:[-1,-2],
+    outline:cohenTheatreOutline,groundWalls:cohenTheatreWalls,
+  },
+  '625':{
+    axis:athleticsGrid,base:athleticsFloor,roof:3.43,top:athleticsTower.top,levels:2,label:[-4,1],
+    outline:athleticsOutline,groundWalls:[athleticsOutline],
+  },
+  '723':{
+    axis:productionStudioGrid,base:productionStudioFloor,roof:6.77,top:productionStudioCrest.top,levels:2,label:[0,-7.1],
+    outline:productionStudioOutline,groundWalls:productionStudioWalls,
+  },
+  '728':{
+    axis:gillespieGrid,base:-.46,roof:gillespieRoof(0),top:gillespieTop,levels:2,label:[.948,.713],
+    outline:gillespieOutline,groundWalls:gillespieWalls,
+  },
+  '722':{
+    axis:artStudioGrid,base:studioFloor,roof:studioEave,top:10.984,levels:2,
+    label:[-8.262,-3.448],outline:studioOutline,groundWalls:studioWalls,
+  },
+  [nixonId]:{
+    axis:artStudioGrid,base:studioFloor,roof:theatreEdge,top:9.193,levels:2,
+    label:[21.268,3.419],outline:nixonOutline,groundWalls:nixonWalls,
+  },
+  '725':{
+    axis:studioFourGrid,base:studioFourBase,roof:studioFourMain.ridge,top:9.83,levels:2,label:[1.945,0],
+    outline:studioFourOutline,groundWalls:studioFourWalls,
+  },
+  '727':{
+    axis:artTechnologyGrid,base:artFloors[0],roof:artRim.top,top:artTower.top,levels:3,
+    outline:artTechnologyOutline,groundWalls:artTechnologyWalls,
   },
   '600':{
     axis:kriegerGrid,base:-1.612,roof:18.022,top:18.078,levels:4,

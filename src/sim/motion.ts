@@ -37,7 +37,7 @@ export type Cart = Point & { yaw: number; model: T.Group }
 const cartLocations: [[number, number, number], ...[number, number, number][]] = [
   [66, -249, 1.9],
   [-89.54, 182.31, 2.08],
-  [218, 186, 2.16],
+  [234.639, 199.974, 0.90904], // Service strip behind 313, clear of the front accessible ramp
   [-206, -340, -0.64],
   [328, -126, 1.44],
   [1302, 267, 0.41],

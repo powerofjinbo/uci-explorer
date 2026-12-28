@@ -15,6 +15,22 @@ import {rockwellCenter} from './rockwell'
 import {recId} from './rockwellPlan'
 import {engineeringGateway} from './engineeringGateway'
 import {engineeringLab} from './engineeringLab'
+import {merageTwo} from './merageTwo'
+import {merageOne} from './merageOne'
+import {engineeringAnnex,engineeringTrailer} from './engineeringAnnex'
+import {beall} from './beall'
+import {contemporary} from './contemporary'
+import {trevorTheatre} from './trevorTheatre'
+import {musicMedia} from './musicMedia'
+import {cohenTheatre} from './cohenTheatre'
+import {athletics} from './athletics'
+import {productionStudio} from './productionStudio'
+import {gillespie} from './gillespie'
+import {artStudio} from './artStudio'
+import {artStudioNixon} from './artStudioNixon'
+import {nixonId} from './artStudioPlan'
+import {studioFour} from './studioFour'
+import {artTechnology} from './artTechnology'
 import {bioThree} from './bioThree'
 import {qureshey} from './qureshey'
 import {mcgaugh} from './mcgaugh'
@@ -345,6 +361,20 @@ type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
   [audId]:rockwellAuditorium,[recId]:rockwellCenter,
   '321':engineeringGateway,'323':engineeringLab,
+  '221':merageTwo,
+  '222':merageOne,
+  '313':engineeringAnnex,'317':engineeringTrailer,
+  '712':beall,
+  '721':contemporary,
+  '711':trevorTheatre,
+  '726':musicMedia,
+  '713':cohenTheatre,
+  '625':athletics,
+  '723':productionStudio,
+  '728':gillespie,
+  '722':artStudio,[nixonId]:artStudioNixon,
+  '725':studioFour,
+  '727':artTechnology,
   '103':culturalCenter,
   '105':studentServices,
   '157979894':studentCenter,'157979900':studentSouth,

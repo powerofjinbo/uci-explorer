@@ -1,4 +1,13 @@
+import {merageCampusPlants} from './merageCampusGarden'
+import {musicMediaPlants} from './musicMediaGarden'
+import {trevorCourtPlants} from './trevorCourtPlants'
+import {artsServiceGarden} from './artsServiceGarden'
+import {artStudioPlants} from './artStudioGarden'
+import {humanitiesMallPlants} from './humanitiesMallPlants'
+import {athleticsGardenPlants} from './athleticsGardenPlants'
+import {beallPlants} from './beallGarden'
 import {kriegerGarden,hallGarden} from './humanitiesGarden'
+import {engineeringCourtGarden} from './engineeringCourtGarden'
 import {biologyGarden} from './bioThreeGarden'
 import {engineeringLabGarden} from './engineeringLabGarden'
 import {rockwellGarden} from './rockwellGarden'
@@ -118,8 +127,17 @@ function layout(){
   mstbGarden(plant,random(415415))
   rockwellGarden(plant,random(311311))
   engineeringLabGarden(plant,random(323323))
+  engineeringCourtGarden(plant,random(321313))
   kriegerGarden(plant,random(600601))
   hallGarden(plant,random(601600))
+  musicMediaPlants(plant)
+  athleticsGardenPlants(plant)
+  beallPlants(plant)
+  humanitiesMallPlants(plant)
+  artStudioPlants(plant)
+  artsServiceGarden(plant)
+  trevorCourtPlants(plant)
+  merageCampusPlants(plant)
   return plant
 }
 export const bankPlants=layout()

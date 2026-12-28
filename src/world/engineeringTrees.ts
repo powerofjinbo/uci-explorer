@@ -1,5 +1,5 @@
 import type {Tree} from './campus'
-import {engineeringLabGrid as lab,plan,rockwellGrid as rec} from './surveySites'
+import {engineeringLabGrid as lab,engineeringAnnexGrid as annex,plan,rockwellGrid as rec} from './surveySites'
 import {setTrunk} from './trunkSurvey'
 
 // Trees from the earlier canopy pass at the two 311 buildings and the
@@ -18,6 +18,9 @@ const beds=[
 export function engineeringCourtTrees(trees:Tree[]){
   for(let i=trees.length-1;i>=0;i--){
     const t=trees[i],[x,z]=t
+    // The only crown south of the pergola is over the patch of soil
+    // in the lawn. Preserve its inventory height (17.78 minus 11.4).
+    if(x===256.49&&z===214.06)setTrunk(t,...plan(annex,22.6,38.85))
     if(x===261&&z===323)t.splice(0,t.length,x,z,9.33,'palm',6.5243,5.573,2.6231,7,38,0xb8af7882,0x7d672798,0x8579a466)
     if(x===292&&z===334)setTrunk(t,...plan(lab,-53.53,78.18))
     if(x<170||x>338||z<185||z>272)continue

@@ -1,3 +1,5 @@
+import {musicMediaLevel} from './musicMediaSite'
+import {beallObstacle} from './beallSite'
 import {rockwellLevel,rockwellObstacle} from './rockwellSite'
 import {biologyTrees} from './bioThreeGarden'
 import {engineeringCourtTrees} from './engineeringTrees'
@@ -6,12 +8,18 @@ import {mstbTrees} from './mstbGarden'
 import {memoryTrees} from './memoryTrees'
 import {naturalOneTrees} from './naturalOneSite'
 import {humanitiesHallUpper,humanitiesHallObstacle} from './humanitiesHallSite'
+import {humanitiesMallLevel} from './humanitiesMallSite'
 import {kriegerLevel} from './kriegerSite'
 import {steinhausLevel} from './steinhausSite'
 import {parkviewTrees,steinhausTrees} from './scienceTrees'
 import {rearBarriers,reinesTrees} from './reinesYard'
 import {bedLip,bedTop,serviceTrees} from './servicesSite'
 import {porchTrees,reconcilePorch} from './culturalSite'
+import {meragePlanting} from './merageTrees'
+import {mallTrees} from './mallTrees'
+import {athleticsTrees} from './athleticsTrees'
+import {artsTrees} from './artsTrees'
+import {artsBridgeID,artsBridgeLevel,artsBridgeObstacle,surveyedArts} from './artsBridgeSite'
 import {mesaID,mesaLevel,nearMesa,surveyedMesa} from './mesaSite'
 import {patioTrees} from './studentDohenyGarden'
 import {studentTrees} from './studentSite'
@@ -21,6 +29,14 @@ import {ecoBeds} from './ecologyWalk'
 import {oneTrees} from './ecologyOneGarden'
 import {lectureTrees,labCourtBeds} from './pslhSite'
 import {croulTrees} from './croulGarden'
+import {nixonId} from './artStudioPlan'
+import {athleticsGardenObstacle} from './athleticsGardenSite'
+import {athleticsBlocks,athleticsLevel,athleticsObstacle,nearAthletics} from './athleticsSite'
+import {nearStudioFour,studioFourDeck,studioFourObstacle} from './studioFourSite'
+import {trevorCourtLevel,trevorCourtObstacle} from './trevorCourtSite'
+import {artsServiceLevel,artsServiceObstacle} from './artsServiceSite'
+import {artStudioLevel,artStudioObstacle} from './artStudioSite'
+import {cohenTheatreBlocks} from './cohenTheatreSite'
 import {croulBlocks} from './croulSite'
 import {behaviorTrees} from './behaviorGrove'
 import {ecologyTrees} from './ecologyGrove'
@@ -32,7 +48,7 @@ import { pavilionTrees } from './pavilionSite'
 import { onRotundaSeat, scienceTrees } from './scienceSite'
 import { isebTrees } from './isebSite'
 import { calitTrees } from './calitSite'
-import { registerBuilding, outlineAt, servicesGrid, reinesGrid, pslhGrid, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
+import { registerBuilding, outlineAt, servicesGrid, reinesGrid, pslhGrid, athleticsGrid, cohenTheatreGrid, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
 import { decodeContours } from './contours'
 import { approaches,edgeSite,smoothApproach } from './parkApproach'
 import { libraryLimits } from './libraryPlan'
@@ -185,6 +201,10 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='215'))ecologyTrees(data.trees)
       if(data.buildings.some(b=>b.c==='214'))behaviorTrees(data.trees)
       if(data.buildings.some(b=>b.c==='210'))oneTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='222'))meragePlanting(data.trees)
+      if(data.buildings.some(b=>b.c==='610'))mallTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='712'))artsTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='625'))athleticsTrees(data.trees)
       if(data.buildings.some(b=>b.c==='417'))croulTrees(data.trees)
       if(data.buildings.some(b=>b.c==='401'))reinesTrees(data.trees)
       if(data.buildings.some(b=>b.c==='403'))parkviewTrees(data.trees)
@@ -219,6 +239,12 @@ export class Campus {
       }
     }
     for (const b of data.buildings) {
+      // The campus directory lists the eastern studios separately. The
+      // source polygon for Nixon Theatre has no name or building number.
+      if(b.id===nixonId){
+        b.c='720'
+        b.n='Sculpture and Ceramic Studios / Nixon Theatre'
+      }
       const survey=registerBuilding(b)
       this.byId.set(b.id, b)
       if (b.c && !this.byNumber.has(b.c)) this.byNumber.set(b.c, b)
@@ -321,6 +347,8 @@ export class Campus {
       for(const {path,top} of labCourtBeds)this.block({p:outlineAt(pslhGrid,path),holes:[],top})
     }
     if(data.buildings.some(b=>b.c==='417')){
+      for(const {path,top} of athleticsBlocks)this.block({p:outlineAt(athleticsGrid,path),holes:[],top})
+      for(const {path,top} of cohenTheatreBlocks)this.block({p:outlineAt(cohenTheatreGrid,path),holes:[],top})
       for(const {path,top} of croulBlocks)this.block({p:outlineAt(croulGrid,path),holes:[],top})
     }
     if(data.buildings.some(b=>b.c==='105')){
@@ -362,6 +390,10 @@ export class Campus {
     }
     this.bridges.push(...spans)
     for (const path of data.paths.filter((v) => v.bridge && !onWatson(v.id))) {
+      if(path.id===artsBridgeID){
+        this.bridges.push(surveyedArts(path,data.paths))
+        continue
+      }
       if(path.id===mesaID){
         this.bridges.push(surveyedMesa(path))
         continue
@@ -371,7 +403,6 @@ export class Campus {
       // The bare-earth survey has no deck elevations. Restore clearance
       // where footbridges cross the shuttle road, preserving each endpoint.
       const lift: Record<number, number> = {
-        171169264: 2.35,
         1196280279: 1.45,
       }
       const crown = Math.min(1.1, len * 0.019) + (lift[path.id ?? 0] ?? 0)
@@ -450,10 +481,12 @@ export class Campus {
     const {left,top,width,depth,spacing}=this
     const w=width/spacing+1
     const h=this.relief.slice()
-    const firstRow=Math.max(0,Math.ceil((-505-top)/spacing))
+    // The Merage loop east of 421 m and the studios north of -505 m
+    // extend beyond the earlier humanities and engineering survey.
+    const firstRow=Math.max(0,Math.ceil((-562-top)/spacing))
     const lastRow=Math.min(depth/spacing,Math.floor((454-top)/spacing))
     const firstCol=Math.max(0,Math.ceil((-441-left)/spacing))
-    const lastCol=Math.min(width/spacing,Math.floor((421-left)/spacing))
+    const lastCol=Math.min(width/spacing,Math.floor((532-left)/spacing))
     for(let j=firstRow;j<=lastRow;j++)for(let i=firstCol;i<=lastCol;i++){
       const k=j*w+i
       h[k]=Math.round(underDeck(left+i*spacing,top+j*spacing,h[k]*.01)*100)
@@ -484,7 +517,7 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
-    return rockwellObstacle(x,z,y,r) || humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
+    return artsServiceObstacle(x,z,y,r) || athleticsGardenObstacle(x,z,y,r) || artsBridgeObstacle(x,z,y,r) || studioFourObstacle(x,z,y,r) || artStudioObstacle(x,z,y,r) || trevorCourtObstacle(x,z,y,r) || athleticsObstacle(x,z,y,r) || beallObstacle(x,z,y,r) || rockwellObstacle(x,z,y,r) || humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
     const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
@@ -496,10 +529,35 @@ export class Campus {
     if(nearSocial(x,z))return socialLevel(x,z,previous,ceiling)??this.ground(x,z)
     const rockwell=rockwellLevel(x,z,previous,ceiling)
     if(rockwell!==undefined)return rockwell
-    const balcony=steinhausLevel(x,z,previous,ceiling)??kriegerLevel(x,z,previous,ceiling)
+    const balcony=steinhausLevel(x,z,previous,ceiling)??humanitiesMallLevel(x,z,previous,ceiling)??kriegerLevel(x,z,previous,ceiling)
     if(balcony!==undefined)return balcony
     const hall=humanitiesHallUpper(x,z,previous,ceiling)
     if(hall!==undefined)return hall
+    const arts=artsBridgeLevel(x,z,previous,ceiling)
+    if(arts!==undefined)return arts
+    if(nearAthletics(x,z)){
+      const level=athleticsLevel(x,z,previous,ceiling)
+      if(level!==undefined)return level
+      if(athleticsLevel(x,z)!==undefined)return this.ground(x,z)
+    }
+    if(nearStudioFour(x,z)){
+      const deck=studioFourDeck(x,z,previous,ceiling)
+      if(deck!==undefined)return deck
+      if(studioFourDeck(x,z)!==undefined)
+        return trevorCourtLevel(x,z,previous,ceiling)??this.ground(x,z)
+    }
+    const trevorCourt=trevorCourtLevel(x,z,previous,ceiling)
+    if(trevorCourt!==undefined)return trevorCourt
+    const service=artsServiceLevel(x,z,previous,ceiling)
+    if(service!==undefined)return service
+    const artStudio=artStudioLevel(x,z,previous,ceiling)
+    if(artStudio!==undefined)return artStudio
+    const nearMusic=Math.abs(x+159.62)<93&&Math.abs(z+437.52)<93
+    if(nearMusic){
+      const upper=musicMediaLevel(x,z,previous,ceiling)
+      if(upper!==undefined)return upper
+      if(musicMediaLevel(x,z)!==undefined)return this.ground(x,z)
+    }
     const ground = paved(x, z) ?? this.ground(x, z)
     if(nearMesa(x,z)){
       const upper=mesaLevel(x,z,previous,ceiling)
@@ -509,7 +567,7 @@ export class Campus {
     let y = ground,
       closest = Infinity
     for (const b of this.bridges) {
-      if (onWatson(b.id)||b.id===mesaID) continue
+      if (onWatson(b.id)||b.id===mesaID||b.id===artsBridgeID) continue
       if (Math.abs(x - b.p[0]) > b.len + 9 || Math.abs(z - b.p[1]) > b.len + 9) continue
       const loc = nearestOnLine(x, z, b.p)
       if (loc.distance > b.w * 0.5 + 0.12 || loc.distance >= closest) continue

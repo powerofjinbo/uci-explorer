@@ -9,6 +9,18 @@ import {humanitiesHallCourt} from './humanitiesHallCourt'
 import {rockwellCourt} from './rockwellCourt'
 import {engineeringLabCourt} from './engineeringLabCourt'
 import {bioThreeCourt} from './bioThreeCourt'
+import {engineeringGatewayCourt} from './engineeringGatewayCourt'
+import {engineeringAnnexCourt} from './engineeringAnnexCourt'
+import {beallCourt} from './beallCourt'
+import {merageCampusCourt} from './merageCampusCourt'
+import {musicMediaCourt} from './musicMediaCourt'
+import {cohenTheatreCourt} from './cohenTheatreCourt'
+import {athleticsCourt} from './athleticsCourt'
+import {trevorCourt} from './trevorCourt'
+import {artStudioCourt} from './artStudioCourt'
+import {humanitiesMallCourt} from './humanitiesMallCourt'
+import {athleticsGardenCourt} from './athleticsGardenCourt'
+import {artsServiceCourt} from './artsServiceCourt'
 import {highBayCourt} from './highBayCourt'
 import {reinesPlaza} from './reinesCourt'
 import {studentApproach} from './studentApproach'
@@ -31,6 +43,7 @@ import { beds,carobBenches } from './pineCourt'
 import { parkEntrance } from './parkEntrance'
 import { theatreCourt } from './theatreCourt'
 import { forecourt } from './forecourt'
+import {artsBridge} from './artsBridge'
 import { mesaBridge } from './mesaBridge'
 import { watsonBridge } from './watson'
 import { roseCourt } from './roseCourt'
@@ -336,7 +349,9 @@ function physicsPlaza(g: Batch, seats: Seat[]) {
   }
   patio(g)
 }
-export function plazas(world: Campus, g: Batch, seats: Seat[]) {
+// Keep the opaque geometry identical for the renderer and the offline
+// bake. Only the renderer keeps the separate clear balustrade film.
+export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch()) {
   engineeringPlaza(g,flight)
   brenPlaza(g,flight)
   engineeringCourt(g,flight)
@@ -353,6 +368,18 @@ export function plazas(world: Campus, g: Batch, seats: Seat[]) {
   croulCourt(g,seats)
   lectureCourt(g)
   highBayCourt(g)
+  artsServiceCourt(g)
+  athleticsGardenCourt(g)
+  humanitiesMallCourt(g)
+  artStudioCourt(g,seats)
+  trevorCourt(g,film)
+  athleticsCourt(g)
+  cohenTheatreCourt(g)
+  musicMediaCourt(g)
+  merageCampusCourt(g,film)
+  beallCourt(g,seats)
+  engineeringAnnexCourt(g)
+  engineeringGatewayCourt(g,film)
   bioThreeCourt(g)
   engineeringLabCourt(g)
   rockwellCourt(g)
@@ -370,6 +397,7 @@ export function plazas(world: Campus, g: Batch, seats: Seat[]) {
   physicsPlaza(g, seats)
   roseCourt(g, world)
   watsonBridge(world, g)
+  artsBridge(g)
   mesaBridge(world,g)
   forecourt(world, g, seats)
   theatreCourt(world, g)

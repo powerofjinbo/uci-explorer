@@ -87,7 +87,7 @@ function write(e:GatewayShell,title:string,from:number,length:number,y:number,he
 
 export const gatewayName={from:11.55,to:14,y:4.52,height:.175}
 export const gatewayNumber={at:4.44,length:.31,y:4.62,height:.17}
-export const gatewaySchool={y:2.57,height:.185,unit:.00172,gap:.09}
+export const gatewaySchool={y:2.57,height:.185,unit:.00172,gap:.05}
 export function gatewayLetters(s:Section){
   const bronze:Finish={face:'#a58a66',side:'#6a5238',back:'#55432f',depth:.032}
   const silver:Finish={face:'#d3d5d2',side:'#8f9290',back:'#6f7270',depth:.022}

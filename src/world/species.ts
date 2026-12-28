@@ -4,7 +4,7 @@ import { clamp, type Tree } from './campus'
 // and foliage. It does not assert a positive botanical identification.
 export enum Habit {
  LiveOak, Box, Gum, Pepper, Jacaranda, Gold, AfghanPine, Palm, StonePine,
- CanaryPine, Fig, Carob, Sycamore, Redbud, TorreyPine, Column, Araucaria, Ironbark, Fringe, PinkTrumpet, GoldenTrumpet, Coral, CrapeMyrtle, PygmyDate,
+ CanaryPine, Fig, Carob, Sycamore, Redbud, TorreyPine, Column, Araucaria, Ironbark, Fringe, PinkTrumpet, GoldenTrumpet, Coral, CrapeMyrtle, PygmyDate, FineLeaf,
 }
 
 type Form={
@@ -45,6 +45,7 @@ export const species=[
  form('#7b6757',0,.298,.023,4,17,12,'#ffede1'),
  form('#bc9976',1,.385,.021,4,17,12,'#ecead1'),
  form('#675241',3,.324,.021,7,7,15,'#d8e4c7'),
+ form('#948171',0,.417,.012,2,19,10,'#e4eee6'),
 ]
 export const profiles=species.length
 

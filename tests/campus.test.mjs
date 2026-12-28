@@ -163,7 +163,7 @@ test('Watson Bridge is above street level and joins the other end of the ramp', 
         y = world.deck(p.x, p.z, prev)
       assert.ok(Math.abs(y - prev) < 0.1, span.id + ' at ' + at)
       const expect =
-        span === bridge || span === ramp || span.id === 624135494
+        span === bridge || span === ramp || span.id === 624135494 || span.id === 171169264
           ? span.height(at)
           : Math.max(world.ground(p.x, p.z) + 0.06, span.height(at))
       assert.ok(Math.abs(y - expect) < 0.01, span.id + ' at ' + at + ' got ' + y + ' instead of ' + expect)

@@ -10,11 +10,26 @@ import {humanitiesHallLevel,underHumanitiesHall} from './humanitiesHallSite'
 import {rockwellLevel,underRockwell} from './rockwellSite'
 import {engineeringLabLevel,underEngineeringLab} from './engineeringLabSite'
 import {bioThreeLevel,underBioThree} from './bioThreeSite'
+import {engineeringGatewayLevel,underEngineeringGateway} from './engineeringGatewaySite'
+import {engineeringAnnexLevel,underEngineeringAnnex} from './engineeringAnnexSite'
+import {beallLevel,underBeall} from './beallSite'
+import {merageOneGround,merageOneLevel} from './merageOneGround'
+import {merageCampusLevel,underMerageCampus} from './merageCampusSite'
+import {musicMediaLevel,underMusicMedia} from './musicMediaSite'
+import {cohenTheatreLevel,underCohenTheatre} from './cohenTheatreSite'
+import {athleticsLevel,underAthletics} from './athleticsSite'
+import {studioFourDeck,underStudioFour} from './studioFourSite'
+import {trevorCourtLevel,underTrevorCourt} from './trevorCourtSite'
+import {artStudioLevel,underArtStudio} from './artStudioSite'
+import {humanitiesMallLevel,underHumanitiesMall} from './humanitiesMallSite'
+import {athleticsGardenLevel,underAthleticsGarden} from './athleticsGardenSite'
+import {artsServiceLevel,underArtsService} from './artsServiceSite'
 import {highBayLevel,underHighBay} from './highBaySite'
 import {belowYard,yardLevel} from './reinesYard'
 import {onReinesPlaza} from './reinesSite'
 import {serviceSubstrate,serviceSurface} from './servicesSite'
 import {culturalLevel,culturalSubstrate} from './culturalSite'
+import {artsLanding,underArtsLanding} from './artsBridgeSite'
 import {mesaTerrain} from './mesaSite'
 import {studentGround,studentSubstrate} from './studentSite'
 import {behaviorGround,belowStreet} from './behaviorSite'
@@ -212,11 +227,11 @@ function site(x: number, z: number) {
   if (x > -136 && x < -43 && z > 115 && z < 235) return physical
 }
 export function paved(x: number, z: number) {
-  const student=studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
+  const student=artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
-  const hall=croulLevel(x,z)??lectureLevel(x,z)??yardLevel(x,z)??highBayLevel(x,z)??parkviewLevel(x,z)??steinhausLevel(x,z)??bonneyLevel(x,z)??herklotzLevel(x,z)??naturalOneLevel(x,z)??bioThreeLevel(x,z)??mstbLevel(x,z)??icsTwoDeck(x,z)??kriegerLevel(x,z)??rockwellLevel(x,z)??engineeringLabLevel(x,z)??humanitiesHallLevel(x,z)
+  const hall=croulLevel(x,z)??lectureLevel(x,z)??yardLevel(x,z)??highBayLevel(x,z)??parkviewLevel(x,z)??steinhausLevel(x,z)??bonneyLevel(x,z)??herklotzLevel(x,z)??naturalOneLevel(x,z)??bioThreeLevel(x,z)??mstbLevel(x,z)??icsTwoDeck(x,z)??humanitiesMallLevel(x,z)??kriegerLevel(x,z)??rockwellLevel(x,z)??engineeringLabLevel(x,z)??athleticsLevel(x,z)??athleticsGardenLevel(x,z)??musicMediaLevel(x,z)??engineeringGatewayLevel(x,z)??beallLevel(x,z)??artStudioLevel(x,z)??artsServiceLevel(x,z)??studioFourDeck(x,z)??trevorCourtLevel(x,z)??cohenTheatreLevel(x,z)??engineeringAnnexLevel(x,z)??merageCampusLevel(x,z)??merageOneLevel(x,z)??humanitiesHallLevel(x,z)
   if(hall!==undefined)return hall
   if(nearPlaza(x,z)){
     const h=plazaSurface(x,z)
@@ -301,11 +316,26 @@ export function paved(x: number, z: number) {
 // diagonal of a terrain triangle cannot break through the tread.
 export function underDeck(x: number, z: number, raw: number) {
   raw=serviceSubstrate(x,z,culturalSubstrate(x,z,raw))
+  raw=underArtsLanding(x,z,raw)
   raw=mesaTerrain(x,z,studentSubstrate(x,z,belowStreet(x,z,raw)))
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return Math.min(raw,eco-.276)
   raw=icsTwoSubstrate(x,z,raw)
   raw=underHighBay(x,z,raw)
+  raw=underArtsService(x,z,raw)
+  raw=underHumanitiesMall(x,z,raw)
+  raw=underArtStudio(x,z,raw)
+  raw=underTrevorCourt(x,z,raw)
+  raw=underStudioFour(x,z,raw)
+  raw=underAthletics(x,z,raw)
+  raw=underAthleticsGarden(x,z,raw)
+  raw=underCohenTheatre(x,z,raw)
+  raw=underMusicMedia(x,z,raw)
+  raw=underMerageCampus(x,z,raw)
+  raw=merageOneGround(x,z,raw)
+  raw=underBeall(x,z,raw)
+  raw=underEngineeringAnnex(x,z,raw)
+  raw=underEngineeringGateway(x,z,raw)
   raw=underBioThree(x,z,raw)
   raw=underEngineeringLab(x,z,raw)
   raw=underRockwell(x,z,raw)

@@ -1,12 +1,12 @@
 import type {Section} from './construction'
 import {ALUMINUM,BUFF_BLOCK,CONCRETE,GLASS,PLINTH_BLOCK,RAIL_GLASS,SANDED,shade,type Batch,type Tint,type XYZ} from './mesh'
-import {arc,canopy,canopyBearing,canopyTop,floors,gallery,lowCanopies,lowCanopy,park,parkPortal,plaza,polar,porch,
+import {arc,porchFloor,passageStair,stair,canopy,canopyBearing,canopyTop,floors,gallery,lowCanopies,lowCanopy,park,parkPortal,plaza,polar,porch,
   type P} from './instructionalPlan'
 import {Wall,bands,block,buff,cast,clay,concrete,downlight,groove,opening,pale,railing,site,steel,steps,taupe} from './instructionalWall'
 import {door,floor,soffit} from './instructionalUpper'
 
 const rad=Math.PI/180
-export const porchFloor=plaza+.03
+export {porchFloor,passageStair,stair}
 // A section with +u tangent to the arc and +v towards the plaza.
 export const facing=(s:Section,r:number,t:number)=>s.turn(...polar(r,t),(t+90)*rad)
 
@@ -82,7 +82,6 @@ function galleries(g:Batch,detail:boolean){
 
 // The entrance porch behind the piers and the open way through to the park.
 const radial=(s:Section,t:number,a:number,b:number,detail:boolean)=>Wall.flat(s,polar(a,t),polar(b,t),detail)
-export const passageStair={foot:-3.8,top:porchFloor,n:21,from:50.6,to:44.05}
 function porchWalls(g:Batch,detail:boolean){
   const s=site(g),[pa,pb]=porch.passage,under=floors[0]-.5
   const at=(r:number,t:number)=>polar(r,t)
@@ -144,7 +143,6 @@ function porchWalls(g:Batch,detail:boolean){
 }
 
 // The free stair in front of the galleries, set out on the curve.
-export const stair={foot:-60.1,head:-71.4,inner:33.02,outer:34.42,n:24}
 function plazaStair(g:Batch,detail:boolean){
   const s=site(g),{foot,head,inner,outer,n}=stair,rise=(floors[0]-porchFloor)/n
   const e=(i:number)=>foot+(head-foot)*i/n

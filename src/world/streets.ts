@@ -1,8 +1,11 @@
+import {gatewayLanterns} from './engineeringGatewayFurnishings'
+import {engineeringGatewayGrid} from './surveySites'
 import {pereiraPaint} from './studentStreet'
 import {plazaWater} from './plazaSite'
 import {socialLamps} from './socialGarden'
 import {plan,rockwellGrid,naturalOneGrid,mstbGrid,quresheyGrid,parkviewGrid,socialGrid,behaviorGrid,studentGrid,metric} from './surveySites'
 import {laneMarkings} from './innerRing'
+import {artsBridgeID} from './artsBridgeSite'
 import { mesaID } from './mesaSite'
 import { nearWatson, onWatson, axes } from './watsonSite'
 import { gardenLights } from './pineCourt'
@@ -101,7 +104,7 @@ function roadPaint(world: Campus, group: T.Group) {
 function bridges(world: Campus, g: Batch) {
   const roads = world.data.paths.filter((p) => p.k === 'street')
   for (const b of world.bridges) {
-    if (onWatson(b.id)||b.id===mesaID) continue
+    if (onWatson(b.id)||b.id===mesaID||b.id===artsBridgeID) continue
     const count = Math.ceil(b.len / 2.15)
     const side = (i: number) => {
       const d = (b.len * i) / count
@@ -308,6 +311,7 @@ function lighting(world: Campus, g: Batch) {
   const occupied = new Neighbours(),
     trees = new Neighbours()
   for (const [x, z] of world.data.trees) trees.insert(x, z)
+  for(const [u,v] of gatewayLanterns)occupied.insert(...plan(engineeringGatewayGrid,u,v))
   function place(x: number, z: number, small: boolean, banner: boolean, precise = false) {
     if (!precise && paved(x, z) != null) return false
     if(!precise&&x> -252&&x< -189&&z>121&&z<182){
@@ -590,7 +594,8 @@ export function streets(world: Campus, material: T.Material, guide: Guide) {
   pool(world, street)
   const seats = benches(world, street)
   const permanent = new Batch()
-  plazas(world, permanent, seats)
+  const film = new Batch()
+  plazas(world, permanent, seats, film)
   chunks(permanent, material, group, true, 'Plaza', 42)
   const lamps = lighting(world, street)
   studentLife(world, street)
@@ -600,5 +605,5 @@ export function streets(world: Campus, material: T.Material, guide: Guide) {
   group.add(signs(world, guide, group).mesh(material))
   cars(world, group, material)
   serviceFleet(group,material)
-  return { group, seats, lamps }
+  return { group, seats, lamps, film }
 }

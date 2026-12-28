@@ -504,7 +504,28 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         base=mix(base,vec3(.268,.215,.14),joint);
         vec3 rim=lightSky(reflect(eye,reliefN),1.87);
         environmentSpec+=rim*(.053+.213*pow(1.-max(.0,-dot(eye,reliefN)),4.))*(1.-joint);
-      }else if(mode==41.||mode==42.||mode==52.||mode==58.||mode==59.||mode==61.){
+      }else if(mode==72.){
+        // Pressed glass in the four bridge lanterns. The inset face
+        // and rounded shoulder bend the sky in opposite directions.
+        vec2 distanceToBed=.5-af;
+        float depth=min(distanceToBed.x,distanceToBed.y);
+        float width=max(.002,max(fw.x,fw.y));
+        float sharp=1.-smoothstep(.18,.89,width);
+        float bed=mix(.093,1.-smoothstep(.024-.5*width,.024+.5*width,depth),sharp);
+        vec2 crest=smoothstep(vec2(.022),vec2(.071),distanceToBed)*
+                   (1.-smoothstep(vec2(.072),vec2(.161),distanceToBed));
+        vec2 rolled=sign(f)*crest-.34*f+grain*.34;
+        vec3 tangent=vec3(n.z,0.,-n.x);
+        reliefN=normalize(n+(rolled.x*tangent+vec3(0.,rolled.y,0.))*.49*sharp*(1.-bed));
+        float clarity=1.-smoothstep(.012,.201,depth);
+        vec3 sky=lightSky(reflect(eye,reliefN),1.67+1.17*clarity);
+        float edge=pow(1.-clamp(-dot(eye,reliefN),0.,1.),3.);
+        base*=.581+.068*grain.x-.141*clarity*sharp;
+        base=mix(base,vec3(.545,.531,.488),bed);
+        environmentSpec+=sky*(.27+.35*edge)*(.9+.14*grain.x)*(1.-bed);
+        emitted+=vec3(.047,.068,.076)*(1.-bed);
+        emitted+=night*vec3(1.42,1.241,.85)*(1.-bed)*(.92+.173*grain.y);
+      }else if(mode==71.||mode==41.||mode==42.||mode==52.||mode==58.||mode==59.||mode==61.){
         // Project every brick course in metres so the joints continue
         // from the spandrels onto the piers and into the window reveals.
         bool glazed=mode==42.||mode==61.;
@@ -513,7 +534,12 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         // twelve by four inches. The base uses eight-inch CMU courses.
         vec2 size=mode==42.?vec2(.1524):mode==59.?vec2(.4064,.2032):
           vec2(buff||mode==61.?.3048:.2032,.1016);
-        vec2 cell=plane/size;
+        // Run the brick straight through both portals in the survey
+        // grid, independently of the floor's changes of slope.
+        vec2 bridgeU=vec2(.89192489,-.45218359);
+        vec2 bridgeV=vec2(-bridgeU.y,bridgeU.x);
+        vec2 unitPos=mode==71.?vec2(dot(plane,bridgeU),dot(plane,bridgeV)):plane;
+        vec2 cell=unitPos/size;
         if(buff&&abs(n.y)<.86)cell.y+=.036;
         if(mode==61.)cell.y=.5;
         vec2 pixel=max(1.016*fwidth(cell),vec2(.021));
@@ -533,6 +559,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         vec2 relief=texture(finishNormals,vec3(texturePos,.0)).rg-.5;
         // The two faces of a recessed bed joint have opposite slopes.
         // Fade the relief at distance while preserving mean mortar coverage.
+        if(mode==71.){east=vec3(bridgeU.x,0.,bridgeU.y);up=vec3(bridgeV.x,0.,bridgeV.y);}
         vec2 lip=1.-smoothstep(cut+.0009/size,cut+.0049/size+.42*pixel,dist);
         vec2 bevel=sign(fcell)*max(mortar,lip*(1.-mortar))*(1.-farField);
         if(mode==59.){
@@ -935,7 +962,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           '#include <normal_fragment_begin>',
           `
           #include <normal_fragment_begin>
-          if(rounded||mode==70.||mode==69.||mode==68.||mode==64.||mode==63.||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
+          if(rounded||mode==72.||mode==71.||mode==70.||mode==69.||mode==68.||mode==64.||mode==63.||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
         `
         )
         .replace(

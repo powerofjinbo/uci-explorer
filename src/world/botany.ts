@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { random, TAU, clamp, lerp } from './campus'
 import { pygmyDate } from './pygmyDate'
+import { fineBranches } from './fineBranches'
 import { standardMyrtle } from './myrtle'
 import { Habit,species } from './species'
 import { Geometry, at, along } from './branch'
@@ -73,6 +74,10 @@ export function treeTemplate(form:Habit,lod:number) {
   }
   if(form===Habit.PygmyDate){
     pygmyDate(wood,canopy,lod,trunk)
+    return {wood:wood.finish(),leaves:canopy.finish()}
+  }
+  if(form===Habit.FineLeaf){
+    fineBranches(wood,canopy,lod,trunk)
     return {wood:wood.finish(),leaves:canopy.finish()}
   }
   if(form===Habit.CrapeMyrtle){

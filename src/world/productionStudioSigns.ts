@@ -1,0 +1,82 @@
+import type {Section} from './construction'
+import {ALUMINUM,SANDED,shade} from './mesh'
+import {channelLetters} from './studentLetters'
+import {productionStudioCanopy,productionStudioColumn,productionStudioFascia,productionStudioMid} from './productionStudioPlan'
+import {productionStudioFrames} from './productionStudioShell'
+
+// Lines on the street wall, measured from its west corner. At the measured
+// height of 0.30 m the shared capitals set both lines to their measured
+// lengths within 5 cm, without stretching.
+export const productionStudioTitle=[
+  {text:'LEO FREEDMAN FOUNDATION',a:.4,b:6.82,y:2.01,h:.31},
+  {text:'PRODUCTION STUDIO',a:.41,b:5.05,y:1.58,h:.3},
+  {text:'723',a:1.68,b:2.07,y:2.82,h:.18},
+]
+const ink='#4b3a30',edge='#6a584a'
+export function productionStudioLettering(s:Section){
+  const f=productionStudioFrames(s)
+  for(const {text,a,b,y,h} of productionStudioTitle)channelLetters(f.street.turn((a+b)/2),text,b-a,y,h,.012,ink,edge,ink,.026)
+  // The older number stands on the concrete fascia near the same corner.
+  channelLetters(f.south.turn(-17.87),'723',.34,5.85,.19,productionStudioFascia.out+.006,ink,edge,ink,.02)
+}
+
+// Four printed banners in slim frames. The artwork is reduced to blocks of
+// its main colours as [left, right, bottom, top] fractions of the sheet.
+type Patch=[number,number,number,number,string]
+export const productionStudioBanners={first:10.475,pitch:2.29,w:1.5,y:-.63,h:3}
+const prints:[string,Patch[]][]=[
+  ['#c9d2dc',[[.24,.42,.03,.97,'#1d2436'],[.6,.94,.55,.84,'#2f5fae'],[.04,.96,.22,.5,'#4c4a4c'],[.24,.42,.03,.97,'#1d2436'],
+    [.68,.78,.07,.57,'#d9783a'],[.1,.9,.03,.06,'#b9503f']]],
+  ['#17203a',[[.18,.4,.3,.72,'#8d4f78'],[.42,.72,.42,.72,'#b4677f'],[.46,.68,.1,.42,'#a9a3c4'],[.08,.2,.05,.4,'#6c2f58'],[.08,.92,.9,.93,'#c9ccd6']]],
+  ['#25202f',[[.06,.94,.88,.96,'#6d2a3c'],[.06,.5,.36,.62,'#c98e86'],[.52,.94,.42,.78,'#d3a29a'],[.1,.9,.2,.36,'#a2433f'],[.12,.88,.04,.07,'#c8a59a']]],
+  ['#141a2a',[[.36,.66,.7,.82,'#8f6f50'],[.24,.78,.28,.66,'#262a35'],[.5,.6,.24,.6,'#7c2c30'],[.1,.26,.3,.38,'#b58e74'],[.78,.92,.06,.5,'#6a5330']]],
+]
+function banners(s:Section,detail:boolean){
+  const t=productionStudioFrames(s).street,{first,pitch,w,y,h}=productionStudioBanners
+  for(const [i,[ground,patches]] of prints.entries()){
+    const x=first+pitch*i,a=x-w/2,b=x+w/2,v=.055
+    t.box(x,(y+h)/2,.028,w,h-y,.05,'#b9c6dc',ALUMINUM)
+    t.face(a+.045,b-.045,y+.045,h-.045,v,ground,SANDED)
+    if(!detail)continue
+    const l=w-.09,k=h-y-.09
+    for(const [j,[p,q,r,m,c]] of patches.entries())
+      t.face(a+.045+p*l,a+.045+q*l,y+.045+r*k,y+.045+m*k,v+.002+.0012*j,c,SANDED)
+    for(const u of [a+.12,b-.12])for(const z of [y-.03,h+.03])t.box(u,z,.022,.07,.06,.044,'#8d939b',ALUMINUM)
+  }
+}
+
+// Red steel canopy in front of the building. The section takes any run of
+// the same line, so the length over the lane can be added next to it. The
+// slim form passes in front of the red storey.
+export function productionStudioCanopyRun(s:Section,a:number,b:number,detail:boolean,narrow=false){
+  const {back,web,crest,lip,low,top,slim}=productionStudioCanopy,red='#a8262f',[r,c,l]=narrow?slim:[back,crest,lip]
+  s.block(a,b,top-.05,top,r,c,red,ALUMINUM)
+  s.block(a,b,low+.06,top-.05,web,web+.06,red,ALUMINUM)
+  s.block(a,b,low,low+.06,r,l,'#b23c48',ALUMINUM)
+  if(!detail)return
+  // Splice plates of the web.
+  const n=Math.round((b-a)/2.4)
+  for(let i=1;i<n;i++){
+    const u=a+(b-a)*i/n
+    s.face(u-.04,u+.04,low+.07,top-.06,web+.066,shade(red,.72),ALUMINUM)
+  }
+}
+// The continuous inscription and the rest of the beam are in cohenTheatreSign.
+function canopy(s:Section,detail:boolean){
+  const {from,to,low}=productionStudioCanopy,c=productionStudioColumn,dark='#39454a'
+  const {west,east}=productionStudioMid
+  productionStudioCanopyRun(s,from,west,detail)
+  productionStudioCanopyRun(s,west,east,detail,true)
+  productionStudioCanopyRun(s,east,to,detail)
+  s.box(c.u,(low-4.35)/2,c.v,c.w,low+4.35,c.d,dark,ALUMINUM)
+  // Short posts carry it over the roof of the red storey.
+  for(const u of [10.4,15.4,20.4])s.box(u,(low+1.15)/2,c.v,.12,low-1.15,.12,dark,ALUMINUM)
+  if(!detail)return
+  s.box(c.u,-4.12,c.v,.42,.05,.52,'#6b7375',ALUMINUM)
+}
+
+export function productionStudioSigns(s:Section,detail:boolean){
+  banners(s,detail)
+  canopy(s,detail)
+  if(detail)productionStudioLettering(s)
+}

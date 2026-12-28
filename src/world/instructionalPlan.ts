@@ -38,6 +38,16 @@ export const proud=.1
 export const westLoggia=26.95,eastLoggia=13.42
 
 export const plaza=-.16,eastGrade=-1.04,park=-3.8,hallGrade=-4.45,northGrade=-4.75
+
+// Shared by the outdoor grade, the enclosed arcades and the gallery.
+// Keep these levels independent of meshes and their materials.
+export const streetFloor=-1.06
+// Arcade paving follows the pavement along the ring road.
+export const arcadeLevel=(s:number)=>s<9.5?-.13:s>16?streetFloor:-.13+(streetFloor+.13)*(s-9.5)/6.5
+export const porchFloor=plaza+.03
+export const passageStair={foot:-3.8,top:porchFloor,n:21,from:50.6,to:44.05}
+// The free stair in front of the galleries, set out on the curve.
+export const stair={foot:-60.1,head:-71.4,inner:33.02,outer:34.42,n:24}
 export const base=4.18,deck=15.3,coping=15.64,loggiaRoof=14.88,loggiaFloor=11.46
 export const screenDeck=15.3,screenTop=18.42,penthouse=18.14,canopyTop=12.36
 export const hallRoof=4.11,hallCoping=4.27,northRoof=3.8,northCoping=4.17

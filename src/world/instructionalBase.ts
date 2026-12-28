@@ -1,6 +1,6 @@
 import type {Section} from './construction'
 import {ALUMINUM,BUFF_BLOCK,CONCRETE,GLASS,LOUVER,PLINTH_BLOCK,ROOF,SANDED,SMOKED_GLASS,type Batch} from './mesh'
-import {arc,arcade,axes,base,bay,bearing,corners,east,eastPier,eastTurn,gallery,hallCoping,hallEast,hallPlan,hallRoof,
+import {arc,arcade,arcadeLevel,streetFloor,axes,base,bay,bearing,corners,east,eastPier,eastTurn,gallery,hallCoping,hallEast,hallPlan,hallRoof,
   hall,meet,parkArc,parkPortal,plaza,plazaArc,pod,polar,porch,portico,proud,rows,stairCore,streetHead,
   streetOpenings,westPier,west,westTurn,wing,type P} from './instructionalPlan'
 import {Wall,bands,block,buff,cast,clay,downlight,frame,groove,lights,metal,mitre,opening,pale,site,stripes,taupe,
@@ -8,9 +8,7 @@ import {Wall,bands,block,buff,cast,clay,downlight,frame,groove,lights,metal,mitr
 import {smallCaps} from './instructionalLetters'
 import {door,floor,soffit} from './instructionalUpper'
 
-export const streetFloor=-1.06
-// Arcade paving follows the pavement along the ring road.
-export const arcadeLevel=(s:number)=>s<9.5?-.13:s>16?streetFloor:-.13+(streetFloor+.13)*(s-9.5)/6.5
+export {streetFloor,arcadeLevel}
 const e=(s:number,v:number)=>wing(eastTurn,s,v),w0=(s:number,v:number)=>wing(westTurn,s,v)
 const depth=.9,ceiling=3.32
 

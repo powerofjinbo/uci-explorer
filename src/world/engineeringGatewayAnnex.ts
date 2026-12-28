@@ -24,7 +24,10 @@ export function horibaEntry(s:Section,film:Section|undefined,text?:Inscriptions)
       for(let i=0;i<cols;i++){
         const l=a+dx*i,r=l+dx
         if(film){
-          film.lid(l+.029,r-.029,z+.023,z+dz-.023,h-.036,'#bed9dd',RAIL_GLASS)
+          const a=l+.029,b=r-.029,v=z+.023,w=z+dz-.023
+          film.lid(a,b,v,w,h-.036,'#bed9dd',RAIL_GLASS)
+          const inner=(u:number,z:number)=>film.at(u,h-.052,z)
+          film.g.quad(inner(a,v),inner(b,v),inner(b,w),inner(a,w),'#bed9dd',RAIL_GLASS)
         }else s.lid(l+.029,r-.029,z+.023,z+dz-.023,h-.036,'#92b1b8',GLASS)
       }
     }

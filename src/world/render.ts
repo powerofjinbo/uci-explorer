@@ -13,6 +13,12 @@ import { Walkway } from '../sim/walkway'
 import { travelMaterial, travelIndex, TravelLight } from './preview'
 import { LampPosts } from './lampPosts'
 import {plazaLights} from './plazaGarden'
+import {musicMediaLights} from './musicMediaLights'
+import {athleticsLights} from './athleticsCourt'
+import {humanitiesMallLights} from './humanitiesMallLights'
+import {trevorCourtLights} from './trevorCourtLights'
+import {beallLights} from './beallCourt'
+import {gatewayLights} from './engineeringGatewayCourt'
 import {croulLights} from './croulCourt'
 import {schonfeldWater} from './schonfeldWater'
 import { fountainWater } from './infinity'
@@ -34,6 +40,7 @@ import { Sky } from './sky'
 import { grainTexture, facades } from './materials'
 import { createGround, distanceScene } from './land'
 import { Groves } from './trees'
+import { clearGlazing } from './clearGlass'
 import { createBuildings } from './buildings'
 import { BusView } from './bus'
 import { Shuttle } from '../sim/shuttle'
@@ -183,7 +190,7 @@ export class Scene {
     const details = streets(this.world, this.material, this.guide)
     this.posts = new LampPosts(this.world, details.lamps, this.material)
     this.scene.add(this.posts.root)
-    details.lamps.push(...plazaLights(),...croulLights())
+    details.lamps.push(...plazaLights(),...croulLights(),...gatewayLights(),...athleticsLights(),...humanitiesMallLights(),...trevorCourtLights(),...beallLights(),...musicMediaLights())
     bakeSite(this.world, details.lamps, this.mobile)
     this.lamps = halos(details.lamps, this.sky.uniforms)
     this.water = fountainWater(this.sky.uniforms, this.grain)
@@ -205,6 +212,11 @@ export class Scene {
     this.seats = details.seats
     this.walkway = this.motion.walkway = new Walkway(this.world, this.motion.carts, this.seats, details.lamps)
     this.contacts = new ContactField(this.world, details.lamps, this.seats, this.mobile)
+    if (details.film.pos.length) {
+      const panels = details.film.mesh(clearGlazing(this.sky.uniforms), false, false)
+      panels.name = 'Terrace glass'
+      details.group.add(panels)
+    }
     this.outdoor.add(details.group)
     connectSunlight(this.scene)
     this.litBatches = applyDaylight(await patches, [architecture, details.group], this.mobile)

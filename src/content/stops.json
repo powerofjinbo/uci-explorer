@@ -217,8 +217,8 @@
     "no": "222",
     "ref": "222",
     "entry": [
-      391.0,
-      -128.0
+      431.28,
+      -105.03
     ],
     "alias": "Paul Merage School of Business (SB1)",
     "en": "The auditorium's oval shape defines the courtyard. A two-story atrium opens onto it from the east.",
@@ -533,8 +533,8 @@
     "no": "503",
     "ref": "503",
     "entry": [
-      -147.0,
-      55.0
+      -213.15,
+      87.87
     ],
     "alias": "McGaugh Hall (MH)",
     "en": "Once Biological Sciences II, this hall honors James McGaugh, who founded UCI's center for research on learning and memory.",
@@ -631,12 +631,12 @@
     "kind": "arts",
     "no": "",
     "ref": [
-      -202.0,
-      -425.0
+      -198.88,
+      -407.52
     ],
     "entry": [
-      -187.0,
-      -417.0
+      -190.18,
+      -403.56
     ],
     "alias": "Arts Plaza",
     "en": "Maya Lin's Whispering Benches sit at the crossroads of the Claire Trevor School of the Arts galleries and theaters.",
@@ -650,12 +650,12 @@
     "kind": "arts",
     "no": "710",
     "ref": [
-      -153.0,
-      -405.0
+      -157.09,
+      -401.13
     ],
     "entry": [
-      -183.0,
-      -412.0
+      -170.58,
+      -406.14
     ],
     "alias": "Winifred Smith Hall (WSH)",
     "en": "Best known for concerts, this hall also hosts drama and dance performances.",
@@ -670,8 +670,8 @@
     "no": "711",
     "ref": "711",
     "entry": [
-      -192.0,
-      -402.0
+      -220.52,
+      -409.62
     ],
     "alias": "Claire Trevor Theatre (CTT)",
     "en": "Originally the Village Theatre, this venue took the name of the Oscar-winning actress who helped fund its renovation.",
@@ -686,8 +686,8 @@
     "no": "721",
     "ref": "721",
     "entry": [
-      -208.0,
-      -454.0
+      -237.99,
+      -478.41
     ],
     "alias": "Contemporary Arts Center (CAC)",
     "en": "This four-story arts building houses a black box theater, a gallery and a performance capture studio.",
