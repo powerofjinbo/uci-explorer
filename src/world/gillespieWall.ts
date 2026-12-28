@@ -192,5 +192,5 @@ export function gillespieWalls(s:Section,film:Section|undefined,detail:boolean){
   }
   // Exposed end of the high block above the low roof.
   const end=s.turn(step,south,-Math.PI/2)
-  for(const q of courses(5.9,copingHigh-copingFace+.03,0,1))units(end,.02,south-north-.02,q.lo,q.hi,0,buff,q.row,q.rows)
+  for(const q of courses(5.9,copingHigh-copingFace+.03,0,1))units(end,0,south-north,q.lo,q.hi,0,buff,q.row,q.rows,block/2)
 }

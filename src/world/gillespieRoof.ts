@@ -76,7 +76,8 @@ function copings(s:Section,detail:boolean){
   metal(s.turn(east,north,Math.PI),rest,copingLow,'mitre','butt',detail)
   metal(s.turn(east,south,-Math.PI/2),deep,copingLow,'mitre','mitre',detail)
   const cap=(a:number,b:number,top:number,h:number)=>s.block(a,b,top-h,top,north+w,south-w,coping,ALUMINUM)
-  cap(step-stepCap.width,step+l,stepCap.top,copingFace)
+  // Deep enough to close against the lower inner edge of the outer copings.
+  cap(step-stepCap.width,step+l,stepCap.top,.13)
   for(const c of crossWalls)cap(c.u-c.w/2-.012,c.u+c.w/2+.012,c.top,.06)
   if(detail)for(let v=north+3.2;v<south-1;v+=3.048)
     s.box(step+l-(stepCap.width+l)/2,stepCap.top-.046,v,stepCap.width+l+.008,.1,.046,shade(coping,.88),ALUMINUM)
