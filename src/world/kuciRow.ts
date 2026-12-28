@@ -34,7 +34,7 @@ export function kuciRearTrailer(g:Batch,text?:Inscriptions,film?:Batch){
   t.box(sign,y,.011,.43,.42,.022,'#25364d',ALUMINUM)
   if(text)kuciPlate(t,text,sign,y,'TRAILER')
   kuciLetters(t.turn(number),'522',.36,7.2,.13,rear.roof[0]-rear.shift-rear.wall[0],'#27384e','#1d2a3b')
-  kuciWallLight(ends.east.t,trailerDoor.u-rear.u-rear.shift-.95,6.62)
+  kuciWallLight(ends.east.t,trailerDoor.u-rear.u-rear.shift-.95,6.62) // INFERRED
   // The package unit overhangs the south eave on a steel stand.
   const e=ends.south.t,x=16.6-rear.v
   e.block(x-.5,x+.5,4.75,5.98,.34,1.24,'#d9dad5',ALUMINUM)

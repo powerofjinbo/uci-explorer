@@ -176,7 +176,7 @@ export function kuciCanopy(g:Batch,text?:Inscriptions){
   const y=(b:number)=>shelter.west+(shelter.east-shelter.west)*(b+Q)/(2*Q)
   const top='#d6d2c0',under='#a9aea4',steel='#e0dfd9',w=shelter.post
   // Box-rib sheet, drawn as one folded section with a true underside.
-  const crest=.008,valley=-.034
+  const crest=.019,valley=-.023
   const line:[number,number][]=[]
   if(detail){
     const n=52,p=2*R/n
@@ -190,7 +190,12 @@ export function kuciCanopy(g:Batch,text?:Inscriptions){
     const [a,h]=line[i-1],[b,k]=line[i]
     g.quad(at(a,y(Q)+h,Q),at(b,y(Q)+k,Q),at(b,y(-Q)+k,-Q),at(a,y(-Q)+h,-Q),top,SANDED)
     g.quad(at(a,y(-Q)+h-.006,-Q),at(b,y(-Q)+k-.006,-Q),at(b,y(Q)+k-.006,Q),at(a,y(Q)+h-.006,Q),under,SANDED)
+    // The cut edge closes the 6 mm between both faces.
+    g.quad(at(a,y(Q)+h-.006,Q),at(b,y(Q)+k-.006,Q),at(b,y(Q)+k,Q),at(a,y(Q)+h,Q),top,SANDED)
+    g.quad(at(b,y(-Q)+k-.006,-Q),at(a,y(-Q)+h-.006,-Q),at(a,y(-Q)+h,-Q),at(b,y(-Q)+k,-Q),top,SANDED)
   }
+  for(const [a,h,q] of [[...line[0],-1],[...line[line.length-1],1]])
+    g.quad(at(a,y(q*Q)+h-.006,q*Q),at(a,y(-q*Q)+h-.006,-q*Q),at(a,y(-q*Q)+h,-q*Q),at(a,y(q*Q)+h,q*Q),top,SANDED)
   // Purlins cross the ribs. Two inner frames carry them. The north frame
   // is the tall white channel that closes the open side of the sheet.
   const purlin=(b:number)=>y(b)+valley-.008,deep=.1,beam=.17,[south,middle,north]=shelter.frames

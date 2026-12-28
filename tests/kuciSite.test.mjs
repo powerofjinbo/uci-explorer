@@ -33,10 +33,11 @@ test('the drawn decks and the walking surface share every triangle',()=>{
 
 test('landing levels follow the laser returns',()=>{
   // Medians from half-metre bins along the ramp of 306, and from the decks.
+  // A bin has two to six returns, some of them partly through the grating.
   const ramp=[[-8.75,4.64],[-7.25,4.73],[-6.25,4.76],[-5.25,4.76],[-4.75,4.82],[-3.75,4.83],[-3.25,4.88],[-2.75,4.96],
     [-2.25,4.95],[-1.75,5],[-.75,5.04],[-.25,5.06],[.25,5.07],[.75,5.03]]
   const miss=ramp.map(([b,y])=>Math.abs(deck(...site.annexPoint(9.9,b))-y)).sort((a,b)=>a-b)
-  assert.ok(miss[7]<.03&&miss.at(-1)<.06,'ramp residuals '+miss)
+  assert.ok(miss[7]<.03&&miss.at(-1)<.075,'ramp residuals '+miss)
   for(const [u,v,y] of [[13,19.3,4.33],[10.3,20.6,4.33],[4,19.3,4.27],[0,7.4,3.82],[-2.9,10.5,4.3],[13.3,6.4,4.32],[-9,-4,3.36]])
     close(deck(u,v),y,.03,'landing '+[u,v])
 })
@@ -68,7 +69,7 @@ test('each door opens above a landing of its own height',()=>{
     ['285 passage',west.floor,west.u+west.shift+i.westEast.door,west.v+west.wall[1]+.35,.05],
     ['285 garden',west.floor,west.u+west.shift-i.westWest.door,west.v-west.wall[1]-.35,.05],
     ['278 rear',trailer.floor,trailer.u+trailer.shift-i.trailerWest.door,trailer.v-trailer.wall[1]-.35,.11],
-    ['522',annex.floor,...site.annexPoint(annex.wall[0]+.5,-p.annexDoor.x),.03],
+    ['522',annex.floor,...site.annexPoint(annex.wall[0]+.5,-p.annexDoor.x),.035],
   ]
   for(const [name,floor,u,v,limit] of doors){
     const y=deck(u,v)

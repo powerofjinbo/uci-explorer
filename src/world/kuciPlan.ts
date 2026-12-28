@@ -125,8 +125,8 @@ export const hallRear={y:4.32,a:12.25,b:14.35,v:5.15,d:7.5,n:9,run:.21,low:2.77}
 export const westPad={a:-10.6,b:2.2,v:-5.25,d:-2.02,y:3.36,
   landing:{a:-7.25,b:-5.85,v:-3.1,y:3.83,n:3,run:.28}}
 // Local to 306: the platform in front of the door and the long west ramp.
-// The returns fall evenly by 1 in 17 from the platform to the apron.
-export const annexRamp={y:5.06,a:9.21,b:10.56,east:1.12,turn:-.95,end:-9.5,low:4.56,
+// The returns fall evenly by 1 in 18 from the platform to the apron.
+export const annexRamp={y:5.05,a:9.21,b:10.56,east:1.12,turn:-.95,end:-9.5,low:4.58,
   posts:[1.08,.07,-.98,-1.95,-2.98,-3.9,-4.83,-5.81,-6.78,-7.7,-8.6,-9.46]}
 // Median of the concrete apron beside it, from east to west.
 export const annexApron:XY[]=[[-9.5,4.56],[-5.5,4.55],[-4,4.49],[-2,4.42],[0,4.35],[2.5,4.27],[3.3,4.14]]

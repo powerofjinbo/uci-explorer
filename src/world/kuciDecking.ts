@@ -97,7 +97,7 @@ export function kuciHallDeck(s:Section,field:CourtGrade,detail:boolean){
   // top sits on the horizon of the street photograph, 5.56.
   const kerb:XYZ[]=[[1.2,4.6,20.95],[2.1,4.62,20.58],[3,4.62,20.22]],cream='#d9dad6'
   for(const h of [.94,.5])kuciPipe(s,kerb.map(p=>lift(p,h)),.024,cream,8)
-  for(const p of kerb)s.pipe(lift(p,-.1),lift(p,.94),.024,cream,8)
+  for(const p of kerb)kuciPipe(s,[lift(p,-.1),lift(p,.95)],.024,cream,8)
   // Handrails of the lower lane pass its south end and return in a loop.
   for(const [v,side] of [[D.wall+.075,-1],[D.narrow-.02,1]]){
     const y=(u:number)=>kuciWalk(u)+.86,end=2.45
@@ -140,6 +140,7 @@ export function kuciPassageDeck(s:Section,field:CourtGrade,detail:boolean){
   const {a,b,v,d,y,landing:l}=westPad
   // A small steel stair stands on the retained concrete terrace.
   const foot=l.b+(l.n-1)*l.run
+  s.lid(l.a,foot,l.v,d,y,concrete,CONCRETE)
   kuciSteel(s,[[l.a+.04,l.y,d-.06],[l.a+.04,l.y,l.v+.04],[l.b,l.y,l.v+.04],[foot,y+.14,l.v+.04]],detail)
   for(const u of [l.a+.05,l.b-.05])for(const z of [l.v+.06,d-.08])s.box(u,(l.y-.05+y)/2,z,.05,l.y-.05-y,.05,steel,ALUMINUM)
   if(!detail)return
@@ -176,7 +177,7 @@ export function kuciAnnexRamp(ground:Section,s:Section,field:CourtGrade,detail:b
     if(detail){
       const path:XYZ[]=[[a+inside,r.y+.71,Math.min(first,.9)],[a+inside,r.y+.71,r.turn],[a+inside,r.low+.71,r.end-.12],
         [a+inside,r.low+.45,r.end-.12],[a+inside,r.low+.45,r.end+.05]]
-      path.forEach((p,i)=>{if(i&&Math.hypot(...p.map((q,k)=>q-path[i-1][k]))>.05)s.pipe(path[i-1],p,.019,steel,8)})
+      kuciPipe(s,first>r.turn+.05?path:path.slice(1),.019,steel,8)
       for(const b of stops)if(b<.9)s.pipe([a,annexFall(b)+.66,b],[a+inside,annexFall(b)+.71,b],.011,steel)
     }
     // The tray edge is a rolled channel below the grating.

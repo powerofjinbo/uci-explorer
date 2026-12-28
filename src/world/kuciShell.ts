@@ -1,3 +1,4 @@
+import {Vector3} from 'three'
 import {Section} from './construction'
 import {ALUMINUM,MEMBRANE,type Batch,type Tint,type XYZ} from './mesh'
 import {kuciCrown,type KuciFrame} from './kuciPlan'
@@ -107,6 +108,22 @@ export function kuciStub(s:Section,u:number,y:number,v:number,h=.42,r=.045,cap=f
     s.post(u,y+h+.013,v,r*2.1,.012,'#777b79',12)
   }
 }
-export const kuciPipe=(s:Section,path:XYZ[],r:number,c:Tint,sides=7)=>{
-  for(let i=1;i<path.length;i++)s.pipe(path[i-1],path[i],r,c,sides)
+// Closed runs of conduit and handrail. The shared rod has no end faces, so
+// each length brings its own on the same ring of points as Batch.rod. At a
+// bend the two discs meet inside the turn.
+export function kuciPipe(s:Section,path:XYZ[],r:number,c:Tint,sides=7){
+  for(let i=1;i<path.length;i++){
+    s.pipe(path[i-1],path[i],r,c,sides)
+    const [a,b]=[path[i-1],path[i]].map(p=>new Vector3(...s.at(...p))),d=b.clone().sub(a).normalize()
+    const left=new Vector3(...((Math.abs(d.y)>.95?[1,0,0]:[0,1,0]) as XYZ)).cross(d).normalize()
+    const up=left.clone().cross(d)
+    const ring=(p:Vector3,k:number):XYZ=>{
+      const t=2*Math.PI*k/sides
+      return p.clone().addScaledVector(left,r*Math.cos(t)).addScaledVector(up,r*Math.sin(t)).toArray()
+    }
+    for(let k=1;k<sides-1;k++){
+      s.g.tri(ring(a,0),ring(a,k),ring(a,k+1),c)
+      s.g.tri(ring(b,0),ring(b,k+1),ring(b,k),c)
+    }
+  }
 }

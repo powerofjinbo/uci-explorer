@@ -67,7 +67,10 @@ export const kuciGap=profile([[passage.from,passage.y],[passage.to,passage.high]
   pad('west',[l.a,l.b],[l.v,d],l.y,'step',.05)
   for(const t of kuciTreads(l.y,y,l.n))
     pad('west',[l.b+(t.k-1)*l.run,l.b+t.k*l.run],[l.v,d],t.y,'step',.05)
-  pad('west',[a,b],[v,d],y,'walk',1.02)
+  // The terrace goes around the raised steel. Its hidden part is mesh only.
+  const foot=l.b+(l.n-1)*l.run
+  pad('west',[a,l.a,foot,b],[v,l.v],y,'walk',1.02)
+  for(const [p,q] of [[a,l.a],[foot,b]])pad('west',[p,q],[l.v,d],y,'walk',1.02)
 }
 
 // The turned frame of 306 expressed in the shared (u, v) plane, not in world

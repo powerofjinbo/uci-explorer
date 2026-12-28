@@ -83,52 +83,58 @@ test('roofs meet the fitted laser returns at both levels of detail',()=>{
 })
 
 test('KUCI has the four windows and two doors photographed on its street front',()=>{
-  const wall=hall.v+hall.wall[1],at=(u,y)=>[u,y,24]
+  // Look from the lower lane, inside the outer rails of the deck.
+  const wall=hall.v+hall.wall[1],eye=19.6,at=(u,y)=>[u,y,eye]
   for(const [set,detail] of [[near,true],[far,false]]){
     const look=(u,y)=>ray(set[p.kuciHall].model,at(u,y),[0,0,-1])
     for(const u of [1.5,5.63,10.19,15.69]){
-      const hit=look(u+.013,6.013),depth=24-hit.distance-wall
+      const hit=look(u+.013,6.013),depth=eye-hit.distance-wall
       if(detail){
         // Clear film, then blinds, with a dim room behind them.
         const pane=ray(near[p.kuciHall].film,at(u+.013,6.013),[0,0,-1])
-        close(24-pane.distance,wall-.045)
+        close(eye-pane.distance,wall-.045)
         assert.equal(finish(pane),mesh.SMOKED_GLASS)
         assert.ok(depth< -.085&&depth> -.83,'the opening is a real hole at '+u)
       }else{
         close(depth,-.045)
         assert.equal(finish(hit),mesh.GLASS)
       }
-      close(look(u+.5,6).distance,24-wall-.026,.003)
+      close(eye-look(u+.5,6).distance,wall+.026,.003)
     }
     for(const u of [3.56,12.88]){
-      close(24-look(u+.2,5.35).distance,wall-.052,.012)
+      close(eye-look(u+.2,5.35).distance,wall-.052,.012)
       assert.equal(finish(look(u,6)),mesh.GLASS)
-      close(24-look(u,6.5).distance,wall+.026,.003)
+      close(eye-look(u,6.5).distance,wall+.026,.003)
     }
-    // Blank siding between openings, and the raised station name.
-    for(const u of [2.55,7.2,9.02,14.57,17.35])close(24-look(u,5.55).distance,wall,.006)
+    // Blank siding between the openings.
+    for(const u of [2.55,7.2,9.02,14.57,17.35])close(eye-look(u,5.55).distance,wall,.006)
   }
 })
 
 test('the raised names and numbers stand on the photographed walls',()=>{
-  // Sample a fine raster over each line and compare the inked extent.
-  const extent=(id,point,dir,back,[a,b],[low,high],proud)=>{
-    let l=1e9,r=-1e9,t=-1e9,s=1e9
-    for(let x=a;x<=b;x+=.0125)for(let y=low;y<=high;y+=.0125){
-      const hit=ray(near[id].model,point(x,y),dir)
-      if(!hit||Math.abs(back-hit.distance-proud)>.004||finish(hit)!==mesh.BRONZE)continue
-      l=Math.min(l,x);r=Math.max(r,x);t=Math.max(t,y);s=Math.min(s,y)
-    }
-    return [l,r,s,t]
+  // Compare the extent of the inked front faces with the photographs.
+  const extent=(id,place,[a,b],[low,high],plane)=>{
+    const {pos,surface}=near[id].batch,box=[1e9,-1e9,1e9,-1e9]
+    surface.forEach((m,i)=>{
+      if(m!==mesh.BRONZE)return
+      const [u,v]=sites.metric(grid,pos[3*i],pos[3*i+2]),y=pos[3*i+1],[x,out]=place(u,v)
+      if(x<a||x>b||y<low||y>high||Math.abs(out-plane)>.003)return
+      box[0]=Math.min(box[0],x);box[1]=Math.max(box[1],x);box[2]=Math.min(box[2],y);box[3]=Math.max(box[3],y)
+    })
+    return box
   }
   const same=(a,b,t)=>a.forEach((x,i)=>close(x,b[i],t,'lettering '+a+' against '+b+';'))
-  const front=hall.v+hall.wall[1]
-  same(extent(p.kuciHall,(u,y)=>[u,y,front+1],[0,0,-1],1,[10.9,12],[7.2,7.52],.022),[11.19,11.75,7.283,7.453],.03)
-  same(extent(p.kuciHall,(u,y)=>[u,y,front+1],[0,0,-1],1,[17,17.7],[7.12,7.45],.022),[17.19,17.53,7.21,7.365],.03)
+  const front=hall.v+hall.wall[1],street=(u,v)=>[u,v-front]
+  same(extent(p.kuciHall,street,[10.9,12],[7.2,7.52],.022),[11.19,11.75,7.283,7.453],.03)
+  same(extent(p.kuciHall,street,[17,17.7],[7.12,7.45],.022),[17.19,17.53,7.21,7.365],.03)
   // 306 turns with its own frame. x increases to the west on this wall.
   const n=[Math.cos(annex.turn),0,Math.sin(annex.turn)]
   const north=(x,y)=>{const [u,v]=inFrame(annex,annex.wall[0]+1.5,-x);return [u,y,v]}
-  same(extent(p.kuciAnnex,north,n.map(q=>-q),1.5,[-3.4,-1.5],[7.4,7.75],.022),[-3.1,-1.74,7.49,7.65],.03)
+  const gable=(u,v)=>{
+    const a=(u-annex.u)*n[0]+(v-annex.v)*n[2],b=(v-annex.v)*n[0]-(u-annex.u)*n[2]
+    return [-b,a-annex.wall[0]]
+  }
+  same(extent(p.kuciAnnex,gable,[-3.4,-1.5],[7.4,7.75],.022),[-3.1,-1.74,7.49,7.65],.03)
   // The X that completes ANNEX: solid crossing, open notches on all sides.
   const ink=(x,y)=>{const h=ray(near[p.kuciAnnex].model,north(x,y),n.map(q=>-q));return Math.abs(1.5-h.distance-.022)<.004}
   const k=1.36/907,mid=-2.42+(811-453.5+48)*k
@@ -222,12 +228,15 @@ test('all outward faces are wound consistently and remain finite',()=>{
       const a=i*2.399963,h=.04+.93*((i*.754877)%1),r=26
       const target=inFrame(f,f.outline[1][0]*1.1*(2*((i*.569841)%1)-1),f.outline[2][1]*1.1*(2*((i*.324718)%1)-1))
       const from=[target[0]+r*Math.cos(a)*Math.sqrt(1-h*h),f.base+1.2+r*h,target[1]+r*Math.sin(a)*Math.sqrt(1-h*h)]
-      const dir=[target[0]-from[0],f.base+1.2-from[1],target[1]-from[2]],hit=ray(model,from,dir)
-      if(!hit||finish(hit)===mesh.SANDED)continue
+      const dir=[target[0]-from[0],f.base+1.2-from[1],target[1]-from[2]]
+      const all=new Raycaster(world(from),heading(dir)).intersectObject(model,false)
+      if(!all.length)continue
       hits++
-      assert.ok(hit.face.normal.dot(heading(dir))<1e-6,`reversed face on ${id} near ${hit.point.toArray()}`)
+      const first=all.filter(h=>h.distance<all[0].distance+1e-4)
+      assert.ok(first.some(h=>h.face.normal.dot(heading(dir))<1e-6),`reversed face on ${id} near ${all[0].point.toArray()}`)
     }
-    assert.ok(hits>count*.3)
+    // Many rays pass right through the open sides of the shelter.
+    assert.ok(hits>count*.45,id+' was hit '+hits+' times')
   }
   for(const id of ids)assert.ok(far[id].batch.idx.length<near[id].batch.idx.length*.65,'a lighter distant model for '+id)
 })
