@@ -6,7 +6,7 @@ import {socialHallGrid} from './surveySites'
 import {hallCrown} from './socialRoofs'
 import {trenchHeight} from './socialSite'
 import {capY,chalk,cream,dark,fog,grey,grout,hallU,navy,ninety,pavement,
-  plusMinus,shade,white,zinc} from './socialPlan'
+  plusMinus,shade,white} from './socialPlan'
 
 const front=9.097,back=7.951,sill=7.91,base=4.217,brow=10.681
 const door='#51443f',jamb='#372f2c',reveal='#877e6c'
