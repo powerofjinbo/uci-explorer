@@ -1,3 +1,4 @@
+import { langsonLibrary } from './langson'
 import { langson, studyHall } from './libraryPlan'
 import { langsonRoof, studyRoof } from './libraryRoofs'
 import { Batch, GLASS, LIGHT, TILES, READING_GLASS, PRECAST, type Tint, type XYZ } from './mesh'
@@ -106,7 +107,12 @@ function brow(g: Batch, f: Placement, u: number, step: number, d: number, top: n
   }
 }
 
-export function library(g: Batch, big: boolean, lettering: Inscriptions) {
+export function library(g: Batch, big: boolean, lettering?: Inscriptions, film?:Batch) {
+  if(big)return langsonLibrary(g,lettering,film)
+  return studyGallery(g,big,lettering)
+}
+
+function studyGallery(g:Batch,big:boolean,lettering?:Inscriptions){
   const site = big ? langson : studyHall
   const { u, v, w, d, bw, bd, soffit, top, glassOffset } = site
   const [x, z] = via(u, v),
@@ -285,7 +291,7 @@ export function library(g: Batch, big: boolean, lettering: Inscriptions) {
       for (const s of [-1, 1])
         b(e.u + s * (width * 0.5 - 0.15), balcony + 2.69, depth - 0.56, 0.059, 0.398, 1.21, frame)
       b(e.u, balcony + 2.665, depth + 0.045, width + 0.13, 0.462, 0.171, '#273c47')
-      lettering.put(
+      lettering?.put(
         at(e.u, balcony + 2.668, depth + 0.145),
         heading,
         big ? 'LANGSON LIBRARY' : 'GATEWAY STUDY CENTER',

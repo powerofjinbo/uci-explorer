@@ -10,13 +10,13 @@ const clay = '#a77260',
 // Both of the library ridges run perpendicular to Gateway. The middle
 // bay is open to the terrace, with a pale lattice spanning the slot.
 function roofWing(g: Batch, p: Placement, b: Frame, u: number) {
-  const eave = 21.161,
-    ridge = 22.977,
+  const eave = 21.215,
+    ridge = 22.98338,
     a = 10.486,
-    d = 17.23
+    d = 17.42504
   const point = (s: number, t: number, y = eave) => p(u + s * a, y, t * d)
   const top = (sign: number) => p(u, ridge, sign * (d - a))
-  b(u, 20.965, 0, a * 2, 0.39, d * 2, oldClay)
+  b(u, 20.988, 0, a * 2, 0.454, d * 2, oldClay)
   for (const k of [-1, 1]) {
     const A = point(k, k),
       B = point(k, -k)
@@ -48,7 +48,7 @@ function roofWing(g: Batch, p: Placement, b: Frame, u: number) {
         [-1.258, 5.733, 0.988],
       ]) {
     const fall = Math.max(Math.abs(s), Math.abs(t) - d + a)
-    const y = ridge - 0.1732 * fall
+    const y = ridge - 0.168631 * fall
     b(u + s, y - 0.019, t, size + 0.224, 0.116, size + 0.224, '#806456')
     b(u + s, y + 0.183, t, size, 0.466, size, '#ab9989', LOUVER)
     b(u + s, y + 0.441, t, size + 0.055, 0.091, size + 0.055, '#d0c3ae')
@@ -57,7 +57,7 @@ function roofWing(g: Batch, p: Placement, b: Frame, u: number) {
 
 export function langsonRoof(g: Batch, p: Placement, b: Frame) {
   for (const s of [-1, 1]) {
-    const u = s * 13.674
+    const u = s * 13.77687
     b(u, 19.257, 0, 23.47, 3.052, 35.43, '#495351', GLASS, 13)
     b(u, 20.67, 0, 24.536, 0.313, 38.27, pale)
     b(u, 20.819, 0, 24.19, 0.076, 37.88, '#cec6b4', TILES)
@@ -72,7 +72,7 @@ export function langsonRoof(g: Batch, p: Placement, b: Frame) {
     b(0, 19.289, s * 16.153, 4.025, 2.628, 0.103, '#44433e')
   }
   const count = 18,
-    step = 1.742
+    step = 1.7272
   for (let i = 0; i <= count; i++) {
     const z = (i - count / 2) * step
     b(0, 20.79, z, 3.581, 0.489, 0.249, pale)
