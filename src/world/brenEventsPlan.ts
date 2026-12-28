@@ -9,7 +9,7 @@ export const brenEventsAngle=-1.02786
 
 export const brenEventsLevels={
   door:-2.06,court:-2.05,yard:-9.02,undercroft:-3.9,
-  soffit:1.6,band:.42,upperBand:4.13,
+  soffit:1.69,porch:1.65,band:.43,upperBand:4.13,
   low:4.14,wing:7.16,ledge:7,tower:12.82,towerRoof:12.36,dock:.32,strip:3.745,wingRoof:6.86,
 }
 const radius=3.05
@@ -22,20 +22,21 @@ function bend(u:number,v:number,from:number,to:number,r=radius,n=10):XY[]{
 }
 
 // Every elevation is walked with the outside on its positive side:
-// +u along the front, then -v, -u and +v round the building.
-export const brenEventsWing:XY[]=[[1.91,32.49],...bend(4.96,46.5,2,1),...bend(15.19,46.5,1,0),[18.24,33],[21.75,28.69]]
+// +u along the front, then -v, -u and +v round the building. The wings end
+// where they touch the rounded edges of the two towers.
+export const brenEventsWing:XY[]=[[1.91,32.49],...bend(4.96,46.5,2,1),...bend(15.19,46.5,1,0),[18.24,33],[21.95,28.42]]
 export const brenEventsSouthLobe:XY[]=[[28.45,44.07],...bend(31.5,46.48,2,1),...bend(39.88,46.48,1,0),
   ...bend(39.88,31.47,0,-1),[37.54,28.42]]
 export const brenEventsMiddleLobe:XY[]=[[37.54,20.6],...bend(39.88,17.55,1,0),[42.93,10.57],[25.87,10.57]]
 export const brenEventsNorthLobe:XY[]=[[25.87,-13.6],[42.92,-13.6],...bend(39.87,-20.42,0,-1),[34.82,-23.47]]
-export const brenEventsNorthWing:XY[]=[[22.13,-33.62],[22.13,-34.97],...bend(36.86,-38.02,1,0),...bend(36.86,-42.43,0,-1),
+export const brenEventsNorthWing:XY[]=[[22.13,-32.86],[22.13,-34.97],...bend(36.86,-38.02,1,0),...bend(36.86,-42.43,0,-1),
   ...bend(15.56,-42.43,-1,-2),[12.51,-33.66]]
 export const brenEventsStrip:XY[]=[[12.51,-37.42],[-39.72,-37.42],[-39.72,32.49],[1.91,32.49]]
 export const brenEventsDock:XY[]=[[-39.72,-16.91],[-58.5,-16.91],[-58.5,4.87],[-48.35,4.87],[-48.35,13.6],[-39.72,13.6]]
 
 // Recessed entrances. The two on the plaza side are photographed. The third
 // has the same head and floor in the laser returns but no photograph.
-export const brenEventsEast={front:46.53,glass:44.07,a:18.24,b:28.45}
+export const brenEventsEast={front:46.53,glass:44.12,a:18.24,b:28.45}
 export const brenEventsNortheast={front:39.59,glass:37.54,a:28.42,b:20.6}
 export const brenEventsNorthwest={front:36.87,glass:34.82,a:-23.47,b:-34.97}
 
@@ -43,7 +44,7 @@ export const brenEventsNorthwest={front:36.87,glass:34.82,a:-23.47,b:-34.97}
 export const brenEventsPorch={back:25.87,front:30.77,a:10.57,b:-13.6,inner:29.95,
   wells:[[-9.18,-5.95],[-5.15,-1.85],[-1.12,2.12],[2.95,6.2]] as [number,number][]}
 export const brenEventsColumns:XY[]=[-11.4,-5.55,-1.48,2.53,8.4].map(v=>[30.36,v])
-export const brenEventsFence={u:42.6,top:.45}
+export const brenEventsFence={u:42.6,top:.36}
 
 // Open level below the south strip and the ticket wing.
 export const brenEventsUndercroft={back:26.7,wing:4.6}
@@ -109,7 +110,7 @@ const tail=(p:XY[],a:number,b?:number)=>p.slice(a,b)
 export const brenEventsLowRoofOutline:XY[]=[
   [18.24,33],[18.24,east.front],[east.b,east.front],...tail(brenEventsSouthLobe,2,-1),[northeast.front,northeast.a],
   [northeast.front,northeast.b],...tail(brenEventsMiddleLobe,1,-1),[porch.front,porch.a],[porch.front,porch.b],
-  ...tail(brenEventsNorthLobe,1,-1),[northwest.front,northwest.a],[northwest.front,northwest.b],[22.13,-34.97],[22.13,28.69],[21.75,28.69],
+  ...tail(brenEventsNorthLobe,1,-1),[northwest.front,northwest.a],[northwest.front,northwest.b],[22.13,-34.97],[22.13,27.93],[21.95,28.42],
 ]
 export const brenEventsOutline:XY[]=[
   [-39.72,32.49],...tail(brenEventsWing,0,-2),...tail(brenEventsLowRoofOutline,1,-3),

@@ -37,9 +37,16 @@ export function vaultProfile(arc:BrenEventsArc,side:-1|1,n:number):XY[]{
     return [arc.centre+side*arc.r*Math.cos(a),arc.y+arc.r*Math.sin(a)]
   })
 }
-export const vaultSeam=3.2
+// Laps of the end vault are photographed 1.4, 3.3, 5.3 ... m from the south
+// tower. The two side vaults repeat that spacing.
+export const vaultSeam={first:1.4,pitch:1.93}
+export function vaultLaps(from:number,to:number){
+  const out=[to]
+  for(let t=to-vaultSeam.first;t>from+.4;t-=vaultSeam.pitch)out.push(t)
+  return [...out,from].reverse()
+}
 function vault(s:Section,arc:BrenEventsArc,side:-1|1,from:number,to:number,along:'u'|'v',detail:boolean){
-  const p=vaultProfile(arc,side,detail?18:8),n=detail?Math.round((to-from)/vaultSeam):1,step=(to-from)/n
+  const p=vaultProfile(arc,side,detail?16:8),laps=detail?vaultLaps(from,to):[from,to],n=laps.length-1
   const at=(t:number,[q,y]:XY,lift=0):XYZ=>{
     const nq=(q-arc.centre)/arc.r,ny=(y-arc.y)/arc.r
     return along==='u'?[t,y+ny*lift,q+nq*lift]:[q+nq*lift,y+ny*lift,t]
@@ -49,14 +56,14 @@ function vault(s:Section,arc:BrenEventsArc,side:-1|1,from:number,to:number,along
     return along==='u'?[-k*nq,ny,c*nq]:[c*nq,ny,k*nq]
   }
   for(let i=0;i<n;i++)for(let j=1;j<p.length;j++){
-    const a=from+i*step,b=a+step,q=[at(a,p[j-1]),at(a,p[j]),at(b,p[j]),at(b,p[j-1])],m=[p[j-1],p[j],p[j],p[j-1]].map(normal)
+    const a=laps[i],b=laps[i+1],q=[at(a,p[j-1]),at(a,p[j]),at(b,p[j]),at(b,p[j-1])],m=[p[j-1],p[j],p[j],p[j-1]].map(normal)
     const order=(along==='u')===(side>0)?[3,2,1,0]:[0,1,2,3]
     s.g.smoothPanel(order.map(k=>s.at(...q[k])),order.map(k=>m[k]),white,SANDED,0,0,1,1)
   }
   if(!detail)return
   // Lapped joints between the sheets, a few millimetres proud.
   for(let i=1;i<n;i++)for(let j=1;j<p.length;j++){
-    const t=from+i*step
+    const t=laps[i]
     sheet(s,[at(t-.035,p[j-1],.012),at(t-.035,p[j],.012),at(t+.035,p[j],.012),at(t+.035,p[j-1],.012)],
       along==='u'?[0,1,side]:[side,1,0],'#d3d8dc',SANDED)
   }
@@ -74,11 +81,16 @@ function vaultsAndLedges(s:Section,detail:boolean){
   ]
   for(const [path,w,lo,long] of sides){
     const k=shell(s,path,detail),l=k.line.length
+    // The side walls stop in line with the low west wall. Only the part
+    // above the slot runs out with the high gable.
+    const west=long?Math.abs(arena.west+39.72):0,[a,b]=path[0][0]===arena.west?[west,l]:[0,l-west]
     k.deck(0,l,-w,0,level.ledge,coping)
-    stucco(k,0,l,lo,level.ledge,level.band,rose)
+    stucco(k,a,b,lo,level.ledge,level.band,rose)
+    if(long)k.face(a>0?0:b,a>0?a:l,arena.slot[1],level.ledge,0,rose)
     k.bar(0,l,level.ledge,level.ledge+.12,-.26,.03,coping)
-    joints(k,Array.from({length:Math.floor(l/6.1)},(_,i)=>(i+1)*6.1).filter(t=>t<l-.6),lo+.2,level.ledge)
-    if(long&&detail)k.bar(0,l,lo+.1,lo+.26,-.01,.05,shade(rose,.8))
+    // Pours of 2.24 m, first counted from the south tower.
+    joints(k,Array.from({length:Math.floor((l-1.07)/2.24)+1},(_,i)=>1.07+i*2.24).filter(t=>t>a+.3&&t<b-.3),lo+.2,level.ledge)
+    if(long&&detail)k.bar(a,b,lo+.1,lo+.26,-.01,.05,shade(rose,.8))
   }
 }
 
@@ -86,7 +98,7 @@ function vaultsAndLedges(s:Section,detail:boolean){
 // continuous slot. No return and no photograph shows what lies inside it,
 // so the back is a plain dark louvre.
 function westEnd(s:Section,detail:boolean){
-  const n=detail?16:7,[lo,hi]=arena.slot
+  const n=detail?16:8,[lo,hi]=arena.slot
   const path:XY[]=[[arena.north,hi],[arena.north,level.ledge+.12],...vaultProfile(vaults.north,-1,n),...vaultProfile(vaults.south,1,n).reverse(),
     [arena.south,level.ledge+.12],[arena.south,hi]]
   gable(s,arena.west,path,-1,rose)
@@ -94,6 +106,12 @@ function westEnd(s:Section,detail:boolean){
   sheet(s,[[arena.west,hi,arena.north],[arena.west,hi,arena.south],[back,hi,arena.south],[back,hi,arena.north]],[0,-1,0],shade(rose,.7))
   sheet(s,[[back,lo-.4,arena.north],[back,hi,arena.north],[back,hi,arena.south],[back,lo-.4,arena.south]],[-1,0,0],'#5c5a55',LOUVER)
   sheet(s,[[-39.72,lo-.38,arena.north],[-39.72,lo-.38,arena.south],[back,lo-.38,arena.south],[back,lo-.38,arena.north]],[0,1,0],red,MEMBRANE)
+  // Ends of the slot: the side walls seen from inside, with their thickness.
+  for(const [v,n] of [[arena.north,1],[arena.south,-1]] as [number,number][]){
+    const q=v+n*.2
+    sheet(s,[[-39.72,lo-.4,q],[-39.72,hi,q],[back,hi,q],[back,lo-.4,q]],[0,0,n],shade(rose,.85))
+    sheet(s,[[-39.72,lo-.4,v],[-39.72,hi,v],[-39.72,hi,q],[-39.72,lo-.4,q]],[-1,0,0],rose)
+  }
   if(!detail)return
   // Thin cap along the deck and round the vault ends.
   const rim=path.slice(2,-2)
@@ -123,7 +141,7 @@ function towers(s:Section,detail:boolean){
     plate(s,top,level.towerRoof,deckRed)
     if(!detail)continue
     // Two pours, and three panels on each long face.
-    for(const y of [7.02,9.57])e.bar(0,l,y-.01,y+.01,-.01,.004,'#a8977a',SANDED,false)
+    for(const y of [6.45,9.57])e.bar(0,l,y-.01,y+.01,-.01,.004,'#a8977a',SANDED,false)
     for(let i=1;i<path.length;i++){
       const w=e.line.s[i]-e.line.s[i-1]
       if(w>4)joints(e,[e.line.s[i-1]+w/3,e.line.s[i-1]+2*w/3],3.8,level.tower-.1,'#a8977a')
@@ -154,7 +172,7 @@ function lowRoofs(s:Section,detail:boolean){
     const top=4.07,q:[XY,XY,XYZ][]=[[[porch.back,a],[porch.inner,a],[0,0,1]],[[porch.back,b],[porch.inner,b],[0,0,-1]],
       [[porch.back,a],[porch.back,b],[1,0,0]],[[porch.inner,a],[porch.inner,b],[-1,0,0]]]
     for(const [[u,v],[p,r],n] of q){
-      sheet(s,[[u,level.soffit,v],[u,top,v],[p,top,r],[p,level.soffit,r]],n,ivory)
+      sheet(s,[[u,level.porch,v],[u,top,v],[p,top,r],[p,level.porch,r]],n,ivory)
       // Curb with a cap around each opening.
       const [x,z]=[-n[0]*.3,-n[2]*.3],ex=n[2]?.3:0,ez=n[0]?.3:0
       sheet(s,[[u-ex,top,v-ez],[p+ex,top,r+ez],[p+ex+x,top,r+ez+z],[u-ex+x,top,v-ez+z]],[0,1,0],coping)
@@ -189,9 +207,9 @@ function solarRows(s:Section,detail:boolean){
       continue
     }
     for(let j=0;j<count;j++){
-      const v=lo+j*m,p=v+.01,q=v+m-.01
+      const p=lo+j*m,q=p+m
       sheet(s,[at(-half,p),at(half,p),at(half,q),at(-half,q)],n,'#b9b8b0',ALUMINUM)
-      sheet(s,[at(-half+.035,p+.03,.003),at(half-.035,p+.03,.003),at(half-.035,q-.03,.003),at(-half+.035,q-.03,.003)],n,'#4b5058',SOLAR,1,1)
+      sheet(s,[at(-half+.035,p+.025,.003),at(half-.035,p+.025,.003),at(half-.035,q-.025,.003),at(-half+.035,q-.025,.003)],n,'#4b5058',SOLAR,1,1)
     }
     const rim='#a7a69e'
     sheet(s,[at(half,lo),at(half,hi),at(half,hi,-.045),at(half,lo,-.045)],[1,0,0],rim,ALUMINUM)

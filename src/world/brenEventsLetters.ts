@@ -97,15 +97,15 @@ export function raised(e:GatewayShell,q:BrenEventsLine,off=.035,depth=.03,ink='#
 // Measured in the two entrance photographs. The third recess has no known
 // lettering and stays blank.
 export const brenEventsNames={
-  east:[{text:'BREN EVENTS CENTER',from:1.17,length:4.83,y:2.32,height:.37,stroke:.038},
-    {text:'East Entrance',from:1.17,length:1.83,y:1.9,height:.215,stroke:.042}],
-  northeast:[{text:'BREN EVENTS CENTER',from:.86,length:4.8,y:2.32,height:.37,stroke:.038},
-    {text:'Northeast Entrance',from:.86,length:2.6,y:1.905,height:.215,stroke:.042}],
-  ticket:{text:'Ticket Office',u:11.02,length:1.68,y:.545,height:.21,stroke:.024},
+  east:[{text:'BREN EVENTS CENTER',from:1.11,length:4.73,y:2.33,height:.37,stroke:.038},
+    {text:'East Entrance',from:1.11,length:1.78,y:1.925,height:.21,stroke:.042}],
+  northeast:[{text:'BREN EVENTS CENTER',from:.86,length:4.77,y:2.33,height:.37,stroke:.038},
+    {text:'Northeast Entrance',from:.86,length:2.59,y:1.925,height:.21,stroke:.042}],
+  ticket:{text:'Ticket Office',u:11.44,length:1.59,y:.585,height:.19,stroke:.024},
 }
 export function brenEventsLetters(s:Section){
   for(const k of ['east','northeast'] as const)for(const q of brenEventsNames[k])raised(shell(s,brenEventsFronts[k].face,true),q)
-  const h=hood(s,true),i=h.line.path.findIndex(([u,v],j)=>j>0&&v===Math.max(...h.line.path.map(p=>p[1]))&&u>9.7)
+  const h=hood(s,true),i=h.line.path.findIndex(([u,v],j)=>j>0&&v===Math.max(...h.line.path.map(p=>p[1]))&&u>9.6)
   const {u,...line}=brenEventsNames.ticket
   raised(h,{...line,from:h.line.s[i]+u-h.line.path[i][0]},.02,.02)
 }

@@ -54,7 +54,31 @@ export function between(path:XY[],lo:number,hi:number):XY[]{
   }
   return half(half(path,lo,1),hi,-1)
 }
-export const shell=(s:Section,path:XY[],detail:boolean)=>new GatewayShell(s,new GatewayLine(path),detail)
+// Painted walls keep every point of the rounded corners and share their
+// normals, so the wide curves carry one continuous shade.
+export const brenEventsGrain=(detail:boolean)=>detail?.3:.9
+class RoundedShell extends GatewayShell {
+  override face(a:number,b:number,lo:number,hi:number,off:number,c:Tint,m=SANDED,tile=0,rows=1){
+    if(tile)return super.face(a,b,lo,hi,off,c,m,tile,rows)
+    if(b-a<.002||hi-lo<.002)return
+    const {line,s}=this,x=line.cuts(a,b,brenEventsGrain(this.detail)),{c:p,s:q}=s.grid
+    const normal=(t:number):XYZ=>{const [u,v]=line.normal(t);return [p*u-q*v,0,q*u+p*v]}
+    for(let i=1;i<x.length;i++){
+      const [l,r]=[x[i-1],x[i]],n=normal(l+1e-5),k=normal(r-1e-5)
+      s.g.smoothPanel([this.at(r,lo,off),this.at(r,hi,off),this.at(l,hi,off),this.at(l,lo,off)],[k,k,n,n],c,m,0,0,1,1)
+    }
+  }
+  override deck(a:number,b:number,back:number,front:number,y:number,c:Tint,m=SANDED,up=true){
+    if(b-a<.002||front-back<.002)return
+    const x=this.line.cuts(a,b,brenEventsGrain(this.detail))
+    for(let i=1;i<x.length;i++){
+      const [l,r]=[x[i-1],x[i]],q=[this.at(l,y,back),this.at(l,y,front),this.at(r,y,front),this.at(r,y,back)]
+      if(!up)q.reverse()
+      this.s.g.quad(q[0],q[1],q[2],q[3],c,m,r-l,front-back)
+    }
+  }
+}
+export const shell=(s:Section,path:XY[],detail:boolean):GatewayShell=>new RoundedShell(s,new GatewayLine(path),detail)
 
 export type Opening={a:number,b:number,lo:number,hi:number}
 // Painted stucco. The base, the metal strip and the wall above follow the
@@ -87,7 +111,7 @@ export function parapet(e:GatewayShell,a:number,b:number,roof:number,top:number,
   e.deck(a,b,-w,.035,top,coping)
   e.face(a,b,top-.1,top,.035,coping)
   // Seen from the roof, the inner face looks the other way.
-  const x=e.line.cuts(a,b,e.detail?.6:1.7)
+  const x=e.line.cuts(a,b,brenEventsGrain(e.detail))
   for(let i=1;i<x.length;i++)
     e.s.g.quad(e.at(x[i-1],roof,-w),e.at(x[i-1],top,-w),e.at(x[i],top,-w),e.at(x[i],roof,-w),shade(coping,.93),SANDED)
   if(e.detail)e.deck(a,b,0,.035,top-.1,shade(coping,.7),SANDED,false)
@@ -108,7 +132,7 @@ export function glazed(e:GatewayShell,f:GatewayShell|undefined,stops:number[],ra
     return
   }
   for(let i=1;i<stops.length;i++){
-    const c=e.line.cuts(stops[i-1],stops[i],1e3)
+    const c=e.line.cuts(stops[i-1],stops[i],brenEventsGrain(true))
     for(let k=1;k<c.length;k++)for(let j=1;j<rails.length;j++)f.chord(c[k-1],c[k],rails[j-1],rails[j],-deep,film,GLASS)
   }
   for(const [i,t] of stops.entries())e.stud(t+(i===0?.03:i===stops.length-1?-.03:0),.06,lo,hi,-deep-.07,-deep+.04,metal,ALUMINUM)
@@ -116,7 +140,7 @@ export function glazed(e:GatewayShell,f:GatewayShell|undefined,stops:number[],ra
     const at=y+(j===0?.03:j===rails.length-1?-.03:0)
     e.bar(a,b,at-.03,at+.03,-deep-.06,-deep+.035,metal,ALUMINUM,false)
   }
-  if(room)interior(e,a,b,floor,hi+.12,deep+.12,deep+room)
+  if(room)interior(e,a,b,floor,hi+.12,deep,deep+room)
 }
 // Plain room behind clear glass: floor, ceiling, back and end walls.
 export function interior(e:GatewayShell,a:number,b:number,lo:number,hi:number,front:number,back:number){

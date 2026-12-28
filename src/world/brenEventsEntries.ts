@@ -11,13 +11,13 @@ export type BrenEventsFront={glass:XY[],face:XY[],stops:number[],doors:number[],
 const east=brenEventsEast,northeast=brenEventsNortheast,northwest=brenEventsNorthwest
 export const brenEventsFronts:Record<'east'|'northeast'|'northwest',BrenEventsFront>={
   east:{glass:[[east.a,east.glass],[east.b,east.glass]],face:[[east.a,east.front],[east.b,east.front]],
-    stops:[0,1.21,3.26,5.35,7.43,9.52,10.21],doors:[1,2,3,4],lamps:[.65,3.6,6.62,9.62],joints:[5.31]},
+    stops:[0,1.15,3.17,5.19,7.21,9.23,10.21],doors:[1,2,3,4],lamps:[.67,3.63,6.59,9.55],joints:[5.13]},
   northeast:{glass:[[northeast.glass,northeast.a],[northeast.glass,northeast.b]],face:[[northeast.front,northeast.a],[northeast.front,northeast.b]],
-    stops:[0,.96,2.96,5.05,7.12,7.82],doors:[1,2,3],lamps:[.95,3.91,6.87],joints:[3.86]},
+    stops:[0,.94,2.96,4.98,7,7.82],doors:[1,2,3],lamps:[.95,3.91,6.87],joints:[3.85]},
   northwest:{glass:[[northwest.glass,northwest.a],[northwest.glass,northwest.b]],face:[[northwest.front,northwest.a],[northwest.front,northwest.b]],
-    stops:[0,.525,2.615,4.705,6.795,8.885,10.975,11.5],doors:[2,3,4],lamps:[1.3,4.27,7.23,10.2],joints:[5.75]},
+    stops:[0,.7,2.72,4.74,6.76,8.78,10.8,11.5],doors:[2,3,4],lamps:[1.31,4.27,7.23,10.19],joints:[5.75]},
 }
-export const brenEventsDoor={head:.3,transom:.36,bars:[-.3,-.83,-1.14,-1.4],glass:[-1.86,.18] as [number,number],pull:[-1.28,-1.01] as [number,number],stile:.19}
+export const brenEventsDoor={head:.41,transom:.46,bars:[-.2,-.72,-1.02,-1.27],glass:[-1.68,.27] as [number,number],pull:[-1.16,-.89] as [number,number],stile:.165}
 
 function leaf(e:GatewayShell,f:GatewayShell,a:number,b:number,meets:1|-1){
   const {head,bars,glass:[lo,hi],pull,stile}=brenEventsDoor,back=-.07,front=-.015,low=level.door+.015
@@ -53,7 +53,7 @@ function storefront(s:Section,film:Section|undefined,q:BrenEventsFront,detail:bo
     }else{
       // Fixed sidelight with one rail at handle height.
       f.chord(a,b,floor+.06,transom-.03,-.045,clear,GLASS)
-      e.bar(a,b,-.88,-.82,-.08,0,metal,ALUMINUM,false)
+      e.bar(a,b,-.79,-.73,-.08,0,metal,ALUMINUM,false)
       e.bar(a,b,floor,floor+.07,-.08,.005,metal,ALUMINUM,false)
     }
   }
@@ -82,7 +82,7 @@ function entrance(s:Section,film:Section|undefined,q:BrenEventsFront,detail:bool
   e.face(0,l,-2.7,level.door,0,shade(concrete,.9),EXPOSED)
   if(!detail)return
   for(const t of q.lamps){
-    const k=e.station(t,-1.25),y=level.soffit
+    const k=e.station(t,-1.15),y=level.soffit
     k.box(0,y-.055,0,.62,.11,.62,'#e6d9b6')
     sheet(k,[[-.24,y-.113,-.24],[.24,y-.113,-.24],[.24,y-.113,.24],[-.24,y-.113,.24]],[0,-1,0],'#fff0cf',LIGHT)
   }
