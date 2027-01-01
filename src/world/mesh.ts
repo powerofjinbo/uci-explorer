@@ -98,7 +98,8 @@ export const WALL = 0,
   CYCLE_PATH = 73,
   GROUND_COVER = 74,
   CLIPPED_HEDGE = 75,
-  RIVER_GRAVEL = 76
+  RIVER_GRAVEL = 76,
+  STACK_BRICK = 77
 // Build directly in single-precision pages. A large plaza can contain over
 // half a million vertices. Growing twelve arrays of JS numbers in parallel
 // would keep old allocations alive at the same time as the WebGL buffers.

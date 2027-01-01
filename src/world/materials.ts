@@ -533,11 +533,11 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         environmentSpec+=sky*(.27+.35*edge)*(.9+.14*grain.x)*(1.-bed);
         emitted+=vec3(.047,.068,.076)*(1.-bed);
         emitted+=night*vec3(1.42,1.241,.85)*(1.-bed)*(.92+.173*grain.y);
-      }else if(mode==71.||mode==41.||mode==42.||mode==52.||mode==58.||mode==59.||mode==61.){
+      }else if(mode==77.||mode==71.||mode==41.||mode==42.||mode==52.||mode==58.||mode==59.||mode==61.){
         // Project every brick course in metres so the joints continue
         // from the spandrels onto the piers and into the window reveals.
         bool glazed=mode==42.||mode==61.;
-        bool buff=mode==52.||mode==58.||mode==59.;
+        bool buff=mode==77.||mode==52.||mode==58.||mode==59.;
         // Modular face brick on the Student Center measures about
         // twelve by four inches. The base uses eight-inch CMU courses.
         vec2 size=mode==42.?vec2(.1524):mode==59.?vec2(.4064,.2032):
@@ -551,7 +551,9 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
         if(buff&&abs(n.y)<.86)cell.y+=.036;
         if(mode==61.)cell.y=.5;
         vec2 pixel=max(1.016*fwidth(cell),vec2(.021));
-        if(!glazed)cell.x+=.5*mod(floor(cell.y),2.);
+        // The vertical joints in AIRB's stack bond continue through its
+        // contrasting bands and the brick headers between the windows.
+        if(!glazed&&mode!=77.)cell.x+=.5*mod(floor(cell.y),2.);
         vec2 fcell=fract(cell)-.5;
         vec2 dist=.5-abs(fcell);
         vec2 cut=(glazed?.00247:.00468)/size;
@@ -1005,7 +1007,7 @@ export function facades(sky: SkyUniforms, grain: T.Texture) {
           '#include <normal_fragment_begin>',
           `
           #include <normal_fragment_begin>
-          if(rounded||mode==76.||mode==75.||mode==72.||mode==71.||mode==70.||mode==69.||mode==68.||mode==64.||mode==63.||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
+          if(rounded||mode==77.||mode==76.||mode==75.||mode==72.||mode==71.||mode==70.||mode==69.||mode==68.||mode==64.||mode==63.||mode==58.||mode==59.||mode==61.||(mode>=43.&&mode<=55.)||mode==41.||mode==42.||mode==39.||mode==36.||mode==37.||mode==33.||mode==34.||mode==31.||mode==23.||mode==24.||mode==25.||mode==27.||mode==29.||((mode==11.||mode==13.||mode==16.||mode==15.||mode==19.)&&n.y>.7))normal=normalize(mat3(viewMatrix)*reliefN);
         `
         )
         .replace(

@@ -1,3 +1,5 @@
+import {barriers as airbBarriers,seatAirbTrees} from './airbSite'
+import {airbGrid} from './surveySites'
 import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {brandywineStems} from './brandywineStems'
 import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
@@ -227,6 +229,7 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='712'))artsTrees(data.trees)
       if(data.buildings.some(b=>b.c==='625'))athleticsTrees(data.trees)
       if(data.buildings.some(b=>b.c==='417'))croulTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='653'))seatAirbTrees(data.trees)
       if(data.buildings.some(b=>b.c==='400'))rowlandTrees(data.trees)
       if(data.buildings.some(b=>b.c==='401'))reinesTrees(data.trees)
       if(data.buildings.some(b=>b.c==='403'))parkviewTrees(data.trees)
@@ -354,6 +357,9 @@ export class Campus {
     if(data.buildings.some(b=>b.c==='210')){
       bedOutlines.forEach((path,i)=>this.block({p:outlineAt(ecologyOneGrid,path),holes:[],top:terraceBeds[i].top}))
       this.block({p:outlineAt(ecologyOneGrid,hedge),holes:[],top:9.537})
+    }
+    if(data.buildings.some(b=>b.c==='653')){
+      for(const {path,top} of airbBarriers)this.block({p:outlineAt(airbGrid,path),holes:[],top})
     }
     if(data.buildings.some(b=>b.c==='801')){
       reconcileClubPaths(data.paths)

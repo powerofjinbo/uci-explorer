@@ -1,3 +1,4 @@
+import {airbGrid,plan as atAirb} from './surveySites'
 import {brandywinePlants} from './brandywinePlants'
 import {bioStairPlants} from './bioStairBeds'
 import {merageCampusPlants} from './merageCampusGarden'
@@ -142,6 +143,15 @@ function layout(){
   merageCampusPlants(plant)
   bioStairPlants(plant)
   brandywinePlants(plant)
+  // The two borders start outside the ramp and leave the stair axis clear.
+  const bloom=random(653653)
+  for(const [u,v,dx,dz,count] of [[-50.627,3.463,-.026,.691,12],[-50.89,-.214,-.637,.003,7],[-51.354,3.18,-.69,.03,6]]){
+    for(let i=0;i<count;i++){
+      const [x,z]=atAirb(airbGrid,u+dx*i+.1*bloom(),v+dz*i+.11*bloom())
+      plant.push({x,z,w:1.02,d:.887,top:.26+.14*bloom(),yaw:TAU*bloom(),low:true,
+        light:.718+.254*bloom(),flower:.719+.213*bloom()})
+    }
+  }
   return plant
 }
 export const bankPlants=layout()

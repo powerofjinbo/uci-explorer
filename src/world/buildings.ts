@@ -9,6 +9,7 @@ import {studentSouth} from './studentSouth'
 import {naturalOne} from './naturalOne'
 import {mstb} from './mstb'
 import {instructional,instructionalNorth} from './instructional'
+import {airb} from './airb'
 import {kuciModels} from './kuci'
 import {icsTwo} from './icsTwo'
 import {gatewayHumanities} from './gatewayHumanities'
@@ -406,6 +407,7 @@ const models:Partial<Record<string,Builder>>={
   '517':naturalOne,'519':bioThree,'520':scienceLibrary,
   '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
   '610':instructional,'157979896':instructionalNorth,
+  '653':airb,
   ...kuciModels,
   '900':chillerTank,
   '901':brenEvents,

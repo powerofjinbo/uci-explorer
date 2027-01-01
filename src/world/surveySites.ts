@@ -67,6 +67,7 @@ import {crawfordHallOutline,crawfordHallWalls,crawfordLinkOutline,crawfordLinkWa
   linkRoof as crawfordLinkRoof,linkTop as crawfordLinkTop,hallAt as santoraAt,arch as crawfordArch} from './crawfordHallPlan'
 import {brenEventsAngle,brenEventsGroundWalls,brenEventsLevels,brenEventsOrigin,brenEventsOutline} from './brenEventsPlan'
 import {chillerTankOutline,chillerTankWalls,crown as tankCrown,eave as tankEave,kerb as tankKerb} from './chillerTankPlan'
+import {airbAngle,airbOutline,airbWalls,lift as airbLift,floor as airbFloor} from './airbPlan'
 import {kuciSites} from './kuciPlan'
 import type { Building } from './campus'
 import {clubOutline,clubWalls,clubFloor,clubEave,clubPeak} from './universityClubPlan'
@@ -213,6 +214,7 @@ export const highBayGrid=axis(-235.37,256.92,-.77773)
 export const uciGreenhouseGrid=axis(-245.55,-153.2,uciGreenhouseAngle)
 export const pscbGrid=axis(-68.97,279.89,-1.2363)
 export const pslhGrid=pivot(croulGrid,2.1,73.1)
+export const airbGrid=axis(439.17,340.08,airbAngle)
 export const kuciGrid=axis(-413.19,-63.01,-Math.PI/2)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
@@ -556,6 +558,10 @@ export const surveys:Record<string,Survey>={
     plinth:cruciform(19.79,17.47,10.41,12.5),
   },
   // KUCI, the Arts Annex and their neighbours each keep their own OSM id.
+  '653':{
+    axis:airbGrid,base:airbFloor,roof:34.89,top:airbLift.top,levels:4,label:[3.5,1.02],
+    outline:airbOutline,groundWalls:airbWalls,
+  },
   ...Object.fromEntries(kuciSites.map(t=>[t.id,{
     axis:pivot(kuciGrid,t.u,t.v,t.turn),base:t.base,roof:t.roof,top:t.top,levels:1,
     outline:t.outline,groundWalls:t.walls,

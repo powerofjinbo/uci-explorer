@@ -1,4 +1,5 @@
 import { kuciAnnex, kuciHall } from '../world/kuciPlan'
+import {arrival as airbDoor} from '../world/airbSite'
 import {clubArrival} from '../world/universityClubSite'
 import { bioCafeId } from '../world/bioCafePlan'
 import { stopsById, parking, busMap } from './transit'
@@ -296,6 +297,7 @@ export class Guide {
       // paved apron looking at the correct numbered door from the north.
       if (b.id === kuciHall) entry = { x: -389.19, z: -81.21 }
       if (b.id === kuciAnnex) entry = { x: -374.19, z: -83.31 }
+      if(b.c==='653')entry={x:airbDoor[0],z:airbDoor[1]}
       if(b.c==='801')entry={x:clubArrival[0],z:clubArrival[1]}
       const name = b.n || 'Building ' + b.c
       const lot = parking[b.id]

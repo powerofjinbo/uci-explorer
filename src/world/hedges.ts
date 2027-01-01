@@ -1,5 +1,5 @@
 import {clubHedges} from './universityClubSite'
-import { plan, brenGrid, universityClubGrid } from './surveySites'
+import { plan, airbGrid, brenGrid, universityClubGrid } from './surveySites'
 import * as T from 'three'
 import { type Campus, pick, random, TAU } from './campus'
 import { hedged } from './centreSite'
@@ -131,6 +131,8 @@ export class Hedges {
     this.group.name = 'Clipped hedges'
     for(const [u,v,x,z,d,h] of clubHedges)
       this.row(world,plan(universityClubGrid,u,v),plan(universityClubGrid,x,z),d,h,undefined,true,true)
+    this.row(world,plan(airbGrid,-50.396,-3.818),plan(airbGrid,-50.396,-.051),.883,1.652,undefined,true,true)
+    this.row(world,plan(airbGrid,-50.425,.095),plan(airbGrid,-47.923,.095),.47,1.42,undefined,true,true)
     // The entrance walk at Bren Hall is lined by a rising hedge.
     for(const [u,v,x,z,d,h] of [
       [11.41,-33.792,11.41,-20.86,1.048,1.195],
