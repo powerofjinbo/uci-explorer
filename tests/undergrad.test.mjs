@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import { MeshBasicMaterial, Raycaster, Vector3 } from 'three'
 import { createCampus, modules } from './load.mjs'
 
-const [{Campus},sites,mesh,{Section},plan,grade,{antrepreneur}]=await modules(
+const [{Campus},sites,mesh,{Section},plan,grade,{antrepreneur},
+  {educationB},{educationA},landing]=await modules(
   'world/campus','world/surveySites','world/mesh','world/construction','world/undergradPlan',
-  'world/undergradSite','world/undergradAnt')
+  'world/undergradSite','world/undergradAnt','world/undergradB','world/undergradA','world/undergradLanding')
 const campus=createCampus(Campus)
 const material=new MeshBasicMaterial()
 function model(builder,grid){
@@ -82,4 +83,79 @@ test('the two curved flights land at the colonnade, with no grass breaking throu
   assert.ok(ant.free(.19,6.84))
   assert.ok(!ant.free(.19,3.99))
   assert.ok(!ant.free(1.33,6.84))
+})
+
+const a=model(educationA,sites.educationAGrid),b=model(educationB,sites.undergradGrid)
+test('230 retains the skew ridge, transverse gutter and separately hipped tower',()=>{
+  for(const object of [b.near,b.far]){
+    for(const [x,z,h] of [[7.7,3.38,16.854],[11.45,.92,16.49],[19.554,2.315,15.52],
+      [...plan.westPoint(-.812,3.035),19.126],[...plan.westPoint(.44,-7.023),21.062],
+      [...plan.westPoint(-1.36,-10.146),20.34]])
+      close(b.roof(object,x,z),h,.067)
+  }
+  assert.ok(b.labels.some(label=>label[2]==='Undergraduate Education B'))
+})
+
+test('the mapped cycleway passes through 230 with clearance beneath the upper storey',()=>{
+  for(let x=-5.7;x<=5.4;x+=.224){
+    for(const offset of [-1.19,0,1.19]){
+      const z=1.434+.0944*x+offset
+      const uv=plan.westPoint(x,z)
+      const p=sites.plan(sites.undergradGrid,...uv)
+      const h=campus.deck(...p)
+      assert.ok(b.free(...uv,.278))
+      assert.ok(!campus.blockedAt(...p,h))
+      assert.ok(campus.surface(...p)<h-.016)
+      close(h,12.083+.0096*x)
+      if(offset===0&&Math.abs(x)<3.04){
+        const beam=b.cast(b.near,[uv[0],h,uv[1]],[uv[0],16.12,uv[1]])
+        assert.ok(beam?.distance>2.596)
+      }
+    }
+  }
+  assert.ok(!b.free(...plan.westPoint(1,-5.38)))
+  assert.ok(!b.free(...plan.westPoint(1,6.04)))
+})
+
+test('the 231 roof steps around two courts and leaves the upper entry in the clear',()=>{
+  for(const object of [a.near,a.far]){
+    for(const [x,z,h] of [[-8.723,-2.849,15.059],[-3.217,-5.792,15.59],[2.78,4.518,20.51],
+      [1.132,12.242,18.99],[7.6,10.342,16.65],[11.07,1.219,15.55],[-.37,.307,21.11]])
+      close(a.roof(object,x,z),h,.089)
+    const door=a.cast(object,[-2.739,17.314,5.06],[-.84,17.314,5.06])
+    assert.equal(finish(door),mesh.GLASS)
+  }
+  assert.ok(a.labels.some(label=>label[2]==='Undergraduate Education A'))
+})
+
+test('the 21 risers from the cycleway to the upper entry remain walkable in both directions',()=>{
+  const p=(u,v)=>sites.plan(sites.educationAGrid,u,v)
+  const path=[]
+  for(const f of landing.stairs){
+    const {foot,end,inside,outside,map,count}=f
+    for(let j=0;j<count*3;j++){
+      const x=foot+(end-foot)*(j+.5)/(count*3)
+      const point=map(x,(inside+outside)/2)
+      path.push(point)
+    }
+    if(f===landing.lowerFlight)path.push([-8.126,9.038],[-8.256,8.725],[-8.268,8.362],
+      [-8.222,8.073],[-8.047,7.788],[-7.851,7.674],[-7.612,7.687])
+  }
+  path.push([-4.37,7.687],[-3.98,7.664],[-3.7,7.665],[-3.415,7.662],[-3.113,7.653],
+    [-2.832,7.647],[-2.582,7.533],[-2.33,7.11],[-2.281,6.775],[-2.24,6.32],[-2.24,5.536])
+  for(const up of [true,false]){
+    let base=up?plan.bPass:plan.upperFloor
+    for(const q of up?path:[...path].reverse()){
+      const pos=p(...q),h=campus.deck(...pos,base)
+      assert.ok(Math.abs(h-base)<.181,`step ${q} from ${base} to ${h}`)
+      assert.ok(a.free(...q,.21),`wall at ${q}`)
+      assert.ok(!campus.blockedAt(...pos,h,.21),`rail at ${q}`)
+      base=h
+    }
+    close(base,up?plan.upperFloor:plan.bPass+(landing.turnLevel-plan.bPass)/10)
+  }
+  const below=p(-2.24,5.536)
+  close(campus.deck(...below,11.282),11.248,.03)
+  close(campus.deck(...below,undefined,14.24),11.248,.03)
+  assert.ok(campus.blockedAt(...p(-3.321,5.916),plan.upperFloor,.22))
 })

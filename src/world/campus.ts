@@ -7,6 +7,7 @@ import {airbGrid,brenEventsGrid,crawfordHallGrid} from './surveySites'
 import {scpsTrees} from './scpsTrees'
 import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {scpsLevel,scpsObstacle} from './scpsSite'
+import {educationLanding,educationObstacle} from './undergradLanding'
 import {brandywineStems} from './brandywineStems'
 import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
 import {bioCafeObstacle} from './bioCafeSite'
@@ -597,6 +598,7 @@ export class Campus {
     if(rowlandObstacle(x,z,y,r))return true
     if(apsObstacle(x,z,y,r))return true
     if(mpaaObstacle(x,z,r))return true
+    if(educationObstacle(x,z,y,r))return true
     if(brandywineObstacle(x,z,y,r))return true
     if(scpsObstacle(x,z,y,r))return true
     if(phoenixObstacle(x,z,r))return true
@@ -612,6 +614,8 @@ export class Campus {
     if(arena!==undefined)return arena
     const rowland=rowlandLevel(x,z,previous,ceiling)
     if(rowland!==undefined)return rowland??this.ground(x,z)
+    const education=educationLanding(x,z,previous,ceiling)
+    if(education!==undefined)return education
     const escapeStair=engineeringExitLevel(x,z,previous,ceiling)
     if(escapeStair!==undefined)return escapeStair
     const parking=apsLevel(x,z,previous,ceiling)

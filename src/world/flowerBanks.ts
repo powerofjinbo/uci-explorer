@@ -1,4 +1,5 @@
 import {airbGrid,plan as atAirb} from './surveySites'
+import {educationPlanting} from './undergradGarden'
 import {brandywinePlants} from './brandywinePlants'
 import {bioStairPlants} from './bioStairBeds'
 import {merageCampusPlants} from './merageCampusGarden'
@@ -152,6 +153,7 @@ function layout(){
         light:.718+.254*bloom(),flower:.719+.213*bloom()})
     }
   }
+  educationPlanting(plant,random(230233))
   return plant
 }
 export const bankPlants=layout()

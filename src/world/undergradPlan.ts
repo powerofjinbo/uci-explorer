@@ -36,3 +36,39 @@ export const antWalls=[
   rectangle(11.512,11.668,6.122,6.278),
   ...[4.02,6.2,8.38,10.56].map(x=>rectangle(x-.078,x+.078,4.182,4.338)),
 ]
+
+// The two-storey arm of 230 spans the existing cycle path. The bounding
+// outline includes it, but the ground walls end on each side of the path.
+export const westAngle=-12.4*Math.PI/180
+export const westCentre:XY=[-8,-6]
+export const westPoint=offset(...westCentre,westAngle)
+export const crossU=(x:number,z:number)=>(x-Math.sin(westAngle)*(z-westCentre[1]))/Math.cos(westAngle)+westCentre[0]
+export const bFloor=12.81,bPass=12.074,upperFloor=15.704
+export const bEntryNorth=-3.61,bEntrySouth=3.62
+export const bTower=rectangle(-3.094,2.938,-10.441,bEntryNorth)
+export const groundB:XY[]=[westPoint(-3.346,bEntrySouth),westPoint(3.128,bEntrySouth),
+  [crossU(3.128,-2.205),-2.205],[19.716,-2.205],[19.716,7.468],[crossU(-3.346,7.468),7.468]]
+export const bOutline:XY[]=[
+  westPoint(-3.094,-10.441),westPoint(2.938,-10.441),westPoint(2.938,-4.143),
+  westPoint(3.128,-4.143),...groundB.slice(2),westPoint(-3.346,-4.143),westPoint(-3.094,-4.143),
+]
+export const bWalls=[bTower.map(([x,z])=>westPoint(x,z)),groundB,rectangle(-8.313,-1.482,7.439,10.006)]
+
+export const aCentre:XY=[-11,-29]
+export const aAngle=-38*Math.PI/180
+export const aFloor=11.267
+export const aOutline:XY[]=[
+  [-10.936,-9.702],[-5.365,-9.702],[-5.365,-8.135],[7.546,-8.135],
+  [7.546,-6.092],[11.529,-6.092],[11.529,11.287],[8.89,11.287],
+  [8.89,13.842],[-.682,13.842],[-.682,11.372],[-.994,11.372],
+  [-.994,3.772],[-3.143,3.772],[-3.143,-.241],[-5.16,-.241],
+  [-5.16,2.484],[-12.287,2.484],[-12.287,-4.071],[-10.936,-4.071],
+]
+export const landingPier:XY=[-9.037,8.23]
+export const braces:XY[]=[[-3.229,4.222],[-4.359,7.121],[-4.359,10.729]]
+export const aWalls:XY[][]=[[...aOutline.slice(0,12),[-.994,-.241],...aOutline.slice(15)],
+  ...[landingPier,...braces].map(([x,z])=>rectangle(x-.109,x+.109,z-.109,z+.109))]
+export const aUpper:XY[]=[
+  [-5.331,-4.063],[9.234,-4.063],[9.234,8.216],[6.272,8.216],[6.272,11.626],
+  [-1.267,11.626],[-1.267,3.772],[-3.143,3.772],[-3.143,-.794],[-5.331,-.794],
+]
