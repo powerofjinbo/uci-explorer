@@ -1,3 +1,4 @@
+import {officeBarrier,officeLevel,underOffice} from './mpsOfficeWalk'
 import {gardenBarrier,gardenLevel,underGarden} from './mpsGardenSite'
 import {solarObstacle} from './mpsPvPlan'
 import {approach,entryBarrier,underEntry} from './mpsAccessSite'
@@ -17,6 +18,10 @@ export function mpsLevel(x:number,z:number,previous?:number,ceiling=Infinity){
   if(bridge!==undefined)return bridge
   const garden=gardenLevel(x,z)
   if(garden!==undefined&&garden<=ceiling)return garden
+  if(a>70&&b<10){
+    const walk=officeLevel(x,z)
+    if(walk!==undefined&&walk<=ceiling)return walk
+  }
   const entry=approach(x,z,previous,ceiling)
   if(entry!==undefined)return entry
   const target=previous??(Number.isFinite(ceiling)?ceiling:u>throat?levels[0]-split:levels[1])
@@ -38,7 +43,7 @@ export function mpsLevel(x:number,z:number,previous?:number,ceiling=Infinity){
 export function mpsObstacle(x:number,z:number,y:number,r=.24){
   if(!near(x,z))return false
   const [a,b]=metric(mpsGrid,x,z),[u,v]=polar(a,b)
-  if(gardenBarrier(x,z,y,r))return true
+  if(gardenBarrier(x,z,y,r)||officeBarrier(a,b,r))return true
   if(entryBarrier(x,z,a,b,y,r))return true
   if(crossingObstacle(a,b,y,r))return true
   if(u<bren-.55-r||u>office+.55+r||v<track-r||b>37.51)return false
@@ -64,6 +69,7 @@ export function mpsObstacle(x:number,z:number,y:number,r=.24){
 export function underMps(x:number,z:number,raw:number){
   const [a,b]=metric(mpsGrid,x,z),[u,v]=polar(a,b)
   raw=underGarden(x,z,underEntry(x,z,raw))
+  if(a>69&&b<11)raw=underOffice(x,z,raw)
   if(b>98&&b<107.53&&a>5.6&&a<13.71){
     const y=crossing.level(a,b)
     if(y!==undefined)return Math.min(raw,y-.104)

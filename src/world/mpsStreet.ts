@@ -2,7 +2,7 @@ import type {Campus} from './campus'
 import {profile} from './highBayGrade'
 import type {Batch,XYZ} from './mesh'
 import {streetPaint} from './studentStreet'
-import {mpsGrid as grid,plan} from './surveySites'
+import {metric,mpsGrid as grid,plan} from './surveySites'
 
 // The west curb and east bike lane flare out under the bridge, then
 // taper back into the campus centreline beyond the turning pockets.
@@ -10,6 +10,13 @@ const west=profile([[-38,64.39],[-32,62.113],[-26,60.974],[-19,60.319],[-7,59.96
   [7.643,59.572],[25,57.212],[32.34,55.258],[43,54.041]])
 const east=profile([[-38,73.931],[-31,75.899],[-24,74.666],[-15,73.671],[-6,73.523],
   [9,73.261],[15,72.787],[22,71.634],[29,69.668],[34,67.249],[43,62.587]])
+
+// A generic post at half the old carriageway width sits in the bike lane.
+export function mesaLamp(x:number,z:number){
+  const [u,v]=metric(grid,x,z)
+  if(u< -37.7||u>42.8||v<west(u)-.437||v>east(u)+.437)return
+  return plan(grid,u,v<(west(u)+east(u))/2?west(u)-.571:east(u)+.547)
+}
 
 export function drawMesaDistances(field:Uint8Array,left:number,top:number,scale:number,n:number){
   const a=Math.max(0,Math.floor((-333-left)*scale)),b=Math.min(n,Math.ceil((-273-left)*scale))

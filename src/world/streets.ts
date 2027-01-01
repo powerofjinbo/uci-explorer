@@ -1,4 +1,4 @@
-import {mesaRoadPaint} from './mpsStreet'
+import {mesaLamp,mesaRoadPaint} from './mpsStreet'
 import {mpsBridgeId} from './mpsBridgeSite'
 import {gatewayLanterns} from './engineeringGatewayFurnishings'
 import {engineeringGatewayGrid,sspsGrid,universityClubGrid} from './surveySites'
@@ -319,6 +319,10 @@ function lighting(world: Campus, g: Batch) {
   for (const [x, z] of world.data.trees) trees.insert(x, z)
   for(const [u,v] of gatewayLanterns)occupied.insert(...plan(engineeringGatewayGrid,u,v))
   function place(x: number, z: number, small: boolean, banner: boolean, precise = false) {
+    if(!precise&&x> -333&&x< -273&&z> -536&&z< -448){
+      const curb=mesaLamp(x,z)
+      if(curb)[x,z]=curb
+    }
     if (!precise && paved(x, z) != null) return false
     if(!precise&&x>458&&x<505&&z> -161&&z< -124){
       // The two SSPS bridges have separate guard walls and soffit lights.

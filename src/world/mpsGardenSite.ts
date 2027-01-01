@@ -37,7 +37,11 @@ export const underGarden=surface.under,gardenLevel=surface.level
 export function gardenBarrier(x:number,z:number,y:number,r:number){
   if(Math.abs(x-gardenGrid.x)>19||Math.abs(z-gardenGrid.z)>19||y> -.51)return false
   const [u,v]=metric(gardenGrid,x,z)
-  const s=u+.129*v
-  return s> -5.638-r&&s<15.44+r&&(
-    Math.abs(v-gardenLow)<r+.102||Math.abs(v-gardenHigh)<r+.171)
+  // The approach turns immediately around the end of the handrail.
+  // Preserve the rounded clearance at each post for that turn.
+  const hit=(d:number,w:number)=>{
+    const t=u+.129*d
+    return (v-d)**2+Math.max(0,-5.638-t,t-15.44)**2<(r+w)**2
+  }
+  return hit(gardenLow,.089)||hit(gardenHigh,.121)||hit(gardenLow+.137,.049)||hit(gardenHigh-.137,.049)
 }

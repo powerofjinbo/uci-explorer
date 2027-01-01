@@ -2,6 +2,8 @@ import type {Inscriptions} from './craft'
 import {Section} from './construction'
 import {ALUMINUM,FORMED,GLASS,LOUVER,MEMBRANE,PRECAST,type Batch,type XYZ} from './mesh'
 import {cast,metal,navy,trim,white} from './mpsFrame'
+import {courtPaving} from './highBayPaving'
+import {officeGuard,officeWalk} from './mpsOfficeWalk'
 import {levels} from './mpsPlan'
 import {mabOutline,mabWalls,mob,mobOutline,officeAngle} from './mpsOfficesPlan'
 import {mpsGrid,type XY} from './surveySites'
@@ -51,27 +53,81 @@ function door(n:Section,u:number,h:number,label:string,text:Inscriptions){
   n.face(u-1.076,u+1.076,h+2.254,h+2.59,.184,navy)
   text.put(n.at(u,h+2.423,.203),n.grid.angle,label,1.913,.211,white)
 }
+// Drainage falls on the triangular office roof. Stations are fractions
+// of the distance from each garage column line to the outer corner.
+// The two low strips either side of the plant are visible in the laser returns.
+const falls=[
+  [0,3.815,3.857,3.792,3.83,3.832,3.78,3.701,3.65,3.716],
+  [.138,3.732,3.678,3.624,3.735,3.799,3.744,3.586,3.509,3.541],
+  [.298,3.535,3.477,3.557,3.773,3.734,3.71,3.641,3.538,3.486],
+  [.471,3.655,3.626,3.672,3.678,3.747,3.696,3.655,3.664,3.685],
+  [.67,3.59,3.562,3.516,3.524,3.558,3.545,3.495,3.501,3.565],
+  [.829,3.543,3.572,3.526,3.572,3.58,3.574,3.567,3.555,3.53],
+]
+function artsRoof(s:Section){
+  const [u,v]=mabOutline.at(-1)!,tip:XYZ=[u,3.712,v]
+  const points=mabOutline.slice(0,-1)
+  const grid=falls.map(([t,...row])=>points.map(([x,z],i):XYZ=>[x+t*(u-x),row[i],z+t*(v-z)]))
+  function edge(a:XYZ,b:XYZ){
+    s.g.quad(s.at(...a),s.at(...b),s.at(b[0],3.179,b[2]),s.at(a[0],3.179,a[2]),trim,PRECAST)
+  }
+  for(const [i,row] of grid.entries()){
+    const next=grid[i+1]
+    for(let j=1;j<row.length;j++){
+      const a=row[j-1],b=row[j],c=next?.[j]??tip
+      s.g.tri(s.at(...a),s.at(...c),s.at(...b),panel,MEMBRANE)
+      if(next)s.g.tri(s.at(...a),s.at(...next[j-1]),s.at(...c),panel,MEMBRANE)
+      if(!i)edge(a,b)
+    }
+    edge(next?.[0]??tip,row[0])
+    edge(row.at(-1)!,next?.at(-1)??tip)
+  }
+}
 function artsPlant(s:Section,near:boolean){
   // Rounded screen on the triangular roof, concentric with the measured
   // returns of the lower rim. Pad heights differ across the enclosure.
-  const r=15.385,N=near?29:16
+  const r=15.458,N=near?32:19
   const corner=(i:number):XY=>[-28.865-r*Math.cos(i),30.658+r*Math.sin(i)]
   for(let i=0;i<N;i++){
     const a=-.172+3.287*i/N,b=-.172+3.287*(i+1)/N
     const [x,z]=corner(a),[u,v]=corner(b)
     const n=s.turn(x,z,Math.atan2(v-z,u-x)),w=Math.hypot(u-x,v-z)
     n.face(0,w,3.541,5.635,0,screen,LOUVER)
-    n.turn(0,0,Math.PI).face(-w,0,3.541,5.635,.381,shade,LOUVER)
-    n.lid(-.004,w+.004,-.396,.019,5.642,trim)
+    n.turn(0,0,Math.PI).face(-w,0,3.541,5.635,.547,shade,LOUVER)
+    n.lid(-.004,w+.004,-.562,.019,5.642,trim)
     if(near)n.box(0,4.598,.039,.074,2.119,.117,metal)
   }
   for(const [u,v,t,w,d,y,cols] of [
-    [-35.16,34.063,.808,3.296,2.819,6.334,2],[-30.44,35.82,.022,3.541,2.528,5.923,2],
-    [-25.481,42.432,.748,3.268,2.685,5.929,2],[-37.62,37.181,.784,2.239,1.663,5.913,1],
+    [-34.905,34.247,.77,3.416,2.659,6.334,2],[-30.342,35.713,-.017,3.793,2.583,5.929,2],
+    [-25.557,42.512,.782,3.484,2.676,5.876,2],[-37.601,37.314,.824,2.41,1.326,5.829,1],
   ])plant(s.turn(u,v,t),w,d,y,cols,near)
-  if(near)for(const [a,b,c,d,h] of [[-34,35,-31.8,39.77,6.179],[-38,37,-40,33,5.241],
-    [-26.38,42,-32.48,38.01,4.394],[-23.561,40.463,-28.582,35.956,4.967],[-30.81,34.625,-31,30.82,4.343]]){
-    s.run(a,b,c,d,h,1.14,.418,screen,ALUMINUM)
+  // The two narrow returns are higher beside the parking structure,
+  // with long horizontal branches below the tops of the air handlers.
+  s.block(-33.948,-31.745,3.63,5.414,30.146,32.719,panel,ALUMINUM)
+  s.block(-30.834,-29.946,3.63,5.236,30.399,34.454,panel,ALUMINUM)
+  s.turn(-24.416,40.431,.753).block(-.93,.94,3.702,5.091,-.927,.855,panel,ALUMINUM)
+  s.turn(-32.478,39.328,.751).block(-.793,.793,3.68,6.265,-.546,.618,screen,ALUMINUM)
+  // Short return behind the eastern rack. The garage canopy projects
+  // over this screen but a separate horizontal top is visible below.
+  s.turn(-17.661,32.212,.11).block(-2.211,2.411,3.627,5.588,-.408,.49,screen,LOUVER)
+  if(near)for(const [a,b,c,d,h,w] of [
+    [-34.64,35.74,-31.291,38.863,4.305,.997],[-38.57,37.812,-40.166,35.781,4.278,.942],
+    [-26.38,42,-32.479,38.011,4.251,1.042],[-23.561,40.463,-28.582,35.956,4.246,.881],
+    [-30.811,34.625,-31.245,30.82,4.457,.716],[-36.712,40.326,-31.393,35.133,4.317,.879],
+    [-32.584,41.726,-27.799,37.602,4.153,.961],
+  ])s.run(a,b,c,d,h,w,.419,screen,ALUMINUM)
+  // Paired upright panels stand above the screen on each triangular rack.
+  for(const [u,v,a,h] of [[-40.45,35.712,-.69,8.147],[-20.509,36.459,-.857,7.751]]){
+    const n=s.turn(u,v,a),back=u< -30?-1.973:-1.694
+    for(const x of [-1.264,1.264]){
+      n.box(x,(3.592+h)/2,0,.095,h-3.592,.122,metal)
+      n.box(x,h-.763,.063,.619,1.547,.438,panel)
+      if(near)n.pipe([x,h-1.52,0],[0,3.572,back],.056,metal,4)
+    }
+    n.box(0,h-1.52,0,2.721,.136,.119,metal)
+    n.pipe([-1.264,h-1.476,0],[0,h-1.476,back],.055,trim,4)
+    n.pipe([1.264,h-1.476,0],[0,h-1.476,back],.055,trim,4)
+    n.box(0,(3.585+h)/2-.691,back,.086,h-4.957,.099,metal)
   }
 }
 
@@ -107,11 +163,25 @@ export function mesaArts(g:Batch,text?:Inscriptions){
       n.box(a,4.116,.172,.145,.725,.21,trim)
     }
   })
-  membrane(s,mabOutline,(x,z)=>3.651+.0026*(x+28)-.0117*(z-38),3.179)
+  artsRoof(s)
   artsPlant(s,!!text)
 }
 export function mesaOffice(g:Batch,text?:Inscriptions){
   const s=new Section(g,mpsGrid)
+  courtPaving(s,officeWalk)
+  for(const line of officeGuard){
+    for(let i=1;i<line.length;i++){
+      const [x,y,z]=line[i-1],[u,h,v]=line[i]
+      const n=s.turn(x,z,Math.atan2(v-z,u-x)),w=Math.hypot(u-x,v-z)
+      if(line===officeGuard[0])n.block(-.022,w+.022,-8.791,y+.094,-.097,.097,stone,FORMED)
+      for(const k of text?[.207,.704,1.041]:[1.041])
+        n.pipe([0,y+k,0],[w,h+k,0],k>1?.046:.025,windowFrame,4)
+      const count=text?Math.ceil(w/1.713):1
+      for(let j=0;j<count;j++)
+        n.box(j*w/count,y+(h-y)*j/count+.517,0,.064,1.063,.071,windowFrame)
+      if(i===line.length-1)n.box(w,h+.517,0,.064,1.063,.071,windowFrame)
+    }
+  }
   s.edges(mobOutline,(n,i,w)=>{
     n.face(0,w,-8.282,-.236,0,stone,FORMED)
     if(i<2||i>4)return

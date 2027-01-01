@@ -7,7 +7,7 @@ export const athleticsGrid=pivot(mpsGrid,...arc(office,0),-office/radius)
 export const brenApproach=new CourtGrade(),athletics=new CourtGrade(),mesaEntry=new CourtGrade()
 export const mpsArrival=plan(mpsGrid,8.738,43.36)
 export const mabArrival=plan(mpsGrid,-16.084,44.394)
-export const mobArrival=plan(mpsGrid,82.183,-16.428)
+export {mobArrival} from './mpsOfficeWalk'
 
 // A short concrete link crosses a cut, rising to meet the existing Bren
 // walk. Stop at its edge, without changing the arena or its entry court.
