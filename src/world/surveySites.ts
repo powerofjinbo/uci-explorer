@@ -69,6 +69,7 @@ import {brenEventsAngle,brenEventsGroundWalls,brenEventsLevels,brenEventsOrigin,
 import {chillerTankOutline,chillerTankWalls,crown as tankCrown,eave as tankEave,kerb as tankKerb} from './chillerTankPlan'
 import {kuciSites} from './kuciPlan'
 import type { Building } from './campus'
+import {clubOutline,clubWalls,clubFloor,clubEave,clubPeak} from './universityClubPlan'
 import {brandywineOutline,brandywineWalls} from './brandywinePlan'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -136,6 +137,7 @@ export const ehGrid=axis(143.54,250.5,-.66193)
 // The glass tower to the north-east projects past both wall planes.
 export {hallShell as ehShell} from './engineeringHallPlan'
 export {glassBox} from './engineeringHallBounds'
+export const universityClubGrid=axis(19.39,331.55,-.1888)
 export const brenGrid=axis(75.08,296.18,-.21942)
 export const brenOutline:XY[]=[
   [5.871,-4.748],[5.871,-29.061],[-24.108,-29.061],[-24.108,2.689],
@@ -517,6 +519,10 @@ export const surveys:Record<string,Survey>={
   '308':{
     axis:ehGrid,base:10.386,roof:33.842,top:hallCrown.rim,levels:5,label:[2.73,-6.102],
     outline:engineeringHallOutline,groundWalls:hallGroundWalls,
+  },
+  '801':{
+    axis:universityClubGrid,base:clubFloor,roof:clubEave,top:clubPeak,levels:1,
+    outline:clubOutline,groundWalls:clubWalls,label:[-1.4,2.53],
   },
   '314':{
     axis:brenGrid,base:11.521,roof:36.535,top:41.208,levels:6,outline:brenOutline,
