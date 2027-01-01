@@ -8,7 +8,7 @@ import {bankPlants} from './flowerBanks'
 import { roseU, roseV, clipped, tablet } from './roseLayout'
 import { pots, hedged, cafe, waiting, bay } from './centreSite'
 import { courtPots, plantedEnds, deliveries } from './courtSites'
-import { figRow, canopies, planters, roses } from './gardenSites'
+import { figRow, canopies, planters, roses, planterV } from './gardenSites'
 import * as T from 'three'
 import type { Campus } from './campus'
 import type { Luminaire } from './siteField'
@@ -214,7 +214,7 @@ export class ContactField {
       for (const k of [-1, 1])
         blob(...via(u, k * (u < 200 ? 8.16 : u < 280 ? 13.25 : 11.7)), 1.41, 0.913, -0.929, 0.61)
     }
-    for (const u of planters) blob(...onAxis(physical, u, -4.12), 2.45, 2.45, 0, 0.647)
+    for (const u of planters) blob(...onAxis(physical, u, planterV), 2.45, 2.45, 0, 0.647)
     for (const [u, v] of canopies) {
       const [x, z] = onAxis(physical, u, v)
       blob(x, z, 3.808, 3.808, 0, 0.396)

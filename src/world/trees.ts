@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { shrubs, figRow } from './gardenSites'
+import { figRow } from './gardenSites'
 import { isebSoil } from './isebSite'
 import { paved } from './terraces'
 import { type Campus, random, TAU, clamp, type Tree } from './campus'
@@ -125,7 +125,7 @@ export class Groves {
     const rand=random(1933)
     const counts=Array<number>(profiles).fill(0)
     const temp=new T.Object3D()
-    for(const t of [...world.data.trees,...shrubs,...figRow]){
+    for(const t of [...world.data.trees,...figRow]){
       const [x,z,h,,,,angle]=t
       const form=treeForm(t)
       const y=treeGround(t,world)

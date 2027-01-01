@@ -38,6 +38,7 @@ import {brenEventsCourt} from './brenEventsCourt'
 import {airbCourt} from './airbCourt'
 import {kuciCourt} from './kuciCourt'
 import {highBayCourt} from './highBayCourt'
+import {rowlandEntry} from './rowlandEntry'
 import {reinesPlaza} from './reinesCourt'
 import {studentApproach} from './studentApproach'
 import {studentCourt} from './studentCourt'
@@ -350,14 +351,7 @@ function physicsPlaza(g: Batch, seats: Seat[]) {
     bikeBank(g, f(10.49, 9.857, side * 5.18), theta + Math.PI / 2, 10)
   }
   bikeBank(g, f(-3.8, 10.012, 10.72), theta, 13)
-  // Landing, clay bands and courtyard shadows at the faculty entrances.
-  for (const u of [-36.1, -47.5, -58.9, -70.3]) {
-    deck(g, f, u - 0.138, u + 0.138, -6.79, 11.68, 14.666, 14.666, '#af775c', TILES)
-  }
-  for (const side of [-1, 1]) {
-    const z = side * 5.388
-    deck(g, f, -72, -30.15, z - 0.13, z + 0.13, 14.678, 14.679, '#b27c63', TILES)
-  }
+  rowlandEntry(g)
   for (const u of [-35.1, -45.6, -56.2, -66.65]) {
     b(u, 14.664, 9.03, 4.447, 0.11, 4.417, '#bead9b', AGGREGATE)
     b(u, 14.706, 9.03, 4.141, 0.084, 4.092, '#765e45', MULCH)

@@ -204,3 +204,41 @@ test('walking below the elbow and park gallery stays on the lower level in both 
   close(world.deck(...p,10.06),10.058,.01)
   close(world.deck(...p,undefined,11),10.058,.01)
 })
+
+test('the brick run, west arcade and rack approach are flush and leave the portal open',async()=>{
+  const [{rowlandEntry},{stands,mall,arcade},{shrubs},{Hedges}]=await modules(
+    'world/rowlandEntry','world/rowlandPlan','world/gardenSites','world/hedges')
+  const g=new Batch()
+  rowlandEntry(g)
+  const m=g.mesh(new MeshBasicMaterial())
+  for(const [u,v,y] of [[-73,-11,14.666],[-53,-9,14.666],[-70,1,14.661],[-41,3,14.661]]){
+    const ray=new Raycaster(xyz(u,15.59,v),new Vector3(0,-1,0))
+    close(ray.intersectObject(m)[0]?.point.y,y)
+    close(world.deck(...xy(u,v)),arcade)
+  }
+  for(const stand of stands){
+    const p=xy(stand.u,stand.v)
+    assert.ok(world.blockedAt(...p,stand.y,.1))
+    close(world.surface(...p),stand.y,.033)
+  }
+  for(let v=-11.38;v<=3.081;v+=.198){
+    const p=xy(mall.edge-.03,v)
+    close(world.deck(...p),world.surface(...p),.045)
+    assert.ok(!world.blockedAt(...p,arcade,.18))
+  }
+  const h=new Hedges(world,{})
+  h.update(xyz(-53,16.38,-2),4)
+  assert.equal(h.group.children.slice(3).reduce((n,m)=>n+m.count,0),2*shrubs.length)
+  for(const m of h.group.children){
+    assert.ok(m.count<=m.instanceMatrix.count)
+    assert.ok(m.geometry.getAttribute('normal').array.every(Number.isFinite))
+  }
+})
+
+test('all four arcade downlights attach to a soffit, including the recessed return',()=>{
+  for(const [u,v] of [[-62.906,-15.331],[-57.443,-11.157],[-49.36,-11.157],[-41.081,-11.157]]){
+    const soffit=far.ray([u,17.8,v],[u,19,v],far.both)
+    close(soffit?.point.y,18.047,.024)
+  }
+  assert.equal(near.ray([-62.906,17.9,-10],[-62.906,17.9,-12.28]),undefined)
+})

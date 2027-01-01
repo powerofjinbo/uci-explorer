@@ -15,13 +15,16 @@ export const canopies = [
   [-64.95,30],
   [-67.46,37.08],
 ]
-export const planters = [-43, -51, -59, -67]
+export const planters = [-41.865,-50.088,-58.187,-66.395]
+export const planterV=-3.941
+// Irradiance and the site atlas use these crown envelopes. Hedges
+// renders the clipped columns and low red skirts at the same stations.
 export const shrubs: Tree[] = planters.map((u, i) => [
-  ...onAxis(physical, u, -4.12),
-  3.82 + i * 0.058,
+  ...onAxis(physical, u, planterV),
+  [3.801,3.897,3.941,4.021][i],
   'oak',
-  2.48 + i * 0.046,
-  2.37,
+  2.064,
+  2.117,
   i * 2.43,1,12,
 ])
 
@@ -45,6 +48,6 @@ export const figRow: Tree[] = [
 ]
 export function patioBounds(add: (x: number, z: number, r: number) => void) {
   for (const [u, v] of canopies) add(...onAxis(physical, u, v), 1.196)
-  for (const u of planters) add(...onAxis(physical, u, -4.12), 1.295)
+  for (const u of planters) add(...onAxis(physical, u, planterV), 1.295)
   add(...onAxis(physical, roses.u, roses.v), roses.r)
 }

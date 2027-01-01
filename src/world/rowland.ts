@@ -117,8 +117,17 @@ function endPorches(s:Section,detail:boolean){
   s.block(l,r,7.5,soffit+.056,n,z,panel,PRECAST)
   for(const sign of [-1,1]){
     const q=s.turn(sign>0?r:l,cz,-sign*Math.PI*.5)
-    q.face(-11.981,11.981,arcade,soffit,.026,'#988875',PRECAST)
-    if(detail)for(let j=-8;j<=8;j++)q.face(1.406*j-.013,1.406*j+.013,arcade,soffit,.042,'#65594e')
+    // Three opaque bays between the two vestibules, each split into
+    // formed panels. Cap the joint returns under the continuous head.
+    q.face(-11.981,11.981,arcade,soffit,.026,'#817568',SANDED)
+    if(detail){
+      for(let j=-7;j<=7;j++){
+        const a=j*1.585
+        q.block(a-.782,a+.782,14.811,17.861,.021,.071,'#9b8871',SANDED)
+      }
+      q.box(0,14.723,.084,23.879,.146,.137,'#796954',SANDED)
+      q.box(0,17.95,.089,23.914,.154,.157,'#a5937b',SANDED)
+    }
     q.face(-12,12,11.218,13.86,.022,'#4e5758',LOUVER)
     for(const k of [-1,1]){
       const u=sign>0?r:l
@@ -174,6 +183,42 @@ function wingBase(s:Section,text?:Inscriptions){
   s.block(-34.409,-26.462,9.46,18.074,innerWing,room190,stucco,SANDED)
   s.block(-26.462,b,7.894,18.09,innerWing,-6.29,stucco,SANDED)
   for(const x of glassPosts)s.block(x-.44,x+.44,13.89,18.078,-7.31,-6.142,stucco,SANDED)
+  // Each lobby pier carries a ceiling joint and a hollow soffit band.
+  // The recessed lights sit behind the band, facing the entrance.
+  if(detail){
+    for(const x of glassPosts.slice(0,5)){
+      const q=s.turn(x,-11.726)
+      q.box(0,18.032,0,.033,.052,10.977,'#887660')
+      q.box(0,18.009,4.971,.968,.071,1.228,stucco,SANDED)
+    }
+    for(const v of [-14.615,-11.872,-9.129,-6.386])
+      s.box(-46.869,18.024,v,25.021,.059,.022,'#97846c')
+    // The west corner of the return is glazed at both door banks.
+    const back=s.turn(-67.134,-17.316)
+    back.box(0,16.356,0,.268,3.508,.222,'#665953',SANDED)
+    back.box(-2.44,14.663,.242,4.19,.019,.776,'#514840')
+    back.box(-2.44,17.849,.195,4.364,.098,.354,'#69403b',ALUMINUM)
+    for(const x of [-62.906,-57.443,-49.36,-41.081]){
+      const v=x<a?-15.331:-11.157
+      s.post(x,17.899,v,.213,.156,'#5c5350',10)
+      s.post(x,17.889,v,.168,.026,'#ffeece',10,.173,LIGHT)
+    }
+    // In the joint between the gallery and the west vestibule the
+    // low double grille breaks the base of the flush precast panels.
+    const t=s.turn(-63.748,lobbyV)
+    for(let j=-2;j<=2;j++){
+      const u=j*1.202
+      t.face(u-.587,u+.587,arcade+.05,soffit-.014,.021,'#97836f',SANDED)
+    }
+    for(const side of [-1,1]){
+      const v=t.turn(side*.464,.036)
+      v.face(-.436,.436,14.759,15.39,0,'#393638',LOUVER)
+      for(let i=0;i<=10;i++)v.box(0,14.768+i*.061,.023,.875,.013,.054,'#625c57',ALUMINUM)
+      for(const x of [-.447,.447])v.box(x,15.076,.019,.032,.674,.078,'#554e4a',ALUMINUM)
+    }
+    back.box(-.555,15.723,.134,.214,.329,.08,'#564a43',ALUMINUM)
+    back.face(-.623,-.492,15.756,15.842,.178,'#bdc1ac')
+  }
   const [left,right,back,front]=innerPier
   s.block(left,right,arcade,18.073,back,front,stucco,SANDED)
   // The lower paired doors face the fountain under the return glass.

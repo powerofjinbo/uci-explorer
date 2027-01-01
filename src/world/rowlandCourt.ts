@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import {pier,type Inscriptions} from './craft'
 import {ALUMINUM,EXPOSED,SANDED,TILES} from './mesh'
-import {approach,arcade,columns,corner,frontU,inside,land,lobbyV,ring,ringFlight,ringRails,room190,
+import {approach,arcade,columns,corner,frontU,inside,land,lobbyV,mall,ring,ringFlight,ringRails,room190,
   rise,stairTop,steel,type Flight} from './rowlandPlan'
 
 const cast='#e8ddca',clay='#a46d58',wine='#723e40',stone='#c0b19e'
@@ -79,7 +79,7 @@ function flight(s:Section,f:Flight,open:boolean,detail:boolean){
 
 function fountainStair(s:Section,detail:boolean){
   // Continue the existing sloped lower plaza beneath the open landing.
-  const a=-15.6,b=land.east,p=s.at
+  const a=mall.toe,b=land.east,p=s.at
   s.g.quad(p(a,approach(a),stairTop),p(a,approach(a),-12),
     p(b,approach(b),-12),p(b,approach(b),stairTop),'#d4c6ad',EXPOSED)
   for(const f of steel)flight(s,f,true,detail)
@@ -110,9 +110,11 @@ function upperWalk(s:Section,text?:Inscriptions){
   floor(b,r,n,d)
   floor(l,-65.022,z,n,12.94)
   floor(-17.782,r,z,n)
-  floor(l,-65.022,d,-11.7)
-  floor(-65.022,-34.409,lobbyV,-11.7)
-  floor(-30.15,-26.462,room190,-6.29)
+  // Close the underside at the west end, where the paving runs out
+  // past the last column and meets planted ground, not another gallery.
+  floor(l,-65.022,d,-11.7,13.648)
+  floor(-65.022,-34.409,lobbyV,-11.7,13.648)
+  floor(mall.top,-26.462,room190,-6.29)
   floor(-12.182,corner.u+corner.half,d,stairTop)
   floor(corner.u+corner.half,r,d,v)
   // A deep cantilever below the park walk. The legs continue the rhythm

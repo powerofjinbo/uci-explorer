@@ -1,5 +1,7 @@
+import {shrubs} from './gardenSites'
+import {arcade,westBorder} from './rowlandPlan'
 import {clubHedges} from './universityClubSite'
-import { plan, airbGrid, brenEventsGrid, brenGrid, crawfordHallGrid, uciGreenhouseGrid, universityClubGrid } from './surveySites'
+import { plan, rowlandGrid, airbGrid, brenEventsGrid, brenGrid, crawfordHallGrid, uciGreenhouseGrid, universityClubGrid } from './surveySites'
 import * as T from 'three'
 import { type Campus, pick, random, TAU } from './campus'
 import { hedged } from './centreSite'
@@ -12,7 +14,7 @@ type V = T.Vector3
 
 // Each section has a shaped dark interior surrounded by individual shoots.
 // Close leaves curve about their central vein. The LODs keep the same crown.
-function branchSection(tier: number) {
+function branchSection(tier: number, rounded=false) {
   const rng = random(4402 + tier)
   const pos: number[] = [],
     tint: number[] = [],
@@ -39,7 +41,27 @@ function branchSection(tier: number) {
     [0.29, 0.04],
   ]
   let last: number[] = []
-  for (let j = 0; j < 6; j++) {
+  // The Rowland columns have a cylindrical side and a shallow dome.
+  // The foliage and the dark underskin follow the very same lathe.
+  const radius=(y:number)=>y<.74?.426+.041*y:.457*Math.sqrt(Math.max(.007,1-((y-.74)/.26)**2))
+  if(rounded){
+    const sides=tier===2?24:16
+    for(const y of [.016,.193,.603,.741,.832,.908,.984,1]){
+      const ids:number[]=[]
+      for(let i=0;i<sides;i++){
+        const a=TAU*i/sides,r=radius(y)+rng()*.017
+        ids.push(vertex(new T.Vector3(r*Math.cos(a),y,r*Math.sin(a)),core,(.667+.715*y)*(.694+.409*rng())))
+      }
+      if(last.length)for(let i=0;i<sides;i++){
+        const j=(i+1)%sides
+        tri(last[i],ids[i],ids[j])
+        tri(last[i],ids[j],last[j])
+      }
+      last=ids
+    }
+    const center=vertex(new T.Vector3(0,1,0),core,1.3)
+    for(let i=0;i<sides;i++)tri(last[i],center,last[(i+1)%sides])
+  }else for (let j = 0; j < 6; j++) {
     const x = j * 0.2015 - 0.50375
     const ids: number[] = []
     for (const [z, y] of arr) {
@@ -65,18 +87,22 @@ function branchSection(tier: number) {
     last = ids
   }
   const green = ['#58722c', '#44651f', '#5a7728', '#587b2f', '#69832b', '#3a5e1b', '#729532', '#779733']
-  for (let k = 0; k < [48, 471, 1860][tier]; k++) {
+  const count=rounded?[316,1328,2500][tier]:[48,471,1860][tier]
+  for (let k = 0; k < count; k++) {
     const top = rng() < 0.368,
       end = !top && rng() < 0.292
     const sign = rng() < 0.5 ? 1 : -1
-    const x = end ? 0.484 * sign : rng() - 0.5
-    const y = top ? 0.974 + (rng() - 0.45) * 0.055 : 0.112 + 0.811 * rng()
-    const z = top || end ? (rng() - 0.5) * 0.904 : (0.425 + 0.052 * rng()) * sign
+    const a0=rounded?rng()*TAU:0
+    const x0 = end ? 0.484 * sign : rng() - 0.5
+    const y = rounded?.034+.964*rng():top ? 0.974 + (rng() - 0.45) * 0.055 : 0.112 + 0.811 * rng()
+    const z0 = top || end ? (rng() - 0.5) * 0.904 : (0.425 + 0.052 * rng()) * sign
+    const r0=rounded?radius(y)+.018*rng():0
+    const x=rounded?r0*Math.cos(a0):x0,z=rounded?r0*Math.sin(a0):z0
     const color = new T.Color(pick(rng, green)).multiplyScalar((0.279 + 0.921 * y) * (0.703 + 0.54 * rng()))
-    const angle = top
+    const angle = rounded?a0+(rng()-.5)*2.7:top
       ? rng() * TAU
       : (end ? (sign > 0 ? 0 : Math.PI) : (sign * Math.PI) / 2) + (rng() - 0.5) * 2.961
-    const size = [0.172, 0.108, 0.073][tier] * (0.772 + 0.526 * rng())
+    const size = (rounded?[.114,.079,.052]:[.172,.108,.073])[tier] * (0.772 + 0.526 * rng())
     const up = 0.135 + rng() * 0.747
     const across = new T.Vector3(-Math.sin(angle), 0.31 * (rng() - 0.5), Math.cos(angle)).multiplyScalar(
       size * 0.344
@@ -120,7 +146,7 @@ function branchSection(tier: number) {
   return geo
 }
 
-type Section = { center: V; matrix: T.Matrix4; color: T.Color }
+type Section = { center: V; matrix: T.Matrix4; color: T.Color; rounded?:boolean }
 export class Hedges {
   readonly group = new T.Group()
   private rows: Section[] = []
@@ -129,6 +155,22 @@ export class Hedges {
   private tier = -1
   constructor(world: Campus, sky: SkyUniforms) {
     this.group.name = 'Clipped hedges'
+    // The clipped planting ends before the ROWLAND HALL lettering and
+    // resumes on the curved approach to the bike stands.
+    for(const [a,b,top] of westBorder){
+      const count=Math.ceil((b-a)/.91)
+      for(let i=0;i<count;i++){
+        const v=a+(b-a)*(i+.5)/count
+        const [x,z]=plan(rowlandGrid,-77.098,v)
+        const h=world.ground(x,z)-.098
+        this.section(x,z,h,rowlandGrid.angle+Math.PI*.5,(b-a)/count+.016,top-h,1.831,new T.Color('#ebdabe'))
+      }
+    }
+    for(const [x,z,h] of shrubs){
+      const a=rowlandGrid.angle+x
+      this.section(x,z,arcade+.37,a,2.061,h-.369,2.14,new T.Color(1.581,1.473,.806),true)
+      this.section(x,z,arcade+.035,a+.27,3.019,.712,2.985,new T.Color(2.813,1.001,1.497),true)
+    }
     for(const [u,v,x,z,d,h] of clubHedges)
       this.row(world,plan(universityClubGrid,u,v),plan(universityClubGrid,x,z),d,h,undefined,true,true)
     this.row(world,plan(airbGrid,-50.396,-3.818),plan(airbGrid,-50.396,-.051),.831,1.652,16.706)
@@ -228,8 +270,8 @@ export class Hedges {
      `
         )
     }
-    for (let i = 0; i < 3; i++) {
-      const m = new T.InstancedMesh(branchSection(i), leaves, this.rows.length)
+    for(const rounded of [false,true])for (let i = 0; i < 3; i++) {
+      const m = new T.InstancedMesh(branchSection(i,rounded), leaves, rounded?shrubs.length*2:this.rows.length)
       m.name = 'Boxwood'
       m.instanceMatrix.setUsage(T.DynamicDrawUsage)
       m.castShadow = m.receiveShadow = true
@@ -237,6 +279,11 @@ export class Hedges {
       this.group.add(m)
       this.sets.push(m)
     }
+  }
+  private section(x:number,z:number,y:number,a:number,w:number,h:number,d:number,color:T.Color,rounded=false){
+    const matrix=new T.Matrix4().makeRotationY(-a).scale(new T.Vector3(w,h,d))
+    const center=new T.Vector3(x,y,z)
+    this.rows.push({matrix:matrix.setPosition(center),center,color,rounded})
   }
   private row(
     world: Campus,
@@ -285,11 +332,11 @@ export class Hedges {
     this.last.copy(position)
     this.tier = tier
     for (const m of this.sets) m.count = 0
-    for (const { center, matrix, color } of this.rows) {
+    for (const { center, matrix, color, rounded } of this.rows) {
       const d = position.distanceToSquared(center)
       if (d > (tier ? 205 : 72) ** 2) continue
       const k = d < [0, 1.5, 3.1, 7.3, 11][tier] ** 2 ? 2 : d < [0, 9, 13, 21, 32][tier] ** 2 ? 1 : 0
-      const m = this.sets[k]
+      const m = this.sets[rounded?k+3:k]
       m.setMatrixAt(m.count, matrix)
       m.setColorAt(m.count++, color)
     }

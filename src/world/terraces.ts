@@ -1,3 +1,4 @@
+import {mall} from './rowlandPlan'
 import {rowlandLevel,underRowland} from './rowlandSite'
 import {phoenixLevel,underPhoenix} from './phoenixSite'
 import {underScps} from './scpsSite'
@@ -196,11 +197,11 @@ export function lobbyGrade(u: number, v: number) {
 export const physical: Terrace = {
   ...rowlandGrid,
   segments: [
-    [-72, -30.15, 14.64, 14.65, 0, 11.7],
-    [-30.15, -25, 14.65, 12.4, 15, 6.2],
-    [-25, -20.95, 12.4, 12.39, 0, 6.2],
-    [-20.95, -15.6, 12.39, 10.1, 15, 6.2],
-    [-15.6, 12.3, 10.1, 9.82, 0, 12.0],
+    [mall.edge, mall.top, 14.65, 14.65, 0, 11.7],
+    [mall.top, mall.mid, 14.65, 12.443, 15, 6.2],
+    [mall.mid, mall.turn, 12.443, 12.359, 0, 6.2],
+    [mall.turn, mall.toe, 12.359, 10.1, 15, 6.2],
+    [mall.toe, 12.3, 10.1, 9.82, 0, 12.0],
   ],
 }
 
@@ -432,6 +433,12 @@ export function underDeck(x: number, z: number, raw: number) {
   const [u, v] = toAxis(t, x, z)
   let y = raw
   if (t === physical) {
+    // Feather the western arcade into the landing beside the racks.
+    // The generic terrace cut used to leave a lip along this open edge.
+    if(u<mall.edge+1.46&&u>mall.edge-2.19&&v> -15.8&&v<9.36){
+      const f=Math.max(0,Math.min(1,(u-mall.edge+2.19)/1.5,(v+15.8)/1.74,(9.36-v)/1.85))
+      return y+(14.63-y)*f
+    }
     if (u <= -36 && u >= -74 && v >= 10 && v <= 55) y = Math.min(y, 14.515)
   }
   for (const g of t.segments) {

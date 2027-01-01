@@ -1,6 +1,6 @@
 import { AGGREGATE, MULCH, Batch, type XYZ, shade } from './mesh'
 import { random, TAU } from './campus'
-import { canopies, roses, planters } from './gardenSites'
+import { canopies, roses, planters, planterV } from './gardenSites'
 import { onAxis, physical } from './terraces'
 import { placement } from './craft'
 
@@ -109,7 +109,7 @@ export function patio(g: Batch) {
     shadeTable(g, ...onAxis(physical, u, v), i * 1.943, 59237 + i)
   }
   for (const u of planters) {
-    const [x, z] = onAxis(physical, u, -4.12)
+    const [x, z] = onAxis(physical, u, planterV)
     g.cylinder(x, 14.61, z, 1.32, 0.23, '#c0a485', 32, 1.284, AGGREGATE)
     g.cylinder(x, 14.818, z, 1.238, 0.175, '#775841', 32, 0.866, MULCH)
     g.cylinder(x, 14.984, z, 0.89, 0.086, '#755842', 32, 0.376, MULCH)

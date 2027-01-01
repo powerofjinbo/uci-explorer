@@ -26,7 +26,16 @@ export const land={east:1.78,west:-76.155,back:-60.64,front:-13.61}
 export const corner={u:-11.385,v:-11.971,half:.815,depth:.89,y:12.826}
 export const stairFoot=-5.622,stairTop=-15.924
 export const ring={start:-79.182,end:land.west,left:-56.835,right:-49.469,y:13.267}
-export const approach=(u:number)=>10.1-(u+15.6)*.28/27.9
+// Fits to the two broad flights at the fountain. The model places the
+// drop at the far lip of each tread, half a tread beyond the fitted line.
+export const mall={edge:-75.53,top:-30.316,mid:-24.874,turn:-20.712,toe:-15.388}
+export const approach=(u:number)=>10.1-(u-mall.toe)*.28/(12.3-mall.toe)
+// The loop stands follow two chords of the rounded lawn corner.
+export const stands=[
+  {u:-85.315,v:-16.775,a:.29,y:14.493,slope:.019,n:7},
+  {u:-79.946,v:-14.426,a:.584,y:14.569,slope:.007,n:6}
+]
+export const westBorder=[[-48.966,-23.791,15.264],[-19.847,-15.517,15.645]] as const
 // Start point, heading, run, half width, base, landing, risers.
 export type Flight=readonly [number,number,number,number,number,number,number,number]
 export const steel:Flight[]=[
