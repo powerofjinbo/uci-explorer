@@ -127,8 +127,8 @@ function outer(s:Section,q:Wing,j:number,near:boolean){
   for(const [i,y] of level.entries()){
     sill(backWall,-r,-l,-north,y,near)
     if(!j){
-      sill(s,l,lift[0],q.south,y,near)
-      if(i!==2)sill(s,lift[1],r,q.south,y,near)
+      sill(s,l,lift[0]+.038,q.south,y,near)
+      if(i!==2)sill(s,lift[1]-.038,r,q.south,y,near)
     }
     if(i||j)sill(end,j?-edge:-20.69,j?20.69:edge,d,y,near)
     else sill(end,16.18,edge,d,y,near)
@@ -167,7 +167,12 @@ function jointFrame(s:Section,near:boolean){
       run([right,24.96],[right,mouth],y)
     }
   }
-  for(const u of [left-.32,right+.32])s.block(u-.298,u+.298,.37,22.454,mouth-.591,mouth,cast,FORMED)
+  // The pedestrian ramp is one storey above the Stanford entrance.
+  // Close the buried floor below the exit on the same skew as its wall.
+  const [x,z]=e.point(e.seam,e.south)
+  const edge=s.turn(right,mouth,Math.atan2(z-mouth,x-right))
+  edge.block(0,Math.hypot(x-right,z-mouth),.57,level[1]-.201,-.4,-.068,cast,FORMED)
+  for(const u of [left-.32,right+.32])s.block(u-.332,u+.332,.37,22.454,mouth-.591,mouth+.043,cast,FORMED)
   for(const [a,b] of [[[left,back],[right,back]],[[right,back],[right,lightWell]],
     [[right,lightWell],[left,lightWell]],[[left,lightWell],[left,back]]] as [XY,XY][])run(a,b,21.051)
 }

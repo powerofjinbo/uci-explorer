@@ -4,7 +4,6 @@ import {e,floorY,garageEntry,jointEnds,jointRows,left,level,mouth,recess,right,w
 
 // A wedge between the two grids. Share all four edge points with the
 // adjoining wings so the visible triangles also define walk height.
-export const throat=[left,right]
 export const lightWell=7.19
 function row(i:number,v:number):XYZ[]{
   const [[x,z],[r,d]]=v===recess?[[w.side(v),v],[e.side(v),v]]:jointEnds(v)

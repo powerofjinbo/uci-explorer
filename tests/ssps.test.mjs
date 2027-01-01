@@ -3,8 +3,8 @@ import test from 'node:test'
 import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus},{plan,sspsGrid},{Walkway},{createBuildings},parking,{sspsSpan}]=await modules(
-  'world/campus','world/surveySites','sim/walkway','world/buildings','world/sspsPlan','world/sspsPaths'
+const [{Campus},{plan,sspsGrid},{Walkway},{createBuildings},parking,{sspsSpan},{Guide}]=await modules(
+  'world/campus','world/surveySites','sim/walkway','world/buildings','world/sspsPlan','world/sspsPaths','content/guide'
 )
 const {e,w,sspsId,turns,stairPoint,level,flightX,footZ,footY,spanX,spanY}=parking
 const campus=createCampus(Campus),garage=campus.byId.get(sspsId)
@@ -124,6 +124,37 @@ test('Pereira crossings keep the lower walk, MPAA ramp and stair taps continuous
     near(campus.deck(...p,undefined,h+.18),h)
     assert.ok(campus.deck(...p,7)-h>2.64)
   }
+})
+
+test('The underpass shoulders and MPAA access stay free of the upper bank',()=>{
+  for(const u of [-2.63,-2.29,-.92,.62,2.1,4.97,5.38]){
+    for(let v=34.54;v<39.42;v+=.09){
+      assert.ok(campus.surface(...map(u,v))<footY(u)+.035)
+    }
+  }
+  for(const u of [6.53,7.21,7.82]){
+    for(let v=29.79;v<35.72;v+=.09){
+      const p=map(u,v)
+      assert.ok(campus.surface(...p)<campus.deck(...p,4.39)-.066)
+    }
+  }
+  for(const [q,a,b] of [[w,-63.1,-8.2],[e,11,65.6]]){
+    for(const v of [-25.58,q.south-.47]){
+      for(let u=a;u<b;u+=.18)assert.ok(campus.surface(...map(...q.point(u,v)))<level[0]-.044)
+    }
+  }
+})
+
+test('The SSPS directory arrival is on the pedestrian crossing beside the lift',()=>{
+  const place=new Guide(campus).get('b-'+sspsId)
+  assert.equal(place?.building?.id,sspsId)
+  const {x,z}=place.entry
+  near(x,472.49,.31)
+  near(z,-136.61,.31)
+  const y=campus.deck(x,z)
+  near(y,6.422)
+  const points=[{x,z},at([spanX(43.88),43.88]),at([spanX(30),30]),at([-12.65,27.46])]
+  near(walk(points,y).h,7.57,.087)
 })
 
 test('Both mesh tiers preserve inclined solar rows, open slots and passage headroom',()=>{

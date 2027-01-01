@@ -38,8 +38,8 @@ lower.run([-25.5,flightX,-18,-13,-3.4,5.6,8.04],u=>footZ(u)-1.06,u=>footZ(u)+1.0
 const gate=(u:number):XYZ=>[u,level[1],gateZ(u)]
 const corner=(u:number):XYZ=>[u,footY(u),footZ(u)-1.06]
 lower.patch(gate(gateLeft),corner(gateLeft),corner(gateRight),gate(gateRight),'walk')
-lower.side(gate(gateLeft),corner(gateLeft),.59)
-lower.side(gate(gateRight),corner(gateRight),.59)
+lower.side(gate(gateLeft),corner(gateLeft),3.72)
+lower.side(gate(gateRight),corner(gateRight),3.72)
 // MPAA's existing entrance ramp has its own grid. Join its two surveyed
 // corners rather than extending a straight stroke across the retaining wall.
 lower.patch(corner(8.04),[8.04,footY(8.04),footZ(8.04)+1.06],
@@ -108,4 +108,7 @@ for(let i=0;i<eastSteps;i++){
   const l=(eastEnd-eastLanding)/eastSteps,u=eastLanding+i*l
   eastWalk.pad([u,u+l],eastLip,()=>eastStep(u+l*.5),'step',0)
 }
+// The curb projects slightly beyond the mapped walk into the edge of
+// the parking apron, which falls toward the north-east.
+eastWalk.pad([eastEnd,eastEnd+.79],eastLip,(u,v)=>5.256+.046*(v-25.33)-.071*(u-eastEnd),'walk',.22)
 export const underEast=courtSurface(eastWalk,pivot(sspsGrid,0,0,e.turn),84).under

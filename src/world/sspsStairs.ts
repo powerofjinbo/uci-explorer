@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,CONCRETE,FORMED} from './mesh'
-import {eastLip} from './sspsCourt'
+import {eastHalf,eastLip} from './sspsCourt'
 import {cast,concrete,coping,guard,navy,rail,white} from './sspsFrame'
 import {e,east,level,treadCount,turns,w,type Turn} from './sspsPlan'
 
@@ -49,7 +49,7 @@ function tower(s:Section,t:Turn,text?:Inscriptions){
     flight(s,m,b-.139,l,h,k,!!text)
     s.block(.021,b-.021,k-.182,k,l,d,concrete,CONCRETE)
     const cap=(a:number,c:number)=>{
-      s.block(a,c,k-.239,k+.94,d-.187,d,guard,FORMED)
+      s.block(a,c,k-.239,k+.94,d-.187,d-.029,guard,FORMED)
       if(text)s.box((a+c)*.5,k+.965,d-.091,c-a,.052,.217,coping)
     }
     if(t.q===e&&i===1){
@@ -83,5 +83,6 @@ export function sspsStairs(s:Section,text?:Inscriptions){
   }
   const n=s.turn(0,0,e.turn)
   n.block(66.72,east,.4,22.814,27.55,e.south,cast,FORMED)
+  n.block(east-.412,east-.017,.55,eastHalf-.179,23.075,27.56,cast,FORMED)
   n.box(69.27,22.89,28.87,5.13,.157,2.675,coping,ALUMINUM)
 }

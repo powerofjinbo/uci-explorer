@@ -1,19 +1,21 @@
-import {metric,sspsGrid} from './surveySites'
+import {metric,plan,sspsGrid} from './surveySites'
 import {centre,lightWell} from './sspsJoint'
 import {
   apron,eastEnd,eastLip,eastWalk,lower,spanEdge,spanHalf,spanTail,underEast,underPereira,underStanford,
   upper,westWalk,
 } from './sspsCourt'
 import {
-  back,e,east,firstStep,flightX,floorY,front,gateLeft,gateRight,gateZ,joint,lastStep,left,level,mouth,north,onSlope,rampEnd,
-  rampStart,right,slope,spanX,stairCoords,tread,turns,w,west,type Wing,
+  back,e,east,firstStep,flightX,floorY,footY,footZ,front,gateLeft,gateRight,gateZ,joint,lastStep,left,level,mix,mouth,
+  north,onSlope,rampEnd,rampStart,right,slope,spanX,stairCoords,tread,turns,w,west,type Wing,
 } from './sspsPlan'
 
+// Arrivals on foot face the lift bridge from the Pereira sidewalk.
+export const sspsArrival=plan(sspsGrid,spanX(spanTail),44.49)
 const near=(x:number,z:number)=>x>405&&x<578&&z> -231&&z< -118
-function within(q:Wing,u:number,v:number){
-  if(u<west||u>east||v>q.south||v<north)return false
-  if(v< -20.69&&(u< -64.15||u>66.72))return false
-  return u>=-68.27||v<=24.82
+function within(q:Wing,u:number,v:number,pad=0){
+  if(u<west||u>east||v>q.south+pad||v<north-pad)return false
+  if(v< -20.69-pad&&(u< -64.15-pad||u>66.72+pad))return false
+  return u>=-68.27||v<=24.82+pad
 }
 
 export function sspsLevel(x:number,z:number,previous?:number,ceiling=Infinity){
@@ -107,12 +109,27 @@ export function underSsps(x:number,z:number,raw:number){
   const [a,b]=metric(sspsGrid,x,z),q=joint(a,b)
   if(a< -63)raw=underStanford(x,z,raw)
   else if(a>63)raw=underEast(x,z,raw)
-  else if(b>27&&b<48&&a> -28&&a<14)raw=underPereira(x,z,raw)
-  if(!q)return b>=-20.96&&b<mouth?Math.min(raw,1.032):raw
+  else if(b>27&&b<48&&a> -28&&a<14){
+    raw=underPereira(x,z,raw)
+    // The grade model blends the curb into the bank. The entire space
+    // between the vehicle abutments is below that bank, including the
+    // two shoulders either side of the narrower paved path.
+    if(a>left-1.11&&a<right+1.11&&b>33.13&&b<40.61){
+      const edge=Math.max(0,Math.abs(b-footZ(a))-1.41)
+      raw=Math.min(raw,footY(a)-.143+.084*edge)
+    }
+    if(a>gateLeft-.94&&a<gateRight+.94&&b>28.85&&b<36.79){
+      const t=mix(b,gateZ(a),footZ(a)-1.06)
+      raw=Math.min(raw,level[1]+(footY(a)-level[1])*t-.158)
+    }
+  }
+  // Include the outer support posts of the terrain triangles meeting
+  // the inside face of the first-floor guard, especially along MPAA.
+  if(!q)return b>=-21.84&&b<mouth+.88?Math.min(raw,1.032):raw
   const [u,v]=q.local(a,b)
-  if(!within(q,u,v))return raw
+  if(!within(q,u,v,.94))return raw
   // Retain the street soil on the outside of the east foundation. The
   // ground floor is one storey below the east sidewalk and MPAA.
-  if(u>east-.71)return Math.min(raw,4.417)
+  if(u>east-.078)return Math.min(raw,4.417)
   return Math.min(raw,1.032)
 }
