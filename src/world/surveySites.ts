@@ -1,5 +1,6 @@
 import {scpsId,scpsOutline,scpsWalls} from './scpsPlan'
 import {phoenixAngle,phoenixOutline,phoenixWalls,floor as phoenixFloor} from './phoenixPlan'
+import {antAxis,antCourt,antFloor,antOutline,antWalls,educationAngle,educationIds} from './undergradPlan'
 import {bioCafeId,cafeOutline,cafeWalls,louverTop,towerTop} from './bioCafePlan'
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
@@ -244,7 +245,14 @@ export const scpsGrid=axis(80.71,-461.93,.82983)
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
+export const undergradGrid=axis(488.72,-36.07,educationAngle)
+export const antGrid=pivot(undergradGrid,...antAxis)
+
 export const surveys:Record<string,Survey>={
+  [educationIds.ant]:{
+    axis:antGrid,base:antFloor,roof:16.77,top:20.47,levels:1,label:[5.18,-9.561],
+    outline:antOutline,holes:[antCourt],groundWalls:antWalls,
+  },
   '903':{
     axis:crawfordHallGrid,base:crawfordBase,roof:crawfordRoof.ridge,top:crawfordRoof.ridge,levels:3,
     outline:crawfordHallOutline,groundWalls:crawfordHallWalls,

@@ -1,6 +1,7 @@
 import {rowlandLevel,underRowland} from './rowlandSite'
 import {phoenixLevel,underPhoenix} from './phoenixSite'
 import {underScps} from './scpsSite'
+import {educationLevel,underEducation} from './undergradSite'
 import {bioCafeLevel,underBioCafe} from './bioCafeSite'
 import {bioStairLevel,underBioStairs} from './bioStairPlan'
 import {crawfordFoot,underCrawford} from './crawfordGrade'
@@ -245,7 +246,7 @@ export function paved(x: number, z: number) {
       if(platform!==undefined)return platform
     }
   }
-  const approach=lawLevel(x,z)??mpaaLevel(x,z)??eventsLevel(x,z)??crawfordFoot(x,z)
+  const approach=educationLevel(x,z)??lawLevel(x,z)??mpaaLevel(x,z)??eventsLevel(x,z)??crawfordFoot(x,z)
   if(approach!==undefined)return approach
   const student=airbLevel(x,z)??phoenixLevel(x,z)??bioCafeLevel(x,z)??bioStairLevel(x,z)??jaoBridgeLevel(x,z)??gatewayRampLevel(x,z)??cartLevel(x,z)??artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
   if(student!==undefined)return student
@@ -343,6 +344,7 @@ export function underDeck(x: number, z: number, raw: number) {
   raw=underBrandywine(x,z,raw)
   raw=underScps(x,z,raw)
   raw=underPhoenix(x,z,raw)
+  raw=underEducation(x,z,raw)
   raw=underBioCafe(x,z,raw)
   raw=underBioStairs(x,z,raw)
   raw=cartUnder(x,z,underGatewayRamp(x,z,raw))
