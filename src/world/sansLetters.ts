@@ -29,6 +29,7 @@ const letters:Record<string,Path[]>={
   F:[[[0,0],[0,100],[62,100],[62,86],[15,86],[15,57],[55,57],[55,43],[15,43],[15,0]]],
   H:[[[0,0],[0,100],[15,100],[15,57],[57,57],[57,100],[72,100],[72,0],[57,0],[57,43],[15,43],[15,0]]],
   I:[[[0,0],[0,100],[15,100],[15,0]]],
+  L:[[[0,0],[0,100],[15,100],[15,14],[60,14],[60,0]]],
   M:[[[0,0],[0,100],[20,100],[43,38],[66,100],[86,100],[86,0],[71,0],[71,68],[50,12],[36,12],[15,68],[15,0]]],
   N:[[[0,0],[0,100],[17,100],[57,30],[57,100],[72,100],[72,0],[55,0],[15,70],[15,0]]],
   O:[arc(45,50,45,51,0,345,23),arc(45,50,30,37,0,345,23)],
@@ -39,6 +40,8 @@ const letters:Record<string,Path[]>={
   S:[[...both(7.5),...both(-7.5).reverse()]],
   T:[[[27,0],[27,86],[0,86],[0,100],[69,100],[69,86],[42,86],[42,0]]],
   U:[[[0,100],[15,100],[15,36],...arc(38,36,23,22,180,360).slice(1),[61,100],[76,100],[76,36],...arc(38,36,38,37,0,-180).slice(1,-1),[0,36]]],
+  V:[[[0,100],[16,100],[41,22],[66,100],[82,100],[49,0],[33,0]]],
+  Y:[[[0,100],[17,100],[39,60],[61,100],[78,100],[46.5,45],[46.5,0],[31.5,0],[31.5,45]]],
 }
 const font=Object.fromEntries(Object.entries(letters).map(([name,paths])=>{
   const rings=paths.map((p,i)=>{
@@ -53,14 +56,14 @@ const font=Object.fromEntries(Object.entries(letters).map(([name,paths])=>{
 export const sansWidth=(text:string,tracking=14)=>Array.from(text).reduce((sum,c)=>sum+(font[c]?.w??22)+tracking,-tracking)
 
 // x and y give the lower left corner of a row on the finished wall face.
-export function sansLetters(s:Section,text:string,x:number,y:number,height:number,c='#5b3335',depth=.035,gap=.018,tracking=14){
+export function sansLetters(s:Section,text:string,x:number,y:number,height:number,c='#5b3335',depth=.035,gap=.018,tracking=14,finish=ALUMINUM){
   const k=height/100
   let shift=0
   for(const name of text){
     const g=font[name]
     if(!g){shift+=22+tracking;continue}
     const at=(p:Vector2,v:number)=>s.at(x+(p.x+shift)*k,y+p.y*k,v)
-    for(const [a,b,d] of g.faces)s.g.tri(at(g.points[a],gap+depth),at(g.points[b],gap+depth),at(g.points[d],gap+depth),c,ALUMINUM)
+    for(const [a,b,d] of g.faces)s.g.tri(at(g.points[a],gap+depth),at(g.points[b],gap+depth),at(g.points[d],gap+depth),c,finish)
     for(const r of g.rings)for(let i=0;i<r.length;i++){
       const a=r[i],b=r[(i+1)%r.length]
       s.g.quad(at(a,gap),at(b,gap),at(b,gap+depth),at(a,gap+depth),shade(c,.8),ALUMINUM)

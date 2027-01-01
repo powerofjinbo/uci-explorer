@@ -1,4 +1,5 @@
 import { Batch, CONCRETE, MULCH, AGGREGATE, LIGHT, POLISHED, type XYZ } from './mesh'
+import { roseCut, roseColumns } from './barclayApron'
 import { gateway, via } from './terraces'
 import { type Campus, clamp } from './campus'
 import { placement, type Inscriptions } from './craft'
@@ -28,7 +29,7 @@ const lifted = (p: XYZ, d: number): XYZ => [p[0], p[1] + d, p[2]]
 // independent of the chosen tessellation of the surface.
 function approach(g: Batch, world: Campus) {
   const [l, r, t, b] = roseSite
-  const n = 29,
+  const n = roseColumns,
     m = 26
   const tile = (row: number, col: number) => {
     const x = l + (r - l) * clamp(col / n)
@@ -42,6 +43,8 @@ function approach(g: Batch, world: Campus) {
   }
   for (let j = -1; j <= m; j++)
     for (let i = -1; i <= n; i++) {
+      // The sloping walk from Barclay meets the garden at this edge.
+      if (j < 0 && i >= roseCut && i < n) continue
       const a = tile(j, i),
         b = tile(j + 1, i),
         c = tile(j + 1, i + 1),

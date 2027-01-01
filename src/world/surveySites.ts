@@ -80,6 +80,7 @@ import {kuciSites} from './kuciPlan'
 import type { Building } from './campus'
 import {clinicFloor,clinicOutline,clinicWalls,ceSixFloor,ceFiveFloor,sixOutline,sixWalls,fiveOutline,fiveWalls} from './studentHealthPlan'
 import {clubOutline,clubWalls,clubFloor,clubEave,clubPeak} from './universityClubPlan'
+import {barclayOutline,barclayWalls,entryOrigin,houseAngle} from './barclayPlan'
 import {apsId,apsOutline,apsWalls} from './apsPlan'
 import {brandywineOutline,brandywineWalls} from './brandywinePlan'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
@@ -248,6 +249,8 @@ export const labGrid=pivot(socialGrid,labU,labV)
 
 export const chillerTankGrid=axis(-317.7618,-273.5698,.2840589)
 
+export const barclayGrid=axis(-1.5*Math.sin(houseAngle),1.5*Math.cos(houseAngle),houseAngle)
+export const foyerGrid=pivot(barclayGrid,...entryOrigin,Math.PI/4)
 export const cultureGrid=axis(57,-216,cultureAngle)
 export const servicesGrid=pivot(cultureGrid,0,0,servicesTurn)
 export const scpsGrid=axis(80.71,-461.93,.82983)
@@ -286,6 +289,10 @@ export const surveys:Record<string,Survey>={
   [educationIds.ant]:{
     axis:antGrid,base:antFloor,roof:16.77,top:20.47,levels:1,label:[5.18,-9.561],
     outline:antOutline,holes:[antCourt],groundWalls:antWalls,
+  },
+  '1':{
+    axis:barclayGrid,base:-3.086,roof:16.86,top:21.291,levels:3,label:[399.488,-68.914],
+    outline:barclayOutline,groundWalls:barclayWalls,
   },
   '903':{
     axis:crawfordHallGrid,base:crawfordBase,roof:crawfordRoof.ridge,top:crawfordRoof.ridge,levels:3,

@@ -1,4 +1,8 @@
-import { type Campus, TAU, random, inside, pick } from './campus'
+import { cornerTurn, planterSide } from './barclayApron'
+import { barclayGrid, foyerGrid } from './surveySites'
+import { Section } from './construction'
+import { barclayCourt } from './barclayCourt'
+import { type Campus, TAU, random, inside, nearestOnLine, pick } from './campus'
 import { Batch, type Tint, TILES, AGGREGATE, LIGHT, MULCH, FOYER, shade, type XYZ } from './mesh'
 import { barAngle, theatre, barVia, barGrade, barRails, barBorders, barWalk, heightOn } from './terraces'
 import { type Inscriptions, placement } from './craft'
@@ -38,32 +42,11 @@ function slab(
       g.quad(p, height(p, -depth), height(r, -depth), r, warm, AGGREGATE)
     }
 }
-function apron(world: Campus, g: Batch) {
-  // Blend each open edge into the surveyed surface. The two high sides
-  // of the forecourt end at the planted retaining walls.
-  function strip(u: number, v: number, x: number, z: number, y: number, w: number) {
-    const length = Math.hypot(x - u, z - v)
-    const n = Math.ceil(length / 0.64),
-      du = ((v - z) * w) / length,
-      dv = ((x - u) * w) / length
-    const row = (i: number) => {
-      const p = u + ((x - u) * i) / n,
-        q = v + ((z - v) * i) / n
-      return [at(p, q, y), at(p + du, q + dv, world.ground(...barVia(p + du, q + dv)) - 0.057)]
-    }
-    for (let i = 0; i < n; i++) {
-      const [a, b] = row(i),
-        [d, c] = row(i + 1)
-      g.quad(a, b, c, d, sand, AGGREGATE)
-    }
-  }
+function apron(g: Batch) {
   const [l, r, m, t] = bounds
-  strip(l, m, l, 7.93, low, 5.578)
-  strip(r, 7.72, r, m, low, 5.371)
-  strip(14.381, 7.721, 15.963, 7.721, low, 4.327)
-  strip(a, t, b, t, high, 4.72)
-  // Long off-white bands around muted terracotta fields.
-  slab(g, l, m, r, 7.721, low, sand, AGGREGATE, 0.443)
+  // The east bay turns onto the continuously graded walk to the garden.
+  slab(g, l, m, r, cornerTurn, low, sand, AGGREGATE, 0.443)
+  slab(g, l, cornerTurn, planterSide, 7.721, low, sand, AGGREGATE, 0.443)
   slab(g, a, 7.721, b, start, low, sand, AGGREGATE, 0.462)
   slab(g, a, end, b, t, high, sand, AGGREGATE, 0.901)
   for (const [v, z] of [
@@ -72,12 +55,11 @@ function apron(world: Campus, g: Batch) {
     [7.815, 13.646],
   ]) {
     for (const [u, x] of [
-      [-19.002, -13.469],
-      [-12.691, -7.031],
-      [-6.321, 0.199],
-      [0.994, 7.167],
-      [7.923, 13.937],
-      [14.72, 15.564],
+      [-19.002, -10.869],
+      [-10.111, -3.375],
+      [-2.617, 4.119],
+      [4.877, 11.613],
+      [12.371, 14.598],
     ]) {
       const m = v > 7 ? Math.max(a + 0.43, u) : u,
         n = v > 7 ? Math.min(b - 0.412, x) : x
@@ -163,7 +145,9 @@ function beds(g: Batch) {
       }
       if (j % 3 === 0) {
         const [x, z] = barVia(u, v)
-        flax(g, x, top + 0.062, z, 0.257 + rand() * (i || v < 9.966 ? 0.523 : 0.177), 2685 + j + 100 * i)
+        const r = 0.257 + rand() * (i || v < 9.966 ? 0.523 : 0.177)
+        const clearance = (nearestOnLine(u, v, p, true).distance + 0.218) / 1.69
+        flax(g, x, top + 0.062, z, Math.min(r, clearance), 2685 + j + 100 * i)
       }
     }
   }
@@ -182,19 +166,21 @@ export function marqueeText(text: Inscriptions) {
     text.put(f(-14.338, y, 10.327), barAngle, caption, w, h, '#f1deb7')
 }
 
+// The five cables end in the eastern planter, clear of the entry lanes.
+const mast = { x: 4.642, y: 2.392, z: 7.982 }
 function lightStrings() {
-  const pole = f(-4.597, 2.114, 7.045)
+  const pole = f(mast.x, mast.y, mast.z)
   const lights: { old: XYZ; p: XYZ; last: boolean }[] = []
   // Five steel suspension cables with different sag, sockets and bulbs.
-  for (const u of [-11.736, -8.032, -4.068, 0.143, 4.187]) {
-    const count = Math.ceil(Math.hypot(u + 4.597, 9.74) / 0.693)
-    const from = f(u, 6.962, -2.592)
+  for (const [u, sag] of [[-10.995, 7.94], [-5.039, 8.31], [-0.029, 9.19], [5.721, 9.52], [9.788, 9.816]]) {
+    const count = Math.ceil(Math.hypot(u - mast.x, mast.z + 1.872) / 0.728)
+    const from = f(u, 7.381, -1.872)
     let old = from
     for (let i = 1; i <= count; i++) {
       const t = i / count
       const p: XYZ = [
         from[0] + (pole[0] - from[0]) * t,
-        from[1] + (pole[1] - from[1]) * t - 3.28 * t * (1 - t),
+        from[1] + (pole[1] - from[1]) * t - sag * t * (1 - t),
         from[2] + (pole[2] - from[2]) * t,
       ]
       lights.push({ old, p, last: i === count })
@@ -208,8 +194,8 @@ export const theatreBulbs = wires
   .filter((x) => !x.last)
   .map(({ p: [x, y, z] }) => ({ x, y: y - 0.139, z, reach: 2.264, intensity: 0.056 }))
 function strings(g: Batch) {
-  g.cylinder(...f(-4.597, low - 0.133, 7.045), 0.059, 4.283, '#5e594c', 9, 0.04)
-  g.cylinder(...f(-4.597, low, 7.045), 0.113, 0.219, bronze, 9, 0.085)
+  g.cylinder(...f(mast.x, -1.246, mast.z), 0.047, mast.y + 1.293, '#403934', 9, 0.033)
+  g.cylinder(...f(mast.x, -1.176, mast.z), 0.105, 0.193, bronze, 9, 0.078)
   for (const { old, p, last } of wires) {
     g.rod(old, p, 0.0113, '#36322d', 5)
     if (last) continue
@@ -218,8 +204,9 @@ function strings(g: Batch) {
     g.cylinder(...height(p, -0.134), 0.053, 0.058, light, 8, 0.029, LIGHT)
   }
 }
-export function theatreCourt(world: Campus, g: Batch) {
-  apron(world, g)
+export function theatreCourt(_world: Campus, g: Batch) {
+  apron(g)
+  barclayCourt(new Section(g, barclayGrid), new Section(g, foyerGrid))
   stair(g)
   beds(g)
   strings(g)

@@ -1,9 +1,10 @@
+import {barriers as barclayBarriers,barclayPaths} from './barclaySite'
 import {barriers as airbBarriers,seatAirbTrees} from './airbSite'
 import {stairBarrier as eventsBarrier,stairLevel as eventsStair} from './brenEventsAccess'
 import {eventsMargins,eventsTrees} from './brenEventsSite'
 import {barriers as crawfordMargins,crawfordLevel,crawfordObstacle,crawfordTrees} from './crawfordSite'
 import {aquaticsId,outline as aquatics,water as poolY} from './aquaticsPlan'
-import {airbGrid,brenEventsGrid,crawfordHallGrid} from './surveySites'
+import {airbGrid,barclayGrid,brenEventsGrid,crawfordHallGrid} from './surveySites'
 import {scpsTrees} from './scpsTrees'
 import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {scpsLevel,scpsObstacle} from './scpsSite'
@@ -321,21 +322,6 @@ export class Campus {
       if (b.c === '102' || b.c === '101') {
         footprint = libraryFootprint(b.c === '102').flatMap(([u,v])=>via(u,v))
       }
-      if (b.c === '1') {
-        // The shallow lobbies occupy the two chamfered street faces.
-        // The survey polygon includes both canopies and the open portico.
-        footprint = [
-          ...b.p.slice(0, 8),
-          ...via(426.108, -46.924),
-          ...via(420.084, -46.781),
-          ...barVia(12.849, -28.119),
-          ...barVia(12.849, -2.834),
-          ...barVia(-12.433, -2.834),
-          ...via(379.114, -47.021),
-          ...via(370.823, -46.976),
-          ...b.p.slice(18),
-        ]
-      }
       if (b.c === '111') {
         // The podium perimeter and two colonnades are open circulation space.
         footprint = [
@@ -402,6 +388,10 @@ export class Campus {
     }
     if(data.buildings.some(b=>b.c==='901')){
       for(const path of eventsMargins)this.block({p:outlineAt(brenEventsGrid,path),holes:[],top:-.97})
+    }
+    if(data.buildings.some(b=>b.c==='1')){
+      barclayPaths(data.paths)
+      for(const ring of barclayBarriers)this.block({p:outlineAt(barclayGrid,ring),holes:[],top:-1.23})
     }
     if(data.buildings.some(b=>b.c==='653')){
       for(const {path,top} of airbBarriers)this.block({p:outlineAt(airbGrid,path),holes:[],top})
@@ -581,7 +571,7 @@ export class Campus {
       const end=z>=21&&z<=121?healthCol:z>=-166&&z<=-79?lawCol:lastCol
       for(let i=start;i<=end;i++){
         const k=j*w+i
-        h[k]=Math.round(underDeck(left+i*spacing,z,h[k]*.01)*100)
+        h[k]=Math.round(underDeck(left+i*spacing,z,h[k]*.01,spacing)*100)
       }
     }
     return this.surveyedRelief=h

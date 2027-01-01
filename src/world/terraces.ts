@@ -8,6 +8,7 @@ import {bioStairLevel,underBioStairs} from './bioStairPlan'
 import {greenhouseLevel,underGreenhouse} from './greenhouseGrade'
 import {crawfordFoot,underCrawford} from './crawfordGrade'
 import {eventsLevel,underEvents} from './brenEventsSite'
+import {barclayLevel,underBarclay} from './barclaySite'
 import {airbLevel,underAirb} from './airbSite'
 import {apronLevel,underApron} from './kuciApron'
 import {kuciLevel,underKuci} from './kuciSite'
@@ -73,6 +74,8 @@ import { inEngineering,quadTop,quadGround } from './engineeringSite'
 import { pineLevel } from './pineCourt'
 import {cartLevel,cartUnder} from './libraryCartPlan'
 import {jaoBridgeLevel,underJaoBridge} from './jaoBridgeSite'
+import {apronGrade, frontWalk} from './barclayApron'
+import {lowColumns} from './barclayPlan'
 import {gatewayAngle as angle,gatewayRampLevel,underGatewayRamp} from './gatewayRampPlan'
 import { libraryEntries, galleryY } from './libraryPlan'
 import { roseHeight, roseMargin, roseU, roseV } from './roseLayout'
@@ -158,10 +161,10 @@ export const theatre: Terrace = {
   segments: [],
 }
 export const barVia = (u: number, v: number) => onAxis(theatre, u, v)
-export const barGrade: Grade = [14.137, 15.654, -2.069, -1.386, 4, 7.48]
-export const barWalk = [-10.516, 4.444]
+export const barGrade: Grade = apronGrade
+export const barWalk = frontWalk
 export const barRails = [-10.194, -6.586, -2.892, 0.774, 4.174]
-export const barColumns = [-12.41, -5.768, 0.873, 7.516, 14.158]
+export const barColumns = lowColumns
 export const barBorders = [
   [
     [-19.537, 7.125],
@@ -253,7 +256,7 @@ export function paved(x: number, z: number) {
   }
   const approach=greenhouseLevel(x,z)??trailerLevel(x,z)??educationLevel(x,z)??lawLevel(x,z)??mpaaLevel(x,z)??eventsLevel(x,z)??crawfordFoot(x,z)
   if(approach!==undefined)return approach
-  const student=airbLevel(x,z)??phoenixLevel(x,z)??bioCafeLevel(x,z)??bioStairLevel(x,z)??jaoBridgeLevel(x,z)??gatewayRampLevel(x,z)??cartLevel(x,z)??artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
+  const student=barclayLevel(x,z)??airbLevel(x,z)??phoenixLevel(x,z)??bioCafeLevel(x,z)??bioStairLevel(x,z)??jaoBridgeLevel(x,z)??gatewayRampLevel(x,z)??cartLevel(x,z)??artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
@@ -343,7 +346,7 @@ export function paved(x: number, z: number) {
 }
 // Undercut the terrain grid beneath the risers, so even the sloping
 // diagonal of a terrain triangle cannot break through the tread.
-export function underDeck(x: number, z: number, raw: number) {
+export function underDeck(x: number, z: number, raw: number, spacing = 4) {
   raw=underRowland(x,z,raw)
   raw=serviceSubstrate(x,z,culturalSubstrate(x,z,raw))
   raw=underJaoBridge(x,z,raw)
@@ -364,6 +367,7 @@ export function underDeck(x: number, z: number, raw: number) {
   raw=underGreenhouse(x,z,raw)
   raw=underCrawford(x,z,raw)
   raw=underEvents(x,z,raw)
+  raw=underBarclay(x,z,raw)
   raw=underAirb(x,z,raw)
   raw=underKuci(x,z,underApron(x,z,raw))
   raw=underArtsService(x,z,raw)
@@ -407,7 +411,9 @@ export function underDeck(x: number, z: number, raw: number) {
   raw=underClub(x,z,raw)
   if(inBren(x,z))raw=brenGround(x,z,raw)
   if(inEngineering(x,z))raw=quadGround(x,z,raw)
-  if (x > 178 && x < 228 && z > -371 && z < -309) {
+  // The metre grid is trimmed against the actual Barclay treads and
+  // aprons above. Coarser grids need clearance for their longer diagonals.
+  if (spacing > 1 && x > 178 && x < 228 && z > -371 && z < -309) {
     const [u, v] = toAxis(theatre, x, z)
     if (u > -13.14 && u < 13.552 && v < -0.66 && v > -31.05) raw = Math.min(raw, -2.376)
     const d = theatreMargin(u, v)

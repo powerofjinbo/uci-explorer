@@ -3,6 +3,7 @@ import {rowlandRoute} from './rowlandPath'
 import { apsRoute } from './apsPath'
 import { watsonRoute, type Footpoint } from './watsonPath'
 import { roseU, roseV, tablet } from '../world/roseLayout'
+import { outerPost, outerSide, sideColumns } from '../world/barclayPlan'
 import { barVia, barRails, barGrade, barColumns } from '../world/terraces'
 import { centreBlocks } from '../world/centreSite'
 import { courtBounds } from '../world/courtSites'
@@ -52,10 +53,8 @@ export class Walkway {
     courtBounds((x, z, r, a, b) => this.add(x, z, r, a, b))
     for (const u of barRails)
       this.add(...barVia(u, barGrade[0] - 0.435), 0.066, ...barVia(u, barGrade[1] + 0.278))
-    for (const u of barColumns) this.add(...barVia(u, -0.249), 0.157)
-    for (const z of [-6.972, -13.724, -20.477, -27.21]) this.add(...barVia(15.061, z), 0.149)
-    this.add(...barVia(-15.221, 3.378), 0.172)
-    this.add(...barVia(-4.597, 7.045), 0.086)
+    for (const u of barColumns) this.add(...barVia(u, outerPost), 0.167)
+    for (const z of sideColumns) this.add(...barVia(outerSide, z), 0.167)
     centreBlocks((x, z, r, a, b) => this.add(x, z, r, a, b))
     patioBounds((x, z, r) => this.add(x, z, r))
     for (const [a, b, c, d] of officeBalcony) this.add(...offsite(a, b), 0.114, ...offsite(c, d))
