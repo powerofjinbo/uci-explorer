@@ -15,12 +15,11 @@ const half=Math.PI/2
 
 // One horizontal slider has narrow side lights and a wide fixed centre.
 // On the close model the opening, reveal, sill and soffit replace the wall.
-function light(s:Section,a:number,b:number,lo:number,hi:number,n:number,near:boolean,index:number){
-  const g=s.g,p=s.at,d=near?.105:0,w=b-a
+function light(s:Section,a:number,b:number,lo:number,hi:number,n:number,index:number){
+  const g=s.g,p=s.at,d=.105,w=b-a
   s.face(a,b,lo,hi,-d,sash)
   const tint=night[index%night.length]
   s.face(a+.074,b-.074,lo+.075,hi-.07,.017-d,tint,GLASS,n>3?n:1)
-  if(!near)return
   g.quad(p(a,lo,0),p(a,lo,-d),p(a,hi,-d),p(a,hi,0),spandrel)
   g.quad(p(b,lo,-d),p(b,lo,0),p(b,hi,0),p(b,hi,-d),clay)
   g.quad(p(a,hi,0),p(a,hi,-d),p(b,hi,-d),p(b,hi,0),spandrel)
@@ -57,7 +56,7 @@ function rooms(s:Section,w:number,base:number,top:number,floor:number,kind:Use|u
   for(let i=0;i<n;i++){
     const u=(i+.5)*w/n-width*.5
     s.face(a,u,sill,head,0,color)
-    light(s,u,u+width,sill,head,large?Math.round(width/1.08):short?2:3,near,index+i)
+    light(s,u,u+width,sill,head,large?Math.round(width/1.08):short?2:3,index+i)
     a=u+width
   }
   s.face(a,w,sill,head,0,color)
@@ -71,15 +70,14 @@ function coping(s:Section,w:number,h:number,near:boolean){
 }
 
 function door(s:Section,w:number,y:number,top:number,h:Hall,main:boolean,text?:Inscriptions){
-  const wide=main&&w>4.2
-  const pane=wide?2.67:main?1.26:1.04
+  const n=main?(h===southCape?2:3):1
+  const pane=n===3?2.67:n===2?1.86:1.04
   const a=(w-pane)/2+(main?.277:0),b=a+pane
   s.face(0,a,y-1.74,top,0,apricot)
   s.face(b,w,y-1.74,top,0,apricot)
   s.face(a,b,y+2.236,top,0,apricot)
   s.face(a,b,y-1.74,y+.014,0,stone)
   s.face(a,b,y+.014,y+2.236,0,sash)
-  const n=wide?3:1
   for(let i=0;i<n;i++){
     const l=a+pane*i/n+.059,r=a+pane*(i+1)/n-.059
     s.face(l,r,y+.158,y+2.166,.011,main?'#486970':'#765445',main?GLASS:0)
@@ -91,15 +89,19 @@ function door(s:Section,w:number,y:number,top:number,h:Hall,main:boolean,text?:I
     s.face(l,r,y+1.855,y+1.918,.033,sash)
   }
   if(!text)return
+  // Threshold and a separate narrow rail at the door head.
+  s.block(a-.026,b+.026,y+.012,y+.03,0,.101,'#b3afa1',ALUMINUM)
   if(main){
+    s.block(a-.04,b+.04,y+2.222,y+2.268,0,.105,sash)
     const x=a/2
     s.block(x-.49,x+.49,y+1.29,y+1.77,.01,.075,'#345350')
-    text.put(s.at(x,y+1.583,.083),s.grid.angle,h.name.toUpperCase(),.824,.115,'#ffedc6')
-    text.put(s.at(x,y+1.401,.083),s.grid.angle,h.code,.23,.091,'#fff6de')
+    text.put(s.at(x,y+1.583,.098),s.grid.angle,h.name.toUpperCase(),.824,.115,'#ffedc6')
+    text.put(s.at(x,y+1.396,.098),s.grid.angle,h.code,.281,.115,'#fff6de')
   }
   s.box(b+.263,y+1.967,.073,.167,.31,.154,sash)
   s.face(b+.207,b+.319,y+1.88,y+2.07,.156,'#f3dea7',LIGHT)
   s.box(b+.16,y+1.136,.021,.077,.155,.042,'#273a3c')
+  s.face(b+.144,b+.176,y+1.166,y+1.18,.046,'#b3c979',LIGHT)
 }
 
 function porch(s:Section,w:number,h:Hall,text?:Inscriptions){
@@ -114,6 +116,25 @@ function porch(s:Section,w:number,h:Hall,text?:Inscriptions){
     wall.box(w*.48,ceiling-.044,inset*.54,.82,.083,.18,bronze)
     wall.lid(w*.48+.36,w*.48-.36,inset*.54-.06,inset*.54+.06,ceiling-.088,'#ffe6b6',LIGHT)
   }
+}
+
+// A flush utility door faces the lawn at the uphill end of the low
+// projection. Keep it distinct from the recessed room and entrance bays.
+function utility(wall:Section,h:Hall,w:number,near:boolean){
+  const a=h.side===1?.59:w-1.64,b=a+1.05,low=h.low
+  const y=low-(h.code==='545'?1.69:h.code==='549'?1.61:1.545)
+  const head=y+2.124,top=low+1.13
+  const base=low-4.18
+  wall.face(0,a,base,top,0,sand)
+  wall.face(b,w,base,top,0,sand)
+  wall.face(a,b,base,y,0,stone)
+  wall.face(a,b,head,top,0,sand)
+  wall.face(a,b,y,head,0,sash)
+  if(!near)return
+  wall.face(a+.053,b-.053,y+.039,head-.058,.012,'#48605b')
+  wall.block(a-.024,b+.024,y-.248,y+.017,0,.118,stone)
+  wall.box(b-.144,y+1.042,.058,.143,.031,.064,'#bca886',ALUMINUM)
+  wall.face(w*.5-.41,w*.5+.41,low-.14,low+.35,.026,'#796250',LOUVER,1,4)
 }
 
 function mainWings(s:Section,h:Hall,text?:Inscriptions){
@@ -132,7 +153,7 @@ function mainWings(s:Section,h:Hall,text?:Inscriptions){
   })
   s.edges(oriented(h,east),(wall,i,w)=>{
     const use=east[i][2],finish=i===8?sand:clay
-    const isReturn=i===17||i===18
+    const isReturn=i===17||i===18||i===19
     const above=use==='high'||use==='shared'
     const cut=use==='shared'?low+1.13:isReturn?low+.964:low
     if(i===6){
@@ -145,6 +166,12 @@ function mainWings(s:Section,h:Hall,text?:Inscriptions){
     }else if(!above){
       const kind=use==='inset'?undefined:use
       rooms(wall,w,floor-1.52,low+1.12,low-1.61,kind,finish,near,i+1)
+    }
+    // The upper storey turns at the back door. Continue only the solid
+    // part of its side wall below the room crossing the rear walk.
+    if(i===19){
+      const offset=7.85-rearBack
+      wall.face(h.side===1?0:offset,h.side===1?w-offset:w,low,cut,0,finish)
     }
     const kind=use==='lounge'?'full':use==='inset'?'pair':use==='high'?
       (w>5.95?'pair':w>2.9?'short':undefined):use==='shared'?undefined:use
@@ -159,15 +186,16 @@ function mainWings(s:Section,h:Hall,text?:Inscriptions){
   back.face(a,b,low-.198,low+.964,0,apricot)
   const left=h.side===1?0:3.29,right=3.29-left
   const deep=11.08-rearBack,shallow=7.85-rearBack
+  const lip=back.turn(h.side===1?a:b,0,-h.side*half)
+  lip.face(h.side===1?-shallow:0,h.side===1?0:shallow,low-.198,low,0,apricot)
+  coping(h.side===1?lip.turn(-shallow):lip,shallow,low,near)
   back.turn(right,0,h.side*half).face(h.side===1?0:-deep,h.side===1?deep:0,floor-1.5,low+.964,0,clay)
   back.turn(left,0,-h.side*half).face(h.side===1?-shallow:0,h.side===1?0:shallow,floor-1.5,low-.198,0,apricot)
   s.edges(oriented(h,service),(wall,i,w)=>{
     const use=service[i][2]
     if(use==='shared')return
-    if(use==='service'){
-      rooms(wall,w,floor-1.34,low+1.13,low-1.61,'short',sand,near,i+1)
-      wall.face(w*.5-.41,w*.5+.41,low-1.14,low-.65,.026,'#796250',LOUVER,1,4)
-    }else rooms(wall,w,floor-1.34,low+1.13,low-1.61,use,sand,near,i+1)
+    if(use==='service')utility(wall,h,w,near)
+    else rooms(wall,w,floor-1.34,low+1.13,low-1.61,use,sand,near,i+1)
     coping(wall,w,low+1.13,near)
   })
 }

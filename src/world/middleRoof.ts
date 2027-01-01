@@ -33,6 +33,8 @@ function clerestory(s:Section,u:number,v:number,end:number,y:number,near:boolean
   window.face(-.015,n+.015,top-.078,top,.216,edge)
   if(!near)return
   window.lid(n+.015,-.015,0,.216,top-.078,edge)
+  window.turn(-.015,0,Math.PI/2).face(0,.216,top-.078,top,0,edge)
+  window.turn(n+.015,.216,-Math.PI/2).face(0,.216,top-.078,top,0,edge)
   window.lid(.03,n-.03,-.015,.072,y+.19,'#d7c8aa')
   for(let i=1;i<5;i++)window.face(i*n/5-.035,i*n/5+.035,y+.165,top-.096,.032,frame)
 }

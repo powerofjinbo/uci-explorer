@@ -68,16 +68,10 @@ export function hallWalls(h:Hall){
   if(h===southCape)return [oriented(h,cape)]
   // Return the doors under both roof projections. The rear exit is
   // sheltered by part of the upper floor, not a full-height stair block.
-  const walls=[oriented(h,[
+  return [oriented(h,[
     ...west,[-1.03,entryBack],[3.43,entryBack],...east.slice(0,11),
     ...service.slice(0,4),...east.slice(13,18),[2.10,rearBack],[-1.19,rearBack],
   ])]
-  if(h===mirkwood){
-    const {left,right,start,end}=stair
-    for(const u of [left,right])walls.push([[u-.06,start-.344],[u+.06,start-.344],[u+.06,end+.405],[u-.06,end+.405]])
-    walls.push([[-10.02,-19.416],[.86,-19.416],[.86,-19.244],[-10.02,-19.244]])
-  }
-  return walls
 }
 
 // West eaves and end stations of the ten rising surfaces. A robust fit to

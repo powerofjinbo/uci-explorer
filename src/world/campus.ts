@@ -13,6 +13,7 @@ import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {scpsLevel,scpsObstacle} from './scpsSite'
 import {educationLanding,educationObstacle} from './undergradLanding'
 import {brandywineStems} from './brandywineStems'
+import {middleBarriers,mirkwoodPaths} from './middleSite'
 import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
 import {bioCafeObstacle} from './bioCafeSite'
 import {bioStairObstacle} from './bioStairPlan'
@@ -386,6 +387,10 @@ export class Campus {
       holes: [],
       top: 0.465,
     })
+    if(data.buildings.some(b=>b.id===624107480)){
+      mirkwoodPaths(data.paths)
+      for(const obstacle of middleBarriers)this.block(obstacle)
+    }
     if(data.buildings.some(b=>b.c==='210')){
       bedOutlines.forEach((path,i)=>this.block({p:outlineAt(ecologyOneGrid,path),holes:[],top:terraceBeds[i].top}))
       this.block({p:outlineAt(ecologyOneGrid,hedge),holes:[],top:9.537})

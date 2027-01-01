@@ -1,11 +1,46 @@
 import {CourtGrade,courtSurface,profile} from './highBayGrade'
-import {surveys} from './surveySites'
+import type {Path} from './campus'
+import {outlineAt,plan,surveys} from './surveySites'
 import {entryBack,hallBase,middleHalls,mirkwood,rearBack,southCape,stair,type Hall} from './middlePlan'
 
 const {hi,lo,n,left,right,start,end}=stair
 export const nosing=(i:number)=>start+(end-start)*i/(n-1)
 export const stepY=(i:number)=>hi-(hi-lo)*i/n
 export const wallEdge={back:-19.416,front:-19.244}
+
+// Both orthophotos show the L-shaped screen along the South Cape
+// terrace and a shorter planting against the sloping bank to the east.
+export const screens=[
+  {a:-20.21,b:-15.08,back:-19.62,front:-18.21,top:13.236,rim:.072},
+  {a:-15.14,b:-11.89,back:-18.466,front:-17.455,top:13.21,rim:.072},
+  {a:4.035,b:6.53,back:-18.92,front:-16.36,top:12.794,rim:0},
+]
+const axis=surveys[mirkwood.id].axis
+function barrier(a:number,b:number,back:number,front:number,top:number){
+  return {p:outlineAt(axis,[[a,back],[b,back],[b,front],[a,front]]),holes:[],top}
+}
+export const middleBarriers=[
+  ...screens.map(({a,b,back,front,top,rim})=>barrier(a-rim,b+rim,back-rim,front+rim,top)),
+  ...[left,right].map(u=>barrier(u-.074,u+.074,start-.344,end+.415,hi+.978)),
+  barrier(-10.02,.86,wallEdge.back,wallEdge.front,12.174),
+]
+
+// Preserve the connection to the cross-campus path. The two former
+// stair nodes were uphill of the measured ends and against the rail.
+export function mirkwoodPaths(paths:Path[]){
+  const u=(left+right)*.5,top=plan(axis,u,start),toe=plan(axis,u,end)
+  for(const path of paths){
+    const [x,z,xx,zz]=path.p
+    if(path.p.length!==4)continue
+    if(path.k==='walk'&&xx===357.84&&zz===86.33)path.p=[x,z,...top]
+    else if(path.k==='stairs'&&x===357.84&&z===86.33&&xx===358.16&&zz===88.9){
+      path.p=[...top,...toe]
+      path.w=right-left-.16
+    }else if(path.k==='walk'&&x===358.16&&z===88.9){
+      path.p=[...toe,...plan(axis,1.32,-13.4),...plan(axis,1.32,entryBack-.87)]
+    }
+  }
+}
 
 // Southern edge of the Brandywine walk, transformed into the dorm grid.
 // Keep the breaks in the two independently triangulated approaches aligned.
@@ -33,7 +68,8 @@ function northCourt(field:CourtGrade){
   field.pad([-10.02,-9.79,-4.16,-1.03,left],[wallEdge.front,-17.72],()=>lo,'walk',.39)
   // A short, almost level tongue takes up the skew of the existing path.
   const us=[left,2.816777,right]
-  field.run(us,seam,()=>start,(u,v)=>Math.abs(v-start)<.0001?hi:elevation(u),'walk',false,.34)
+  // The first riser closes this edge. A skirt here would cover its front.
+  field.run(us,seam,()=>start,(u,v)=>Math.abs(v-start)<.0001?hi:elevation(u),'walk')
   for(let i=0;i<n-1;i++){
     field.pad([left,right],[nosing(i),nosing(i+1)],()=>stepY(i+1),'step',0)
   }
