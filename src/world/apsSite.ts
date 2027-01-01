@@ -1,6 +1,6 @@
 import {apsGrid,metric} from './surveySites'
 import {
-  bridgeEdge,bridgeEnd,bridgeY,east,end,floorY,lamps,levels,north,openings,rampY,
+  bridgeEdge,bridgeEnd,bridgeY,courtExit,courtExitY,east,end,floorY,lamps,levels,north,openings,rampY,
   returnLine,roofY,seam,shortStair,shortY,slope,south,stairY,stairs,start,west,
 } from './apsPlan'
 
@@ -32,6 +32,7 @@ export function apsLevel(x:number,z:number,previous?:number,ceiling=Infinity){
     return y
   }
   if(u<west||u>east||v<north||v>south){
+    if(v>south&&v<=courtExit[2]&&u>=courtExit[0]&&u<=courtExit[1])offer(courtExitY(v))
     if(v>=north-1.7&&v<north&&((u>11.6&&u<26.2)||(u>west&&u< -46.5)))
       offer(levels[0]+(v-north)*.048)
     return y
@@ -55,7 +56,16 @@ export function apsLevel(x:number,z:number,previous?:number,ceiling=Infinity){
 export function underAps(x:number,z:number,raw:number) {
   if(!near(x,z))return raw
   const [u,v]=metric(apsGrid,x,z)
-  if(u>west&&u<east&&v>north&&v<south)return Math.min(raw,13.64)
+  // Keep soil up against the outside of the retaining walls. Dropping
+  // vertices at the facade would leave a trench outside the upper streets.
+  if(u>west&&u<east&&v>north&&v<south){
+    if(u>east-.94&&v<bridgeEdge)return Math.min(raw,20.59)
+    if(v>south-.94||u>east-.94)return Math.min(raw,17.261)
+    if(u<west+.81&&v> -25)return Math.min(raw,15.18)
+    return Math.min(raw,13.763)
+  }
+  if(v>=south&&v<courtExit[2]+.52&&u>courtExit[0]-.52&&u<courtExit[1]+.52)
+    return Math.min(raw,courtExitY(v)-.071)
   if(u>=east&&u<bridgeEnd&&v>north&&v<bridgeEdge)return Math.min(raw,bridgeY(u)-.093)
   if(v>=north-2.45&&v<=north&&((u>10.86&&u<26.96)||(u>west-.68&&u< -45.76)))
     return Math.min(raw,13.811)
@@ -77,11 +87,11 @@ export function apsObstacle(x:number,z:number,y:number,r=.24) {
     if(out?y>32.96:y<14.4)return true
   }
   if(y<17.31){
-    if(u>west&&u<east&&v<south&&v>(u< -46.64?-9.1:south-1.54)-r)return true
-    if(v>north&&v<south&&u<east&&u>east-1.48-r)return true
-    if(v> -25&&v< -13.36+r&&u>west&&u<west+1.43+r)return true
+    if(u>west&&u<east&&v<south&&v>(u< -46.64?-9.1:south-1.981)-r)return true
+    if(v>north&&v<south&&u<east&&u>east-1.981-r)return true
+    if(v> -25&&v< -13.36+r&&u>west&&u<west+1.824+r)return true
   }
-  if(y<20.3&&u<east&&u>east-1.48-r&&v>=north&&v<bridgeEdge+r)return true
+  if(y<20.3&&u<east&&u>east-1.981-r&&v>=north&&v<bridgeEdge+r)return true
   if(u>start-.15-r&&u<end+.15+r){
     const roof=y>31.65
     if(Math.abs(v-returnLine)<.15+r&&!roof)return true

@@ -8,6 +8,8 @@ export const west=-50,east=84.82,north=-65.65,south=-8.40
 export const levels=[13.94,17.36,20.78,24.206,27.263,30.323,33.39]
 export const start=-26.5,end=37.8,seam=-27.46,returnLine=-46.2
 export const bridgeEnd=95.4,bridgeEdge=-48.55
+export const courtExit=[72.75,76.36,-6.45]
+export const courtExitY=(v:number)=>levels[1]+(v-south)*.079
 export const bridgeY=(u:number)=>levels[2]-(u-east)*.022
 export const kiosk=[86.92,89.12,-60.18,-58.83]
 export const shortStair=[35.35,37.46,-32.09,-27.16]

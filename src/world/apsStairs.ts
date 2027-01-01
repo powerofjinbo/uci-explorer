@@ -32,8 +32,7 @@ function balustrade(s:Section,v:number,l:number,h:number,t:number,detail:boolean
   const posts=detail?Math.ceil(l/1.54):1
   for(let j=0;j<=posts;j++){
     const x=j===0?.032:j===posts?l-.032:l*j/posts,y=h+(t-h)*x/l
-    if(detail)s.box(x,y+cap*.5,v,.06,cap+.05,.068,galvanized,ALUMINUM)
-    else s.pipe([x,y,v],[x,y+cap,v],.049,galvanized,4)
+    s.pipe([x,y-.022,v],[x,y+cap,v],.047,galvanized,4)
   }
 }
 
@@ -80,6 +79,13 @@ export function parkingStairs(s:Section,detail:boolean){
     for(let i=0;i<levels.length;i++){
       const h=floorY(i,stair)
       if(dir>0)landing(s,x,entry,back,front,h,detail,false)
+      else {
+        // Exposed slab returns close the notch around the two flights.
+        s.block(x,x+.142,h-.418,h-.021,back,front,cast)
+        s.block(-49.93,x,h-.351,h-.035,back-.24,back,cast)
+        s.block(-49.93,x,h-.351,h-.035,front,front+.24,cast)
+        if(i===6)s.block(-49.93,x,h-.036,h+1.058,back-.224,back,cast)
+      }
       if(i===0||i===6){
         const v=i===0&&dir>0||i===6&&dir<0?back:m
         balustrade(s.turn(x,v,Math.PI/2),0,w,h,h,detail)
@@ -87,6 +93,7 @@ export function parkingStairs(s:Section,detail:boolean){
       if(i===6)break
       const t=floorY(i+1,stair),mid=(h+t)/2
       landing(s,turn,edge,back,front,mid,detail,true)
+      if(dir<0)s.block(turn-.146,turn+.146,mid-.471,mid-.19,back-1.088,front+.411,galvanized,ALUMINUM)
       flight(at(true),l,w-.041,h,mid,steps(i),detail)
       flight(at(false),l,w-.041,mid,t,steps(i),detail)
     }

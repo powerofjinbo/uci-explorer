@@ -144,3 +144,18 @@ test('APS mesh retains the drainage falls, split roof, solar canopy and open bay
   }
   material.dispose()
 })
+
+test('APS street approaches stay on the outer aprons through the terrain cut',()=>{
+  for(const [u,v] of [[74.2,-8.39],[75.2,-8.1],[17.6,-66.2],[-48,-66.2],[86.4,-57.33]]){
+    const [x,z]=map(u,v),h=campus.deck(x,z)
+    assert.ok(campus.surface(x,z)<h+.008)
+    if(v> -10)near(h,17.36,.047)
+    if(v< -65)near(h,13.94,.058)
+    if(u>85)near(h,20.78,.066)
+  }
+  for(const [u,v] of [[-54.04,-18.04],[-54.04,-23.06],[20.24,-71.09],[81.95,-70.28],[90.41,-66.94]]){
+    const [x,z]=map(u,v)
+    const tree=campus.data.trees.find(t=>Math.hypot(t[0]-x,t[1]-z)<.031)
+    assert.ok(tree&&tree[4]<7.1&&tree[5]<6.1)
+  }
+})

@@ -5,6 +5,7 @@ import {brandywineStems} from './brandywineStems'
 import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
 import {bioCafeObstacle} from './bioCafeSite'
 import {bioStairObstacle} from './bioStairPlan'
+import {apsTrees} from './apsTrees'
 import {apsLevel,apsObstacle} from './apsSite'
 import {brandywineLevel,brandywineObstacle} from './brandywineSite'
 import {musicMediaLevel} from './musicMediaSite'
@@ -212,6 +213,7 @@ export class Campus {
       }
       if(data.buildings.some(b=>b.c==='325'))calitTrees(data.trees)
       if(data.buildings.some(b=>b.c==='419'))isebTrees(data.trees)
+      if(data.buildings.some(b=>b.id===171169299))apsTrees(data.trees)
       if(data.buildings.some(b=>b.id===781126068))brandywineStems(data.trees)
       if(data.buildings.some(b=>b.id===1051403930))cafeStems(data.trees)
       if(data.buildings.some(b=>b.c==='520'))scienceTrees(data.trees)

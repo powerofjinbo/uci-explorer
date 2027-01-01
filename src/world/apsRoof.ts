@@ -14,7 +14,7 @@ function canopy(s:Section,detail:boolean){
   for(const x of [a,b])s.pipe(at(x,c,.04),at(x,d,.04),.071,galvanized,4)
   for(let j=0;j<10;j++){
     const x=a+.37+j*(b-a-.74)/9
-    s.box(x,35.772,-65.165,.194,3.86,.207,galvanized,ALUMINUM)
+    s.box(x,35.42,-65.165,.194,4.16,.207,galvanized,ALUMINUM)
     s.pipe(at(x,c+.08,.18),at(x,d-.046,.18),.141,shadow,4)
     if(detail)s.pipe([x,36.12,-65.17],at(x,-62.22,.235),.102,galvanized,4)
   }

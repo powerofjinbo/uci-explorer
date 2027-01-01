@@ -3,12 +3,12 @@ import {
   ALUMINUM,CONCRETE,FORMED,GLASS,LIGHT,PERFORATED_STEEL,PLINTH_BLOCK,SANDED,type Tint,
 } from './mesh'
 import {
-  bridgeEdge,bridgeEnd,bridgeY,columns,east,end,gridU,gridV,kiosk,levels,lifts,north,
+  bridgeEdge,bridgeEnd,bridgeY,courtExit,courtExitY,columns,east,end,gridU,gridV,kiosk,levels,lifts,north,
   openings,rampU,rampV,rampY,returnLine,roofU,roofV,roofY,seam,shortStair,slope,south,start,west,
 } from './apsPlan'
 
 export const cast='#dfddd3',cream='#ebe9df',galvanized='#a5b1b3',shadow='#898c89'
-const slab='#c0baa9',soffit='#a9a89e',bronze='#ac907b',blue='#3b6073'
+const slab='#b0a995',soffit='#97988f',bronze='#ac907b',blue='#3b6073'
 type Plane=(u:number,v:number)=>number
 type Side='north'|'south'|'east'|'west'
 
@@ -128,11 +128,12 @@ function basement(s:Section) {
   // The buried portions of three sides retain the upper streets. Below
   // the vehicle bridge a separate wall encloses the first two levels.
   s.block(west,-46.64,12.7,17.13,-9.1,south-.35,cast,FORMED)
-  s.block(-46.64,east,12.7,17.13,south-1.54,south-.35,cast,FORMED)
-  s.block(east-1.48,east-.27,12.7,17.13,north,south-.55,cast,FORMED)
-  s.block(east-1.48,east-.27,17.13,20.55,north,bridgeEdge,cast,FORMED)
-  s.block(west+.31,west+1.43,12.7,15.41,-25,-13.36,cast,FORMED)
-  s.block(west+.31,west+1.43,12.7,15.41,-9.1,south,cast,FORMED)
+  s.block(-46.64,east,12.7,17.13,south-1.981,south-.35,cast,FORMED)
+  s.block(east-1.981,east-.27,12.7,17.13,north,south-.55,cast,FORMED)
+  s.block(east-1.981,east-.27,17.13,20.55,north,bridgeEdge,cast,FORMED)
+  s.block(west+.31,west+1.824,12.7,15.41,-25,-13.36,cast,FORMED)
+  s.block(west+.31,west+1.824,12.7,15.41,-9.1,south,cast,FORMED)
+  plate(s,courtExit[0],courtExit[1],south,courtExit[2],(_,v)=>courtExitY(v),.14)
   for(const [a,b] of [[west,-46.5],[11.6,26.2]])
     plate(s,a,b,north-1.7,north,(_,v)=>levels[0]+(v-north)*.048,.22)
 }
