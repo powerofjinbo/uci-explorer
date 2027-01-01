@@ -30,7 +30,7 @@ Social Sciences Plaza → Education Building → Law Building → Verano Place �
 
 ## Starting views
 
-Press `X` to browse these 82 views in the game. Times are simulated campus time.
+Press `X` to browse these 100 views in the game. Times are simulated campus time.
 
 ### Landmarks
 
@@ -83,6 +83,12 @@ Press `X` to browse these 82 views in the game. Times are simulated campus time.
 | McGaugh Hall steps | 11:00 | Clear | [`#view/bio-steps`](https://powerofjinbo.github.io/uci-explorer/#view/bio-steps) |
 | Brandywine & Middle Earth Towers | 15:49 | Clear | [`#view/brandywine`](https://powerofjinbo.github.io/uci-explorer/#view/brandywine) |
 | Engineering Hall entrance | 11:32 | Clear | [`#view/engineering-entry`](https://powerofjinbo.github.io/uci-explorer/#view/engineering-entry) |
+| Aldrich Hall steps | 12:23 | Clear | [`#view/aldrich-steps`](https://powerofjinbo.github.io/uci-explorer/#view/aldrich-steps) |
+| Social Science Plaza A | 12:45 | Clear | [`#view/sspa`](https://powerofjinbo.github.io/uci-explorer/#view/sspa) |
+| MPAA west facade | 16:05 | Clear | [`#view/mpaa`](https://powerofjinbo.github.io/uci-explorer/#view/mpaa) |
+| Law & Education steps | 09:58 | Clear | [`#view/law`](https://powerofjinbo.github.io/uci-explorer/#view/law) |
+| Anteater Instruction & Research Building | 15:57 | Clear | [`#view/airb`](https://powerofjinbo.github.io/uci-explorer/#view/airb) |
+| Rowland Hall entrance | 11:37 | Clear | [`#view/rowland-entry`](https://powerofjinbo.github.io/uci-explorer/#view/rowland-entry) |
 
 ### Gardens & walks
 
@@ -105,6 +111,9 @@ Press `X` to browse these 82 views in the game. Times are simulated campus time.
 | Magu offering longevity | 09:29 | Clear | [`#view/jao-magu`](https://powerofjinbo.github.io/uci-explorer/#view/jao-magu) |
 | Qu Yuan by the stone stream | 11:53 | Clear | [`#view/jao-qu-yuan`](https://powerofjinbo.github.io/uci-explorer/#view/jao-qu-yuan) |
 | Seated Lao Zi | 10:55 | Clear | [`#view/jao-lao-zi`](https://powerofjinbo.github.io/uci-explorer/#view/jao-lao-zi) |
+| Biological Sciences greenhouse | 16:28 | Clear | [`#view/greenhouse`](https://powerofjinbo.github.io/uci-explorer/#view/greenhouse) |
+| Mesa Road pedestrian bridge | 11:40 | Clear | [`#view/mesa-crossing`](https://powerofjinbo.github.io/uci-explorer/#view/mesa-crossing) |
+| Mesa Arts Building | 12:17 | Clear | [`#view/mesa-arts`](https://powerofjinbo.github.io/uci-explorer/#view/mesa-arts) |
 
 ### Campus life
 
@@ -121,6 +130,11 @@ Press `X` to browse these 82 views in the game. Times are simulated campus time.
 | BC's Cavern terrace | 12:20 | Clear | [`#view/bio-north`](https://powerofjinbo.github.io/uci-explorer/#view/bio-north) |
 | Starbucks at Biological Sciences | 13:36 | Clear | [`#view/bio-cafe`](https://powerofjinbo.github.io/uci-explorer/#view/bio-cafe) |
 | Brandywine entrance | 15:57 | Clear | [`#view/brandywine-hall`](https://powerofjinbo.github.io/uci-explorer/#view/brandywine-hall) |
+| Phoenix Food Court | 19:45 | Clear | [`#view/phoenix`](https://powerofjinbo.github.io/uci-explorer/#view/phoenix) |
+| Pippin Community Center | 17:22 | Clear | [`#view/pippin`](https://powerofjinbo.github.io/uci-explorer/#view/pippin) |
+| University Club | 19:38 | Clear | [`#view/university-club`](https://powerofjinbo.github.io/uci-explorer/#view/university-club) |
+| KUCI radio station | 10:55 | Clear | [`#view/kuci`](https://powerofjinbo.github.io/uci-explorer/#view/kuci) |
+| Crawford Hall | 08:50 | Clear | [`#view/crawford`](https://powerofjinbo.github.io/uci-explorer/#view/crawford) |
 
 ### Light & weather
 
@@ -133,6 +147,10 @@ Press `X` to browse these 82 views in the game. Times are simulated campus time.
 | Library Lights | 21:20 | Clear | [`#view/lamps`](https://powerofjinbo.github.io/uci-explorer/#view/lamps) |
 | Reading rooms | 20:08 | Clear | [`#view/science-dusk`](https://powerofjinbo.github.io/uci-explorer/#view/science-dusk) |
 | ALP terrace | 19:55 | Clear | [`#view/alp-dusk`](https://powerofjinbo.github.io/uci-explorer/#view/alp-dusk) |
+| Continuing Education 1 | 20:05 | Clear | [`#view/ce1`](https://powerofjinbo.github.io/uci-explorer/#view/ce1) |
+| Natural Sciences II | 19:42 | Clear | [`#view/natural-ii`](https://powerofjinbo.github.io/uci-explorer/#view/natural-ii) |
+| Anteater Aquatics Complex | 20:16 | Clear | [`#view/aquatics`](https://powerofjinbo.github.io/uci-explorer/#view/aquatics) |
+| Bren Events Center | 19:28 | Clear | [`#view/bren-events`](https://powerofjinbo.github.io/uci-explorer/#view/bren-events) |
 
 ## Passport stops
 
@@ -195,7 +213,7 @@ Press `X` to browse these 82 views in the game. Times are simulated campus time.
 | — | — | [Verano Place](https://housing.uci.edu/verano-place/) | Housing | — | [`#verano`](https://powerofjinbo.github.io/uci-explorer/#verano) |
 | — | — | [Plaza Verde](https://ce.uci.edu/uci/media/Documents/campus-map.pdf) | Housing | — | [`#plaza-verde`](https://powerofjinbo.github.io/uci-explorer/#plaza-verde) |
 | 913 | — | [Anteater Tennis Courts](https://ce.uci.edu/uci/media/Documents/campus-map.pdf) | Athletics | — | [`#tennis`](https://powerofjinbo.github.io/uci-explorer/#tennis) |
-| 905 | — | [Crawford Pool](https://ce.uci.edu/uci/media/Documents/campus-map.pdf) | Athletics | — | [`#crawford`](https://powerofjinbo.github.io/uci-explorer/#crawford) |
+| 905 | — | [Crawford Pool](https://ucirvinesports.com/facilities/anteater-aquatics-complex/9) | Athletics | — | [`#crawford`](https://powerofjinbo.github.io/uci-explorer/#crawford) |
 | 800 | — | [Basic Needs Center](https://www.ofas.uci.edu/resource-center/resources-and-helpful-links/basic-needs.php) | Campus life | — | [`#basic-needs`](https://powerofjinbo.github.io/uci-explorer/#basic-needs) |
 | 847 | — | [Medical Innovation Building](https://designandconstruction.uci.edu/projects/falling-leaves-foundation-medical-innovation-building/index.php) | Academics | — | [`#falling-leaves`](https://powerofjinbo.github.io/uci-explorer/#falling-leaves) |
 | 611 | HG | [Humanities Gateway](https://ce.uci.edu/uci/media/Documents/campus-map.pdf) | Academics | — | [`#humanities`](https://powerofjinbo.github.io/uci-explorer/#humanities) |
@@ -278,12 +296,21 @@ Press `U` to board the simulated loop at a nearby stop. Only numbered stops are 
 | 506 | QRL | Qureshey Research Laboratory | [`#b-157979876`](https://powerofjinbo.github.io/uci-explorer/#b-157979876) |
 | 512 | BRL | Bonney Research Laboratory | [`#b-158053271`](https://powerofjinbo.github.io/uci-explorer/#b-158053271) |
 | 514 | — | Greenhouse | [`#b-158056897`](https://powerofjinbo.github.io/uci-explorer/#b-158056897) |
+| 515 | BIMO | Bison Modular | [`#b-365429816`](https://powerofjinbo.github.io/uci-explorer/#b-365429816) |
 | 517 | NS1 | Natural Sciences I | [`#b-158053296`](https://powerofjinbo.github.io/uci-explorer/#b-158053296) |
 | 518 | — | Starbucks at Biological Sciences | [`#b-1051403930`](https://powerofjinbo.github.io/uci-explorer/#b-1051403930) |
 | 521 | — | KUCI Radio Station | [`#b-158053279`](https://powerofjinbo.github.io/uci-explorer/#b-158053279) |
 | 522 | ARAN | Arts Annex | [`#b-158053306`](https://powerofjinbo.github.io/uci-explorer/#b-158053306) |
 | 533 | — | Infant/Toddler Center 1 | [`#b-964615366`](https://powerofjinbo.github.io/uci-explorer/#b-964615366) |
 | 535 | — | Infant/Toddler Center 2 | [`#b-964615367`](https://powerofjinbo.github.io/uci-explorer/#b-964615367) |
+| 545 | — | Misty Mountain | [`#b-1042971110`](https://powerofjinbo.github.io/uci-explorer/#b-1042971110) |
+| 547 | — | The Shire | [`#b-624108551`](https://powerofjinbo.github.io/uci-explorer/#b-624108551) |
+| 549 | — | Rivendell | [`#b-809866699`](https://powerofjinbo.github.io/uci-explorer/#b-809866699) |
+| 551 | — | Isengard | [`#b-624107478`](https://powerofjinbo.github.io/uci-explorer/#b-624107478) |
+| 553 | — | Lorien | [`#b-624107482`](https://powerofjinbo.github.io/uci-explorer/#b-624107482) |
+| 555 | — | Hobbiton | [`#b-1042971109`](https://powerofjinbo.github.io/uci-explorer/#b-1042971109) |
+| 561 | — | Mirkwood | [`#b-624107480`](https://powerofjinbo.github.io/uci-explorer/#b-624107480) |
+| 563 | — | South Cape | [`#b-624107481`](https://powerofjinbo.github.io/uci-explorer/#b-624107481) |
 | 601 | HH | Humanities Hall | [`#b-157979860`](https://powerofjinbo.github.io/uci-explorer/#b-157979860) |
 | 610 | HIB | Humanities Instructional Building | [`#b-157979862`](https://powerofjinbo.github.io/uci-explorer/#b-157979862) |
 | 625 | IAB | Intercollegiate Athletics Building | [`#b-157979864`](https://powerofjinbo.github.io/uci-explorer/#b-157979864) |
@@ -350,7 +377,6 @@ Press `U` to board the simulated loop at a nearby stop. Only numbered stops are 
 | Arts Pedestrian Bridge | [`#arts-bridge`](https://powerofjinbo.github.io/uci-explorer/#arts-bridge) |
 | Bahia Hall | [`#b-952535895`](https://powerofjinbo.github.io/uci-explorer/#b-952535895) |
 | Barranca | [`#b-952535911`](https://powerofjinbo.github.io/uci-explorer/#b-952535911) |
-| Bio Sci Admin | [`#b-365429816`](https://powerofjinbo.github.io/uci-explorer/#b-365429816) |
 | Brisa Hall | [`#b-954797959`](https://powerofjinbo.github.io/uci-explorer/#b-954797959) |
 | Brookdale Irvine | [`#b-12829999`](https://powerofjinbo.github.io/uci-explorer/#b-12829999) |
 | Buiding D | [`#b-1106761503`](https://powerofjinbo.github.io/uci-explorer/#b-1106761503) |
@@ -382,9 +408,7 @@ Press `U` to board the simulated loop at a nearby stop. Only numbered stops are 
 | Former Farm School - Little Kids House | [`#b-707967086`](https://powerofjinbo.github.io/uci-explorer/#b-707967086) |
 | Habit Burger & Grill | [`#b-171553129`](https://powerofjinbo.github.io/uci-explorer/#b-171553129) |
 | Health Sciences Parking Structure | [`#b-1181829377`](https://powerofjinbo.github.io/uci-explorer/#b-1181829377) |
-| Hobbiton | [`#b-1042971109`](https://powerofjinbo.github.io/uci-explorer/#b-1042971109) |
 | In-N-Out Burger | [`#b-171550869`](https://powerofjinbo.github.io/uci-explorer/#b-171550869) |
-| Isengard | [`#b-624107478`](https://powerofjinbo.github.io/uci-explorer/#b-624107478) |
 | Isla | [`#b-952535906`](https://powerofjinbo.github.io/uci-explorer/#b-952535906) |
 | Jardin | [`#b-952535910`](https://powerofjinbo.github.io/uci-explorer/#b-952535910) |
 | La Mirada | [`#b-952535903`](https://powerofjinbo.github.io/uci-explorer/#b-952535903) |
@@ -394,12 +418,9 @@ Press `U` to board the simulated loop at a nearby stop. Only numbered stops are 
 | Laundry Room | [`#b-624099684`](https://powerofjinbo.github.io/uci-explorer/#b-624099684) |
 | Lluvia Hall | [`#b-952535897`](https://powerofjinbo.github.io/uci-explorer/#b-952535897) |
 | Loma Hall | [`#b-952535913`](https://powerofjinbo.github.io/uci-explorer/#b-952535913) |
-| Lorien | [`#b-624107482`](https://powerofjinbo.github.io/uci-explorer/#b-624107482) |
 | Mesa Court Housing Office | [`#b-952535900`](https://powerofjinbo.github.io/uci-explorer/#b-952535900) |
 | Mesa Parking Structure (MPS) | [`#b-171169301`](https://powerofjinbo.github.io/uci-explorer/#b-171169301) |
 | Mesa Towers | [`#b-781125197`](https://powerofjinbo.github.io/uci-explorer/#b-781125197) |
-| Mirkwood | [`#b-624107480`](https://powerofjinbo.github.io/uci-explorer/#b-624107480) |
-| Misty Mountain | [`#b-1042971110`](https://powerofjinbo.github.io/uci-explorer/#b-1042971110) |
 | Niebla Hall | [`#b-952535904`](https://powerofjinbo.github.io/uci-explorer/#b-952535904) |
 | North Cape | [`#b-1043481590`](https://powerofjinbo.github.io/uci-explorer/#b-1043481590) |
 | Northlands | [`#b-1218922825`](https://powerofjinbo.github.io/uci-explorer/#b-1218922825) |
@@ -427,7 +448,6 @@ Press `U` to board the simulated loop at a nearby stop. Only numbered stops are 
 | Puerta del Sol | [`#puerta-del-sol`](https://powerofjinbo.github.io/uci-explorer/#puerta-del-sol) |
 | Quenya | [`#b-1043487860`](https://powerofjinbo.github.io/uci-explorer/#b-1043487860) |
 | Recycling Depot | [`#b-171553128`](https://powerofjinbo.github.io/uci-explorer/#b-171553128) |
-| Rivendell | [`#b-809866699`](https://powerofjinbo.github.io/uci-explorer/#b-809866699) |
 | RLC House | [`#b-572247712`](https://powerofjinbo.github.io/uci-explorer/#b-572247712) |
 | Santora Elite Training Center | [`#b-171170903`](https://powerofjinbo.github.io/uci-explorer/#b-171170903) |
 | Selva | [`#b-952535908`](https://powerofjinbo.github.io/uci-explorer/#b-952535908) |
@@ -437,14 +457,12 @@ Press `U` to board the simulated loop at a nearby stop. Only numbered stops are 
 | Skyworks | [`#b-91106087`](https://powerofjinbo.github.io/uci-explorer/#b-91106087) |
 | Skyworks Solutions, Inc. | [`#b-91105923`](https://powerofjinbo.github.io/uci-explorer/#b-91105923) |
 | Social Science Parking Structure | [`#b-171194279`](https://powerofjinbo.github.io/uci-explorer/#b-171194279) |
-| South Cape | [`#b-624107481`](https://powerofjinbo.github.io/uci-explorer/#b-624107481) |
 | Starbucks | [`#b-281447999`](https://powerofjinbo.github.io/uci-explorer/#b-281447999) |
 | Student Center Parking Structure (SCPS) | [`#b-171169300`](https://powerofjinbo.github.io/uci-explorer/#b-171169300) |
 | Sweetgreen | [`#b-171550870`](https://powerofjinbo.github.io/uci-explorer/#b-171550870) |
 | Taco Bell | [`#b-35598853`](https://powerofjinbo.github.io/uci-explorer/#b-35598853) |
 | The Court | [`#b-1080366635`](https://powerofjinbo.github.io/uci-explorer/#b-1080366635) |
 | The Oasis | [`#b-1484189168`](https://powerofjinbo.github.io/uci-explorer/#b-1484189168) |
-| The Shire | [`#b-624108551`](https://powerofjinbo.github.io/uci-explorer/#b-624108551) |
 | Toshiba | [`#b-91106084`](https://powerofjinbo.github.io/uci-explorer/#b-91106084) |
 | UCI Police | [`#b-123485747`](https://powerofjinbo.github.io/uci-explorer/#b-123485747) |
 | UCI Vehicle Performance Engineering Laboratory | [`#b-952526107`](https://powerofjinbo.github.io/uci-explorer/#b-952526107) |

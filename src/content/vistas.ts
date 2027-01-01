@@ -109,6 +109,24 @@ export const vistas: Vista[] = [
   vista('brandywine', 'Brandywine & Middle Earth Towers', [288, 87], 0.97238, -0.309, 949),
   vista('brandywine-hall', 'Brandywine entrance', [298.18, 78.43], 0.90466, -0.17716, 957),
   vista('engineering-entry', 'Engineering Hall entrance', [159.96, 221.08], -1.97976, -0.11683, 692),
+  vista('aldrich-steps', 'Aldrich Hall steps', [175.594, -251.003], -0.96, -0.192, 743),
+  vista('phoenix', 'Phoenix Food Court', [170.185, 39.42], 1.214, -0.328, 1185),
+  vista('sspa', 'Social Science Plaza A', [283.89, -81.176], 0.699, -0.384, 765),
+  vista('mpaa', 'MPAA west facade', [485.321, -120.305], 1.113, -0.258, 965),
+  vista('law', 'Law & Education steps', [679.925, -112.403], -1.625, -0.222, 598),
+  vista('ce1', 'Continuing Education 1', [679.3121, 94.6815], 1.7948, -0.104, 1205),
+  vista('pippin', 'Pippin Community Center', [523.186, 129.412], 1.632, -0.048, 1042),
+  vista('airb', 'Anteater Instruction & Research Building', [381.555, 327.433], 1.813, -0.338, 957),
+  vista('university-club', 'University Club', [11.84, 359.967], -0.207, -0.073, 1178),
+  vista('rowland-entry', 'Rowland Hall entrance', [-118.745, 204.046], -0.245, -0.097, 697),
+  vista('natural-ii', 'Natural Sciences II', [-211.735, 167.945], -2.684, -0.187, 1182),
+  vista('kuci', 'KUCI radio station', [-387.902, -82.217], -2.269, -0.026, 655),
+  vista('greenhouse', 'Biological Sciences greenhouse', [-254.806, -166.368], 2.333, 0.017, 988),
+  vista('crawford', 'Crawford Hall', [-458.132, -193.752], -0.675, -0.192, 530),
+  vista('aquatics', 'Anteater Aquatics Complex', [-469.559, -292.066], -2.801, -0.103, 1216),
+  vista('bren-events', 'Bren Events Center', [-330.971, -383.057], -1.781, -0.104, 1168),
+  vista('mesa-crossing', 'Mesa Road pedestrian bridge', [-311.43, -488.745], 1.925, -0.003, 700),
+  vista('mesa-arts', 'Mesa Arts Building', [-303.509, -455.296], -0.989, -0.066, 737),
 ]
 export const collections = [
   { id: 'all', name: 'All', tiny: 'All' },
@@ -118,9 +136,9 @@ export const collections = [
   { id: 'light', name: 'Light & weather', tiny: 'Light' },
 ] as const
 export function collectionOf(id: string) {
-  if (id.startsWith('jao-') || ['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'gateway-ramp', 'jao', 'grove', 'canopies', 'mesa-bridge', 'ma-garden'].includes(id)) return 'gardens'
-  if (['robots', 'watson', 'spiral', 'utc', 'west-court', 'doheny', 'terrace-stage', 'cafe', 'bio-cafe', 'bio-north', 'brandywine-hall'].includes(id)) return 'life'
-  if (['barclay', 'rain', 'sunset', 'twilight', 'lamps', 'science-dusk', 'alp-dusk'].includes(id)) return 'light'
+  if (id.startsWith('jao-') || ['promenade', 'park', 'roses', 'infinity', 'inner-ring', 'gateway-ramp', 'jao', 'grove', 'canopies', 'mesa-bridge', 'ma-garden', 'mesa-crossing', 'greenhouse', 'mesa-arts'].includes(id)) return 'gardens'
+  if (['robots', 'watson', 'spiral', 'utc', 'west-court', 'doheny', 'terrace-stage', 'cafe', 'bio-cafe', 'bio-north', 'brandywine-hall', 'phoenix', 'pippin', 'university-club', 'kuci', 'crawford'].includes(id)) return 'life'
+  if (['barclay', 'rain', 'sunset', 'twilight', 'lamps', 'science-dusk', 'alp-dusk', 'ce1', 'natural-ii', 'aquatics', 'bren-events'].includes(id)) return 'light'
   return 'landmarks'
 }
 // Several scenes share an identical camera location. Use time and
