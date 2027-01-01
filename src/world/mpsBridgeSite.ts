@@ -2,7 +2,8 @@ import type {Bridge,Path} from './campus'
 import type {XYZ} from './mesh'
 import {levels} from './mpsPlan'
 import {GradeField} from './studentGradeField'
-import {mpsGrid,plan} from './surveySites'
+import {metric,mpsGrid,plan,studioFourGrid} from './surveySites'
+import {ramp,rampY,stair} from './studioFourPlan'
 
 export const mpsBridgeId=155705065
 
@@ -87,8 +88,15 @@ court.polygon([[-7.71,31.146],[-3.17,31.146],[-3.17,37.38],[-1.668,39.89],[-9.75
   [-10.986,37.475],[-7.71,33.677]],(_,z)=>levels[0]-.008*(z-31.1),'walk')
 // Blend the measured bottom of the ramp into the Studio Four forecourt.
 const [a,,v]=bottom.at(-bottom.width),[b,,t]=bottom.at(bottom.width)
+// The ramp is skewed to the bridge. Weld both ends of its sill to the
+// landing so there is only one walking surface on each side of the joint.
+const sill=(u:number)=>metric(mpsGrid,...plan(studioFourGrid,u,ramp.end))
 crossing.polygon([[a,v],[b,t],[10.24,100.679],[13.347,100.764],[13.076,104.78],[11.04,106.458],
-  [8.011,105.565],[6.137,104.698]],(x,z)=>-.362-.018*Math.max(0,x-10.2)-.019*Math.max(0,z-104.38),'walk')
+  sill(stair.edge),sill(ramp.inner),[6.137,104.698]],(x,z)=>{
+  const [,along]=metric(studioFourGrid,...plan(mpsGrid,x,z))
+  if(along>=ramp.end-1e-6)return rampY(ramp.end)
+  return bottom.y-.018*Math.max(0,x-10.2)-.019*Math.max(0,z-104.38)
+},'walk')
 
 export function surveyedMps(path:Path,paths:Path[]):Bridge{
   // Retain the junction with the existing path across the Arts Plaza.

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus},sites,mesh,{studioFour},s]=await modules(
-  'world/campus','world/surveySites','world/mesh','world/studioFour','world/studioFourPlan')
+const [{Campus},sites,mesh,{studioFour},s,{crossing}]=await modules(
+  'world/campus','world/surveySites','world/mesh','world/studioFour','world/studioFourPlan','world/mpsBridgeSite')
 const w=createCampus(Campus)
 const batch=new mesh.Batch()
 studioFour(batch,{put(){}},new mesh.Batch())
@@ -30,6 +30,28 @@ test('Studio Four ramp and both flights follow the built treads into the recesse
     check(s.curve.u+r*Math.cos(a),s.curve.v+r*Math.sin(a))
   assert.ok(w.blockedAt(...at(s.stair.edge-.07,-6),-.19))
   assert.ok(w.blockedAt(...at(s.stair.edge+.12,s.stair.south-.09),-.14))
+})
+
+test('the Mesa bridge forecourt stops flush at the full width of the Studio Four ramp',()=>{
+  const {ramp,rampY,stair}=s
+  const landing=(u,v)=>crossing.level(...sites.metric(sites.mpsGrid,...at(u,v)))
+  for(let u=19.51;u<stair.edge-.18;u+=.09){
+    close(landing(u,ramp.end),rampY(ramp.end),1e-6)
+    assert.equal(landing(u,ramp.end+.02),undefined)
+    for(const direction of [-1,1]){
+      let y=direction<0?rampY(ramp.end+.28):landing(u,ramp.end-.28)
+      for(let i=-14;i<=14;i++){
+        const v=ramp.end+i*.02*direction,xz=at(u,v)
+        const expected=v>=ramp.end?rampY(v):landing(u,v)
+        assert.ok(Number.isFinite(expected),`missing surface at ${u},${v}`)
+        const next=w.deck(...xz,y)
+        close(next,expected,1e-6)
+        close(y,next,.005)
+        assert.ok(w.surface(...xz)<next-.01)
+        y=next
+      }
+    }
+  }
 })
 
 test('the Studio Four gallery does not close the passage four metres below',()=>{
