@@ -1,7 +1,7 @@
 import {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,FOYER,GLASS,LIGHT,LOUVER,PRECAST,SANDSTONE,TERRAZZO,type Batch} from './mesh'
-import {clinicPaving} from './studentHealthSite'
+import {clinicPaving} from './studentHealthPaving'
 import {clinicGrid} from './surveySites'
 import {clinicFloor,lobbyFloor} from './studentHealthPlan'
 import {clinicRoof,coping,sand} from './studentHealthRoof'

@@ -1,8 +1,5 @@
 import type {Path} from './campus'
-import type {Section} from './construction'
 import {CourtGrade,courtSurface,profile} from './highBayGrade'
-import {courtPaving} from './highBayPaving'
-import {CONCRETE} from './mesh'
 import {clinicGrid,metric,outlineAt,plan,type XY} from './surveySites'
 import {clinicFloor,lobbyFloor} from './studentHealthPlan'
 
@@ -11,7 +8,7 @@ import {clinicFloor,lobbyFloor} from './studentHealthPlan'
 export type Flight={
   x:number;z:number;angle:number;steps:number;run:number;half:number;low:number;high:number
 }
-export function flight(field:CourtGrade,f:Flight){
+function flight(field:CourtGrade,f:Flight){
   const {x,z,angle,steps,run,half,low,high}=f
   const c=Math.cos(angle),s=Math.sin(angle)
   const pos=(u:number,v:number):XY=>[x+c*u-s*v,z+s*u+c*v]
@@ -19,31 +16,6 @@ export function flight(field:CourtGrade,f:Flight){
   for(let i=0;i<steps;i++){
     const a=run*i/steps,b=run*(i+1)/steps
     field.slab([pos(a,-half),pos(b,-half),pos(b,half),pos(a,half)],()=>low+rise*(i+1),'step',0)
-  }
-}
-export function flightMesh(s:Section,f:Flight,detail:boolean){
-  const {x,z,angle,steps,run,half,low,high}=f
-  const t=s.turn(x,z,angle),rise=(high-low)/steps
-  const steel='#545553',cast='#c7bba9'
-  for(let i=0;i<steps;i++){
-    const a=run*i/steps,b=run*(i+1)/steps,y=low+rise*(i+1)
-    t.block(a,b,y-rise-.399,y,-half,half,cast,CONCRETE)
-    if(detail)t.lid(a+.032,a+.066,-half+.1,half-.1,y+.003,'#736a5c')
-  }
-  for(const v of [half-.099,.099-half]){
-    const n=Math.ceil(run/1.396),r=.035
-    for(let i=0;i<=n;i++){
-      const a=.081+(run-.162)*i/n,y=low+(high-low)*(a/run)+rise*.5
-      t.box(a,y+.399,v,.058,1.024,.058,steel)
-    }
-    for(const y of detail?[.418,.92]:[.92]){
-      const c=low+rise*.5+y,d=high+rise*.5+y
-      t.pipe([0,c,v],[run,d,v],r,steel,6)
-      if(y===.92){
-        t.pipe([-.228,c,v],[0,c,v],r,steel,6)
-        t.pipe([run,d,v],[run+.208,d,v],r,steel,6)
-      }
-    }
   }
 }
 export function nearFlightRail(f:Flight,x:number,z:number,r:number){
@@ -55,7 +27,7 @@ export function nearFlightRail(f:Flight,x:number,z:number,r:number){
 export const clinicFlight:Flight={
   x:-29.082,z:-1.892,angle:Math.PI,steps:8,run:2.709,half:1.183,low:7.689,high:8.838,
 }
-const front=new CourtGrade()
+export const front=new CourtGrade()
 const courtGrade=profile([[-29.082,7.689],[-27.912,7.679],[-23.083,7.721],[-21.318,lobbyFloor]])
 front.pad([-29.082,-27.912,-23.083,-21.28],[-3.716,.755],courtGrade,'walk')
 front.pad([-27.912,-23.083,-21.28],[.755,4.294],courtGrade,'walk')
@@ -74,18 +46,6 @@ const side=profile([[18.892,7.801],[20.021,7.747],[23.819,7.569],[27.249,7.414]]
 front.pad([18.892,20.021,23.819,27.249],[5.805,8.193],side,'walk')
 const south=profile([[29.11,clinicFloor],[30.101,7.675],[31.21,7.726],[33.264,7.947]])
 front.pad([.748,3.171],[29.11,30.101,31.21,33.264],(_,v)=>south(v),'walk')
-
-export function clinicPaving(s:Section,detail:boolean){
-  const joint=courtPaving(s,front)
-  flightMesh(s,clinicFlight,detail)
-  if(!detail)return
-  for(const x of [-26.841,-25.051,-23.091])joint([x,-5.786],[x,4.291])
-  for(const z of [-8.682,-6.349,6.087,8.544,10.554])
-    joint([-23.911,z],[z< -7?-16.559:z>9?-18.199:-21.29,z])
-  for(const z of [-3.717,-1.605,.755,2.691])joint([-26.865,z],[-21.293,z])
-  for(const x of [20.021,21.924,23.819,25.602])joint([x,5.812],[x,8.19])
-  for(const z of [30.101,31.21,32.458])joint([.755,z],[3.161,z])
-}
 
 const clinic=courtSurface(front,clinicGrid,37)
 export function healthLevel(x:number,z:number){
