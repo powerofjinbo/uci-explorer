@@ -1,11 +1,11 @@
 import {metric,plan,sspsGrid} from './surveySites'
 import {centre,lightWell} from './sspsJoint'
 import {
-  apron,eastEnd,eastLip,eastWalk,lower,spanEdge,spanHalf,spanTail,underEast,underPereira,underStanford,
+  apron,bearings,eastEnd,eastLip,eastWalk,lower,spanEdge,spanHalf,spanTail,supports,underEast,underPereira,underStanford,
   upper,westWalk,
 } from './sspsCourt'
 import {
-  back,e,east,firstStep,flightX,floorY,footY,footZ,front,gateLeft,gateRight,gateZ,joint,lastStep,left,level,mix,mouth,
+  back,e,east,firstStep,flightX,floorY,footY,footZ,front,gateLeft,gateRight,gateZ,joint,left,level,mix,mouth,
   north,onSlope,rampEnd,rampStart,right,slope,spanX,stairCoords,tread,turns,w,west,type Wing,
 } from './sspsPlan'
 
@@ -27,8 +27,13 @@ export function sspsLevel(x:number,z:number,previous?:number,ceiling=Infinity){
     if(h!==undefined&&h<=ceiling&&(y===undefined||Math.abs(h-target)<Math.abs(y-target)))y=h
   }
   if(b>27&&b<47&&a> -26&&a<12){
+    const path=lower.level(a,b)
+    // A walker can step onto the grassy shoulders in the underpass.
+    // Use the cut terrain there instead of snapping up to the road.
+    if(path===undefined&&target<5.96&&b>supports[0][0]&&b<supports[1][1]&&
+      (a>left-1.11&&a<right+1.11||Math.abs(a-spanX(b))<spanHalf+.91))return null
     offer(upper.level(a,b))
-    offer(lower.level(a,b))
+    offer(path)
     if(y!==undefined)return y
   }
   if(!q){
@@ -61,6 +66,12 @@ export function sspsObstacle(x:number,z:number,y:number,r=.24){
   const [a,b]=metric(sspsGrid,x,z)
   if(a> -26&&a<13&&b>27){
     if(a>gateLeft-r&&a<gateRight+r&&Math.abs(b-gateZ(a))<.31+r&&Math.abs(y-level[1])>.38)return true
+    if(y<5.96&&b>supports[0][0]-r&&b<supports[1][1]+r){
+      for(const {a:u,b:v,north:x} of bearings){
+        if(a>u-r&&a<v+r&&b>supports[1][0]-r)return true
+        if(a>x-r&&a<x+v-u+r&&b<supports[0][1]+r)return true
+      }
+    }
     if(y>5.96){
       if(b>31.96-r&&b<37.65+r&&Math.abs(a-(1.54+.081*(b-32)))<.379+r)return true
       if(b<mouth+.4&&b>mouth-.5&&a>left-r&&a<right+r&&Math.abs(y-7.36)>.64)return true
@@ -69,7 +80,7 @@ export function sspsObstacle(x:number,z:number,y:number,r=.24){
       if(b>=spanTail-r&&b<=45.52&&Math.abs(a-spanEdge)<.139+r)return true
       if(b>spanTail-.165-r&&b<spanTail+.16+r&&a>flightX+1.06-r&&a<spanX(spanTail)-spanHalf+r)return true
     }
-    if(b>firstStep-.18&&b<lastStep+.2&&Math.abs(Math.abs(a-flightX)-1.06)<.102+r)return true
+    if(b>firstStep-.38-r&&b<spanTail&&Math.abs(Math.abs(a-flightX)-1.06)<.102+r)return true
   }
   const q=joint(a,b)
   if(!q){

@@ -12,22 +12,27 @@ function flight(s:Section,a:number,b:number,l:number,y:number,h:number,near:bool
   const g=s.g,p=s.at
   if(near){
     const n=treadCount,d=l/n,r=(h-y)/n
+    // Close each exposed step against the inclined cheek at the rail.
+    // The other edge of the flight is already embedded in the side wall.
     for(let j=0;j<n;j++){
       const z=d*j,t=y+j*r
       if(r>0){
         s.lid(a,b,z,z+d,t+r,concrete,CONCRETE)
         g.quad(p(a,t,z),p(a,t+r,z),p(b,t+r,z),p(b,t,z),cast)
+        g.tri(p(b,t,z),p(b,t+r,z),p(b,t+r,z+d),cast)
       }else{
         s.lid(a,b,z,z+d,t,concrete,CONCRETE)
         s.face(a,b,t+r,t,z+d,cast)
+        g.tri(p(a,t,z),p(a,t+r,z+d),p(a,t,z+d),cast)
       }
     }
   }else g.quad(p(a,y,0),p(a,h,l),p(b,h,l),p(b,y,0),concrete)
   g.quad(p(a,y-.178,0),p(b,y-.178,0),p(b,h-.178,l),p(a,h-.178,l),cast)
-  for(const v of [a+.073,b-.073]){
-    const A=p(v,y-.196,0),B=p(v,h-.196,l),C=p(v,h+.161,l),D=p(v,y+.161,0)
-    if(v<a+.1)g.quad(A,B,C,D,cast)
+  for(const u of [a,b]){
+    const A=p(u,y-.178,0),B=p(u,h-.178,l),C=p(u,h,l),D=p(u,y,0)
+    if(u===a)g.quad(A,B,C,D,cast)
     else g.quad(D,C,B,A,cast)
+    const v=u===a?a+.073:b-.073
     s.pipe([v,y+.912,0],[v,h+.912,l],.037,rail,4)
     if(near){
       for(const z of [.012,l-.031]){

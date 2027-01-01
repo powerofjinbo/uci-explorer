@@ -18,6 +18,13 @@ function returnEdge(v:number){
 export const driver=(v:number)=>left-returnEdge(v),passenger=(v:number)=>right+returnEdge(v)
 upper.run(roadV,driver,passenger,(_,v)=>roadY(v),'stone',true,.258)
 export const spanHalf=1.242
+// The narrow bridge skews across the path. Its two bearings have
+// different x coordinates at the north and south abutments.
+export const bearings=[
+  {a:left,b:right,north:left,drive:true},
+  {a:spanX(39.43)-spanHalf,b:spanX(39.43)+spanHalf,north:spanX(34)-spanHalf,drive:false},
+]
+export const supports=[[34.28,34.616],[39.336,39.74]]
 const spanLo=(v:number)=>spanX(v)-spanHalf,spanHi=(v:number)=>spanX(v)+spanHalf
 // The bridge meets the angled guard wall, not a nominal rectangular bay.
 export const lip=(u:number)=>(w.south+Math.sin(w.turn)*u)/Math.cos(w.turn)

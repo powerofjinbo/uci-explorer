@@ -145,6 +145,27 @@ test('The underpass shoulders and MPAA access stay free of the upper bank',()=>{
   }
 })
 
+test('Leaving the lower pavement reaches the bank and abutments, never the roof of the passage',()=>{
+  for(const u of [flightX-1.06,flightX+1.06]){
+    assert.ok(campus.blockedAt(...map(u,38.09),footY(u)))
+    assert.ok(!campus.blockedAt(...map(u,footZ(u)),footY(u)))
+  }
+  for(const u of [spanX(37.21),-1.92,-.53,4.79]){
+    for(const v of [34.96,35.21,35.49,38.69,38.99]){
+      const p=map(u,v),h=campus.deck(...p,footY(u))
+      near(h,campus.surface(...p))
+      near(campus.deck(...p,undefined,h+.19),h)
+      assert.ok(campus.deck(...p,7)-h>2.35)
+      assert.ok(!campus.blockedAt(...p,h,.22))
+    }
+    for(const v of [34.45,39.53]){
+      const p=map(u,v)
+      assert.ok(campus.blockedAt(...p,footY(u)))
+      assert.ok(!campus.blockedAt(...p,campus.deck(...p,7)))
+    }
+  }
+})
+
 test('The SSPS directory arrival is on the pedestrian crossing beside the lift',()=>{
   const place=new Guide(campus).get('b-'+sspsId)
   assert.equal(place?.building?.id,sspsId)

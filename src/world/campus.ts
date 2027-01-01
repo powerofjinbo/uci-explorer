@@ -659,7 +659,7 @@ export class Campus {
     const escapeStair=engineeringExitLevel(x,z,previous,ceiling)
     if(escapeStair!==undefined)return escapeStair
     const ssps=sspsLevel(x,z,previous,ceiling)
-    if(ssps!==undefined)return ssps
+    if(ssps!==undefined)return ssps??this.surface(x,z)
     const parking=apsLevel(x,z,previous,ceiling)
     if(parking!==undefined)return parking
     const brandywine=brandywineLevel(x,z,previous,ceiling)

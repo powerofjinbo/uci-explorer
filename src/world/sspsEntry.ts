@@ -4,8 +4,8 @@ import {ALUMINUM,ASPHALT,CONCRETE,FORMED,GLASS,LIGHT,SANDED,type XYZ} from './me
 import type {GradeField} from './studentGradeField'
 import type {XY} from './surveySites'
 import {
-  apron,driver,eastEnd,eastHalf,eastLanding,eastLip,eastWalk,landing,lanes,lower,passenger,
-  roadV,spanEdge,spanHalf,spanTail,station,upper,westLip,westWalk,
+  apron,bearings,driver,eastEnd,eastHalf,eastLanding,eastLip,eastWalk,landing,lanes,lower,passenger,
+  roadV,spanEdge,spanHalf,spanTail,station,supports,upper,westLip,westWalk,
 } from './sspsCourt'
 import {beam,cast,concrete,coping,navy,rail,white} from './sspsFrame'
 import {
@@ -96,11 +96,10 @@ function bridges(s:Section,near:boolean){
     }
   }
   // The east-west footpath is clear between the two abutments.
-  for(const [a,b] of [[left,right],[spanX(39.43)-spanHalf,spanX(39.43)+spanHalf]]){
-    const drive=a===left
-    s.block(a,b,3.12,drive?6.721:6.635,39.336,39.74,beam,FORMED)
-    const x=drive?a:spanX(34)-spanHalf
-    s.block(x,x+b-a,1.713,drive?6.91:6.942,34.28,34.616,beam,FORMED)
+  const [[v0,v1],[v2,v3]]=supports
+  for(const {a,b,north:x,drive} of bearings){
+    s.block(a,b,3.12,drive?6.721:6.635,v2,v3,beam,FORMED)
+    s.block(x,x+b-a,1.713,drive?6.91:6.942,v0,v1,beam,FORMED)
     if(near){
       const u=(a+b)*.5,z=37.12,h=(drive?roadY(z):spanY(z))-.272
       g.quad(p(u-.596,h,z-.075),p(u+.596,h,z-.075),p(u+.596,h,z+.075),p(u-.596,h,z+.075),white,LIGHT)
