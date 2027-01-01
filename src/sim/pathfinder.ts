@@ -1,6 +1,7 @@
+import {phoenixLevel} from '../world/phoenixSite'
 import {jaoLink,jaoRoute} from '../world/jaoBridgeRoute'
 import {jaoGrid} from '../world/jaoBridgePlan'
-import { bioCafeGrid, brandywineGrid, kriegerGrid, mcgaughGrid, metric, plan, scienceGrid, steinhausGrid, type Axis } from '../world/surveySites'
+import { bioCafeGrid, brandywineGrid, kriegerGrid, mcgaughGrid, metric, phoenixGrid, plan, scienceGrid, steinhausGrid, type Axis } from '../world/surveySites'
 import { beds } from '../world/pineCourt'
 import {parkObstacles} from '../world/parkSite'
 import {bankLines} from '../world/flowerBanks'
@@ -185,6 +186,9 @@ export class Pathfinder {
     // The two wells, terrace seats and curved bench split the kiosk
     // approach into several narrow lanes across the old path centreline.
     court(bioCafeGrid,-14,-17,13,5)
+    // The two Phoenix flights pass either side of the projecting masonry pier.
+    court(phoenixGrid,-49,-12,-3,17)
+    court(phoenixGrid,-35,-44,-18,-12)
     // Traverse the actual stair landings at the Bio Sci terrace and the
     // dining hall. The older map trace cuts directly across their walls.
     court(mcgaughGrid,-56,-108,62,-31)
@@ -194,6 +198,12 @@ export class Pathfinder {
     court(jaoGrid,-24,-19,31,19)
     for (const k of cells) {
       const from = coords(k)
+      // The map buffer closes the walk between the glass corner and
+      // Phoenix's projecting pier. Use the actual faces and test the
+      // clearance between cells so that the level approach stays open.
+      const phoenix=phoenixLevel(from.x,from.z)
+      if(phoenix!==undefined&&world.free(from.x,from.z,.424))
+        cost[k]=Math.min(cost[k],phoenix>4.1?14:19)
       for (const i of [1, 2, 4, 5]) {
         const j = k + offsets[i],
           to = coords(j)
@@ -202,7 +212,8 @@ export class Pathfinder {
           const x = from.x + ((to.x - from.x) * n) / 7,
             z = from.z + ((to.z - from.z) * n) / 7
           const next = world.deck(x, z)
-          if (Math.abs(next - y) > 0.34 || world.blockedAt(x, z, next, 0.304)) {
+          if (Math.abs(next - y) > 0.34 || world.blockedAt(x, z, next, 0.304) ||
+              (phoenix!==undefined&&!world.free(x,z,.334))) {
             rails[k] |= 1 << i
             rails[j] |= 1 << inverse[i]
             break

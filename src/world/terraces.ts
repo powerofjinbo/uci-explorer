@@ -1,4 +1,5 @@
 import {rowlandLevel,underRowland} from './rowlandSite'
+import {phoenixLevel,underPhoenix} from './phoenixSite'
 import {bioCafeLevel,underBioCafe} from './bioCafeSite'
 import {bioStairLevel,underBioStairs} from './bioStairPlan'
 import {apronLevel,underApron} from './kuciApron'
@@ -236,7 +237,7 @@ export function paved(x: number, z: number) {
       if(platform!==undefined)return platform
     }
   }
-  const student=bioCafeLevel(x,z)??bioStairLevel(x,z)??jaoBridgeLevel(x,z)??gatewayRampLevel(x,z)??cartLevel(x,z)??artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
+  const student=phoenixLevel(x,z)??bioCafeLevel(x,z)??bioStairLevel(x,z)??jaoBridgeLevel(x,z)??gatewayRampLevel(x,z)??cartLevel(x,z)??artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
@@ -327,6 +328,7 @@ export function underDeck(x: number, z: number, raw: number) {
   raw=serviceSubstrate(x,z,culturalSubstrate(x,z,raw))
   raw=underJaoBridge(x,z,raw)
   raw=underBrandywine(x,z,raw)
+  raw=underPhoenix(x,z,raw)
   raw=underBioCafe(x,z,raw)
   raw=underBioStairs(x,z,raw)
   raw=cartUnder(x,z,underGatewayRamp(x,z,raw))

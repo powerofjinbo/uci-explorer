@@ -1,5 +1,6 @@
 import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {brandywineStems} from './brandywineStems'
+import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
 import {bioCafeObstacle} from './bioCafeSite'
 import {bioStairObstacle} from './bioStairPlan'
 import {brandywineLevel,brandywineObstacle} from './brandywineSite'
@@ -211,6 +212,10 @@ export class Campus {
       if(data.buildings.some(b=>b.id===1051403930))cafeStems(data.trees)
       if(data.buildings.some(b=>b.c==='520'))scienceTrees(data.trees)
       if(data.buildings.some(b=>b.c==='605'))pavilionTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='204')){
+        phoenixPaths(data.paths)
+        phoenixTrees(data.trees)
+      }
       if(data.buildings.some(b=>b.c==='201'))socialTrees(data.trees)
       if(data.buildings.some(b=>b.c==='211'))plazaTrees(data.trees)
       if(data.buildings.some(b=>b.c==='215'))ecologyTrees(data.trees)
@@ -529,6 +534,7 @@ export class Campus {
   blockedAt(x: number, z: number, y: number, r = 0.24) {
     if(rowlandObstacle(x,z,y,r))return true
     if(brandywineObstacle(x,z,y,r))return true
+    if(phoenixObstacle(x,z,r))return true
     if(bioCafeObstacle(x,z,r))return true
     if(bioStairObstacle(x,z,r))return true
     if(jaoBridgeObstacle(x,z,y,r))return true
@@ -551,7 +557,7 @@ export class Campus {
       const h=plazaSurface(x,z)
       if(h!==undefined)return h
     }
-    if(nearSocial(x,z))return socialLevel(x,z,previous,ceiling)??this.ground(x,z)
+    if(nearSocial(x,z))return socialLevel(x,z,previous,ceiling)??phoenixLevel(x,z)??this.ground(x,z)
     const rockwell=rockwellLevel(x,z,previous,ceiling)
     if(rockwell!==undefined)return rockwell
     const balcony=steinhausLevel(x,z,previous,ceiling)??humanitiesMallLevel(x,z,previous,ceiling)??kriegerLevel(x,z,previous,ceiling)

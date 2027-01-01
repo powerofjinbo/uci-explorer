@@ -1,3 +1,4 @@
+import {phoenixAngle,phoenixOutline,phoenixWalls,floor as phoenixFloor} from './phoenixPlan'
 import {bioCafeId,cafeOutline,cafeWalls,louverTop,towerTop} from './bioCafePlan'
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
@@ -219,6 +220,7 @@ export const behaviorGrid=axis(340.94,-160.59,.49093358)
 export const ecologyOneGrid=axis(339.197467,-70.79068,-.13580885)
 export const ecologyGrid=axis(339.1244,-70.74773,-.13743877)
 export const plazaGrid=axis(294.9431,-123.1082,-.137581)
+export const phoenixGrid=axis(197.67,40.43,phoenixAngle)
 export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
 export const labGrid=pivot(socialGrid,labU,labV)
@@ -490,6 +492,10 @@ export const surveys:Record<string,Survey>={
   '417':{
     axis:croulGrid,base:14.62,roof:26.97,top:33.4,levels:3,label:[1.7,2.65],
     outline:croulOutline,groundWalls:[croulOutline],
+  },
+  '204':{
+    axis:phoenixGrid,base:phoenixFloor,roof:9.044,top:14.223,levels:1,
+    outline:phoenixOutline,groundWalls:phoenixWalls,
   },
   [bioCafeId]:{
     axis:bioCafeGrid,base:7.245,roof:towerTop,top:louverTop,levels:1,

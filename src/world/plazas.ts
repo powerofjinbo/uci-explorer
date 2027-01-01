@@ -1,3 +1,4 @@
+import {phoenixCourt} from './phoenixCourt'
 import {bioCafePatio} from './bioCafePatio'
 import {jaoFigures} from './jaoFigures'
 import type {Inscriptions} from './craft'
@@ -383,6 +384,7 @@ export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch(
   humanitiesMallCourt(g)
   artStudioCourt(g,seats)
   bioCafePatio(g)
+  phoenixCourt(g)
   bioStairs(g,film)
   brandywineCourt(g,film)
   trevorCourt(g,film)

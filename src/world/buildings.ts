@@ -1,3 +1,4 @@
+import {phoenix} from './phoenix'
 import {bioCafe} from './bioCafe'
 import {bioCafeId} from './bioCafePlan'
 import {middleTower} from './middleTower'
@@ -392,7 +393,7 @@ const models:Partial<Record<string,Builder>>={
   '105':studentServices,
   '157979894':studentCenter,'157979900':studentSouth,
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
-  '200':socialHall,'201':socialTower,'202':socialLab,
+  '200':socialHall,'201':socialTower,'202':socialLab,'204':phoenix,
   '1':barclay,'302':informatics,'303':engineeringTower,'304':icsTwo,'305':lectureHall,
   '308':engineeringHall,'314':brenHall,'325':calit,
   '400':rowland,'401':reines,'402':naturalSciences,'403':parkview,'404':highBay,
