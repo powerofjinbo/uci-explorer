@@ -43,6 +43,7 @@ import {recId,recOutline,recWalls,floor as recBase,parapet as recCap} from './ro
 import {engineeringGatewayOutline,engineeringGatewayWalls} from './engineeringGatewayPlan'
 import {labPlan as elfOutline,labWalls as elfWalls} from './engineeringLabPlan'
 import {merageTwoOutline,merageTwoWalls} from './merageTwoPlan'
+import {educationOutline,educationWalls,educationRoof,lawOutline,lawWalls,lawRoof,floor as courtFloor} from './lawPlan'
 import {mpaaOutline,mpaaWalls,mpaaAngle,floor as mpaaFloor,mainRoof as mpaaRoof,crown as mpaaCrown} from './mpaaPlan'
 import {merageOneOutline,merageOneWalls} from './merageOnePlan'
 import {annexPlan,annexShell,detachedShell,annexFloor,trailerPlan,trailerShell,trailerFloor} from './engineeringAnnexPlan'
@@ -190,6 +191,7 @@ export const rockwellGrid=axis(206.384,224.635,.90766)
 export const engineeringLabGrid=axis(287.913,238.311,-.66176)
 export const engineeringGatewayGrid=engineeringLabGrid
 export const merageTwoGrid=axis(432.602,-81.069,-.1352)
+export const lawGrid=axis(631.95,-94.21,-.01545)
 export const mpaaGrid=axis(534.99,-128.45,mpaaAngle)
 export const merageOneGrid=axis(434.23,-118.31,.336391)
 export const engineeringAnnexGrid=axis(216.46,197.79,-.66176)
@@ -370,6 +372,14 @@ export const surveys:Record<string,Survey>={
   '2':{
     axis:mpaaGrid,base:mpaaFloor,roof:mpaaRoof,top:mpaaCrown,levels:4,
     outline:mpaaOutline,groundWalls:mpaaWalls,
+  },
+  '3':{
+    axis:lawGrid,base:courtFloor,roof:educationRoof,top:20.2,levels:3,label:[4,-53],
+    outline:educationOutline,groundWalls:educationWalls,
+  },
+  '4':{
+    axis:lawGrid,base:courtFloor,roof:lawRoof,top:24.47,levels:4,
+    outline:lawOutline,groundWalls:lawWalls,
   },
   '222':{
     axis:merageOneGrid,base:6.36,roof:28.6,top:32.24,levels:5,label:[8,-4],

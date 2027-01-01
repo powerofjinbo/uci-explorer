@@ -28,6 +28,8 @@ import {engineeringGateway} from './engineeringGateway'
 import {engineeringLab} from './engineeringLab'
 import {brenEvents} from './brenEvents'
 import {merageTwo} from './merageTwo'
+import {education} from './education'
+import {law} from './law'
 import {mpaa} from './mpaa'
 import {merageOne} from './merageOne'
 import {engineeringAnnex,engineeringTrailer} from './engineeringAnnex'
@@ -359,6 +361,8 @@ const models:Partial<Record<string,Builder>>={
   '321':engineeringGateway,'323':engineeringLab,
   '221':merageTwo,
   '2':mpaa,
+  '3':education,
+  '4':law,
   '222':merageOne,
   '313':engineeringAnnex,'317':engineeringTrailer,
   '712':beall,

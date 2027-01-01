@@ -39,6 +39,8 @@ import {cafeStems,parkviewTrees,steinhausTrees} from './scienceTrees'
 import {rearBarriers,reinesTrees} from './reinesYard'
 import {bedLip,bedTop,serviceTrees} from './servicesSite'
 import {porchTrees,reconcilePorch} from './culturalSite'
+import {lawObstacle,lawPaths,towerLevel} from './lawSite'
+import {lawTrees} from './lawTrees'
 import {mpaaObstacle,mpaaTrees} from './mpaaSite'
 import {meragePlanting} from './merageTrees'
 import {mallTrees} from './mallTrees'
@@ -236,6 +238,10 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='215'))ecologyTrees(data.trees)
       if(data.buildings.some(b=>b.c==='214'))behaviorTrees(data.trees)
       if(data.buildings.some(b=>b.c==='210'))oneTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='4')){
+        lawTrees(data.trees)
+        lawPaths(data.paths)
+      }
       if(data.buildings.some(b=>b.c==='2'))mpaaTrees(data.trees)
       if(data.buildings.some(b=>b.c==='222'))meragePlanting(data.trees)
       if(data.buildings.some(b=>b.c==='610'))mallTrees(data.trees)
@@ -550,6 +556,15 @@ export class Campus {
         h[k]=Math.round(underDeck(left+i*spacing,z,h[k]*.01)*100)
       }
     }
+    // The shared Law and Education court lies beyond MPAA. Limit the
+    // eastern extension to the rows occupied by its two approaches.
+    for(let j=Math.ceil((-166-top)/spacing);j<=Math.floor((-79-top)/spacing);j++){
+      if(j<0||j>depth/spacing)continue
+      for(let i=Math.max(lastCol+1,Math.ceil((579-left)/spacing));i<=Math.min(width/spacing,Math.floor((685-left)/spacing));i++){
+        const k=j*w+i
+        h[k]=Math.round(underDeck(left+i*spacing,top+j*spacing,h[k]*.01)*100)
+      }
+    }
     return this.surveyedRelief=h
   }
   surface(x:number,z:number){
@@ -578,6 +593,7 @@ export class Campus {
   blockedAt(x: number, z: number, y: number, r = 0.24) {
     if(crawfordObstacle(x,z,y,r))return true
     if(eventsBarrier(x,z,y,r))return true
+    if(lawObstacle(x,z,y,r))return true
     if(rowlandObstacle(x,z,y,r))return true
     if(apsObstacle(x,z,y,r))return true
     if(mpaaObstacle(x,z,r))return true
@@ -615,6 +631,8 @@ export class Campus {
       if(h!==undefined)return h
     }
     if(nearSocial(x,z))return socialLevel(x,z,previous,ceiling)??phoenixLevel(x,z)??this.ground(x,z)
+    const law=towerLevel(x,z,previous,ceiling)
+    if(law!==undefined)return law
     const rockwell=rockwellLevel(x,z,previous,ceiling)
     if(rockwell!==undefined)return rockwell
     const balcony=steinhausLevel(x,z,previous,ceiling)??humanitiesMallLevel(x,z,previous,ceiling)??kriegerLevel(x,z,previous,ceiling)
