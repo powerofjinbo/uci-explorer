@@ -16,6 +16,7 @@ import {apsTrees} from './apsTrees'
 import {apsLevel,apsObstacle} from './apsSite'
 import {brandywineLevel,brandywineObstacle} from './brandywineSite'
 import {musicMediaLevel} from './musicMediaSite'
+import {healthPaths,healthObstacle} from './studentHealthSite'
 import {clubBarriers,reconcileClubPaths} from './universityClubSite'
 import {reconcileJaoPaths} from './jaoCycleway'
 import {jaoObstacles} from './jaoPlan'
@@ -404,6 +405,7 @@ export class Campus {
     if(data.buildings.some(b=>b.c==='653')){
       for(const {path,top} of airbBarriers)this.block({p:outlineAt(airbGrid,path),holes:[],top})
     }
+    if(data.buildings.some(b=>b.c==='5'))healthPaths(data.paths)
     if(data.buildings.some(b=>b.c==='801')){
       reconcileClubPaths(data.paths)
       for(const {path,top} of clubBarriers)this.block({p:outlineAt(universityClubGrid,path),holes:[],top})
@@ -562,24 +564,18 @@ export class Campus {
     const lastRow=Math.min(depth/spacing,Math.floor((454-top)/spacing))
     const firstCol=Math.max(0,Math.ceil((-441-left)/spacing))
     const lastCol=Math.min(width/spacing,Math.floor((566-left)/spacing))
-    // Only the western athletics sites need the extra columns. Keep the
-    // more distant apron out of the cost of unrelated terrain queries.
+    // Keep the extended survey limited to the rows around Athletics,
+    // Law and Education, and the clinic and Continuing Education bridge.
     const athleticsCol=Math.max(0,Math.ceil((-581-left)/spacing))
+    const lawCol=Math.min(width/spacing,Math.floor((685-left)/spacing))
+    const healthCol=Math.min(width/spacing,Math.floor((683-left)/spacing))
     for(let j=firstRow;j<=lastRow;j++){
       const z=top+j*spacing
       const start=z>=-475&&z<=-145?athleticsCol:firstCol
-      for(let i=start;i<=lastCol;i++){
+      const end=z>=21&&z<=121?healthCol:z>=-166&&z<=-79?lawCol:lastCol
+      for(let i=start;i<=end;i++){
         const k=j*w+i
         h[k]=Math.round(underDeck(left+i*spacing,z,h[k]*.01)*100)
-      }
-    }
-    // The shared Law and Education court lies beyond MPAA. Limit the
-    // eastern extension to the rows occupied by its two approaches.
-    for(let j=Math.ceil((-166-top)/spacing);j<=Math.floor((-79-top)/spacing);j++){
-      if(j<0||j>depth/spacing)continue
-      for(let i=Math.max(lastCol+1,Math.ceil((579-left)/spacing));i<=Math.min(width/spacing,Math.floor((685-left)/spacing));i++){
-        const k=j*w+i
-        h[k]=Math.round(underDeck(left+i*spacing,top+j*spacing,h[k]*.01)*100)
       }
     }
     return this.surveyedRelief=h
@@ -619,6 +615,7 @@ export class Campus {
     if(educationObstacle(x,z,y,r))return true
     if(brandywineObstacle(x,z,y,r))return true
     if(scpsObstacle(x,z,y,r))return true
+    if(healthObstacle(x,z,r))return true
     if(phoenixObstacle(x,z,r))return true
     if(bioCafeObstacle(x,z,r))return true
     if(bioStairObstacle(x,z,r))return true

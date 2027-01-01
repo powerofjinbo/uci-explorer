@@ -78,6 +78,7 @@ import {airbAngle,airbOutline,airbWalls,lift as airbLift,floor as airbFloor} fro
 import {trailers,trailerOutline,floor as sstrFloor} from './socialTrailerPlan'
 import {kuciSites} from './kuciPlan'
 import type { Building } from './campus'
+import {clinicFloor,clinicOutline,clinicWalls} from './studentHealthPlan'
 import {clubOutline,clubWalls,clubFloor,clubEave,clubPeak} from './universityClubPlan'
 import {apsId,apsOutline,apsWalls} from './apsPlan'
 import {brandywineOutline,brandywineWalls} from './brandywinePlan'
@@ -147,6 +148,7 @@ export const ehGrid=axis(143.54,250.5,-.66193)
 // The glass tower to the north-east projects past both wall planes.
 export {hallShell as ehShell} from './engineeringHallPlan'
 export {glassBox} from './engineeringHallBounds'
+export const clinicGrid=axis(633.19,41.04,-1.28*Math.PI/180)
 export const universityClubGrid=axis(19.39,331.55,-.1888)
 export const brenGrid=axis(75.08,296.18,-.21942)
 export const brenOutline:XY[]=[
@@ -585,6 +587,10 @@ export const surveys:Record<string,Survey>={
   '308':{
     axis:ehGrid,base:10.386,roof:33.842,top:hallCrown.rim,levels:5,label:[2.73,-6.102],
     outline:engineeringHallOutline,groundWalls:hallGroundWalls,
+  },
+  '5':{
+    axis:clinicGrid,base:clinicFloor,roof:11.711,top:13.874,levels:1,
+    outline:clinicOutline,groundWalls:clinicWalls,label:[3.29,.924],
   },
   '801':{
     axis:universityClubGrid,base:clubFloor,roof:clubEave,top:clubPeak,levels:1,

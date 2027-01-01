@@ -87,6 +87,7 @@ import {naturalSciences} from './naturalSciences'
 import { calit } from './calit'
 import { engineeringHall } from './engineeringHall'
 import { brenHall } from './brenHall'
+import {studentHealth} from './studentHealth'
 import {universityClub} from './universityClub'
 import { lectureHall } from './lectureHall'
 import { informatics } from './informatics'
@@ -393,6 +394,7 @@ const models:Partial<Record<string,Builder>>={
   '1':barclay,'302':informatics,'303':engineeringTower,'304':icsTwo,'305':lectureHall,
   '308':engineeringHall,'314':brenHall,'325':calit,
   '400':rowland,'401':reines,'402':naturalSciences,'403':parkview,'404':highBay,
+  '5':studentHealth,
   '801':universityClub,
   '411':physicalLecture,'413':pscb,'415':mstb,'417':croul,'419':iseb,
   '501':schneiderman,'502':steinhaus,'503':mcgaugh,'506':qureshey,'512':bonney,'514':uciGreenhouse,
