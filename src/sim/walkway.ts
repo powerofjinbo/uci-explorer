@@ -1,3 +1,4 @@
+import { lowerOffice } from '../world/administrationGrade'
 import {sspsRoute} from './sspsPath'
 import {scpsRoute} from './scpsPath'
 import {rowlandRoute} from './rowlandPath'
@@ -60,11 +61,15 @@ export class Walkway {
     for (const z of sideColumns) this.add(...barVia(outerSide, z), 0.167)
     centreBlocks((x, z, r, a, b) => this.add(x, z, r, a, b))
     patioBounds((x, z, r) => this.add(x, z, r))
-    for (const [a, b, c, d] of officeBalcony) this.add(...offsite(a, b), 0.114, ...offsite(c, d))
+    // The south parapet spans the lower ramp, so that edge uses the
+    // floor-aware obstacle in Campus instead of an infinite wall here.
+    for (const [a, b, c, d] of officeBalcony.slice(1)) this.add(...offsite(a, b), 0.114, ...offsite(c, d))
     for (const v of officePiers) this.add(...offsite(-35.19, v), 0.229)
+    for (const v of [1.818, 4.412]) this.add(...offsite(-32.134, v), 0.048, ...offsite(-33.778, v))
     for (const offset of officeRibs) {
       const u = officeEntrance + offset
-      this.add(...offsite(u, 26.113), 0.061, ...offsite(u, 32.731))
+      const inner = Math.abs(offset) < 2
+      this.add(...offsite(u, inner ? 26.25 : 26.43), inner ? 0.061 : 0.116, ...offsite(u, inner ? 34.68 : 32.39))
     }
     for (const h of [-1.541, 3.941]) this.add(...offsite(-46.25, h), 0.121, ...offsite(-38.93, h))
     for(let i=1;i<plazaLip.length;i++){
@@ -207,25 +212,38 @@ export class Walkway {
       if (!Number.isFinite(best)) return
     }
     if (this.clear(from, dest)) return [dest]
+    // The turn at the bottom of the return can be sixteen metres
+    // beyond the two endpoints even when they are just a storey apart.
+    const lower = (p: Footpoint) => p.y !== undefined && lowerOffice(p.x, p.z, p.y) !== undefined
     const step = 0.424,
-      pad = 20
+      pad = lower(from) || lower(dest) ? 48 : 20
     const col = Math.round((dest.x - from.x) / step)
     const row = Math.round((dest.z - from.z) / step)
     const width = Math.abs(col) + 2 * pad + 1
     const height = Math.abs(row) + 2 * pad + 1
-    const n = width * height
+    // The south walk at Aldrich overlaps the lower lobby for more than
+    // 20 metres. Give those cells an independent cost on each level, so
+    // reaching the ramp first cannot close the balcony to a later path.
+    const area = width * height
+    const stacked = Math.min(from.x, dest.x) < 171 && Math.max(from.x, dest.x) > 134 &&
+      Math.min(from.z, dest.z) < -230 && Math.max(from.z, dest.z) > -270
+    const n = stacked ? 2 * area : area
+    const layer = (p: Footpoint, h?: number) => stacked && h !== undefined &&
+      lowerOffice(p.x, p.z, h) !== undefined ? area : 0
     const x0 = Math.max(0, -col) + pad,
       z0 = Math.max(0, -row) + pad
-    const src = x0 + z0 * width
-    const goal = src + row * width + col
+    const origin = x0 + z0 * width
+    const src = origin + layer(from, from.y)
+    const goal = origin + row * width + col + layer(dest, dest.y)
     const cost = new Float32Array(n).fill(Infinity)
     const prev = new Int32Array(n).fill(-1)
     const state = new Uint8Array(n)
     const heights = new Float32Array(n)
-    const pos = (i: number) => ({
-      x: from.x + ((i % width) - x0) * step,
-      z: from.z + (Math.floor(i / width) - z0) * step,
-    })
+    const pos = (i: number): Footpoint => {
+      const x = from.x + ((i % width) - x0) * step
+      const z = from.z + (Math.floor((i % area) / width) - z0) * step
+      return i < area ? { x, z } : { x, z, y: heights[i] }
+    }
     const queue = new Queue()
     cost[src] = 0
     heights[src] = this.world.deck(from.x, from.z, from.y)
@@ -238,8 +256,8 @@ export class Walkway {
       remaining--
       state[u] = 2
       const here = pos(u)
-      if (u === goal || (distance(here, dest) < 0.535 && this.clear(here, dest))) {
-        const path: Point[] = [dest]
+      if (u === goal || (distance(here, dest) < 0.535 && (u < area) === (goal < area) && this.clear(here, dest))) {
+        const path: Footpoint[] = [dest]
         for (let i = u; i !== src; i = prev[i]) path.push(pos(i))
         // Skip intermediate grid nodes on each visible straight section.
         const result: Point[] = []
@@ -254,11 +272,13 @@ export class Walkway {
         return result
       }
       for (let j = 0; j < moves.length; j++) {
-        const v = u + moves[j]
-        if (v < 0 || v >= n || state[v] === 2 || Math.abs((v % width) - (u % width)) > 1) continue
+        const next = u % area + moves[j]
+        if (next < 0 || next >= area || Math.abs((next % width) - (u % width)) > 1) continue
+        const pt = pos(next)
+        const v = next + layer(pt, heights[u])
+        if (state[v] === 2) continue
         const price = cost[u] + (j < 4 ? step : step * Math.SQRT2)
         if (price >= cost[v] - 0.00001) continue
-        const pt = pos(v)
         if (state[v] === 0) {
           if (!this.open(pt)) {
             state[v] = 2
@@ -269,6 +289,10 @@ export class Walkway {
         }
         if (Math.abs(heights[u] - heights[v]) > 0.43 || this.world.blockedAt(pt.x, pt.z, heights[v], 0.306))
           continue
+        // At the tight turn a diagonal can skim the divider even when
+        // both endpoints are clear. Test the same sweep as route pruning.
+        if (stacked && heights[u] < 1.4 && pt.x > 140 && pt.x < 173 && pt.z > -267 && pt.z < -231 &&
+            !this.clear(here, { ...pt, y: heights[v] })) continue
         if (j >= 4 && !this.open({ x: (pt.x + here.x) * 0.5, z: (pt.z + here.z) * 0.5 })) continue
         cost[v] = price
         prev[v] = u

@@ -5,7 +5,7 @@ import { modules, createCampus } from './load.mjs'
 
 const [
   { Campus, bearing },
-  { office, offsite, toAxis },
+  { office, offsite, toAxis, officeEntrance, officeDeck, officePath, officeStairs },
   { Motion, still },
   { Walkway },
   { Batch },
@@ -31,10 +31,10 @@ administration(g, new Inscriptions())
 const mesh = g.mesh(new MeshBasicMaterial({ side: DoubleSide }))
 const ray = new Raycaster()
 const cycle = [
-  [1.135, 37.8],
-  [1.135, 24.79],
-  [1.135, 20.61],
-  [1.135, 24.79],
+  [officeEntrance, 37.8],
+  [officeEntrance, 24.79],
+  [officeEntrance, 20.61],
+  [officeEntrance, 24.79],
   [-22.2, 24.79],
   [-22.2, 14.55],
   [-37.02, 14.55],
@@ -63,7 +63,7 @@ test('walk from the flag court to the two Aldrich lobbies and Ring Mall in both 
       }
       assert.ok(Math.hypot(m.x - b.x, m.z - b.z) < 0.128, String(path[i]))
     }
-    assert.equal(changes, 18)
+    assert.equal(changes, 20)
   }
 })
 test('stair treads and both balconies have a floor at the exact navigation height and free headroom', () => {
@@ -103,6 +103,99 @@ test('tap navigation follows the open corner of the balcony in either direction'
     assert.ok(route?.length >= 4)
     assert.ok(route.some((p) => toAxis(office, p.x, p.z)[0] < -20))
     assert.deepEqual(route.at(-1), to)
+  }
+})
+test('the return ramp walks around the divider and reaches the lower lobby under the upper hall', () => {
+  const route = [[-4.5, 37.86], [-4.5, 29.14], [-21.8, 29.14], [-21.8, 24.57], [-9.195, 24.57]]
+  const lower = point(...route.at(-1))
+  const y = world.deck(lower.x, lower.z, -0.75)
+  assert.ok(Math.abs(y + 1.064) < 0.025)
+  assert.equal(world.deck(lower.x, lower.z), officeDeck)
+  assert.equal(world.deck(lower.x, lower.z, undefined, 2.82), y)
+  const m = new Motion(world)
+  m.walkway = doors
+  m.immersive = true
+  m.lookAt(point(...route[0]), point(...route[1]))
+  const trip = [...route.slice(1), ...route.slice(0, -1).reverse()]
+  for (const station of trip) {
+    const next = point(...station)
+    m.yaw = bearing(m, next)
+    const steps = Math.round((Math.hypot(m.x - next.x, m.z - next.z) / 1.68 + (station === trip[0] ? 0.065 : 0)) * 60)
+    for (let i = 0; i < steps; i++) {
+      const before = m.y
+      m.step({ ...still(), forward: 1 }, 1 / 60)
+      assert.ok(Math.abs(before - m.y) < 0.056, String([station, before, m.y]))
+      if (i % 17) continue
+      ray.set(new Vector3(m.x, m.y + 0.04, m.z), new Vector3(0, -1, 0))
+      ray.far = 0.058
+      if (toAxis(office, m.x, m.z)[1] <= 36.17)
+        assert.ok(ray.intersectObject(mesh, false).length, 'missing paving at ' + toAxis(office, m.x, m.z))
+      ray.set(new Vector3(m.x, m.y + 0.04, m.z), new Vector3(0, 1, 0))
+      ray.far = 1.916
+      assert.equal(ray.intersectObject(mesh, false).length, 0, 'headroom at ' + toAxis(office, m.x, m.z))
+    }
+    assert.ok(Math.hypot(m.x - next.x, m.z - next.z) < 0.13, String(station))
+  }
+  assert.ok(world.blockedAt(...offsite(-10, 27.62), -0.9))
+  assert.ok(world.blockedAt(...offsite(-10, 26.43), officeDeck))
+  assert.ok(!world.blockedAt(...offsite(-10, 26.43), y))
+})
+test('a target below the balcony follows the ramp while the same target above it takes the stairs', () => {
+  const court = point(officeEntrance, 37.8)
+  const upper = point(-9.12, 24.35), lower = { ...upper, y: -1.06 }
+  for (const target of [upper, lower]) {
+    for (const [a, b] of [[court, target], [target, court]]) {
+      const path = doors.route(a, b)
+      assert.ok(path?.length)
+      assert.equal(path.some(p => toAxis(office, p.x, p.z)[0] < -20.56), target === lower)
+      let last = a
+      for (const p of path) {
+        assert.ok(doors.clear(last, p))
+        last = p
+      }
+      assert.deepEqual(path.at(-1), b)
+    }
+  }
+})
+test('the 18-step flight has a sloped soffit and two wider steps before the forecourt', () => {
+  const [a, b, high, low, n] = officeStairs
+  const [v, z, y, foot] = officePath
+  assert.equal(n, 18)
+  assert.equal(y, low)
+  const samples = [[officeEntrance, (a + b) / 2 - 0.02, high + (low - high) * 8 / 18],
+    [officeEntrance + 4, v + 0.02, low], [officeEntrance - 4.45, z - 0.08, (low + foot) / 2],
+    [officeEntrance + 4.52, z + 0.005, foot]]
+  for (const [u, v, y] of samples) {
+    const [x, s] = offsite(u, v)
+    assert.ok(Math.abs(world.deck(x, s) - y) < 0.001)
+    ray.set(new Vector3(x, y + 0.065, s), new Vector3(0, -1, 0))
+    ray.far = 0.066
+    assert.ok(ray.intersectObject(mesh, false).length)
+  }
+  for (const v of [27.5, 29.5]) {
+    const [x, z] = offsite(officeEntrance, v)
+    ray.set(new Vector3(x, -0.281, z), new Vector3(0, 1, 0))
+    ray.far = 4
+    const hit = ray.intersectObject(mesh, false)[0]
+    const soffit = high - 0.447 + (low - high - 0.02) * (v - 26.43) / (b - 26.43)
+    assert.ok(Math.abs(hit.point.y - soffit) < 0.003)
+  }
+})
+test('a film pass replaces opaque glass at all three entrances with lit spaces behind', () => {
+  const solid = new Batch(), film = new Batch()
+  administration(solid, new Inscriptions(), film)
+  const material = new MeshBasicMaterial({ side: DoubleSide })
+  const frame = solid.mesh(material), glazing = film.mesh(material)
+  assert.ok(film.pos.every(Number.isFinite))
+  for (const [u, v, y, du, dv, d] of [[-9.495, 25.4, 0.29, 0, -1, 2.62],
+    [0.107, 22.74, 4.66, 0, -1, 2.99], [-34.8, 3.46, 4.64, 1, 0, 2.85]]) {
+    const [x, z] = offsite(u, v), [a, b] = offsite(u + du, v + dv)
+    ray.set(new Vector3(x, y, z), new Vector3(a - x, 0, b - z).normalize())
+    ray.far = d + 6
+    const first = (model) => ray.intersectObject(model, false)[0]?.distance
+    assert.ok(Math.abs(first(glazing) - d) < 0.02, String([u, v, first(glazing), d]))
+    const back = first(frame)
+    assert.ok(back > d + 2 && back < d + 5, String([u, v, back, d]))
   }
 })
 test('tower dial is synchronized to scene minutes, including at midnight', () => {

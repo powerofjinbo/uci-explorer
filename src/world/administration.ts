@@ -50,19 +50,19 @@ function dial(g: Batch) {
   }
   g.rod(at(clockX, clockY, clockZ), at(clockX, clockY, clockZ + 0.23), 0.115, graphite, 16)
 }
-function building(g: Batch, detail: boolean) {
+function building(g: Batch, detail: boolean, film?: Batch) {
   const s = new Section(g, adminGrid)
-  adminLower(s, detail)
+  adminLower(s, detail, film)
   adminDeck(s, detail)
-  adminPodiumBody(s, detail)
+  adminPodiumBody(s, detail, film)
   adminTowerBody(s, detail)
   adminCrown(s, detail)
   dial(g)
   return s
 }
 // The name is cast in relief on the parapets, so no painted text is needed.
-export function administration(g: Batch, _text: Inscriptions) {
-  adminLetters(building(g, true))
+export function administration(g: Batch, _text: Inscriptions, film?: Batch) {
+  adminLetters(building(g, true, film))
 }
 export function officeSilhouette(g: Batch) {
   building(g, false)

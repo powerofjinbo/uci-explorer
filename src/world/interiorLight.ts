@@ -1,4 +1,5 @@
 import {phoenixLight} from './phoenixLight'
+import {administrationLight} from './administrationLight'
 import {clubLight} from './universityClubLight'
 
 // Local irradiance for circulation spaces that are modelled through
@@ -258,9 +259,9 @@ vec3 entranceIrradiance(vec3 pos,vec3 n) {
   if(pos.x> -211.&&pos.x< -114.&&pos.z> -163.&&pos.z< -78.&&pos.y<16.515){
     rgb+=pavilionLight(pos,n);
   }
+  ${administrationLight}
   ${phoenixLight}
   ${clubLight}
   return rgb;
 }
 `
-

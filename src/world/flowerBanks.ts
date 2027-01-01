@@ -1,6 +1,7 @@
 import {airbGrid,plan as atAirb} from './surveySites'
 import {educationPlanting} from './undergradGarden'
 import {brandywinePlants} from './brandywinePlants'
+import {adminGrid,bedHeight} from './administrationGrade'
 import {bioStairPlants} from './bioStairBeds'
 import {merageCampusPlants} from './merageCampusGarden'
 import {musicMediaPlants} from './musicMediaGarden'
@@ -149,6 +150,8 @@ function layout(){
   trevorCourtPlants(plant)
   merageCampusPlants(plant)
   bioStairPlants(plant)
+  fillBed(plant,random(11128),adminGrid,[[-22.96,30.6],[-7.7,30.6],[-7.7,33.94],[-22.96,34.98]],
+    bedHeight,{h:.328,spacing:.81,ivy:true,light:.86})
   brandywinePlants(plant)
   // The two borders start outside the ramp and leave the stair axis clear.
   const bloom=random(653653)

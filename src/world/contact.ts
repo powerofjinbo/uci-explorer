@@ -202,18 +202,18 @@ export class ContactField {
       blob(...offsite(-35.19, v), 1.137, 1.137, 0, 0.46)
       blob(...offsite(-35.19, v), 0.624, 0.624, 0, 0.88)
     }
-    for (const u of [-1, 1]) {
-      for (let j = 0; j < 8; j++)
-        blob(...offsite(-20.183 + j * 6.293, 1.317 + u * 22.42), 0.945, 0.853, 0, 0.73)
-    }
+    for (const v of [-20.45, 23.15])
+      for (let j = -3; j <= 3; j++)
+        blob(...offsite(1.88 + j * 7.384, v), 0.945, 0.853, 0, 0.73)
     for (const { x, z } of this.lamps) {
       blob(x, z, 0.75, 0.75, 0, 0.434)
       blob(x, z, 0.33, 0.33, 0, 0.706)
     }
     for (const u of [174.8, 272.3, 294.1]) {
-      for (const k of [-1, 1])
+      for (const k of u > 280 ? [1] : [-1, 1])
         blob(...via(u, k * (u < 200 ? 8.16 : u < 280 ? 13.25 : 11.7)), 1.41, 0.913, -0.929, 0.61)
     }
+    blob(...offsite(-8.163, 34.923), 1.16, 0.81, -0.923, 0.61)
     for (const u of planters) blob(...onAxis(physical, u, planterV), 2.45, 2.45, 0, 0.647)
     for (const [u, v] of canopies) {
       const [x, z] = onAxis(physical, u, v)

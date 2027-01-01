@@ -478,7 +478,7 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
         continue
       }
       if (b.c === '101' || b.c === '102') library(g, b.c === '102', text, film)
-      else if (b.c === '111') administration(g, text)
+      else if (b.c === '111') administration(g, text, film)
       else if (b.id === towerID) universityTower(g, b, text)
       else if (shop(b.id)) shops(g, b, text)
       else {

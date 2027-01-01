@@ -332,7 +332,7 @@ function gatewayPlaza(g: Batch, seats: Seat[]) {
   }
   for (const sign of [-1, 1]) {
     bikeBank(g, f(288.75, 0.669, sign * 15.72), theta, 11)
-    bins(g, f(294.1, 0.592, sign * 11.7), theta)
+    if (sign > 0) bins(g, f(294.1, 0.592, 11.7), theta)
   }
 }
 

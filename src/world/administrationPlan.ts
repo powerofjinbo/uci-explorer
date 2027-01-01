@@ -1,11 +1,10 @@
-import { office, officeAngle } from './terraces'
-import { axis, type XY } from './surveySites'
+export { adminGrid } from './administrationGrade'
+import type { XY } from './surveySites'
 
 // Aldrich Hall (111). Metres in the office frame: +u runs toward the rose
 // garden, -u is the Ring Mall portico, +v is the clock and flag court front.
 // Heights are NAVD88 less 24 m, fitted to 154,212 lidar returns and checked
 // against resected photographs. Entries marked (i) are inferred.
-export const adminGrid = axis(office.x, office.z, officeAngle)
 export type Span = [from: number, to: number]
 export type Rect = [u0: number, u1: number, v0: number, v1: number]
 export const spaced = (middle: number, pitch: number, n: number) =>

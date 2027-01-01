@@ -1,3 +1,4 @@
+import { lowerOffice, officeObstacle } from './administrationGrade'
 import {barriers as barclayBarriers,barclayPaths} from './barclaySite'
 import {loadingLevel,vehicleObstacle} from './vehicleSite'
 import {vehicleId} from './vehiclePlan'
@@ -348,12 +349,16 @@ export class Campus {
           [35.46, -10.03],
           [35.46, 12.916],
           [24.47, 12.916],
-          [24.47, 23.09],
-          [5.23, 23.09],
-          [5.23, 19.747],
-          [-2.912, 19.747],
-          [-2.912, 23.09],
-          [-20.47, 23.09],
+          [24.47, 23.4],
+          [5.17, 23.4],
+          [5.17, 22.98],
+          [4.2, 21.9],
+          [4.2, 19.75],
+          [-0.45, 19.75],
+          [-0.45, 21.9],
+          [-1.4, 22.98],
+          [-1.4, 23.4],
+          [-20.47, 23.4],
           [-20.47, 12.916],
           [-35.42, 12.916],
           [-35.42, 9.844],
@@ -621,6 +626,7 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
+    if(officeObstacle(x,z,y,r))return true
     if(plantObstacle(x,z,r))return true
     if(greenhouseObstacle(x,z,r))return true
     if(vehicleObstacle(x,z,y,r))return true
@@ -644,6 +650,8 @@ export class Campus {
     return isebObstacle(x,z,y,r) || gatewayRampObstacle(x,z,r) || cartObstacle(x,z,y,r) || naturalTwoObstacle(x,z,y,r) || artsServiceObstacle(x,z,y,r) || athleticsGardenObstacle(x,z,y,r) || artsBridgeObstacle(x,z,y,r) || studioFourObstacle(x,z,y,r) || artStudioObstacle(x,z,y,r) || trevorCourtObstacle(x,z,y,r) || athleticsObstacle(x,z,y,r) || beallObstacle(x,z,y,r) || rockwellObstacle(x,z,y,r) || humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
+    const office=lowerOffice(x,z,previous,ceiling)
+    if(office!==undefined)return office
     const dock=loadingLevel(x,z,previous,ceiling)
     if(dock!==undefined)return dock
     const gym=crawfordLevel(x,z,previous,ceiling)

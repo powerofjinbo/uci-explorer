@@ -1,7 +1,9 @@
 import type { Section } from './construction'
 import { AGGREGATE, LIGHT, SANDED, type Tint } from './mesh'
 import { pier, placement } from './craft'
-import { deck, flight } from './plazas'
+import { deck } from './plazas'
+import { balconyEdge, mainTreads, outerTreads } from './administrationGrade'
+import { lowerCourt } from './administrationCourt'
 import { channelLetters } from './studentLetters'
 import { heightOn, officeBalcony, officeBridge, officeDeck as level, officeEntrance, officePath, officeRibs, officeStairs } from './terraces'
 import { adminGuard as guard } from './administrationPlan'
@@ -141,13 +143,8 @@ export function adminDeck(s: Section, detail: boolean) {
   })
   for (const run of guardRuns(s)) guardLine(run, detail)
   bridge(s, detail)
-  if (detail) stairs(s)
-  else {
-    const [a, b, h, low] = officeStairs,
-      q = placement(...s.at(officeEntrance, 0, 0), s.grid.angle + Math.PI / 2)
-    deck(s.g, q, a, b, -3.48, 3.48, h, low, walk, AGGREGATE, 0.5)
-    for (const e of [-1, 1]) deck(s.g, q, a, b, e * 3.645 - 0.185, e * 3.645 + 0.185, h + 0.93, low + 0.93, cap, SANDED, 1.6)
-  }
+  lowerCourt(s, detail)
+  stairs(s, detail)
 }
 function bridge(s: Section, detail: boolean) {
   const [a, b, h0, h1, , r] = officeBridge
@@ -168,30 +165,73 @@ function bridge(s: Section, detail: boolean) {
     }
   }
 }
-function stairs(s: Section) {
+function stairs(s: Section, detail: boolean) {
   const g = s.g,
     p = placement(...s.at(officeEntrance, 0, 0), s.grid.angle + Math.PI / 2)
-  const [start, end, y0, y1, rise, run] = officeStairs,
-    rails = officeRibs.slice(1, -1)
-  // Photographs show two rails, dividing the flight into three lanes.
-  flight(g, p, officeStairs, run, rails, true, '#393736')
-  deck(g, p, end, officePath[0], -3.889, 3.889, y1, officePath[2], '#cdbfac', AGGREGATE, 0.91)
-  deck(g, p, officePath[0], officePath[1], -3.91, 3.91, officePath[2], officePath[3], '#cdbfac', AGGREGATE, 0.81)
-  for (const z of rails) {
-    g.rod(p(start, y0 + 0.462, z), p(end, y1 + 0.462, z), 0.019, '#403837', 6)
-    for (let j = 0; j < rise; j += 2) {
-      const v = start + ((end - start) * (j + 0.5)) / rise,
-        h = heightOn(officeStairs, v)
-      g.rod(p(v, h, z), p(v, h + 0.831, z), 0.011, '#403837', 5)
+  const [start, end, y0, y1, count] = officeStairs
+  const dv = (end - start) / count, dy = (y0 - y1) / count
+  const pitch = (v: number) => y0 - (v - start) * dy / dv
+  const a = balconyEdge, r = officeRibs[3]
+  // Cast stair slab. Its soffit is parallel to the nosings. Keep the
+  // diagonal open to the sky behind it when viewed from the side path.
+  const h0 = y0 - 0.07, h1 = y1 - 0.09, thick = 0.377
+  deck(g, p, a, end, -r, r, h0, h1, '#84796d', SANDED, thick)
+  g.quad(p(a, h0 - thick, r), p(a, h0 - thick, -r), p(end, h1 - thick, -r), p(end, h1 - thick, r), '#928675', SANDED)
+  if (detail) {
+    for (const [v, z, , y] of mainTreads) {
+      deck(g, p, v, z, -r + 0.055, r - 0.055, y, y, walk, AGGREGATE, dy + 0.01)
+      deck(g, p, z - 0.067, z - 0.014, -r + 0.095, r - 0.095, y + 0.004, y + 0.004, '#635a54', SANDED)
+      s.box(officeEntrance, y - 0.018, z - 0.001, 2 * r - 0.128, 0.032, 0.011, '#d3c4b0', SANDED)
+    }
+  } else deck(g, p, a, end, -r + 0.08, r - 0.08, y0, y1, walk, AGGREGATE, 0.12)
+  for (const [v, z, half, y] of outerTreads) {
+    deck(g, p, v, z, -half, half, y, y, walk, AGGREGATE, 0.567)
+    if (detail) {
+      deck(g, p, z - 0.09, z - 0.022, -half + 0.02, half - 0.02, y + 0.004, y + 0.004, '#e6ddc8', SANDED)
+      for (const e of [-1, 1]) deck(g, p, v, z - 0.09, half * e - 0.034 - e * 0.056,
+        half * e + 0.034 - e * 0.056, y + 0.004, y + 0.004, '#e6ddc8', SANDED)
     }
   }
   for (const e of [-1, 1]) {
-    const u = officeEntrance + e * 3.65
-    for (let j = 0; j < 3; j++) {
-      const v = start + ((end - start) * (j + 0.5)) / 3,
-        h = heightOn(officeStairs, v)
-      s.box(u - e * 0.176, h + 0.19, v, 0.043, 0.142, 0.284, graphite)
-      s.box(u - e * 0.202, h + 0.19, v, 0.019, 0.089, 0.231, '#ffecbb', LIGHT)
+    const side = s.turn(officeEntrance + e * r, (a + end) / 2, -e * Math.PI / 2)
+    const half = (end - a) / 2
+    const drop = (u: number) => (y1 - y0) * (0.5 - e * u / (end - a))
+    if (!detail) {
+      deck(g, p, a, end, e * r - 0.17, e * r + 0.17, y0 + 1.03, y1 + 1.03, cap, SANDED, 1.45)
+      continue
+    }
+    const posts = [-1.5, -0.5, 0.5, 1.5].map(k => k * guard.pitch)
+    guardLine({ side, half, turns: [0, 0], posts, drop }, true)
+    // The two shielded lamps on each cheek sit inside the concrete.
+    for (const v of [start + dv * 1.36, end - dv * 2.32]) {
+      const y = pitch(v) + 0.361, u = officeEntrance + e * r
+      s.box(u - e * 0.12, y, v, 0.059, 0.182, 0.205, '#7c7062')
+      s.box(u - e * 0.154, y - 0.02, v, 0.028, 0.098, 0.155, '#ffe0a8', LIGHT)
+      s.box(u - e * 0.145, y + 0.06, v, 0.12, 0.049, 0.222, '#685447')
+    }
+  }
+  if (!detail) return
+  // Two bronze rails break at the wide landing, each with a horizontal
+  // extension which turns down over the additional pair of shallow steps.
+  const bronze = '#3b302b', rail = '#483933'
+  for (const z of officeRibs.slice(1, -1)) {
+    const railHeight = (v: number) => pitch(v) + 0.963
+    const last = end + 0.106, first = start + 0.135, toe = officePath[1] + 0.253
+    const stations = [[26.27, railHeight(first)], [first, railHeight(first)],
+      [last, railHeight(last)], [33.685, railHeight(last)], [toe, officePath[3] + 0.902]]
+    for (let j = 1; j < stations.length; j++) {
+      const [v, y] = stations[j - 1], [q, h] = stations[j]
+      g.rod(p(v, y, z), p(q, h, z), 0.038, rail, 8)
+    }
+    for (let j = 0; j < count; j += 2) {
+      const v = start + (j + 0.613) * dv
+      g.rod(p(v, y0 - j * dy, z), p(v, railHeight(v), z), 0.021, bronze, 7)
+      s.post(officeEntrance - z, y0 - j * dy, v, 0.056, 0.031, graphite, 8)
+    }
+    for (const [v, y, h] of [[26.27, y0, railHeight(first)], [last, y1, railHeight(last)],
+      [33.685, y1, railHeight(last)], [toe, officePath[3] - 0.01, officePath[3] + 0.902]]) {
+      g.rod(p(v, y, z), p(v, h, z), 0.026, bronze, 7)
+      s.post(officeEntrance - z, y, v, 0.056, 0.031, graphite, 8)
     }
   }
 }

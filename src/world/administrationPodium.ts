@@ -1,6 +1,6 @@
 import type { Section } from './construction'
-import { ALUMINUM, EXPOSED, GLASS, LIGHT, MEMBRANE, SANDED, WOOD } from './mesh'
-import { lobby } from './craft'
+import { ALUMINUM, EXPOSED, GLASS, LIGHT, MEMBRANE, SANDED, WOOD, type Batch } from './mesh'
+import { adminLobby, queueRail } from './administrationLobby'
 import { officeDeck as level } from './terraces'
 import { plan, type XY } from './surveySites'
 import { adminOutline, adminPodium as podium, adminPortal as portal, adminPortico as portico, adminUndercroft as under } from './administrationPlan'
@@ -26,7 +26,7 @@ const tray = (width: number, count: number): Tray => ({
   arch: 0.07,
 })
 
-export function adminPodiumBody(s: Section, detail: boolean) {
+export function adminPodiumBody(s: Section, detail: boolean, film?: Batch) {
   adminEdges(s, adminOutline, (side, width, i) => {
     if (i === 0) {
       // Fifteen bays on either hand of the flag court portal.
@@ -51,8 +51,8 @@ export function adminPodiumBody(s: Section, detail: boolean) {
   parapet(s)
   const flat = adminInset(adminOutline, 1.2).flatMap(([u, v]) => plan(s.grid, u, v))
   s.g.cap(flat, [], podium.roof, tint.roof, MEMBRANE)
-  westPortico(s, detail)
-  southPortal(s, detail)
+  westPortico(s, detail, film)
+  southPortal(s, detail, film)
   if (!detail) return
   // Metal-capped upstands beside the four inner corners of the cross.
   for (const v of [-11.8, 14.2])
@@ -127,20 +127,7 @@ function downlight(t: Section, u: number, v: number) {
   t.post(u, portico.soffit - 0.03, v, 0.12, 0.035, bronze, 10)
   t.box(u, portico.soffit - 0.035, v, 0.15, 0.012, 0.15, '#ffebc1', LIGHT)
 }
-// Glazing with real mullions, a transom at door height and a sill.
-function screen(t: Section, u: number, end: number, v: number, n: number, transom?: number) {
-  t.face(u, end, level, portico.soffit, v, pane, GLASS, n)
-  for (let i = 0; i <= n; i++) t.box(u + ((end - u) * i) / n, (level + portico.soffit) / 2, v + 0.05, 0.055, portico.soffit - level, 0.11, bronze)
-  // A push rail runs at counter height across every light.
-  const bars = [
-    [level + 0.05, 0.1],
-    [4.35, 0.055],
-    [portico.soffit - 0.04, 0.08],
-  ]
-  if (transom) bars.push([transom, 0.075])
-  for (const [y, h] of bars) t.box((u + end) / 2, y, v + 0.055, end - u, h, 0.12, bronze)
-}
-function westPortico(s: Section, detail: boolean) {
+function westPortico(s: Section, detail: boolean, film?: Batch) {
   const t = s.turn(podium.west, 1.3, Math.PI / 2),
     [a, b] = [podium.arm[0] - 1.3, podium.arm[1] - 1.3],
     back = podium.west - portico.glass,
@@ -156,19 +143,23 @@ function westPortico(s: Section, detail: boolean) {
     t.face(inner[0], inner[1], level, portico.soffit, back, pane, GLASS, 16)
     return
   }
-  const [w, h] = portico.door,
-    sash = level + h
-  for (const u of portico.doors) {
-    lobby(s.g, t.at, t.grid.angle, u, level, back, w, h, 2)
-    t.face(u - w / 2, u + w / 2, sash, portico.soffit, back, pane, GLASS, 2)
-    t.box(u, (sash + portico.soffit) / 2, back + 0.05, 0.055, portico.soffit - sash, 0.1, bronze)
-    t.box(u, portico.soffit - 0.04, back + 0.055, w, 0.08, 0.12, bronze)
-  }
-  const jamb = portico.doors[1] + w / 2
-  screen(t, -portico.doors[1] + w / 2, portico.doors[1] - w / 2, back, 1, sash)
+  adminLobby(t.turn(0, back), film, {
+    left: inner[0], right: inner[1], foot: level, ceiling: portico.soffit, depth: 4.61,
+    doors: portico.doors, door: portico.door[0],
+  })
+  for (const x of [0.518, 3.112]) queueRail(t, x, level, back)
+  // A suspended dome at the centre pier and its conduit.
+  t.box(0.059, 6.507, 0.049, 0.125, 0.206, 0.101, '#867a67')
+  t.post(0.059, 6.573, 0.181, 0.107, 0.117, '#beb4a2', 12, 0.065)
+  t.post(0.059, 6.519, 0.181, 0.056, 0.058, '#282623', 12, 0.091)
+  t.pipe([0.07, 6.425, 0.097], [0.228, 6.425, 0.097], 0.008, bronze)
+  t.pipe([0.228, 6.425, 0.097], [0.228, 7.566, 0.097], 0.009, bronze)
+  t.box(3.419, 4.841, back + 0.068, 0.33, 0.447, 0.025, bronze)
+  t.face(3.271, 3.562, 4.646, 5.044, back + 0.084, '#dfd6c3')
+  for (let j = 0; j < 6; j++)
+    t.face(3.282, 3.536, 4.744 + j * 0.038, 4.756 + j * 0.038, back + 0.086, '#7f7b6e')
   for (const e of [-1, 1]) {
     const far = e < 0 ? inner[0] : inner[1]
-    screen(t, Math.min(e * jamb, far), Math.max(e * jamb, far), back, 4)
     counter(t, Math.min(e * 3.7, far), Math.max(e * 3.7, far), podium.west - portico.counter)
   }
   for (let k = -2.5; k <= 2.5; k++) downlight(t, k * 3.66, (slope + back) / 2)
@@ -185,7 +176,7 @@ function counter(t: Section, a: number, b: number, v: number) {
   for (let i = 0; i <= n; i++)
     for (const e of [-1, 1]) t.box(a + 0.1 + ((w - 0.2) * i) / n + e * 0.055, (level + 4.46) / 2, v - 0.045, 0.05, 4.46 - level, 0.05, '#5a3f2b', WOOD)
 }
-function southPortal(s: Section, detail: boolean) {
+function southPortal(s: Section, detail: boolean, film?: Batch) {
   const t = s.turn(portal.middle, podium.south),
     back = portal.back - podium.south,
     shift = (r: [number, number]): [number, number] => [r[0] - portal.middle, r[1] - portal.middle],
@@ -200,22 +191,24 @@ function southPortal(s: Section, detail: boolean) {
     back,
   })
   const split = 0.35,
-    [w, h] = portico.door
+    w = portico.door[0]
   t.face(split, inner[1], level, portal.soffit, back, rough, EXPOSED)
   if (!detail) {
     t.face(inner[0], split, level, portal.soffit, back, pane, GLASS, 3)
     return
   }
   // Doors on the left with a sidelight, a notice case on the wall opposite.
-  const u = inner[0] + 0.03 + w / 2,
-    sash = level + h
-  lobby(s.g, t.at, t.grid.angle, u, level, back, w, h, 2)
-  t.face(inner[0], u + w / 2, sash, portal.soffit, back, pane, GLASS, 2)
-  t.box(u, (sash + portal.soffit) / 2, back + 0.05, 0.055, portal.soffit - sash, 0.1, bronze)
-  t.box(u, portal.soffit - 0.04, back + 0.055, w, 0.08, 0.12, bronze)
-  screen(t, u + w / 2, split, back, 1, sash)
+  const u = inner[0] + 0.03 + w / 2
+  adminLobby(t.turn(0, back), film, {
+    left: inner[0], right: split, foot: level, ceiling: portal.soffit, depth: 3.826, doors: [u], door: w,
+  })
   t.box(1.33, 4.92, back + 0.05, 1.55, 0.82, 0.1, bronze)
   t.face(0.62, 2.04, 4.57, 5.27, back + 0.104, '#3a4348', GLASS)
+  for (let i = 0; i < 3; i++) {
+    const x = 0.704 + i * 0.452
+    t.face(x, x + 0.338, 4.722, 5.141, back + 0.106, i === 1 ? '#9c8554' : '#c5bb9e')
+    for (let j = 0; j < 4; j++) t.face(x + 0.031, x + 0.294, 4.85 + 0.048 * j, 4.869 + 0.048 * j, back + 0.109, '#716452')
+  }
   // A small dark plate on the left cheek, square to the slanted concrete.
   const a = shift(portal.opening)[0],
     d = -portico.depth,
@@ -226,20 +219,34 @@ function southPortal(s: Section, detail: boolean) {
 }
 
 // Bronze glazing set back between square columns under the deck.
-export function adminLower(s: Section, detail: boolean) {
+export function adminLower(s: Section, detail: boolean, film?: Batch) {
   const foot = under.foot,
     top = 3,
     wall = adminInset(adminOutline, 0.62)
   adminEdges(s, wall, (side, width, i) => {
     const n = Math.max(1, Math.round(width / podium.module))
-    side.face(-width / 2, width / 2, foot, top, 0, '#4a3c34', GLASS, n)
-    if (!detail) return
-    for (let i = 0; i <= n; i++) side.box(width * (i / n - 0.5), (foot + top) / 2, 0.035, 0.06, top - foot, 0.09, '#2c2725')
-    side.box(0, top - 0.09, 0.05, width, 0.18, 0.1, '#2c2725')
-    // One span left of the stairs is the lit lower lobby.
-    if (i !== 0) return
     const middle = (podium.wing[0] + podium.wing[1]) / 2
-    side.face(under.u[1] + 0.25 - middle, under.u[2] - 0.25 - middle, -0.6, top - 0.18, 0.012, '#8a5f33', GLASS, 6)
+    const left = under.u[1] + 0.25 - middle, right = under.u[2] - 0.25 - middle
+    if (i === 0 && detail) {
+      // One full bay is a recessed lobby. The opaque wall above and
+      // below the opening stops at the shared sill and soffit.
+      side.face(-width / 2, left, foot, top, 0, '#4a3c34', GLASS, 6)
+      side.face(right, width / 2, foot, top, 0, '#4a3c34', GLASS, 24)
+      side.face(left, right, foot, -1.047, 0, '#776859', SANDED)
+      side.face(left, right, 2.254, top, 0, '#4d4033', SANDED)
+      adminLobby(side.turn((left + right) / 2), film, {
+        left: (left - right) / 2, right: (right - left) / 2, foot: -1.047,
+        ceiling: 2.254, depth: 4.629, doors: [0], door: 1.88,
+      })
+      side.box((left + right) / 2, 2.276, 0.028, right - left, 0.087, 0.148, bronze)
+    } else side.face(-width / 2, width / 2, foot, top, 0, '#4a3c34', GLASS, n)
+    if (!detail) return
+    for (let j = 0; j <= n; j++) {
+      const x = width * (j / n - 0.5)
+      if (i !== 0 || x < left || x > right)
+        side.box(x, (foot + top) / 2, 0.035, 0.06, top - foot, 0.09, '#2c2725')
+    }
+    side.box(0, top - 0.09, 0.05, width, 0.18, 0.1, '#2c2725')
   })
   const half = under.size / 2,
     spots: XY[] = []

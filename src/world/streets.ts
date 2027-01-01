@@ -21,7 +21,7 @@ import { parkFurniture } from './parkFurniture'
 import { parkLamps } from './parkSurvey'
 import { bench } from './fixtures'
 import { standards } from './flags'
-import { via, offsite, paved } from './terraces'
+import { via, offsite, officeEntrance, paved } from './terraces'
 import { type Luminaire } from './siteField'
 import * as T from 'three'
 import {
@@ -382,14 +382,10 @@ function lighting(world: Campus, g: Batch) {
   for(const [u,v] of socialLamps)place(...plan(socialGrid,u,v),false,true,true)
   for (const [x,z] of parkLamps) place(x,z,true,false,true)
   for(const [u,v] of gardenLights)place(...via(u,v),false,false,true)
-  for (const u of [-41.813, -38.312]) {
-    for (const s of [-1, 1]) {
-      const [x, z] = offsite(u, 1.2 + s * (u < -40 ? 2.761 : 4.244))
-      place(x, z, true, false, true)
-    }
-  }
   for (const s of [-1, 1]) {
-    const [x, z] = offsite(1.135 + s * 4.166, 25.611)
+    const [a, b] = offsite(-37.86, 1.2 + s * 4.065)
+    place(a, b, true, false, true)
+    const [x, z] = offsite(officeEntrance + s * 3.965, 25.611)
     place(x, z, true, false, true)
   }
   for (const u of [-14.2, -31.5, -50.13, -68.24]) {

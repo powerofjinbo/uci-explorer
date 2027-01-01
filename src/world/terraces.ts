@@ -1,3 +1,5 @@
+import { adminGrid, flagCourtLevel, officeDeck, officeEntrance, officeRibs, underAldrich } from './administrationGrade'
+export { officeDeck, officeEntrance, officeRibs, officePath, officeStairs } from './administrationGrade'
 import {mall} from './rowlandPlan'
 import {vehicleLevel,underVehicle} from './vehicleSite'
 import {middleLevel,underMiddle} from './middleSite'
@@ -117,20 +119,17 @@ export const gateway: Terrace = {
 // The 3DEP returns along the 42 bays of Aldrich Hall drift by 0.25 m
 // over 50 m relative to the promenade. Its two approaches meet the same
 // 3.41 m deck, one from the flagpoles, one from Ring Mall.
-export const officeAngle = angle + 0.0053
+export const officeAngle = adminGrid.angle
 export const office: Terrace = {
-  x: 139.99,
-  z: -275.21,
-  c: Math.cos(officeAngle),
-  s: Math.sin(officeAngle),
+  ...adminGrid,
   segments: [],
 }
 
 // Counterclockwise edges in plan, broken at both pedestrian approaches.
 // The guard caps and walking boundaries refer to these same vertices.
 export const officeBalcony: [number, number, number, number][] = [
-  [-24.12, 26.43, -2.48, 26.43],
-  [4.75, 26.43, 27.76, 26.43],
+  [-24.12, 26.43, officeEntrance + officeRibs[0], 26.43],
+  [officeEntrance + officeRibs[3], 26.43, 27.76, 26.43],
   [27.76, 26.43, 27.76, 16.197],
   [27.76, 16.197, 39.18, 16.197],
   [39.18, 16.197, 39.18, -13.93],
@@ -144,13 +143,8 @@ export const officeBalcony: [number, number, number, number][] = [
   [-38.91, 16.197, -24.12, 16.197],
   [-24.12, 16.197, -24.12, 26.43],
 ]
-export const officePiers = [-5.1, -1.9, 1.3, 4.5, 7.7]
-export const officeDeck = 3.413
-export const officeStairs: Grade = [26.43, 32.39, officeDeck, 0.646, 18, 3.48]
+export const officePiers = [-6.02, -2.36, 1.3, 4.96, 8.62]
 export const officeBridge: Grade = [-46.52, -38.91, 3.173, officeDeck, 0, 2.817]
-export const officeEntrance = 1.135
-export const officeRibs = [-3.31, -1.14, 1.14, 3.31]
-export const officePath: Grade = [33.43, 36.18, 0.642, 0.284, 0, 3.91]
 export const offsite = (u: number, v: number) => onAxis(office, u, v)
 
 // The Barclay house is square to the promenade. The public lobby and the
@@ -325,8 +319,8 @@ export function paved(x: number, z: number) {
       return officeDeck
     if (u <= -38.91 && u >= officeBridge[0] && Math.abs(v - 1.2) < officeBridge[5])
       return heightOn(officeBridge, u)
-    if (v >= 26.43 && v <= officePath[1] && Math.abs(u - officeEntrance) < officePath[5])
-      return v < 32.39 ? heightOn(officeStairs, v) : heightOn(officePath, v)
+    const h = flagCourtLevel(x, z)
+    if (h !== undefined) return h
   }
   const walk=rowlandLevel(x,z)
   if(walk!=null)return walk
@@ -441,7 +435,7 @@ export function underDeck(x: number, z: number, raw: number, spacing = 4) {
   }
   if (x > 83 && x < 201 && z < -211 && z > -335) {
     const [u, v] = toAxis(office, x, z)
-    if (v > 25 && v < 37.8 && Math.abs(u - officeEntrance) < 5.51) raw = Math.min(raw, v < 34 ? 0.323 : 0.254)
+    raw = underAldrich(x, z, raw)
     if (u <= -38 && u >= -46.4 && Math.abs(v - 1.2) < 4.1) raw = Math.min(raw, 3.07)
   }
   const t = site(x, z)
