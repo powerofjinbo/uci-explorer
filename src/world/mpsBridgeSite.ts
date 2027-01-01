@@ -56,10 +56,14 @@ type Edge={a:XYZ,b:XYZ}
 export const rails:Edge[]=[],galleryRails:Edge[]=[]
 for(let i=1;i<stations.length;i++){
   const a=stations[i-1],b=stations[i]
-  // As the cross section turns, a single diagonal across both halves
-  // would cut up to 14 mm off the centreline. Use the route as a seam.
-  crossing.patch(a.at(-a.width),b.at(-b.width),b.at(0),a.at(0),'walk')
-  crossing.patch(a.at(0),b.at(0),b.at(b.width),a.at(a.width),'walk')
+  // The straight panels are planar. Only the turns need a centre seam,
+  // starting where the tangent at the end of the arch begins to rotate.
+  // A single diagonal there would cut up to 14 mm off the centreline.
+  if(b.z<archEnd)crossing.patch(a.at(-a.width),b.at(-b.width),b.at(b.width),a.at(a.width),'walk')
+  else{
+    crossing.patch(a.at(-a.width),b.at(-b.width),b.at(0),a.at(0),'walk')
+    crossing.patch(a.at(0),b.at(0),b.at(b.width),a.at(a.width),'walk')
+  }
   if(b!==bottom)for(const k of [-1,1])rails.push({a:a.at(k*(a.width-.076)),b:b.at(k*(b.width-.076))})
 }
 const ledge=(x:number,z=entrance[2]):XYZ=>[x,entrance[1],z]

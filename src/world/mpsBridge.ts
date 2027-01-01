@@ -110,7 +110,7 @@ function sides(s:Section,near:boolean){
     const n=Math.ceil(Math.hypot(a[0]-b[0],a[2]-b[2])/7.52)
     for(let j=0;j<n;j++){
       const [x,y,z]=between(a,b,j/n)
-      s.post(x,-7.164,z,.182,y+7.01,concrete,8,.182,FORMED)
+      s.post(x,-7.164,z,.182,y+7.01,concrete,near?8:6,.182,FORMED)
     }
   }
   const start=stations.at(-3)!,end=stations.at(-1)!
