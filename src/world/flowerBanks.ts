@@ -6,6 +6,9 @@ import {merageCampusPlants} from './merageCampusGarden'
 import {musicMediaPlants} from './musicMediaGarden'
 import {trevorCourtPlants} from './trevorCourtPlants'
 import {artsServiceGarden} from './artsServiceGarden'
+import {fillBed} from './gardenBeds'
+import {beds as trailerBeds,trailerField} from './socialTrailerSite'
+import {trailerGrid} from './surveySites'
 import {artStudioPlants} from './artStudioGarden'
 import {humanitiesMallPlants} from './humanitiesMallPlants'
 import {athleticsGardenPlants} from './athleticsGardenPlants'
@@ -139,6 +142,9 @@ function layout(){
   beallPlants(plant)
   humanitiesMallPlants(plant)
   artStudioPlants(plant)
+  const ivy=random(203103)
+  for(const bed of trailerBeds)fillBed(plant,ivy,trailerGrid,bed,
+    (x,z)=>trailerField.level(x,z),{ivy:true,h:.248,spacing:.824,light:.763,skip:0})
   artsServiceGarden(plant)
   trevorCourtPlants(plant)
   merageCampusPlants(plant)

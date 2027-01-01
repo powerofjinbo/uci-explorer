@@ -30,6 +30,7 @@ import {engineeringAnnexLevel,underEngineeringAnnex} from './engineeringAnnexSit
 import {beallLevel,underBeall} from './beallSite'
 import {merageOneGround,merageOneLevel} from './merageOneGround'
 import {lawLevel,underLaw} from './lawSite'
+import {trailerLevel,underTrailers} from './socialTrailerSite'
 import {mpaaLevel,underMpaa} from './mpaaSite'
 import {merageCampusLevel,underMerageCampus} from './merageCampusSite'
 import {musicMediaLevel,underMusicMedia} from './musicMediaSite'
@@ -247,7 +248,7 @@ export function paved(x: number, z: number) {
       if(platform!==undefined)return platform
     }
   }
-  const approach=greenhouseLevel(x,z)??educationLevel(x,z)??lawLevel(x,z)??mpaaLevel(x,z)??eventsLevel(x,z)??crawfordFoot(x,z)
+  const approach=greenhouseLevel(x,z)??trailerLevel(x,z)??educationLevel(x,z)??lawLevel(x,z)??mpaaLevel(x,z)??eventsLevel(x,z)??crawfordFoot(x,z)
   if(approach!==undefined)return approach
   const student=airbLevel(x,z)??phoenixLevel(x,z)??bioCafeLevel(x,z)??bioStairLevel(x,z)??jaoBridgeLevel(x,z)??gatewayRampLevel(x,z)??cartLevel(x,z)??artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
   if(student!==undefined)return student
@@ -370,6 +371,7 @@ export function underDeck(x: number, z: number, raw: number) {
   raw=underCohenTheatre(x,z,raw)
   raw=underMusicMedia(x,z,raw)
   raw=underLaw(x,z,raw)
+  raw=underTrailers(x,z,raw)
   raw=underMpaa(x,z,raw)
   raw=underMerageCampus(x,z,raw)
   raw=merageOneGround(x,z,raw)

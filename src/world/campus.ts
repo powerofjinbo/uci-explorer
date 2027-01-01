@@ -43,6 +43,7 @@ import {porchTrees,reconcilePorch} from './culturalSite'
 import {greenhouseObstacle,greenhousePaths,greenhouseVerge} from './greenhouseGrade'
 import {lawObstacle,lawPaths,towerLevel} from './lawSite'
 import {lawTrees} from './lawTrees'
+import {trailerObstacle,trailerPaths,trailerTrees} from './socialTrailerSite'
 import {mpaaObstacle,mpaaTrees} from './mpaaSite'
 import {meragePlanting} from './merageTrees'
 import {mallTrees} from './mallTrees'
@@ -234,6 +235,10 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='204')){
         phoenixPaths(data.paths)
         phoenixTrees(data.trees)
+      }
+      if(data.buildings.some(b=>b.c==='203')){
+        trailerPaths(data.paths)
+        trailerTrees(data.trees)
       }
       if(data.buildings.some(b=>b.c==='201'))socialTrees(data.trees)
       if(data.buildings.some(b=>b.c==='211'))plazaTrees(data.trees)
@@ -609,6 +614,7 @@ export class Campus {
     if(lawObstacle(x,z,y,r))return true
     if(rowlandObstacle(x,z,y,r))return true
     if(apsObstacle(x,z,y,r))return true
+    if(trailerObstacle(x,z,r))return true
     if(mpaaObstacle(x,z,r))return true
     if(educationObstacle(x,z,y,r))return true
     if(brandywineObstacle(x,z,y,r))return true

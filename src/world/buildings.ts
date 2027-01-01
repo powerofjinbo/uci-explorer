@@ -69,6 +69,7 @@ import {croul} from './croul'
 import {behavior} from './behavior'
 import {ecologyOne} from './ecologyOne'
 import {ecologyII} from './ecologyII'
+import {trailerModels} from './socialTrailer'
 import {socialLecture} from './socialLecture'
 import {plazaA,plazaB} from './plazaWings'
 import {socialTower} from './socialTower'
@@ -403,6 +404,7 @@ const models:Partial<Record<string,Builder>>={
   '653':airb,
   [scpsId]:studentParking,
   ...kuciModels,
+  ...trailerModels,
   '900':chillerTank,
   '901':brenEvents,
   '903':(g,text,film)=>{

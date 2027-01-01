@@ -75,6 +75,7 @@ import {crawfordHallOutline,crawfordHallWalls,crawfordLinkOutline,crawfordLinkWa
 import {brenEventsAngle,brenEventsGroundWalls,brenEventsLevels,brenEventsOrigin,brenEventsOutline} from './brenEventsPlan'
 import {chillerTankOutline,chillerTankWalls,crown as tankCrown,eave as tankEave,kerb as tankKerb} from './chillerTankPlan'
 import {airbAngle,airbOutline,airbWalls,lift as airbLift,floor as airbFloor} from './airbPlan'
+import {trailers,trailerOutline,floor as sstrFloor} from './socialTrailerPlan'
 import {kuciSites} from './kuciPlan'
 import type { Building } from './campus'
 import {clubOutline,clubWalls,clubFloor,clubEave,clubPeak} from './universityClubPlan'
@@ -236,6 +237,7 @@ export const ecologyOneGrid=axis(339.197467,-70.79068,-.13580885)
 export const ecologyGrid=axis(339.1244,-70.74773,-.13743877)
 export const plazaGrid=axis(294.9431,-123.1082,-.137581)
 export const phoenixGrid=axis(197.67,40.43,phoenixAngle)
+export const trailerGrid=axis(230.39,-117.96,-.5071)
 export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
 export const labGrid=pivot(socialGrid,labU,labV)
@@ -624,6 +626,10 @@ export const surveys:Record<string,Survey>={
     axis:airbGrid,base:airbFloor,roof:34.89,top:airbLift.top,levels:4,label:[3.5,1.02],
     outline:airbOutline,groundWalls:airbWalls,
   },
+  ...Object.fromEntries(trailers.map(t=>[t.id,{
+    axis:trailerGrid,base:sstrFloor,roof:t.peak,top:t.top,
+    levels:1,label:[.905,(t.a+t.b)/2],outline:trailerOutline(t),
+  } satisfies Survey])),
   ...Object.fromEntries(kuciSites.map(t=>[t.id,{
     axis:pivot(kuciGrid,t.u,t.v,t.turn),base:t.base,roof:t.roof,top:t.top,levels:1,
     outline:t.outline,groundWalls:t.walls,

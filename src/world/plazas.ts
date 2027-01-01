@@ -47,6 +47,7 @@ import {lectureCourt} from './pslhCourt'
 import {croulCourt} from './croulCourt'
 import {ecologyCourt} from './ecologyCourt'
 import {plazaCourt} from './plazaCourt'
+import {trailerCourt} from './socialTrailerCourt'
 import {socialCourt} from './socialCourt'
 import { pavilionCourt } from './pavilionCourt'
 import { scienceCourt } from './scienceCourt'
@@ -376,6 +377,7 @@ export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch(
   scienceCourt(g)
   pavilionCourt(g)
   socialCourt(g)
+  trailerCourt(g)
   plazaCourt(g)
   ecologyCourt(g)
   studentCourt(g,world)
