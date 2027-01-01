@@ -34,8 +34,11 @@ const centers:XYZ[]=[
   [3.596,.371,92.319],[5.078,.239,93.653],[6.353,.142,95.257],[7.326,.007,97.036],
   [7.955,-.129,98.886],[8.275,-.275,100.694],[8.37,-.362,102.511],
 ]
-const start=3.78,dist=(p:XYZ,q:XYZ)=>Math.hypot(p[0]-q[0],p[2]-q[2])
-let length=start
+// Anchor the route to the edge of the actual upper landing. The
+// parking aisle immediately behind it defaults to the middle floor.
+const entrance:XYZ=[-5.47,levels[2],31.14]
+const dist=(p:XYZ,q:XYZ)=>Math.hypot(p[0]-q[0],p[2]-q[2])
+let length=dist(entrance,centers[0])
 export const stations:Station[]=centers.map(([x,y,z],i)=>{
   const a=centers[Math.max(0,i-1)],b=centers[Math.min(centers.length-1,i+1)]
   const dx=(b[0]-a[0])/dist(a,b),dz=(b[2]-a[2])/dist(a,b)
@@ -47,18 +50,21 @@ export const stations:Station[]=centers.map(([x,y,z],i)=>{
 export const piers:XYZ[]=[4,18,21,25,29].map(i=>stations[i].at(0,-.295))
 export const abutments:XYZ[]=[56.217,77.023].flatMap(z=>[-1,1].map((k):XYZ=>
   [axis(z)+k*2.064,straightY(z),z]))
-const entrance:XYZ=[-5.47,levels[2],31.06]
 const top=stations[0],bottom=stations.at(-1)!
 export const crossing=new GradeField(),gallery=new GradeField(),court=new GradeField()
 type Edge={a:XYZ,b:XYZ}
 export const rails:Edge[]=[],galleryRails:Edge[]=[]
 for(let i=1;i<stations.length;i++){
   const a=stations[i-1],b=stations[i]
-  crossing.patch(a.at(-a.width),b.at(-b.width),b.at(b.width),a.at(a.width),'walk')
+  // As the cross section turns, a single diagonal across both halves
+  // would cut up to 14 mm off the centreline. Use the route as a seam.
+  crossing.patch(a.at(-a.width),b.at(-b.width),b.at(0),a.at(0),'walk')
+  crossing.patch(a.at(0),b.at(0),b.at(b.width),a.at(a.width),'walk')
   if(b!==bottom)for(const k of [-1,1])rails.push({a:a.at(k*(a.width-.076)),b:b.at(k*(b.width-.076))})
 }
-const ledge=(x:number,z:number):XYZ=>[x,levels[2]-.012,z]
-crossing.patch(ledge(-7.713,31.14),top.at(-top.width),top.at(top.width),ledge(-3.176,31.14),'walk')
+const ledge=(x:number,z=entrance[2]):XYZ=>[x,entrance[1],z]
+crossing.patch(ledge(-7.713),top.at(-top.width),top.at(0),entrance,'walk')
+crossing.patch(entrance,top.at(0),top.at(top.width),ledge(-3.176),'walk')
 // The short west wall is the level 3 MAB entrance. Start its guard at the corner.
 rails.push({a:[-7.536,-.062,33.948],b:top.at(-top.width+.076)})
 rails.push({a:ledge(-3.246,31.212),b:top.at(top.width-.076)})

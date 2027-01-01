@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus},{mpsGrid,plan,metric},{Walkway},parking,access,{Guide},{createBuildings},{Pathfinder},garden,road,{Batch,GLASS},{mesaArts}]=await modules(
+const [{Campus,sampleLine},{mpsGrid,plan,metric},{Walkway},parking,access,{Guide},{createBuildings},{Pathfinder},garden,road,{Batch,GLASS},{mesaArts}]=await modules(
   'world/campus','world/surveySites','sim/walkway','world/mpsPlan','world/mpsAccessSite','content/guide','world/buildings','sim/pathfinder',
   'world/mpsGardenSite','world/mpsStreet','world/mesh','world/mpsOffices'
 )
@@ -93,6 +93,14 @@ test('MPS bridge climbs from the third floor, then curves down to the Arts Plaza
   for(let i=0;i<b.p.length;i+=2)points.push({x:b.p[i],z:b.p[i+1]})
   near(b.height(0),levels[2])
   near(b.height(b.len),-.362)
+  near(campus.deck(b.p[0],b.p[1]),levels[2])
+  near(b.len,76.8725)
+  let previous=levels[2]
+  for(let d=0;d<b.len;d+=.05){
+    const p=sampleLine(b.p,d)
+    previous=campus.deck(p.x,p.z,previous)
+    near(previous,b.height(d),.0002)
+  }
   const up=walk([at([-5.44,26.73]),...points,at([12.97,102.535])],levels[2])
   near(up.h,-.38,.066)
   near(walk([at([12.97,102.535]),...points.reverse(),at([-5.44,26.73])],up.h).h,levels[2])
