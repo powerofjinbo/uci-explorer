@@ -102,7 +102,7 @@ export const spanY=(v:number)=>bridgeEntry+(6.422-bridgeEntry)*mix(v,mouth,43.88
 export const roadY=(v:number)=>garageEntry+(7.066-garageEntry)*mix(v,mouth,35.5)
   +(6.62-7.066)*mix(v,35.5,45.25)
 export const footZ=(u:number)=>37.013-.026*u
-export const footY=(u:number)=>3.824+.02*(u+18)
+export const footY=(u:number)=>u< -18?3.824+.386*mix(u,-18,-25.5):3.824+.02*(u+18)
 export const flightX=-20.66,firstStep=38.43,lastStep=42.94,steps=14
 export const stairBase=footY(flightX),street=6.145
 export const streetStep=(v:number)=>stairBase+(street-stairBase)*Math.ceil(mix(v,firstStep,lastStep)*steps)/steps
@@ -160,7 +160,13 @@ box(w.point,kiosk[0],kiosk[1],kiosk[2],kiosk[3])
 line(w.point(w.seam,north),[w.side(recess),recess])
 line([w.side(recess),recess],[e.side(recess),recess])
 line([e.side(recess),recess],e.point(e.seam,north))
-line([right,mouth],e.point(e.seam,e.south))
+// The level-two exit to MPAA is the narrow opening beside the vehicle
+// bridge. The lower walk turns east where the two surveyed pavements meet.
+const [mpaaU,mpaaV]=e.point(e.seam,e.south)
+export const gateLeft=6.198,gateRight=8.148
+export const gateZ=(x:number)=>mouth+(mpaaV-mouth)*(x-right)/(mpaaU-right)
+line([right,mouth],[gateLeft,gateZ(gateLeft)])
+line([gateRight,gateZ(gateRight)],[mpaaU,mpaaV])
 line(w.point(w.seam,w.south),[left,mouth])
 for(const s of turns){
   const p=(u:number,v:number)=>stairPoint(s,u,v)

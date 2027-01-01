@@ -19,6 +19,8 @@ import {bioCafeObstacle} from './bioCafeSite'
 import {bioStairObstacle} from './bioStairPlan'
 import {apsTrees} from './apsTrees'
 import {sspsLevel,sspsObstacle} from './sspsSite'
+import {reconcileSspsPaths,sspsSpan} from './sspsPaths'
+import {sspsTrees} from './sspsTrees'
 import {apsLevel,apsObstacle} from './apsSite'
 import {brandywineLevel,brandywineObstacle} from './brandywineSite'
 import {musicMediaLevel} from './musicMediaSite'
@@ -227,6 +229,10 @@ export class Campus {
       throw new Error('Invalid elevation grid')
     if(this.width>1400){
       reconcileJaoPaths(data.paths)
+      if(data.buildings.some(b=>b.id===171194279)){
+        reconcileSspsPaths(data.paths)
+        sspsTrees(data.trees)
+      }
       if(data.buildings.some(b=>b.c==='105'))serviceTrees(data.trees)
       if(data.buildings.some(b=>b.c==='103')){
         reconcilePorch(data.paths)
@@ -475,7 +481,7 @@ export class Campus {
     }
     for(const o of jaoObstacles())this.block(o)
     this.bridges.push(...spans)
-    for (const path of data.paths.filter((v) => v.bridge && !onWatson(v.id))) {
+    for (const path of data.paths.filter((v) => v.bridge && !onWatson(v.id) && !sspsSpan(v))) {
       if(path.id===artsBridgeID){
         this.bridges.push(surveyedArts(path,data.paths))
         continue

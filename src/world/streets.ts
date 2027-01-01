@@ -1,5 +1,5 @@
 import {gatewayLanterns} from './engineeringGatewayFurnishings'
-import {engineeringGatewayGrid,universityClubGrid} from './surveySites'
+import {engineeringGatewayGrid,sspsGrid,universityClubGrid} from './surveySites'
 import {pereiraPaint} from './studentStreet'
 import {aquaticsId} from './aquaticsPlan'
 import {plazaWater} from './plazaSite'
@@ -317,6 +317,12 @@ function lighting(world: Campus, g: Batch) {
   for(const [u,v] of gatewayLanterns)occupied.insert(...plan(engineeringGatewayGrid,u,v))
   function place(x: number, z: number, small: boolean, banner: boolean, precise = false) {
     if (!precise && paved(x, z) != null) return false
+    if(!precise&&x>458&&x<505&&z> -161&&z< -124){
+      // The two SSPS bridges have separate guard walls and soffit lights.
+      // A lamp offset from the lower path would stand in the traffic lane.
+      const [u,v]=metric(sspsGrid,x,z)
+      if(u> -23.5&&u<10.44&&v>28&&v<46.2)return false
+    }
     if(!precise&&x>0&&x<23&&z>348&&z<364){
       // Keep the walk between the two University Club sconces clear.
       const [u,v]=metric(universityClubGrid,x,z)

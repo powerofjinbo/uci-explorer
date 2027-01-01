@@ -106,11 +106,32 @@ function bridges(s:Section,near:boolean){
       g.quad(p(u-.596,h,z-.075),p(u+.596,h,z-.075),p(u+.596,h,z+.075),p(u-.596,h,z+.075),white,LIGHT)
     }
   }
+  // The small equipment returns sit on a narrow island. Keep the
+  // two adjacent traffic lanes clear for access from Pereira.
+  const median:Line=[[1.56,roadY(31.98),31.98],[1.61,roadY(33.36),33.36],
+    [1.87,roadY(36.32),36.32],[2.01,roadY(37.65),37.65]]
+  for(let i=1;i<median.length;i++){
+    const [x,y,a]=median[i-1],[u,h,b]=median[i]
+    const l=i===1?.129:.379,r=i===3?.137:.379
+    const A=p(x-l,y+.148,a),B=p(u-r,h+.148,b),C=p(u+r,h+.148,b),D=p(x+l,y+.148,a)
+    g.quad(A,B,C,D,coping,SANDED)
+    g.quad(A,p(x-l,y,a),p(u-r,h,b),B,cast)
+    g.quad(C,p(u+r,h,b),p(x+l,y,a),D,cast)
+  }
+  for(const [u,v] of [[1.501,33.47],[2.077,36.98]]){
+    const y=roadY(v)
+    s.box(u,y+.649,v,.312,1.06,.383,rail,ALUMINUM)
+    if(near){
+      s.box(u,y+1.108,v,.352,.201,.411,navy)
+      s.box(u,y+.982,v,.354,.046,.414,yellow)
+      s.box(u,y+1.24,v,.371,.074,.426,coping)
+    }
+  }
   if(!near)return
   for(const delta of [-.071,.071]){
-    line(s,roadV.slice(0,6).map(v=>[1.25+delta,roadY(v)+.017,v]),.082,yellow)
+    line(s,[37.62,39.42,40.98,42.56,43.92,45.25].map(v=>[2.01+delta,roadY(v)+.017,v]),.082,yellow)
   }
-  for(const [l,r,v] of [[left,1.21,43.41],[left,right,39.78],[left,right,40.015]]){
+  for(const [l,r,v] of [[left,2.01,43.41],[left,right,39.78],[left,right,40.015]]){
     const h=roadY(v)+.02
     s.lid(l,r,v-.072,v+.072,h,white)
   }
@@ -125,8 +146,8 @@ function booth(s:Section,text?:Inscriptions){
   if(!text)return
   for(const u of [a,x,b])for(const v of [c,d])s.box(u,y+1.572,v,.072,1.189,.067,rail,ALUMINUM)
   s.box(x,y+.978,d+.119,b-a+.073,.07,.283,coping)
-  s.box(a-.397,y+.563,z,.154,.98,.154,yellow)
-  s.box(a-.397,y+1.091,z,.152,.091,.145,white)
+  s.box(a-.397,y+.563,c+.063,.154,.98,.154,yellow)
+  s.box(a-.397,y+1.091,c+.063,.152,.091,.145,white)
   const n=s.turn(0,0,Math.PI/2)
   n.face(c+.113,d-.115,y+.367,y+.819,-a+.014,navy)
   text.put(n.at(z,y+.593,-a+.029),n.grid.angle,'PARKING',.97,.179,white)
@@ -143,6 +164,15 @@ function booth(s:Section,text?:Inscriptions){
 function drive(s:Section,text?:Inscriptions){
   const n=s.turn(0,0,w.turn)
   pavement(n,apron)
+  // A low retaining wall separates the downhill entry from the higher
+  // approach to the first stair landing. Follow the measured curb return.
+  const p=n.at
+  for(let i=9;i<lanes.length;i++){
+    const [u,h,v]=station(i-1,0),[x,y,z]=station(i,0)
+    const a=h+(i===9?.22:i===10?.716:1.24),b=y+(i===9?.716:i===10?1.24:1.193)
+    n.g.quad(p(u,h-.157,v),p(u,a,v),p(x,b,z),p(x,y-.157,z),cast,FORMED)
+    n.g.quad(p(u,a,v),p(u,a,v+.251),p(x,b,z+.251),p(x,b,z),coping)
+  }
   booth(n,text)
   if(!text)return
   const at=(x:number,z:number):XYZ=>[x,(apron.level(x,z)??1.03)+.022,z]
@@ -153,7 +183,7 @@ function drive(s:Section,text?:Inscriptions){
     }),.091,yellow)
   }
   for(const j of [0,2]){
-    const path:Line=lanes.map(([...row])=>at((row[j][0]+row[j+1][0])/2,(row[j][1]+row[j+1][1])/2))
+    const path:Line=lanes.map(row=>at((row[j][0]+row[j+1][0])/2,(row[j][1]+row[j+1][1])/2))
     line(n,path,.122,white)
   }
   const throat:XY[]=[[-69.36,4.91],[-75.67,4.12],[-77.71,3.83],[-78,4.12],
@@ -173,6 +203,8 @@ function sideWalks(s:Section,near:boolean){
   const n=s.turn(0,0,w.turn),m=s.turn(0,0,e.turn)
   pavement(n,westWalk,.221)
   pavement(m,eastWalk)
+  n.block(-70.38,-68.37,1.69,westLip(-70.56)-.204,28.41,28.79,cast,FORMED)
+  m.block(72.31,eastLanding,4.87,eastHalf-.113,eastLip[0]+.037,eastLip[1]-.037,cast,FORMED)
   railings(n,[[-76.3,westLip(-76.3),24.82],[-70.56,westLip(-70.56),24.82],[-68.27,westLip(-68.27),24.82]],near)
   railings(n,[[-76.3,westLip(-76.3),26.53],[-70.56,westLip(-70.56),26.53],
     [-70.56,westLip(-70.56),29.93],[-68.27,westLip(-68.27),29.93]],near)
@@ -180,7 +212,7 @@ function sideWalks(s:Section,near:boolean){
   for(const {a,b,c,finish} of eastWalk.faces)if(finish==='step'){
     if(c[0]!==b[0])continue
     const p=m.at,u=c[0],y=a[1]
-    m.g.quad(p(u,y,b[2]),p(u,y,c[2]),p(u,y-.417,c[2]),p(u,y-.417,b[2]),cast)
+    m.g.quad(p(u,y,c[2]),p(u,y,b[2]),p(u,y-.417,b[2]),p(u,y-.417,c[2]),cast)
   }
 }
 

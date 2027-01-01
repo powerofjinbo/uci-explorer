@@ -2,7 +2,7 @@ import {CourtGrade,courtSurface} from './highBayGrade'
 import type {XYZ} from './mesh'
 import {pivot,sspsGrid,type XY} from './surveySites'
 import {
-  e,east,firstStep,flightX,footY,footZ,lastStep,left,level,mix,mouth,right,roadY,spanX,spanY,
+  e,east,firstStep,flightX,footY,footZ,gateLeft,gateRight,gateZ,lastStep,left,level,mix,mouth,right,roadY,spanX,spanY,
   stairBase,steps,street,streetStep,w,west,
 } from './sspsPlan'
 
@@ -34,7 +34,16 @@ export const landing=(u:number)=>street+(spanY(spanTail)-street)*mix(u,flightX,s
 upper.pad([flightX-1.06,flightX,spanLo(spanTail),spanEdge],[spanTail,45.52],landing,'walk',.32)
 upper.pad([flightX-1.06,flightX+1.06],[lastStep,spanTail],()=>street,'walk',.38)
 
-lower.run([-25.5,flightX,-17.8,-13,-3.4,5.6,8.04],u=>footZ(u)-1.06,u=>footZ(u)+1.06,footY,'walk',false,.73)
+lower.run([-25.5,flightX,-18,-13,-3.4,5.6,8.04],u=>footZ(u)-1.06,u=>footZ(u)+1.06,footY,'walk',false,.73)
+const gate=(u:number):XYZ=>[u,level[1],gateZ(u)]
+const corner=(u:number):XYZ=>[u,footY(u),footZ(u)-1.06]
+lower.patch(gate(gateLeft),corner(gateLeft),corner(gateRight),gate(gateRight),'walk')
+lower.side(gate(gateLeft),corner(gateLeft),.59)
+lower.side(gate(gateRight),corner(gateRight),.59)
+// MPAA's existing entrance ramp has its own grid. Join its two surveyed
+// corners rather than extending a straight stroke across the retaining wall.
+lower.patch(corner(8.04),[8.04,footY(8.04),footZ(8.04)+1.06],
+  [8.377,4.427,37.281],[8.181,4.399,35.146],'walk')
 lower.pad([flightX-1.06,flightX+1.06],[38.32,firstStep],()=>stairBase,'walk',.7)
 for(let i=0;i<steps;i++){
   const l=(lastStep-firstStep)/steps,v=firstStep+i*l

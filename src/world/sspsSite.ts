@@ -5,7 +5,7 @@ import {
   upper,westWalk,
 } from './sspsCourt'
 import {
-  back,e,east,firstStep,flightX,floorY,front,joint,lastStep,left,level,mouth,north,onSlope,rampEnd,
+  back,e,east,firstStep,flightX,floorY,front,gateLeft,gateRight,gateZ,joint,lastStep,left,level,mouth,north,onSlope,rampEnd,
   rampStart,right,slope,spanX,stairCoords,tread,turns,w,west,type Wing,
 } from './sspsPlan'
 
@@ -58,7 +58,9 @@ export function sspsObstacle(x:number,z:number,y:number,r=.24){
   if(!near(x,z))return false
   const [a,b]=metric(sspsGrid,x,z)
   if(a> -26&&a<13&&b>27){
+    if(a>gateLeft-r&&a<gateRight+r&&Math.abs(b-gateZ(a))<.31+r&&Math.abs(y-level[1])>.38)return true
     if(y>5.96){
+      if(b>31.96-r&&b<37.65+r&&Math.abs(a-(1.54+.081*(b-32)))<.379+r)return true
       if(b<mouth+.4&&b>mouth-.5&&a>left-r&&a<right+r&&Math.abs(y-7.36)>.64)return true
       if(b>mouth-.44&&b<39.95&&(Math.abs(a-left)<.195+r||Math.abs(a-right)<.195+r))return true
       if(b<spanTail&&b>28.82&&Math.abs(Math.abs(a-spanX(Math.max(b,mouth)))-spanHalf)<.113+r)return true
@@ -71,6 +73,8 @@ export function sspsObstacle(x:number,z:number,y:number,r=.24){
   if(!q){
     if(Math.abs(b-mouth)<r+.3&&a>left-r&&a<right+r&&y<6.88)return true
     if(y>10&&b>24.96-r&&b<mouth+r&&a>left-r&&a<right+r)return true
+    if(y>20&&Math.abs(Math.abs(a-1.285)-4.795)<.224+r&&
+      [-19.83,back,front,23.75].some(v=>Math.abs(v-b)<.224+r))return true
     if(y>20&&b>back-r&&b<lightWell+r&&a>left-r&&a<right+r)return true
     return false
   }

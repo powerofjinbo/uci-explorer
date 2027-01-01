@@ -1,3 +1,4 @@
+import {sspsRoute} from './sspsPath'
 import {scpsRoute} from './scpsPath'
 import {rowlandRoute} from './rowlandPath'
 import { apsRoute } from './apsPath'
@@ -176,6 +177,7 @@ export class Walkway {
     if (this.clear(from, point)) return [point]
     const garage = apsRoute(from, point, (a, b) => this.clear(a, b))
       ?? scpsRoute(from, point, (a, b) => this.clear(a, b))
+      ?? sspsRoute(from, point, (a, b) => this.clear(a, b))
     if (garage) return garage
     const levels = watsonRoute(from, point, (a, b) => {
       const path = this.search(a, b)

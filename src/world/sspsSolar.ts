@@ -44,8 +44,8 @@ function modules(s:Section,[intercept,rise,panels]:ArrayPlane,near:boolean){
   }
 }
 
-// Four columns at each bearing line. The lower tie across the broad slot
-// is visible in the end elevations at about 23.15 m.
+// Four columns at each bearing line carry the inclined rafters. Only the
+// two end elevations have returns in the broad slot at about 23.15 m.
 function carrier(s:Section,u:number,k:number,near:boolean,q?:Wing){
   const p=s.at,g=s.g,rows=planes[k]
   const y=(i:number,v:number)=>rows[i][0]-rows[i][1]*v-.227
@@ -68,10 +68,10 @@ function carrier(s:Section,u:number,k:number,near:boolean,q?:Wing){
       if(i===2)s.pipe([u,y(i,b)-1.81,b],[u,y(i,b-3.37)-.282,b-3.37],.078,steel,4)
     }
   }
-  s.box(u,23.058,-10.37,.213,.218,5.72,frame,ALUMINUM)
+  s.box(u,24.828,-10.37,.203,.215,5.72,frame,ALUMINUM)
   if(near){
-    s.box(u,24.16,-13.16,.222,2.37,.224,steel,ALUMINUM)
-    s.pipe([u,23.147,-12.81],[u,y(1,back)-.34,back],.07,steel,4)
+    s.box(u,25.11,-13.16,.222,.633,.224,steel,ALUMINUM)
+    s.pipe([u,24.823,-12.81],[u,y(1,back)-.34,back],.07,steel,4)
     s.box(u,24.89,9.59,.168,.207,3.65,frame,ALUMINUM)
   }
 }
@@ -80,6 +80,7 @@ export function sspsSolar(s:Section,near:boolean){
   for(const [j,q] of [w,e,undefined].entries()){
     const n=q?s.turn(0,0,q.turn):s
     for(const row of planes[j])modules(n,row,near)
+    if(q)n.block(q.end+(j?-.596:.015),q.end+(j?-.015:.596),21.18,23.158,-12.66,-7.51,steel,ALUMINUM)
     for(const u of q?posts[j].slice(j===0?0:1,j===0?-1:undefined):[-3.51,6.08])carrier(n,u,j,near,q)
   }
 }

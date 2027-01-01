@@ -3,7 +3,7 @@ import type {Section} from './construction'
 import {ALUMINUM,CONCRETE,FORMED,LIGHT,SANDED} from './mesh'
 import {centre,lightWell} from './sspsJoint'
 import {
-  back,columns,e,east,endPiers,floorY,front,left,level,lift,mouth,north,onSlope,piers,posts,
+  back,columns,e,east,endPiers,floorY,front,gateLeft,gateRight,gateZ,left,level,lift,mouth,north,onSlope,piers,posts,
   rampEnd,rampStart,recess,right,slope,w,west,wings,type Wing,
 } from './sspsPlan'
 import type {XY} from './surveySites'
@@ -155,7 +155,10 @@ function jointFrame(s:Section,near:boolean){
   for(const [i,y] of level.entries()){
     run([e.side(recess),recess],[w.side(recess),recess],y)
     run(w.point(w.seam,w.south),[left,mouth],i===2?7.43:y)
-    run([right,mouth],e.point(e.seam,e.south),y)
+    if(i===1){
+      run([right,mouth],[gateLeft,gateZ(gateLeft)],y)
+      run([gateRight,gateZ(gateRight)],e.point(e.seam,e.south),y)
+    }else run([right,mouth],e.point(e.seam,e.south),y)
     if(i===2)continue
     if(i<2)run([left,mouth],[right,mouth],y)
     else{
