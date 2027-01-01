@@ -11,6 +11,7 @@ import {aquaticsId,outline as aquatics,water as poolY} from './aquaticsPlan'
 import {airbGrid,barclayGrid,brenEventsGrid,crawfordHallGrid} from './surveySites'
 import {scpsTrees} from './scpsTrees'
 import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
+import {mpsLevel,mpsObstacle,underMps} from './mpsSite'
 import {scpsLevel,scpsObstacle} from './scpsSite'
 import {educationLanding,educationObstacle} from './undergradLanding'
 import {brandywineStems} from './brandywineStems'
@@ -638,6 +639,16 @@ export class Campus {
         h[k]=Math.round(underDeck(left+i*spacing,z,h[k]*.01,spacing)*100)
       }
     }
+    // Mesa Parking and the Athletics Road entrance extend north of the
+    // general terrain pass. Restrict their trim to the garage and walks.
+    const mpsStart=Math.max(0,Math.ceil((-422-left)/spacing))
+    const mpsEnd=Math.min(width/spacing,Math.floor((-243-left)/spacing))
+    for(let j=Math.max(0,Math.ceil((-621-top)/spacing));j<=Math.min(depth/spacing,Math.floor((-425-top)/spacing));j++){
+      for(let i=mpsStart;i<=mpsEnd;i++){
+        const k=j*w+i
+        h[k]=Math.round(underMps(left+i*spacing,top+j*spacing,h[k]*.01)*100)
+      }
+    }
     return this.surveyedRelief=h
   }
   surface(x:number,z:number){
@@ -679,6 +690,7 @@ export class Campus {
     if(mpaaObstacle(x,z,r))return true
     if(educationObstacle(x,z,y,r))return true
     if(brandywineObstacle(x,z,y,r))return true
+    if(mpsObstacle(x,z,y,r))return true
     if(scpsObstacle(x,z,y,r))return true
     if(dceObstacle(x,z,y,r))return true
     if(healthObstacle(x,z,r))return true
@@ -715,6 +727,8 @@ export class Campus {
     if(parking!==undefined)return parking
     const brandywine=brandywineLevel(x,z,previous,ceiling)
     if(brandywine!==undefined)return brandywine
+    const mps=mpsLevel(x,z,previous,ceiling)
+    if(mps!==undefined)return mps
     const scps=scpsLevel(x,z,previous,ceiling)
     if(scps!==undefined)return scps
     const jao=jaoBridgeLevel(x,z,previous,ceiling)

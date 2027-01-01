@@ -1,0 +1,139 @@
+import type {Inscriptions} from './craft'
+import {Section} from './construction'
+import {ALUMINUM,FORMED,GLASS,LOUVER,MEMBRANE,PRECAST,type Batch,type XYZ} from './mesh'
+import {cast,metal,navy,trim,white} from './mpsFrame'
+import {levels} from './mpsPlan'
+import {mabOutline,mabWalls,mobOutline,officeAngle} from './mpsOfficesPlan'
+import {mpsGrid,type XY} from './surveySites'
+
+const windowFrame='#5a676a',windowPane='#425d66',stone='#d4cab7',shade='#a9a299',panel='#e2dfd5'
+const base=-7.012
+const fan='#5b6466',screen='#b9b8ac'
+
+function membrane(s:Section,line:XY[],y:(x:number,z:number)=>number,lo:number){
+  const roof=([x,z]:XY):XYZ=>s.at(x,y(x,z),z)
+  const [x,z]=line.reduce(([x,z],[a,b])=>[x+a/line.length,z+b/line.length],[0,0])
+  const mid=roof([x,z])
+  for(let i=0;i<line.length;i++){
+    const p=line[i],q=line[(i+1)%line.length],a=roof(p),b=roof(q)
+    s.g.tri(mid,b,a,panel,MEMBRANE)
+    s.g.quad(a,b,s.at(q[0],lo,q[1]),s.at(p[0],lo,p[1]),trim,PRECAST)
+  }
+}
+function plant(n:Section,w:number,d:number,top:number,columns:number,near:boolean){
+  n.block(-w/2,w/2,top>3?3.49:.116,top,-d/2,d/2,screen,ALUMINUM)
+  if(!near)return
+  n.face(-w*.45,w*.45,top-.72,top-.094,d/2+.01,metal,LOUVER,columns)
+  for(const k of [-1,1])for(let i=0;i<columns;i++){
+    const u=w*((i+.5)/columns-.5)
+    n.post(u,top-.012,k*d*.25,Math.min(w/columns,d/2)*.331,.051,fan,8)
+  }
+}
+
+function windows(n:Section,w:number,h:number,count:number,near:boolean,high=2.531){
+  n.face(.121,w-.121,h+.795,h+high,.014,windowPane,GLASS,count)
+  if(!near)return
+  for(let i=0;i<=count;i++){
+    const u=.122+(w-.244)*i/count
+    n.box(u,h+(high+.782)*.5,.052,.082,high-.744,.105,windowFrame)
+  }
+  for(const a of [.782,high-.433,high])
+    n.box(w*.5,h+a,.054,w-.161,.064,.097,windowFrame)
+  n.block(.046,w-.046,h+.685,h+.772,.006,.184,trim,PRECAST)
+}
+function door(n:Section,u:number,h:number,label:string,text:Inscriptions){
+  n.face(u-1.19,u+1.19,h,h+2.657,.162,windowFrame)
+  for(const sign of [-1,1]){
+    const a=u+sign*.55
+    n.face(a-.527,a+.527,h+.137,h+2.188,.183,'#354f5c',GLASS)
+    n.box(u+sign*.141,h+1.112,.219,.045,.517,.068,trim)
+  }
+  n.face(u-1.076,u+1.076,h+2.254,h+2.59,.184,navy)
+  text.put(n.at(u,h+2.423,.203),n.grid.angle,label,1.913,.211,white)
+}
+function artsPlant(s:Section,near:boolean){
+  // Rounded screen on the triangular roof, concentric with the measured
+  // returns of the lower rim. Pad heights differ across the enclosure.
+  const r=15.14,N=near?29:16
+  const corner=(i:number):XY=>[-29.22-r*Math.cos(i),30.609+r*Math.sin(i)]
+  for(let i=0;i<N;i++){
+    const a=-.172+3.287*i/N,b=-.172+3.287*(i+1)/N
+    const [x,z]=corner(a),[u,v]=corner(b)
+    const n=s.turn(x,z,Math.atan2(v-z,u-x)),w=Math.hypot(u-x,v-z)
+    n.face(0,w,3.541,5.635,0,screen,LOUVER)
+    n.turn(0,0,Math.PI).face(-w,0,3.541,5.635,.071,shade,LOUVER)
+    n.lid(-.004,w+.004,-.077,.019,5.642,trim)
+    if(near)n.box(0,4.598,.039,.074,2.119,.117,metal)
+  }
+  for(const [u,v,t,w,d,y,cols] of [
+    [-35.16,34.063,.808,3.296,2.819,6.334,2],[-30.44,35.82,.022,3.541,2.528,5.923,2],
+    [-25.481,42.432,.748,3.268,2.685,5.929,2],[-37.62,37.181,.784,2.239,1.663,5.913,1],
+  ])plant(s.turn(u,v,t),w,d,y,cols,near)
+  if(near)for(const [a,b,c,d,h] of [[-34,35,-31.8,39.77,6.179],[-38,37,-40,33,5.241],
+    [-26.38,42,-32.48,38.01,4.394],[-23.561,40.463,-28.582,35.956,4.967],[-30.81,34.625,-31,30.82,4.343]]){
+    s.run(a,b,c,d,h,1.14,.418,screen,ALUMINUM)
+  }
+}
+
+export function mesaArts(g:Batch,text?:Inscriptions){
+  const s=new Section(g,mpsGrid)
+  // The perimeter follows the old fan-shaped garage. Both diagonal
+  // facades face the sunken garden, one with brises-soleil, one with a
+  // raised gallery and the entry on the same level as the Mesa Road gate.
+  s.edges(mabWalls[0],(n,i,w)=>{
+    n.face(0,w,base-.32,3.433,0,stone,FORMED)
+    const sw=i===mabWalls[0].length-1
+    const ne=i===mabWalls[0].length-2
+    if(!sw&&!ne)return
+    for(const [j,y] of [base,levels[1],levels[2]].entries()){
+      const start=sw?6.14:.165
+      windows(n.turn(start),w-start,y,sw?21:19,!!text)
+      n.box(w*.5,y+2.948,.043,w,.496,.097,cast,PRECAST)
+      if(sw){
+        n.block(start,w-.13,y+2.651,y+2.772,-.028,1.256,trim,PRECAST)
+        if(text)for(let k=0;k<22;k++){
+          const a=start+(w-start-.13)*k/21
+          n.box(a,y+2.867,.671,.071,.481,1.202,metal)
+        }
+      }
+      if(j===1&&ne&&text)door(n,w-3.778,y,'DEAN’S OFFICE',text)
+      if(!j&&ne&&text)door(n,w-2.139,y,'STUDENT AFFAIRS',text)
+    }
+    if(!text)return
+    for(let k=0;k<(sw?22:20);k++){
+      const a=sw?6.14+(w-6.273)*k/21:.18+(w-.34)*k/19
+      if(ne&&(Math.abs(a-w+3.778)<1.29||Math.abs(a-w+2.139)<1.29))continue
+      n.box(a,-1.489,.172,.115,11.057,.19,metal)
+      n.box(a,4.116,.172,.145,.725,.21,trim)
+    }
+  })
+  membrane(s,mabOutline,(x,z)=>3.651+.0026*(x+28)-.0117*(z-38),3.179)
+  artsPlant(s,!!text)
+}
+export function mesaOffice(g:Batch,text?:Inscriptions){
+  const s=new Section(g,mpsGrid)
+  s.edges(mobOutline,(n,i,w)=>{
+    n.face(0,w,-8.282,-.236,0,stone,FORMED)
+    if(i<2||i>4)return
+    for(const [j,y] of [base,levels[1]].entries()){
+      windows(n,w,y,i===3?17:10,!!text,2.396)
+      n.block(.01,w-.01,y+2.581,y+3.185,-.042,.133,cast,PRECAST)
+      if(i===2&&text&&!j)door(n,w-2.72,y,'MESA OFFICE BUILDING',text)
+    }
+  })
+  const roof=mobOutline.slice(2,6)
+  membrane(s,roof,(x,z)=>.287-.01572*((x-71.49)*Math.cos(officeAngle)+(z+11.644)*Math.sin(officeAngle)), -.241)
+  const inside=[...mobOutline.slice(0,3),...mobOutline.slice(5)]
+  membrane(s,inside,(_x,z)=>.388+.005*z,-.255)
+  s.edges(inside,(n,i,w)=>{
+    if(i===4)return
+    n.face(0,w,.266,3.084,0,screen,LOUVER)
+    n.turn(0,0,Math.PI).face(-w,0,.266,3.084,.106,shade,LOUVER)
+    n.lid(-.008,w+.008,-.115,.008,3.093,trim)
+    if(text)for(let j=0;j<w;j+=1.571)n.box(j,1.715,.021,.091,2.743,.116,metal)
+  })
+  for(const [x,z,w,d,y] of [[68.022,-12.878,4.159,3.848,1.463],[70.281,-5.969,2.711,2.901,2.924],
+    [72.516,5.698,3.44,2.852,2.898],[74.916,9.094,2.267,2.901,1.758]]){
+    plant(s.turn(x,z,officeAngle),w,d,y,2,!!text)
+  }
+}

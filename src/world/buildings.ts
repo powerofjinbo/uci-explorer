@@ -23,6 +23,9 @@ import {naturalOne} from './naturalOne'
 import {mstb} from './mstb'
 import {instructional,instructionalNorth} from './instructional'
 import {airb} from './airb'
+import {mesaParking} from './mps'
+import {mesaArts,mesaOffice} from './mpsOffices'
+import {mpsId} from './mpsPlan'
 import {studentParking} from './scps'
 import {scpsId} from './scpsPlan'
 import {kuciModels} from './kuci'
@@ -425,7 +428,7 @@ const models:Partial<Record<string,Builder>>={
   '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
   '610':instructional,'157979896':instructionalNorth,
   '653':airb,
-  [scpsId]:studentParking,
+  '58':mesaArts,'59':mesaOffice,[mpsId]:mesaParking,[scpsId]:studentParking,
   ...kuciModels,
   ...trailerModels,
   ...centralPlantModels,

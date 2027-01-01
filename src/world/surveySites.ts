@@ -3,6 +3,8 @@ import {engineeringTowerGroundWalls} from './engineeringTowerPlan'
 import {lectureHallOutline,lectureHallWalls} from './lectureHallPlan'
 import {pippinOrigin,pippinId,pippinFloor,pippinOutline,pippinWalls} from './pippinPlan'
 import * as middle from './middlePlan'
+import {mabOutline,mabWalls,mobOutline} from './mpsOfficesPlan'
+import {mpsAngle,mpsId,mpsOutline,mpsWalls} from './mpsPlan'
 import {scpsId,scpsOutline,scpsWalls} from './scpsPlan'
 import {phoenixAngle,phoenixOutline,phoenixWalls,floor as phoenixFloor} from './phoenixPlan'
 import {aAngle,aCentre,aFloor,aOutline,aWalls,antAxis,antCourt,antFloor,antOutline,antWalls,
@@ -272,6 +274,7 @@ export const barclayGrid=axis(-1.5*Math.sin(houseAngle),1.5*Math.cos(houseAngle)
 export const foyerGrid=pivot(barclayGrid,...entryOrigin,Math.PI/4)
 export const cultureGrid=axis(57,-216,cultureAngle)
 export const servicesGrid=pivot(cultureGrid,0,0,servicesTurn)
+export const mpsGrid=axis(-360.67,-512.84,mpsAngle)
 export const scpsGrid=axis(80.71,-461.93,.82983)
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
@@ -333,6 +336,10 @@ export const surveys:Record<string,Survey>={
     axis:cultureGrid,base:lowFloor,roof:9.69,top:screenTop,levels:2,
     outline:culturalOutline,groundWalls:culturalWalls,label:[25.661,-4.055],
   },
+  '58':{axis:mpsGrid,base:-7.012,roof:3.663,top:6.337,levels:3,
+    outline:mabOutline,groundWalls:mabWalls,label:[-29.98,38.19]},
+  '59':{axis:mpsGrid,base:-7.012,roof:.188,top:3.09,levels:2,outline:mobOutline,label:[79.18,.73]},
+  [mpsId]:{axis:mpsGrid,base:-8.556,roof:6.814,top:12.445,levels:5,outline:mpsOutline,groundWalls:mpsWalls},
   [scpsId]:{axis:scpsGrid,base:-8.664,roof:9.17,top:9.89,levels:5,
     outline:scpsOutline,groundWalls:scpsWalls,label:[0,0]},
   '157979894':{
