@@ -78,7 +78,7 @@ import {airbAngle,airbOutline,airbWalls,lift as airbLift,floor as airbFloor} fro
 import {trailers,trailerOutline,floor as sstrFloor} from './socialTrailerPlan'
 import {kuciSites} from './kuciPlan'
 import type { Building } from './campus'
-import {clinicFloor,clinicOutline,clinicWalls} from './studentHealthPlan'
+import {clinicFloor,clinicOutline,clinicWalls,ceSixFloor,ceFiveFloor,sixOutline,sixWalls,fiveOutline,fiveWalls} from './studentHealthPlan'
 import {clubOutline,clubWalls,clubFloor,clubEave,clubPeak} from './universityClubPlan'
 import {apsId,apsOutline,apsWalls} from './apsPlan'
 import {brandywineOutline,brandywineWalls} from './brandywinePlan'
@@ -149,6 +149,8 @@ export const ehGrid=axis(143.54,250.5,-.66193)
 export {hallShell as ehShell} from './engineeringHallPlan'
 export {glassBox} from './engineeringHallBounds'
 export const clinicGrid=axis(633.19,41.04,-1.28*Math.PI/180)
+export const ceSixGrid=axis(624.73,96.53,-1.958*Math.PI/180)
+export const ceFiveGrid=axis(592.33,79.8,-.55*Math.PI/180)
 export const universityClubGrid=axis(19.39,331.55,-.1888)
 export const brenGrid=axis(75.08,296.18,-.21942)
 export const brenOutline:XY[]=[
@@ -591,6 +593,14 @@ export const surveys:Record<string,Survey>={
   '5':{
     axis:clinicGrid,base:clinicFloor,roof:11.711,top:13.874,levels:1,
     outline:clinicOutline,groundWalls:clinicWalls,label:[3.29,.924],
+  },
+  '236':{
+    axis:ceSixGrid,base:ceSixFloor,roof:15.559,top:16.663,levels:1,
+    outline:sixOutline,groundWalls:sixWalls,label:[1.25,1.182],
+  },
+  '238':{
+    axis:ceFiveGrid,base:ceFiveFloor,roof:13.669,top:14.832,levels:1,
+    outline:fiveOutline,groundWalls:fiveWalls,label:[-.48,-.16],
   },
   '801':{
     axis:universityClubGrid,base:clubFloor,roof:clubEave,top:clubPeak,levels:1,

@@ -93,3 +93,69 @@ test('walking down from the parking lot reaches the west lobby without cutting t
     assert.ok(world.surface(...pt)<h-.013)
   }
 })
+
+const {continuingSix,continuingFive}=(await modules('world/studentHealthClassrooms'))[0]
+const six=building(continuingSix,site.ceSixGrid),five=building(continuingFive,site.ceFiveGrid)
+const xy6=(u,v)=>site.plan(site.ceSixGrid,u,v),xy5=(u,v)=>site.plan(site.ceFiveGrid,u,v)
+test('CE6 remains number 236 and CE5 remains 238 in the campus index and signage',()=>{
+  for(const [code,id,model,name] of [['236',171550888,six,'6'],['238',171550887,five,'5']]){
+    const b=world.byNumber.get(code)
+    assert.equal(b.id,id)
+    assert.equal(b.n,'Continuing Education '+name)
+    assert.equal(b.levels,1)
+    assert.equal(model.signs.filter(s=>s.text===code).length,2)
+    assert.equal(model.signs.filter(s=>s.text==='CE'+name).length,2)
+  }
+})
+
+test('the stepped eaves of CE6 follow the measured shed pitch and all eight rooftop units',()=>{
+  six.samples([
+    [-35.22,-1.673,15.394],[-27.041,4.439,15.514],[-13.64,-2.882,15.323],[-7.202,3.979,15.49],
+    [1.279,2.337,15.46],[7.162,-.94,15.367],[19.039,4.91,15.479],[28.49,4.066,15.474],
+    [36.096,-1.643,15.321],[-34.97,.375,16.63],[-27.43,.57,16.58],[-16.66,-.61,16.58],
+    [-9.26,-.21,16.57],[4.88,1.07,16.61],[15.49,.48,16.62],[26.45,.11,16.58],[33.75,.13,16.56],
+  ],.139)
+  for(const [x,z] of [[-35,6.11],[-3.78,5.34],[.914,6.141],[17.89,6.443],[39,5.957]]){
+    const p=xy6(x,z)
+    assert.ok(world.free(...p,.294))
+    close(six.ray(six.near,[x,13.321,z],[x,11.31,z])?.point.y,world.deck(...p),.012)
+    assert.ok(world.surface(...p)<world.deck(...p)-.012)
+  }
+})
+
+test('the low canopy of CE5 shelters two independent accessible recesses below the gabled roof',()=>{
+  five.samples([
+    [-14.973,-4.051,13.38],[-14.342,3.007,13.42],[-9.178,-2.174,13.515],[-6.132,1.221,13.566],
+    [1.301,-.154,13.629],[4.76,3.994,13.548],[9.019,3.351,13.453],[13.131,-4.623,13.37],
+    [-2.543,-.059,14.745],[-2.517,4.674,14.774],
+  ],.133)
+  for(const [u,v,y] of [[-15.634,-.628,10.171],[-14.071,.172,10.198],[7.681,.34,10.218],[14.532,.126,10.108]]){
+    const p=xy5(u,v)
+    assert.ok(world.free(...p,.33))
+    close(world.deck(...p),y,.04)
+    close(five.ray(five.near,[u,11.42,v],[u,9,v])?.point.y,y,.042)
+    assert.ok(world.surface(...p)<world.deck(...p)-.014)
+  }
+  for(const [u,v] of [[12.847,-3.387],[14.249,2.697],[5.247,-.197],[-12.535,.32]])
+    assert.ok(!world.free(...xy5(u,v),.214))
+  for(const [u,h] of [[6.155+(15.125-6.155)*5.5/47,13.143],[-16.034+2.833*3.5/12,12.899]]){
+    close(five.ray(five.near,[u,16.431,0],[u,11.8,0])?.point.y,h)
+    close(five.ray(five.far,[u,16.431,0],[u,11.8,0])?.point.y,h)
+  }
+})
+
+test('the two classroom flights meet both landings with matching collision and mesh heights',()=>{
+  for(const [f,pos,model] of [[land.fiveFlight,xy5,five],[land.sixFlight,xy6,six]]){
+    const sign=Math.sign(Math.cos(f.angle))
+    for(let j=0;j<f.steps;j++){
+      const x=f.x+sign*f.run*(j+.5)/f.steps,p=pos(x,f.z),y=f.low+(f.high-f.low)*(j+1)/f.steps
+      close(world.deck(...p),y)
+      assert.ok(world.free(...p,.242))
+      assert.ok(!world.blockedAt(...p,y,.227))
+      assert.ok(world.blockedAt(...pos(x,f.z+.923),y,.227))
+      assert.ok(world.surface(...p)<y-.014)
+      for(const layer of [model.near,model.far])
+        close(model.ray(layer,[x,y+.302,f.z],[x,y-.33,f.z])?.point.y,y,.006)
+    }
+  }
+})

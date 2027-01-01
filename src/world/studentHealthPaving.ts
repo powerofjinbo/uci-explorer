@@ -1,7 +1,8 @@
 import type {Section} from './construction'
 import {courtPaving} from './highBayPaving'
 import {CONCRETE} from './mesh'
-import {clinicFlight,front,type Flight} from './studentHealthSite'
+import {sixWalls} from './studentHealthPlan'
+import {clinicFlight,front,fiveFlight,sixFlight,five,six,type Flight} from './studentHealthSite'
 
 export function flightMesh(s:Section,f:Flight,detail:boolean){
   const {x,z,angle,steps,run,half,low,high}=f
@@ -38,4 +39,24 @@ export function clinicPaving(s:Section,detail:boolean){
   for(const z of [-3.717,-1.605,.755,2.691])joint([-26.865,z],[-21.293,z])
   for(const x of [20.021,21.924,23.819,25.602])joint([x,5.812],[x,8.19])
   for(const z of [30.101,31.21,32.458])joint([.755,z],[3.161,z])
+}
+
+export function classPaving(s:Section,detail:boolean,south:boolean){
+  const field=south?six:five
+  const joint=courtPaving(s,field)
+  flightMesh(s,south?sixFlight:fiveFlight,detail)
+  if(!detail)return
+  if(south){
+    for(const [[l],,[r,v]] of sixWalls){
+      const n=Math.round((r-l)/2.439)
+      for(let i=1;i<n;i++){
+        const x=l+i*(r-l)/n
+        joint([x,v+.033],[x,8.091])
+      }
+    }
+    joint([37.347,9.717],[41.203,9.717])
+  }else{
+    for(const x of [-22.552,-20.485,-18.419,-16.477])joint([x,-1.349],[x,.839])
+    for(const x of [-14.612,7.681,9.578,11.467,13.339,15.073])joint([x,-2.328],[x,1.794])
+  }
 }

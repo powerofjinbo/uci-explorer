@@ -1,7 +1,7 @@
 import { kuciAnnex, kuciHall } from '../world/kuciPlan'
 import {greenhouseArrival} from '../world/greenhouseGrade'
 import {arrival as airbDoor} from '../world/airbSite'
-import {clinicArrival} from '../world/studentHealthSite'
+import {clinicArrival,fiveArrival,sixArrival} from '../world/studentHealthSite'
 import {clubArrival} from '../world/universityClubSite'
 import { bioCafeId } from '../world/bioCafePlan'
 import { stopsById, parking, busMap } from './transit'
@@ -303,6 +303,8 @@ export class Guide {
       if(b.c==='653')entry={x:airbDoor[0],z:airbDoor[1]}
       if(b.c==='903')entry={x:-466.998,z:-189.94}
       if(b.id===171170903)entry={x:-491.914,z:-206.749}
+      if(b.c==='236')entry={x:sixArrival[0],z:sixArrival[1]}
+      if(b.c==='238')entry={x:fiveArrival[0],z:fiveArrival[1]}
       if(b.c==='5')entry={x:clinicArrival[0],z:clinicArrival[1]}
       if(b.c==='801')entry={x:clubArrival[0],z:clubArrival[1]}
       const name = b.n || 'Building ' + b.c
