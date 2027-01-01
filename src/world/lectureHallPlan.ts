@@ -127,3 +127,7 @@ export const lectureHallWalls:Point[][]=[
   rect(west,front-edge,west+edge,front),rect(jog.east-edge,jog.rear,jog.east,jog.rear+edge),
   ...innerPiers.map(([a,b,c,d])=>rect(a,c,b,d)),...piers.map(p=>square(p,plinthWidth)),
 ]
+
+// Benchmarks of the walk under the two rear exit doors.
+export const court:[Point,number][]=[[[jog.east,jog.rear],7.26],[[jog.east,back.v],7.37],[[back.a,back.v],7.81],
+  [[back.u,back.b],7.84],[[back.u,jog.rear],7.51]]

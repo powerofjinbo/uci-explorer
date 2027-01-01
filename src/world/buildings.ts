@@ -1,3 +1,5 @@
+import {vehicleId} from './vehiclePlan'
+import {vehicleLab} from './vehicleLab'
 import {phoenix} from './phoenix'
 import {educationOutbuilding,educationThree} from './undergradCE3'
 import {educationFour} from './undergradCE4'
@@ -392,7 +394,7 @@ const models:Partial<Record<string,Builder>>={
   '157979894':studentCenter,'157979900':studentSouth,
   '210':ecologyOne,'214':behavior,'215':ecologyII,'211':plazaA,'212':socialLecture,'213':plazaB,
   '200':socialHall,'201':socialTower,'202':socialLab,'204':phoenix,
-  '1':barclay,'302':informatics,'303':engineeringTower,'304':icsTwo,'305':lectureHall,
+  '1':barclay,'302':informatics,'303':engineeringTower,[vehicleId]:vehicleLab,'304':icsTwo,'305':lectureHall,
   '308':engineeringHall,'314':brenHall,'325':calit,
   '400':rowland,'401':reines,'402':naturalSciences,'403':parkview,'404':highBay,
   '5':studentHealth,'236':continuingSix,'238':continuingFive,
@@ -480,7 +482,7 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
     const m = g.mesh(material)
     m.name = 'Buildings'
     m.userData.precise =
-      buildings.length === 1 && (!!buildings[0].c || buildings[0].id === bioCafeId || buildings[0].id === 781126068 || buildings[0].id === towerID || shop(buildings[0].id))
+      buildings.length === 1 && (!!buildings[0].c || buildings[0].id === vehicleId || buildings[0].id === bioCafeId || buildings[0].id === 781126068 || buildings[0].id === towerID || shop(buildings[0].id))
     const far = new Batch()
     for (const b of buildings) {
       const authored=(models[b.id]??models[b.c])

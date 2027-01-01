@@ -1,10 +1,11 @@
 import { engineeringGrid } from './surveySites'
 import { Section } from './construction'
+import { vehicleCourt } from './vehicleCourt'
 import { AGGREGATE, CONCRETE, LIGHT, TILES, WOOD, type Batch } from './mesh'
 import { parapet } from './craft'
 import { bins,bikeBank } from './fixtures'
 import { cafe,lounge,shadeBench,umbrella } from './terraceFurniture'
-import { plinth,quadSteps,stairAxis,terraces } from './engineeringSite'
+import { deckEnd,plinth,quadSteps,stairAxis,tableLine,terraces,towerTables } from './engineeringSite'
 import type { flight } from './plazas'
 
 const clay='#c69178',stone='#c3b6a6',cream='#eee5d4',iron='#494744'
@@ -49,18 +50,23 @@ function lamp(s:Section,u:number,v:number){
 
 export function engineeringPlaza(g:Batch,stairs:typeof flight){
   const s=new Section(g,engineeringGrid),y=plinth
-  s.block(-106.79,25.39,y-.515,y-.058,-23.33,23.33,'#cbbbaa')
-  s.block(-106.81,25.41,y-.083,y,-23.352,23.352,clay,TILES)
+  s.block(-106.79,deckEnd,y-.515,y-.058,-23.33,23.33,'#cbbbaa')
+  s.block(-106.81,deckEnd+.02,y-.083,y,-23.352,23.352,clay,TILES)
   for(const u of [-93.3,-75.7,-58.1,stairAxis,-18.72,0,17.616]){
     const k=u===stairAxis
     s.lid(u-.041,u+.041,-23.31,23.31,y+.004,k?'#875a49':'#a77561')
   }
   for(const sign of sides){
     const edge=s.turn(0,0,sign>0?0:Math.PI)
-    for(const [a,b] of [[-106.74,stairAxis-8.194],[stairAxis+8.197,25.39]]){
+    for(const [a,b] of [[-106.74,stairAxis-8.194],[stairAxis+8.197,deckEnd]]){
       const x0=sign===1?a:-b,x1=sign===1?b:-a
       if(sign<0||a>=-31){
-        parapet(g,edge.at,edge.grid.angle,x0,x1,y,23.295,1.039)
+        // The walk around the back of 305 flares into the east end of
+        // the public deck. Leave the opening visible on both aerials.
+        if(sign>0&&x1>22){
+          parapet(g,edge.at,edge.grid.angle,x0,15.31,y,23.295,1.039)
+          parapet(g,edge.at,edge.grid.angle,22.073,x1,y,23.295,1.039)
+        }else parapet(g,edge.at,edge.grid.angle,x0,x1,y,23.295,1.039)
         edge.box((x0+x1)/2,y-.382,23.263,x1-x0,.461,.314,cream)
       }
       edge.box((x0+x1)/2,y-.741,22.899,x1-x0,.682,.546,'#b19e87')
@@ -75,10 +81,17 @@ export function engineeringPlaza(g:Batch,stairs:typeof flight){
     }
   }
   for(const k of [-1,1]){
-    const edge=s.turn(0,0,-k*Math.PI*.5),u=k===1?25.326:106.718
-    parapet(g,edge.at,edge.grid.angle,-23.267,23.263,y,u,1.036)
-    edge.box(0,y-.39,u,46.611,.46,.313,cream)
-    for(let j=-3;j<=3;j++)edge.box(j*7.28,4.21,u-1.126,.739,4.965,.792,'#c4b5a4')
+    const edge=s.turn(0,0,-k*Math.PI*.5),u=k===1?deckEnd-.288:106.718
+    if(k===1){
+      edge.box(0,y+.255,u,46.611,.526,.49,cream)
+      edge.box(0,y+.867,u,46.611,.163,.584,cream)
+      for(let j=-14;j<=14;j++)edge.box(j*1.646,y+.645,u,.183,.328,.462,cream)
+    }else parapet(g,edge.at,edge.grid.angle,-23.267,23.263,y,u,1.036)
+    edge.box(0,y-.39,u,46.611,.46,k===1?.626:.313,cream)
+    for(let j=-3;j<=3;j++){
+      if(k===1&&j>=0&&j<3)continue
+      edge.box(j*7.28,4.21,u-1.126,.739,4.965,.792,'#c4b5a4')
+    }
   }
   // The stair towards the park drops 2.1 m. The two sections on the
   // other side run uphill, separated by a twelve metre landing.
@@ -96,8 +109,13 @@ export function engineeringPlaza(g:Batch,stairs:typeof flight){
     lamp(s,stairAxis+side*7.622,16.99)
     lamp(s,stairAxis+side*7.622,-16.988)
   }
+  vehicleCourt(s)
   lounges(s)
-  for(const u of [15.29,22.216])cafe(s,u,y,-20.964,u*.27)
+  cafe(s,15.29,y,-20.964,4.12)
+  for(const v of towerTables){
+    cafe(s,tableLine,y,v,v*.219)
+    umbrella(s,tableLine,y,v,1.387,.433,'#6d8591',0,false,2.409)
+  }
   cafe(s,-17.138,y,-20.778)
   umbrella(s,-17.138,y,-20.778,1.423,.328,'#507992',0)
   for(const u of [-89.833,-84.86,-72.384,-63.27])cafe(s,u,y,-21.116)

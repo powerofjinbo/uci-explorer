@@ -1,4 +1,5 @@
 import {mall} from './rowlandPlan'
+import {vehicleLevel,underVehicle} from './vehicleSite'
 import {rowlandLevel,underRowland} from './rowlandSite'
 import {phoenixLevel,underPhoenix} from './phoenixSite'
 import {underScps} from './scpsSite'
@@ -302,6 +303,8 @@ export function paved(x: number, z: number) {
     const h=quadTop(...metric(engineeringGrid,x,z))
     if(h!==undefined)return h
   }
+  const vehicle=vehicleLevel(x,z)
+  if(vehicle!==undefined)return vehicle
   if (x > 179 && x < 227 && z > -346 && z < -309) {
     const [u, v] = toAxis(theatre, x, z)
     if (theatreMargin(u, v) >= 0) return lobbyGrade(u, v)
@@ -411,6 +414,7 @@ export function underDeck(x: number, z: number, raw: number, spacing = 4) {
   raw=underClub(x,z,raw)
   if(inBren(x,z))raw=brenGround(x,z,raw)
   if(inEngineering(x,z))raw=quadGround(x,z,raw)
+  raw=underVehicle(x,z,raw)
   // The metre grid is trimmed against the actual Barclay treads and
   // aprons above. Coarser grids need clearance for their longer diagonals.
   if (spacing > 1 && x > 178 && x < 228 && z > -371 && z < -309) {

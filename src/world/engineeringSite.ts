@@ -3,6 +3,11 @@ import { engineeringGrid, metric } from './surveySites'
 // Continuous pedestrian deck between ICS and the Engineering Tower. Its
 // park edge stands above a second, lower walk. The DEM merges the two.
 export const plinth=7.225
+// The top rail spans 25.52–26.10 m in cross sections through the dock.
+// Five small fabric canopies form a line on the public side of the rail.
+export const deckEnd=26.089
+export const towerTables=[-20.866,-11.155,.056,11.196,20.681]
+export const tableLine=23.232
 export const stairAxis=-36.42
 export const terraces=[
   [-27.13,-9.054,9.98,10.019],
@@ -29,7 +34,7 @@ export function inHallWalk(u:number,v:number){
 export function quadTop(u:number,v:number){
   if(inHallWalk(u,v))return hallGrade(u,v)
   if(u>=-11.64&&u<=2.34&&v>=63.728&&v<=70.772)return rackGrade(u,v)
-  if(u>=-106.79&&u<=25.39&&Math.abs(v)<=23.33){
+  if(u>=-106.79&&u<=deckEnd&&Math.abs(v)<=23.33){
     for(const [a,b,w,d] of terraces){
       const gap=Math.max(Math.abs(u-a)-w/2,Math.abs(v-b)-d/2)
       if(gap<.851)return plinth+(gap<.026?3:gap<.441?2:1)*.163

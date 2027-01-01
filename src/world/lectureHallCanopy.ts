@@ -1,7 +1,7 @@
 import {AGGREGATE,ALUMINUM,MULCH,SANDED} from './mesh'
 import type {Section} from './construction'
 import {hallGrade} from './engineeringSite'
-import {back,beam,canopy,front,innerPiers,jog,ledge,low,lowCope,lowSoffit,mallBed,panels,panelWidth,
+import {beam,court,canopy,front,innerPiers,ledge,low,lowCope,lowSoffit,mallBed,panels,panelWidth,
   pierWidth,piers,planter,plinth,plinthWidth,recess,west,type Pair,type Point} from './lectureHallPlan'
 import {innerOutline,lowOutline} from './lectureHallRoof'
 import {ceiling,pale,stucco,underside} from './lectureHallWalls'
@@ -48,8 +48,6 @@ function pier(s:Section,x:number,z:number,w:number,d:number,top:number,detail:bo
 
 // A thin slab crosses the rear recess at street level. The lower doors
 // open beneath it, with a paved floor following the falling service court.
-export const court:[Point,number][]=[[[jog.east,jog.rear],7.26],[[jog.east,back.v],7.37],[[back.a,back.v],7.81],
-  [[back.u,back.b],7.84],[[back.u,jog.rear],7.51]]
 function service(s:Section,detail:boolean){
   const p=court.map(([[u,v],y])=>s.at(u,y,v))
   for(let i=1;i<p.length-1;i++)s.g.tri(p[0],p[i+1],p[i],'#b1aca2',AGGREGATE)
@@ -116,3 +114,5 @@ export function planting(s:Section){
   const x=s.at
   s.g.quad(x(l,mallBed.soil,front+.05),x(l,mallBed.soil,n),x(r,mallBed.soil,o),x(r,mallBed.soil,front+.05),'#4f3d29',MULCH)
 }
+
+export {court} from './lectureHallPlan'

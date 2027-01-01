@@ -1,3 +1,6 @@
+import {vehicleId,vehicleOutline,vehicleWalls,sill as vehicleFloor,high as vehicleRoof} from './vehiclePlan'
+import {engineeringTowerGroundWalls} from './engineeringTowerPlan'
+import {lectureHallOutline,lectureHallWalls} from './lectureHallPlan'
 import {scpsId,scpsOutline,scpsWalls} from './scpsPlan'
 import {phoenixAngle,phoenixOutline,phoenixWalls,floor as phoenixFloor} from './phoenixPlan'
 import {aAngle,aCentre,aFloor,aOutline,aWalls,antAxis,antCourt,antFloor,antOutline,antWalls,
@@ -620,14 +623,13 @@ export const surveys:Record<string,Survey>={
       [-20.994,2.689],[-20.994,24.125],[26.632,24.125],[37.916,19.35],
       [37.916,.426],[10.858,.426],[10.858,-4.748]],
   },
+  [vehicleId]:{
+    axis:engineeringGrid,base:vehicleFloor,roof:vehicleRoof,top:6.461,levels:1,label:[31.85,8.336],
+    outline:vehicleOutline,groundWalls:vehicleWalls,
+  },
   '305':{
     axis:engineeringGrid,base:10.41,roof:17.116,top:17.731,levels:1,label:[17.539,44.19],
-    outline:[[-11.858,38.891],[5.158,38.891],[5.158,32.389],[18.731,32.389],
-      [18.731,31.914],[29.858,31.914],[29.858,42.614],[29.254,42.614],
-      [29.254,56.66],[12.256,56.66],[12.256,59.643],[1.886,59.643],[1.886,52.785],[-11.858,52.785]],
-    groundWalls:[rect(-11.858,38.891,1.419,52.785),rect(2.001,39.57,5.399,48.871),
-      [[5.158,32.389],[18.731,32.389],[18.731,31.914],[29.858,31.914],[29.858,42.614],
-      [29.254,42.614],[29.254,56.66],[12.086,56.66],[5.158,49.733]]],
+    outline:lectureHallOutline,groundWalls:lectureHallWalls,
   },
   '302':{
     axis:icsGrid,base:7.225,roof:21.966,top:22.253,levels:4,
@@ -642,7 +644,7 @@ export const surveys:Record<string,Survey>={
   '303':{
     axis:engineeringGrid, base:7.23,roof:44.58,top:48.43,levels:9,
     outline:cruciform(22.98,20.53,11.24,13.76),
-    plinth:cruciform(19.79,17.47,10.41,12.5),
+    groundWalls:engineeringTowerGroundWalls,
   },
   // KUCI, the Arts Annex and their neighbours each keep their own OSM id.
   '653':{

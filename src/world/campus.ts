@@ -1,4 +1,7 @@
 import {barriers as barclayBarriers,barclayPaths} from './barclaySite'
+import {loadingLevel,vehicleObstacle} from './vehicleSite'
+import {vehicleId} from './vehiclePlan'
+import {vehiclePaths} from './vehicleWalk'
 import {barriers as airbBarriers,seatAirbTrees} from './airbSite'
 import {stairBarrier as eventsBarrier,stairLevel as eventsStair} from './brenEventsAccess'
 import {eventsMargins,eventsTrees} from './brenEventsSite'
@@ -243,6 +246,7 @@ export class Campus {
         trailerPaths(data.paths)
         trailerTrees(data.trees)
       }
+      if(data.buildings.some(b=>b.id===vehicleId))vehiclePaths(data.paths)
       if(data.buildings.some(b=>b.c==='201'))socialTrees(data.trees)
       if(data.buildings.some(b=>b.c==='211'))plazaTrees(data.trees)
       if(data.buildings.some(b=>b.c==='215'))ecologyTrees(data.trees)
@@ -310,6 +314,7 @@ export class Campus {
         b.c='720'
         b.n='Sculpture and Ceramic Studios / Nixon Theatre'
       }
+      if(b.id===vehicleId)b.style='academic'
       const survey=registerBuilding(b)
       this.byId.set(b.id, b)
       if (b.c && !this.byNumber.has(b.c)) this.byNumber.set(b.c, b)
@@ -601,6 +606,7 @@ export class Campus {
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
     if(greenhouseObstacle(x,z,r))return true
+    if(vehicleObstacle(x,z,y,r))return true
     if(crawfordObstacle(x,z,y,r))return true
     if(eventsBarrier(x,z,y,r))return true
     if(lawObstacle(x,z,y,r))return true
@@ -620,6 +626,8 @@ export class Campus {
     return isebObstacle(x,z,y,r) || gatewayRampObstacle(x,z,r) || cartObstacle(x,z,y,r) || naturalTwoObstacle(x,z,y,r) || artsServiceObstacle(x,z,y,r) || athleticsGardenObstacle(x,z,y,r) || artsBridgeObstacle(x,z,y,r) || studioFourObstacle(x,z,y,r) || artStudioObstacle(x,z,y,r) || trevorCourtObstacle(x,z,y,r) || athleticsObstacle(x,z,y,r) || beallObstacle(x,z,y,r) || rockwellObstacle(x,z,y,r) || humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
+    const dock=loadingLevel(x,z,previous,ceiling)
+    if(dock!==undefined)return dock
     const gym=crawfordLevel(x,z,previous,ceiling)
     if(gym!==undefined)return gym
     const arena=eventsStair(x,z,previous,ceiling)
