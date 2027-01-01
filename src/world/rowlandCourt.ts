@@ -19,7 +19,10 @@ function parapet(s:Section,w:number,detail:boolean){
     if(detail)pier(s.g,s.at,x,[
       [15.227,.118,-.288,.072],[15.634,.213,-.288,.072],[15.749,.379,-.291,.074]
     ],cast)
-    else s.box(x,15.561,-.128,.192,.382,.326,cast)
+    else{
+      s.face(x-.115,x+.115,15.405,15.742,.027,cast)
+      s.turn(x,-.286,Math.PI).face(-.116,.116,15.405,15.742,0,cast)
+    }
   }
 }
 

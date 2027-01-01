@@ -22,7 +22,14 @@ function glassFrame(t:Section,w:number,n:number,detail:boolean){
     t.face(a,b,levels[k-1],levels[k],.034,opaque?'#35434c':glass,opaque?ALUMINUM:GLASS,n)
   }
   t.block(a-.025,b+.025,19.175,19.321,-.036,.18,'#847969',ALUMINUM)
-  if(!detail)return
+  if(!detail){
+    for(let i=1;i<n;i++){
+      const x=a+i*w/n
+      t.face(x-.036,x+.036,19.32,35.411,.107,steel,ALUMINUM)
+    }
+    for(const y of levels.slice(1,-1))t.face(a,b,y-.026,y+.026,.084,steel,ALUMINUM)
+    return
+  }
   // The pressure plates sit on the glass. Their rear faces and ends
   // are hidden by the panels and the perimeter framing.
   const p=t.at

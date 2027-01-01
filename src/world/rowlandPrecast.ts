@@ -73,12 +73,25 @@ function bay(s:Section,x:number,width:number,detail:boolean){
       for(let i=0;i<5;i++)opening(s,x+(i-2)*pitch,y,pitch,j)
       s.face(a,b,y+lip+.012,y+lip+.103,front,shell,SANDED)
       s.face(a,b,y+lip-.012,y+lip+.014,front+.003,'#857466')
-    }else s.face(a,b,y+head,y+storey,.47,shell,SANDED)
+    }else{
+      const p=s.at,h=y+lip+.103
+      s.face(a,b,y+head,h,front,shell,SANDED)
+      s.g.quad(p(a,h,front),p(b,h,front),p(b,y+storey,back),p(a,y+storey,back),shell,SANDED)
+    }
   }
   for(let i=0;i<=5;i++){
     const u=a+i*pitch
     if(detail)s.face(u-.008,u+.008,sill,sill+4*storey,front+.002,'#9b866f')
-    else s.face(u-.206,u+.206,sill,sill+4*storey,front,shell,SANDED)
+    else{
+      // Keep the depth of the fins in the distance. Without returns
+      // the end walls appear transparent at grazing angles.
+      const p=s.at,h=sill+4*storey
+      s.face(u-.181,u+.181,sill,h,front+.004,shell,SANDED)
+      for(const sign of [-1,1]){
+        const x=u+sign*.181,z=sign>0?front:back,v=sign>0?back:front
+        s.g.quad(p(x,sill,z),p(x,sill,v),p(x,h,v),p(x,h,z),reveal,SANDED)
+      }
+    }
   }
 }
 

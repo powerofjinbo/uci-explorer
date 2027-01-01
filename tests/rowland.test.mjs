@@ -73,6 +73,14 @@ test('all seven four-sided caps, lateral vents and exhaust lips survive the dist
     for(const v of [-11,-63])close(down(-47,v),35.762,.044)
     close(down(-75.062,-30.6),36.93,.03)
     close(down(-75.2,-30.6),down===near.down?37.289:36.93,.03)
+    // A separate plenum falls towards the rear edge. Both ends of
+    // the perimeter return sit higher than its stretch along the court.
+    close(down(-32,-52.82),38.47,.04)
+    close(down(-32,-51.27),38.87,.04)
+    close(down(-68.59,-37.22),38.13,.05)
+    close(down(-8.53,-37.22),38.32,.05)
+    close(down(-25.4,-21.65),37.5,.055)
+    close(down(-17.29,-48.12),38.94,.08)
     for(const u of [-54.327,-38.241,-22.155]){
       close(down(u+.937,-47.89),43.91,.05)
       const opening=down(u,-47.89)
