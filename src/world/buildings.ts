@@ -83,6 +83,8 @@ import {socialLab} from './socialLab'
 import {socialHall} from './socialHall'
 import { pavilion } from './pavilion'
 import { scienceLibrary } from './scienceLibrary'
+import {socialParking} from './ssps'
+import {sspsId} from './sspsPlan'
 import {apsId} from './apsPlan'
 import {anteaterParking} from './aps'
 import {brandywine} from './brandywine'
@@ -368,6 +370,7 @@ const models:Partial<Record<string,Builder>>={
   [educationIds.ce3]:educationThree,[educationIds.ce4]:educationFour,[educationIds.small]:educationOutbuilding,
   [educationIds.ant]:antrepreneur,[educationIds.b]:educationB,[educationIds.a]:educationA,
   [bioCafeId]:bioCafe,
+  [sspsId]:socialParking,
   [apsId]:anteaterParking,
   '781126068':(g,text,film)=>{
     brandywine(g,text,film)

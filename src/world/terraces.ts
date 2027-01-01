@@ -15,6 +15,7 @@ import {barclayLevel,underBarclay} from './barclaySite'
 import {airbLevel,underAirb} from './airbSite'
 import {apronLevel,underApron} from './kuciApron'
 import {kuciLevel,underKuci} from './kuciSite'
+import {underSsps} from './sspsSite'
 import {underAps} from './apsSite'
 import {brandywineLevel,underBrandywine} from './brandywineSite'
 import {icsTwoDeck,icsTwoSubstrate} from './icsTwoSite'
@@ -355,6 +356,7 @@ export function underDeck(x: number, z: number, raw: number, spacing = 4) {
   raw=underRowland(x,z,raw)
   raw=serviceSubstrate(x,z,culturalSubstrate(x,z,raw))
   raw=underJaoBridge(x,z,raw)
+  raw=underSsps(x,z,raw)
   raw=underAps(x,z,raw)
   raw=underBrandywine(x,z,raw)
   raw=underMiddle(x,z,raw)

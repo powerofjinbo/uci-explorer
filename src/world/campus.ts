@@ -18,6 +18,7 @@ import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixS
 import {bioCafeObstacle} from './bioCafeSite'
 import {bioStairObstacle} from './bioStairPlan'
 import {apsTrees} from './apsTrees'
+import {sspsLevel,sspsObstacle} from './sspsSite'
 import {apsLevel,apsObstacle} from './apsSite'
 import {brandywineLevel,brandywineObstacle} from './brandywineSite'
 import {musicMediaLevel} from './musicMediaSite'
@@ -576,12 +577,13 @@ export class Campus {
     // Keep the extended survey limited to the rows around Athletics,
     // Law and Education, and the clinic and Continuing Education bridge.
     const athleticsCol=Math.max(0,Math.ceil((-581-left)/spacing))
+    const sspsCol=Math.min(width/spacing,Math.floor((578-left)/spacing))
     const lawCol=Math.min(width/spacing,Math.floor((685-left)/spacing))
     const healthCol=Math.min(width/spacing,Math.floor((720-left)/spacing))
     for(let j=firstRow;j<=lastRow;j++){
       const z=top+j*spacing
       const start=z>=-475&&z<=-145?athleticsCol:firstCol
-      const end=z>=21&&z<=121?healthCol:z>=-166&&z<=-79?lawCol:lastCol
+      const end=z>=21&&z<=121?healthCol:z>=-166&&z<=-79?lawCol:z>=-194&&z< -166?sspsCol:lastCol
       for(let i=start;i<=end;i++){
         const k=j*w+i
         h[k]=Math.round(underDeck(left+i*spacing,z,h[k]*.01,spacing)*100)
@@ -620,6 +622,7 @@ export class Campus {
     if(eventsBarrier(x,z,y,r))return true
     if(lawObstacle(x,z,y,r))return true
     if(rowlandObstacle(x,z,y,r))return true
+    if(sspsObstacle(x,z,y,r))return true
     if(apsObstacle(x,z,y,r))return true
     if(trailerObstacle(x,z,r))return true
     if(mpaaObstacle(x,z,r))return true
@@ -649,6 +652,8 @@ export class Campus {
     if(education!==undefined)return education
     const escapeStair=engineeringExitLevel(x,z,previous,ceiling)
     if(escapeStair!==undefined)return escapeStair
+    const ssps=sspsLevel(x,z,previous,ceiling)
+    if(ssps!==undefined)return ssps
     const parking=apsLevel(x,z,previous,ceiling)
     if(parking!==undefined)return parking
     const brandywine=brandywineLevel(x,z,previous,ceiling)

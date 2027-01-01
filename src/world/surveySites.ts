@@ -86,6 +86,7 @@ import type { Building } from './campus'
 import {clinicFloor,clinicOutline,clinicWalls,ceSixFloor,ceFiveFloor,sixOutline,sixWalls,fiveOutline,fiveWalls} from './studentHealthPlan'
 import {clubOutline,clubWalls,clubFloor,clubEave,clubPeak} from './universityClubPlan'
 import {barclayOutline,barclayWalls,entryOrigin,houseAngle} from './barclayPlan'
+import {sspsId,sspsOutline,sspsWalls,angle as sspsAngle} from './sspsPlan'
 import {apsId,apsOutline,apsWalls} from './apsPlan'
 import {brandywineOutline,brandywineWalls} from './brandywinePlan'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
@@ -188,6 +189,7 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 export const crawfordHallGrid=axis(-490.643,-235.022,.543807)
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const bioCafeGrid=axis(-262.4,106.89,-.4397)
+export const sspsGrid=axis(498.47,-175.37,sspsAngle)
 export const apsGrid=axis(439.17,340.08,.2691)
 export const brandywineGrid=axis(335.18,44.62,0)
 export const isebGrid=axis(-105.98,330.49,.47801)
@@ -582,6 +584,8 @@ export const surveys:Record<string,Survey>={
     axis:bioCafeGrid,base:7.245,roof:towerTop,top:louverTop,levels:1,
     outline:cafeOutline,groundWalls:cafeWalls,
   },
+  [sspsId]:{axis:sspsGrid,base:1.17,roof:21.288,top:27.34,levels:7,label:[1.2,1],
+    outline:sspsOutline,groundWalls:sspsWalls},
   [apsId]:{
     axis:apsGrid,base:13.94,roof:33.39,top:41.84,levels:7,label:[17.4,-37.02],
     outline:apsOutline,groundWalls:apsWalls,
