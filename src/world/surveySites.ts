@@ -1,6 +1,7 @@
 import {vehicleId,vehicleOutline,vehicleWalls,sill as vehicleFloor,high as vehicleRoof} from './vehiclePlan'
 import {engineeringTowerGroundWalls} from './engineeringTowerPlan'
 import {lectureHallOutline,lectureHallWalls} from './lectureHallPlan'
+import * as middle from './middlePlan'
 import {scpsId,scpsOutline,scpsWalls} from './scpsPlan'
 import {phoenixAngle,phoenixOutline,phoenixWalls,floor as phoenixFloor} from './phoenixPlan'
 import {aAngle,aCentre,aFloor,aOutline,aWalls,antAxis,antCourt,antFloor,antOutline,antWalls,
@@ -660,6 +661,10 @@ export const surveys:Record<string,Survey>={
     axis:trailerGrid,base:sstrFloor,roof:t.peak,top:t.top,
     levels:1,label:[.905,(t.a+t.b)/2],outline:trailerOutline(t),
   } satisfies Survey])),
+  ...Object.fromEntries(middle.middleHalls.map(h=>[h.id,{
+    axis:axis(h.x,h.z,h.angle),base:middle.hallBase(h),roof:middle.hallRoof(h),top:middle.middleCrown(h),levels:h===middle.southCape?1:2,
+    outline:middle.hallOutline(h),groundWalls:middle.hallWalls(h),label:h===middle.southCape?[-19.3,-9.75]:[0,0],
+  } satisfies Survey])),
   ...Object.fromEntries(kuciSites.map(t=>[t.id,{
     axis:pivot(kuciGrid,t.u,t.v,t.turn),base:t.base,roof:t.roof,top:t.top,levels:1,
     outline:t.outline,groundWalls:t.walls,
@@ -674,6 +679,8 @@ export function registerBuilding(b:Building) {
   // Multiple independently surveyed wings can share the campus number.
   const s=surveys[b.id]??surveys[b.c]
   if(!s)return
+  const hall=middle.middleById.get(b.id)
+  if(hall){b.c=hall.code;b.style='residence'}
   ;[b.x,b.z]=plan(s.axis,...(s.label??[0,0]))
   b.p=outlineAt(s.axis,s.outline)
   if(s.holes)b.holes=s.holes.map(p=>outlineAt(s.axis,p))

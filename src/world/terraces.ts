@@ -1,5 +1,6 @@
 import {mall} from './rowlandPlan'
 import {vehicleLevel,underVehicle} from './vehicleSite'
+import {middleLevel,underMiddle} from './middleSite'
 import {rowlandLevel,underRowland} from './rowlandSite'
 import {phoenixLevel,underPhoenix} from './phoenixSite'
 import {underScps} from './scpsSite'
@@ -262,7 +263,7 @@ export function paved(x: number, z: number) {
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
-  const hall=brandywineLevel(x,z)??croulLevel(x,z)??lectureLevel(x,z)??yardLevel(x,z)??highBayLevel(x,z)??parkviewLevel(x,z)??steinhausLevel(x,z)??bonneyLevel(x,z)??herklotzLevel(x,z)??naturalOneLevel(x,z)??naturalTwoLevel(x,z)??bioThreeLevel(x,z)??mstbLevel(x,z)??icsTwoDeck(x,z)??humanitiesMallLevel(x,z)??kriegerLevel(x,z)??rockwellLevel(x,z)??engineeringLabLevel(x,z)??athleticsLevel(x,z)??athleticsGardenLevel(x,z)??musicMediaLevel(x,z)??engineeringGatewayLevel(x,z)??beallLevel(x,z)??artStudioLevel(x,z)??artsServiceLevel(x,z)??studioFourDeck(x,z)??trevorCourtLevel(x,z)??cohenTheatreLevel(x,z)??engineeringAnnexLevel(x,z)??merageCampusLevel(x,z)??merageOneLevel(x,z)??humanitiesHallLevel(x,z)??kuciLevel(x,z)??apronLevel(x,z)
+  const hall=brandywineLevel(x,z)??middleLevel(x,z)??croulLevel(x,z)??lectureLevel(x,z)??yardLevel(x,z)??highBayLevel(x,z)??parkviewLevel(x,z)??steinhausLevel(x,z)??bonneyLevel(x,z)??herklotzLevel(x,z)??naturalOneLevel(x,z)??naturalTwoLevel(x,z)??bioThreeLevel(x,z)??mstbLevel(x,z)??icsTwoDeck(x,z)??humanitiesMallLevel(x,z)??kriegerLevel(x,z)??rockwellLevel(x,z)??engineeringLabLevel(x,z)??athleticsLevel(x,z)??athleticsGardenLevel(x,z)??musicMediaLevel(x,z)??engineeringGatewayLevel(x,z)??beallLevel(x,z)??artStudioLevel(x,z)??artsServiceLevel(x,z)??studioFourDeck(x,z)??trevorCourtLevel(x,z)??cohenTheatreLevel(x,z)??engineeringAnnexLevel(x,z)??merageCampusLevel(x,z)??merageOneLevel(x,z)??humanitiesHallLevel(x,z)??kuciLevel(x,z)??apronLevel(x,z)
   if(hall!==undefined)return hall
   if(nearPlaza(x,z)){
     const h=plazaSurface(x,z)
@@ -356,6 +357,7 @@ export function underDeck(x: number, z: number, raw: number, spacing = 4) {
   raw=underJaoBridge(x,z,raw)
   raw=underAps(x,z,raw)
   raw=underBrandywine(x,z,raw)
+  raw=underMiddle(x,z,raw)
   raw=underScps(x,z,raw)
   raw=underPhoenix(x,z,raw)
   raw=underEducation(x,z,raw)
