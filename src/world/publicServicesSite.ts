@@ -38,7 +38,11 @@ export const beds:XY[]=[[1.453,14.786],[18.5,1.073]]
 export function servicesPaths(paths:Path[],trees:Tree[]){
   // The old crown centre fell on the entry hood. Returns at 8.9–9.2 m
   // and the 2026 image place that tree in the southwest planting pocket.
-  registerTrees(trees,grid,[[[733.1,-60.93],[...beds[0],7.118,'oak',4.441,3.748]]])
+  // Fit 98 returns within 2.22 m of the bed. Keep the trunk diameter
+  // from the inventory and measure crown orientation in campus axes.
+  registerTrees(trees,grid,[
+    [[733.1,-60.93],[...beds[0],7.118,'oak',4.242,3.762,-3.0126,1,14,2287750967,951283369,2790338341]],
+  ])
   const link=(id:number,...p:XY[])=>{
     if(!paths.some(r=>r.id===id))paths.push({id,k:'walk',w:1.959,p:outlineAt(grid,p)})
   }

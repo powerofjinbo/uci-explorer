@@ -4,7 +4,7 @@ import {plan,type Axis,type XY} from './surveySites'
 // The inventory is keyed by its unrounded campus coordinates. New stems
 // have no predecessor. A corrected crown is a full survey in a local
 // frame: offset, crown base, tint and eight radii from scripts/crowns.py.
-export type CrownFit=[XY|null,Tree]
+export type CrownFit=[XY|null,Required<Tree>]
 
 export function registerTrees(trees:Tree[],grid:Axis,fits:CrownFit[],rejected:XY[]=[]){
   const changes=new Map<string,Tree|null>()
