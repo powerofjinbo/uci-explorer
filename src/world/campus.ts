@@ -40,6 +40,7 @@ import {cafeStems,parkviewTrees,steinhausTrees} from './scienceTrees'
 import {rearBarriers,reinesTrees} from './reinesYard'
 import {bedLip,bedTop,serviceTrees} from './servicesSite'
 import {porchTrees,reconcilePorch} from './culturalSite'
+import {greenhouseObstacle,greenhousePaths,greenhouseVerge} from './greenhouseGrade'
 import {lawObstacle,lawPaths,towerLevel} from './lawSite'
 import {lawTrees} from './lawTrees'
 import {mpaaObstacle,mpaaTrees} from './mpaaSite'
@@ -267,6 +268,16 @@ export class Campus {
         patioTrees(data.trees)
       }
       const w=this.width/this.spacing+1
+      if(data.buildings.some(b=>b.c==='514')){
+        greenhousePaths(data.paths)
+        for(let j=Math.ceil((-194-this.top)/this.spacing);j<=Math.floor((-86-this.top)/this.spacing);j++){
+          if(j<0||j>this.depth/this.spacing)continue
+          for(let i=Math.max(0,Math.ceil((-257-this.left)/this.spacing));i<=Math.min(w-1,Math.floor((-186-this.left)/this.spacing));i++){
+            const k=j*w+i
+            relief[k]=Math.round(100*greenhouseVerge(this.left+i*this.spacing,this.top+j*this.spacing,relief[k]*.01))
+          }
+        }
+      }
       for(let z=-170;z< -71;z+=this.spacing){
         for(let x=43;x<139;x+=this.spacing){
           const a=Math.round((x-this.left)/this.spacing),b=Math.round((z-this.top)/this.spacing)
@@ -592,6 +603,7 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
+    if(greenhouseObstacle(x,z,r))return true
     if(crawfordObstacle(x,z,y,r))return true
     if(eventsBarrier(x,z,y,r))return true
     if(lawObstacle(x,z,y,r))return true

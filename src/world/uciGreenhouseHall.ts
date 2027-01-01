@@ -148,6 +148,13 @@ function coveredYard(s:Section,detail:boolean){
   out.face(door.a,door.b,door.head,roof-.1,0,siding,SANDED)
   out.face(door.a,door.b,low,floor,0,concrete,EXPOSED)
   out.face(door.a,door.b,floor,door.head,-.16,'#7f7a6d',ALUMINUM)
+  out.lid(door.a,door.b,-.177,.023,floor,'#b7ad9d',EXPOSED)
+  if(detail){
+    for(let i=0;i<9;i++)out.box((door.a+door.b)/2,floor+.258+.044*i,-.144,.718,.024,.052,steel,ALUMINUM)
+    out.block(door.a+.087,door.b-.087,door.head-.504,door.head-.127,-.16,-.13,'#464d55',ALUMINUM)
+    out.face(door.a+.129,door.b-.129,door.head-.463,door.head-.173,-.124,'#778783',GLASS)
+    out.box(door.a+.327,1.806,-.112,.331,.054,.071,'#a1a5a6',ALUMINUM)
+  }
   for(const u of [door.a,door.b])out.block(u-.045,u+.045,floor,door.head,-.17,.03,dark,ALUMINUM)
   out.block(door.a,door.b,door.head-.05,door.head+.03,-.17,.04,dark,ALUMINUM)
   if(detail)out.box(door.b-.17,floor+1,-.1,.04,.2,.07,'#c1beb2',ALUMINUM)

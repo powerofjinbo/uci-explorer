@@ -5,7 +5,7 @@ import {along,bar,extrude,sheet,slope,tone,type Cut} from './uciGreenhouseShape'
 
 // Whitewashed panes in slim metal bars. The sheets are opaque with a soft
 // transmitted tint, so nothing has to be drawn or sorted behind them.
-const roofPane='#d2dadc',wallPane='#b6beba',skirt='#a9a48f',rust='#97805a'
+const roofPane='#d2dadc',wallPane='#c0cac4',skirt='#b7b8ad',rust='#a99d82'
 const white='#d9dcda',seam='#7d878b',rail='#5f676a',concrete='#8f8c83',grille='#555b5c'
 
 type Hole={a:number,b:number}
@@ -28,7 +28,7 @@ function glazing(t:Section,marks:number[],panes:number[],top:number,foot:number,
       continue
     }
     // Splash staining on the lower boards seen along the lawn.
-    t.face(a+.04,b-.04,curb+.005,curb+.2+.05*((i*7)%3),.003,tone(rust,i),SANDED)
+    t.face(a+.04,b-.04,curb+.005,curb+.093+.023*((i*7)%3),.003,tone(rust,i),SANDED)
     for(let j=0;j<n;j++){
       const l=a+j*w,r=l+w,number=(i-1)*n+j
       if(o.louvres?.some(c=>c>l&&c<r)){
@@ -170,10 +170,29 @@ function wallUnit(t:Section,u:number,foot:number){
 
 export function uciGreenhouseCooler(s:Section,west:number,east:number,wall:number,v:number,low:number,top:number,ground:number,detail:boolean){
   const x=(west+east)/2,w=east-west
-  s.block(west,east,low,top-.05,v-.62,v+.62,'#c6c5bb',detail?LOUVER:ALUMINUM)
+  s.block(west,east,low,top-.05,v-.62,v+.62,detail?'#828886':'#b4b9b3',ALUMINUM)
   s.box(x,top-.03,v,w+.06,.06,1.3,'#d8d7cd',ALUMINUM)
   s.block(east,wall+.02,low+.2,top-.18,v-.28,v+.28,'#bfc1ba',ALUMINUM)
   if(!detail)return
+  // The cooler's folded grille faces the narrow service lane.
+  // The stepped metal blades screen a recessed dark intake.
+  const t=s.turn(west,v,Math.PI/2),h=top-low-.145
+  t.face(-.551,.551,low+.058,top-.075,.005,'#485254')
+  for(let j=0;j<17;j++){
+    const y=low+.059+(j+.08)*h/17
+    t.g.quad(t.at(.557,y,.054),t.at(.557,y+h/19,.008),
+      t.at(-.557,y+h/19,.008),t.at(-.557,y,.054),'#b3bdbb',ALUMINUM)
+  }
+  for(const u of [-.565,0,.565])t.box(u,low+h/2+.066,.035,.042,h+.056,.062,white,ALUMINUM)
+  for(const y of [low+.044,top-.085])t.box(0,y,.025,1.179,.049,.067,white,ALUMINUM)
+  for(const d of [-1,1]){
+    const side=s.turn(x,v+d*.62,d<0?Math.PI:0)
+    side.face(-w/2+.018,w/2-.018,low+.012,top-.055,.007,'#aaaead',ALUMINUM)
+    side.face(-w/2+.087,w/2-.087,low+.096,top-.14,.012,'#62696b',LOUVER,1,4)
+    side.box(0,(low+top)/2-.03,.025,.042,h+.062,.029,white,ALUMINUM)
+    s.box((wall+east)/2,(top+low)/2,v+d*.296,.054,top-low-.321,.038,rail,ALUMINUM)
+    s.pipe([east-.12,low,v+d*.532],[west+.082,ground+.071,v+d*.532],.015,rail,5)
+  }
   for(const a of [west+.03,east-.03])for(const d of [-.6,.6]){
     s.box(a,(low+top)/2-.03,v+d,.06,top-low-.06,.06,'#dad9cf',ALUMINUM)
     s.box(a,(ground+low)/2,v+d,.055,low-ground,.055,'#8b8e8b',ALUMINUM)

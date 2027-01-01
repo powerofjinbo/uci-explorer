@@ -1,5 +1,5 @@
 import {clubHedges} from './universityClubSite'
-import { plan, airbGrid, brenEventsGrid, brenGrid, crawfordHallGrid, universityClubGrid } from './surveySites'
+import { plan, airbGrid, brenEventsGrid, brenGrid, crawfordHallGrid, uciGreenhouseGrid, universityClubGrid } from './surveySites'
 import * as T from 'three'
 import { type Campus, pick, random, TAU } from './campus'
 import { hedged } from './centreSite'
@@ -142,6 +142,9 @@ export class Hedges {
       [41.122,19.885,42.98,19.244,.893,.927],[42.98,19.244,43.78,17.58,.874,.98],
       [43.78,17.58,43.78,10.802,.873,.98],
     ])this.row(world,plan(brenEventsGrid,u,v),plan(brenEventsGrid,x,z),d,h,undefined,true)
+    // The narrow strip in front of the three greenhouse hoods is
+    // 1.2 metres above the sills. Leave both door aprons clear.
+    this.row(world,plan(uciGreenhouseGrid,14.051,-9.174),plan(uciGreenhouseGrid,14.051,8.872),1.908,1.409,-.264)
     // Clipped groundcover follows the bank behind the west curb.
     for(const [a,b,u,v,d,h] of [
       [-43.181,-60.723,-43.181,-28.88,1.92,.531],[-45.089,-61.269,-45.089,-28.88,2.369,.521],
