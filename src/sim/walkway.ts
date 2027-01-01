@@ -1,3 +1,4 @@
+import {rowlandRoute} from './rowlandPath'
 import { watsonRoute, type Footpoint } from './watsonPath'
 import { roseU, roseV, tablet } from '../world/roseLayout'
 import { barVia, barRails, barGrade, barColumns } from '../world/terraces'
@@ -111,11 +112,6 @@ export class Walkway {
         for(const u of [a,d])this.add(...via(u,k*b.v0),.115,...via(u,k*b.v1))
         for(const v of [b.v0,b.v1])this.add(...via(a,k*v),.115,...via(d,k*v))
       }
-      this.add(
-        ...onAxis(physical, -15.247 + k * 1.485, -6.723),
-        0.1,
-        ...onAxis(physical, -15.247 + k * 1.485, -15.88)
-      )
     }
   }
   add(x: number, z: number, r: number, endX = x, endZ = z) {
@@ -172,6 +168,8 @@ export class Walkway {
   // continue to use the path-weighted campus graph and turn-by-turn UI.
   route(from: Footpoint, point: Footpoint): Footpoint[] | undefined {
     if (distance(from, point) > 60) return
+    const rowland=rowlandRoute(this.world,from,point,(a,b)=>this.search(a,b))
+    if(rowland)return rowland
     if (this.clear(from, point)) return [point]
     const levels = watsonRoute(from, point, (a, b) => {
       const path = this.search(a, b)

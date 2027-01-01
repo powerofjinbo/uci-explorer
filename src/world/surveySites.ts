@@ -57,6 +57,8 @@ import {studioFourMain,studioFourOutline,studioFourWalls,lowerFloor as studioFou
 import {artTechnologyOrigin,artTechnologyOutline,artTechnologyWalls,floors as artFloors,rim as artRim,tower as artTower} from './artTechnologyPlan'
 import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEastAngle} from './bioThreePlan'
 import {naturalOutline,naturalWalls} from './naturalPlan'
+import {origin as rowlandOrigin,outline as rowlandOutline,walls as rowlandWalls,
+  cx as rowlandX,cz as rowlandZ,parapet as rowlandRim,stackTop as rowlandTop} from './rowlandPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
 import {crawfordHallOutline,crawfordHallWalls,crawfordLinkOutline,crawfordLinkWalls,crawfordSantoraOutline,
@@ -167,6 +169,7 @@ export const brandywineGrid=axis(335.18,44.62,0)
 export const isebGrid=axis(-105.98,330.49,.47801)
 // The axis passes through the centre of the Reines rotunda, parallel to the main wing.
 export const reinesGrid=axis(-60.707,201.053,-1.0622)
+export const rowlandGrid=axis(...rowlandOrigin)
 export const naturalOneGrid=axis(-277.06,164.39,n1Angle)
 export const mstbGrid=axis(-156.58,431.074,-.0152)
 export const instructionalGrid=axis(-95.28,-274.93,.07698922182612744)
@@ -415,6 +418,10 @@ export const surveys:Record<string,Survey>={
   '520':{
     axis:scienceGrid,base:3.815,roof:30.434,top:36.044,levels:6,label:[4.112,0],
     outline:scienceOutline,holes:[ocular],groundWalls:scienceWalls,
+  },
+  '400':{
+    axis:rowlandGrid,base:10.01,roof:rowlandRim,top:rowlandTop,levels:6,
+    outline:rowlandOutline,groundWalls:rowlandWalls,label:[rowlandX,rowlandZ],
   },
   '401':{
     axis:reinesGrid,base:9.95,roof:reinesRoof,top:reinesTop,levels:6,

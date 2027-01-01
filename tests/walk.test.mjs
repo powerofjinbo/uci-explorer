@@ -67,7 +67,9 @@ const passages = [
   ['Langson far entrance', gateway, [206, 1.55], [206, 18.42], 10],
   ['Gateway Study Center', gateway, [193, -1.64], [193, -16.72], 10],
   ['Physical Sciences', physical, [-13, 0.46], [-40, 0.46], 30],
-  ['Rowland Hall', physical, [-15.247, -6.434], [-15.247, -16.61], 30],
+  ['Rowland Hall lower flight', physical, [-5.45, -11.971], [-11.33, -11.971], 18],
+  ['Rowland Hall return', physical, [-11.33, -11.971], [-11.33, -16.66], 12],
+  ['Rowland Hall Ring Mall entrance', physical, [-79.54, -53.982], [-74.62, -53.982], 9],
 ]
 
 test('both directions of the main promenade and all access stairs are traversable at walking speed', () => {

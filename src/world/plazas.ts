@@ -68,7 +68,6 @@ import {
   heightAt,
   heightOn,
   onAxis,
-  rowlandStairs,
   type Grade,
   type Terrace,
 } from './terraces'
@@ -332,18 +331,6 @@ function physicsPlaza(g: Batch, seats: Seat[]) {
     { f, theta } = surface(g, t),
     b = g.frame(t.x, 0, t.z, theta)
   const h = heightAt(t, 0)
-  const stair = placement(...f(-15.247, 0, 0), theta - Math.PI / 2)
-  flight(g, stair, rowlandStairs, rowlandStairs[5], [-1.42, 1.42], false, '#603b37')
-  // Thin painted balusters follow the slope of the exterior stair.
-  const edge = (v: number, d: number, h: number) => stair(v, 10.091 + (v - 6.77) * 0.50043 + h, d)
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 45; i++) {
-      const v = 6.811 + i * 0.204
-      g.rod(edge(v, s * 1.43, 0.011), edge(v, s * 1.43, 0.919), 0.014, '#5c3d39', 4)
-    }
-    g.rod(edge(6.789, s * 1.43, 0.18), edge(15.889, s * 1.43, 0.18), 0.024, '#68463a', 6)
-  }
-  deck(g, f, -17.719, -0.08, -18.08, -15.89, 14.65, 14.65, '#b49781', TILES, 0.55)
   reinesPlaza(g,f)
   b(0, h - 0.094, 0, 14, 0.365, 14, '#ac684f', TILES)
   for (const side of [-1, 1]) {

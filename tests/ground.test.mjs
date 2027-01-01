@@ -86,7 +86,8 @@ test('short walking routes pass the fountain and can climb the terrace at a rang
     [gateway, [196, -1], [192, 18.3]],
     [physical, [7, 0.12], [-10, 0.05]],
     [physical, [-12.4, 0.3], [-39.6, 0.2]],
-    [physical, [-15.24, -6.44], [-15.24, -16.48]],
+    [physical, [-15.24, -6.44], [-11.385, -17.5]],
+    [physical, [-11.385, -17.5], [-15.24, -6.44]],
   ]) {
     const from = point(axis, ...a),
       to = point(axis, ...b)
@@ -102,6 +103,7 @@ test('short walking routes pass the fountain and can climb the terrace at a rang
         if (!walk.active && !m.moving) break
       }
       assert.ok(distance(m, to) < 0.25, label + ' stopped ' + distance(m, to) + 'm away')
+      assert.ok(Math.abs(m.y - world.deck(to.x, to.z)) < 0.18, label + ' wrong level')
     }
   }
 })

@@ -78,7 +78,7 @@ import { clearGlazing } from './clearGlass'
 import type { SkyUniforms } from './materials'
 import { shops, shop } from './shopping'
 import { centreText } from './forecourt'
-import { rowland } from './sciences'
+import { rowland } from './rowland'
 import { reines } from './reines'
 import { library } from './libraries'
 import { towerID, universityTower } from './university'
@@ -123,7 +123,6 @@ const facade: Record<string, [string, number, number?]> = {
   '321': ['#d7a97f', CLAD],
   '323': ['#d8cbb4', WINDOWS],
   '325': ['#c59064', CLAD],
-  '400': [bone, RIBS, 2.4],
   '403': ['#b2cdca', CLAD],
   '417': ['#d3aa83', WINDOWS],
   '419': ['#78adb7', GLASS, 2.1],
@@ -329,8 +328,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
       parking ||
       b.c === '314' ||
       b.c === '419' ||
-      b.c === '503' ||
-      b.c === '400'
+      b.c === '503'
     ) {
       for (let j = ground ? 2 : 1; j <= b.levels; j++) {
         f(
@@ -397,7 +395,7 @@ const models:Partial<Record<string,Builder>>={
   '200':socialHall,'201':socialTower,'202':socialLab,
   '1':barclay,'302':informatics,'303':engineeringTower,'304':icsTwo,'305':lectureHall,
   '308':engineeringHall,'314':brenHall,'325':calit,
-  '401':reines,'402':naturalSciences,'403':parkview,'404':highBay,
+  '400':rowland,'401':reines,'402':naturalSciences,'403':parkview,'404':highBay,
   '411':physicalLecture,'413':pscb,'415':mstb,'417':croul,'419':iseb,
   '501':schneiderman,'502':steinhaus,'503':mcgaugh,'506':qureshey,'512':bonney,'514':uciGreenhouse,
   [uciGreenhouseIds.northGlass]:uciGreenhouseNorth,[uciGreenhouseIds.southGlass]:uciGreenhouseSouth,
@@ -432,7 +430,6 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
         '101',
         '102',
         '111',
-        '400',
         '302',
         '303',
         '305',
@@ -462,7 +459,6 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
       }
       if (b.c === '101' || b.c === '102') library(g, b.c === '102', text, film)
       else if (b.c === '111') administration(g, text)
-      else if (b.c === '400') rowland(g, text)
       else if (b.id === towerID) universityTower(g, b, text)
       else if (shop(b.id)) shops(g, b, text)
       else {

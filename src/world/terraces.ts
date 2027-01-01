@@ -1,3 +1,4 @@
+import {rowlandLevel,underRowland} from './rowlandSite'
 import {bioCafeLevel,underBioCafe} from './bioCafeSite'
 import {bioStairLevel,underBioStairs} from './bioStairPlan'
 import {apronLevel,underApron} from './kuciApron'
@@ -52,7 +53,7 @@ import { atCalit,courtDeck,courtGround } from './calitSite'
 import { hallLevel } from './engineeringHallSite'
 import { inHall,ehTop,ehGround } from './ehSite'
 import { inBren,brenDeck,brenGround } from './brenSite'
-import { pavilionGrid,scienceGrid,isebGrid,calGrid,ehGrid,engineeringGrid,brenGrid,metric } from './surveySites'
+import { pavilionGrid,rowlandGrid,scienceGrid,isebGrid,calGrid,ehGrid,engineeringGrid,brenGrid,metric } from './surveySites'
 import { inEngineering,quadTop,quadGround } from './engineeringSite'
 import { pineLevel } from './pineCourt'
 import {cartLevel,cartUnder} from './libraryCartPlan'
@@ -129,7 +130,6 @@ export const officeEntrance = 1.135
 export const officeRibs = [-3.31, -1.14, 1.14, 3.31]
 export const officePath: Grade = [33.43, 36.18, 0.642, 0.284, 0, 3.91]
 export const offsite = (u: number, v: number) => onAxis(office, u, v)
-export const rowlandStairs: Grade = [6.77, 15.88, 10.091, 14.65, 30, 1.562]
 
 // The Barclay house is square to the promenade. The public lobby and the
 // incised forecourt are turned 45 degrees to it. The handrails divide the
@@ -179,12 +179,8 @@ export function lobbyGrade(u: number, v: number) {
   return u >= barWalk[0] && u <= barWalk[1] ? heightOn(barGrade, v) : barGrade[2]
 }
 
-const angleF = Math.atan2(-0.873, 0.487)
 export const physical: Terrace = {
-  x: -77.88,
-  z: 142.32,
-  c: Math.cos(angleF),
-  s: Math.sin(angleF),
+  ...rowlandGrid,
   segments: [
     [-72, -30.15, 14.64, 14.65, 0, 11.7],
     [-30.15, -25, 14.65, 12.4, 15, 6.2],
@@ -302,12 +298,12 @@ export function paved(x: number, z: number) {
     if (v >= 26.43 && v <= officePath[1] && Math.abs(u - officeEntrance) < officePath[5])
       return v < 32.39 ? heightOn(officeStairs, v) : heightOn(officePath, v)
   }
+  const walk=rowlandLevel(x,z)
+  if(walk!=null)return walk
   const t = site(x, z)
   if (!t) return undefined
   const [u, v] = toAxis(t, x, z)
   if (t === physical) {
-    if (u >= -16.93 && u <= -13.56 && v <= -6.77 && v >= -16.04) return heightOn(rowlandStairs, -v)
-    if (u <= -0.05 && u >= -17.77 && v <= -15.01 && v >= -18.13) return 14.65
     if (onReinesPlaza(u,v)) return 14.65
   }
   if (t === gateway) {
@@ -327,6 +323,7 @@ export function paved(x: number, z: number) {
 // Undercut the terrain grid beneath the risers, so even the sloping
 // diagonal of a terrain triangle cannot break through the tread.
 export function underDeck(x: number, z: number, raw: number) {
+  raw=underRowland(x,z,raw)
   raw=serviceSubstrate(x,z,culturalSubstrate(x,z,raw))
   raw=underJaoBridge(x,z,raw)
   raw=underBrandywine(x,z,raw)
@@ -403,8 +400,6 @@ export function underDeck(x: number, z: number, raw: number) {
   let y = raw
   if (t === physical) {
     if (u <= -36 && u >= -74 && v >= 10 && v <= 55) y = Math.min(y, 14.515)
-    if (u >= -18.4 && u <= -12.08 && v <= -5.5 && v >= -16.92)
-      y = Math.min(y, heightOn(rowlandStairs, -v - 2.7) - 0.16)
   }
   for (const g of t.segments) {
     if (u < g[0] - 3.8 || u > g[1] + 3.8 || Math.abs(v) > g[5] + 3.8) continue

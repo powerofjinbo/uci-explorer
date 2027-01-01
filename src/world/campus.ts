@@ -1,3 +1,4 @@
+import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {brandywineStems} from './brandywineStems'
 import {bioCafeObstacle} from './bioCafeSite'
 import {bioStairObstacle} from './bioStairPlan'
@@ -220,6 +221,7 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='712'))artsTrees(data.trees)
       if(data.buildings.some(b=>b.c==='625'))athleticsTrees(data.trees)
       if(data.buildings.some(b=>b.c==='417'))croulTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='400'))rowlandTrees(data.trees)
       if(data.buildings.some(b=>b.c==='401'))reinesTrees(data.trees)
       if(data.buildings.some(b=>b.c==='403'))parkviewTrees(data.trees)
       if(data.buildings.some(b=>b.c==='502'))steinhausTrees(data.trees)
@@ -310,12 +312,6 @@ export class Campus {
           [-32.08, -7.242],
           [-35.42, -7.242],
         ].flatMap(([u, v]) => offsite(u, v))
-      }
-      if (b.c === '400') {
-        footprint = b.p.slice()
-        // The fountain stair opens onto a projecting podium in front of the lab.
-        for (const i of [7, 8, 9])
-          footprint.splice(2 * i, 2, ...onAxis(physical, i === 9 ? -17.7 : -12.025, -18.08))
       }
       if (survey?.groundWalls) {
         for (const ring of survey.groundWalls)
@@ -531,6 +527,7 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
+    if(rowlandObstacle(x,z,y,r))return true
     if(brandywineObstacle(x,z,y,r))return true
     if(bioCafeObstacle(x,z,r))return true
     if(bioStairObstacle(x,z,r))return true
@@ -538,6 +535,8 @@ export class Campus {
     return isebObstacle(x,z,y,r) || gatewayRampObstacle(x,z,r) || cartObstacle(x,z,y,r) || naturalTwoObstacle(x,z,y,r) || artsServiceObstacle(x,z,y,r) || athleticsGardenObstacle(x,z,y,r) || artsBridgeObstacle(x,z,y,r) || studioFourObstacle(x,z,y,r) || artStudioObstacle(x,z,y,r) || trevorCourtObstacle(x,z,y,r) || athleticsObstacle(x,z,y,r) || beallObstacle(x,z,y,r) || rockwellObstacle(x,z,y,r) || humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
+    const rowland=rowlandLevel(x,z,previous,ceiling)
+    if(rowland!==undefined)return rowland??this.ground(x,z)
     const escapeStair=engineeringExitLevel(x,z,previous,ceiling)
     if(escapeStair!==undefined)return escapeStair
     const brandywine=brandywineLevel(x,z,previous,ceiling)
