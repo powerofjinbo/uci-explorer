@@ -1,3 +1,4 @@
+import {ShapeUtils,Vector2} from 'three'
 import type {Section} from './construction'
 import {ALUMINUM,CONCRETE,EXPOSED,type XYZ} from './mesh'
 import type {XY} from './surveySites'
@@ -13,7 +14,10 @@ export function educationStair(s:Section,near:boolean){
       return [x,z]
     })
     s.g.cap(path,[],h,pale,CONCRETE)
-    s.g.cap(path,[],h-.253,slab)
+    // The stair can be viewed from the lower concourse. Its soffit
+    // needs the winding opposite to the walking face.
+    const cuts=ShapeUtils.triangulateShape(q.map(v=>new Vector2(...v)),[])
+    for(const [i,j,k] of cuts)s.g.tri(at(q[i],h-.253),at(q[j],h-.253),at(q[k],h-.253),slab)
     s.edges(q,(e,_i,length)=>{
       e.face(0,length,h-.253,h,0,slab,EXPOSED)
       if(near)e.face(0,length,h-.064,h,.008,pale)
@@ -31,17 +35,19 @@ export function educationStair(s:Section,near:boolean){
       const q=dx>0?[a,d,c,b]:[d,a,b,c]
       const [p,r,t,k]=q
       s.g.quad(at(p,h),at(r,h),at(t,h),at(k,h),pale,CONCRETE)
-      s.g.quad(at(p,h),at(k,h),at(k,h-dy),at(p,h-dy),slab,EXPOSED)
-      for(const [a,b] of [[p,r],[k,t]])
-        s.g.quad(at(a,h),at(a,h-dy-.187),at(b,h-.187),at(b,h),slab)
+      s.g.quad(at(p,h),at(p,h-dy),at(r,h-dy),at(r,h),slab,EXPOSED)
+      s.g.quad(at(p,h),at(k,h),at(k,h-.187),at(p,h-dy-.187),slab)
+      s.g.quad(at(r,h),at(r,h-dy-.187),at(t,h-.187),at(t,h),slab)
       if(near){
         const b=(u:number,v:number):XYZ=>at(map(u,v),h+.003)
         const a=x+Math.sign(dx)*.045,e=x+Math.sign(dx)*.065
-        s.g.quad(b(a,inside),b(a,outside),b(e,outside),b(e,inside),rail)
+        const l=Math.min(a,e),r=Math.max(a,e)
+        s.g.quad(b(l,inside),b(l,outside),b(r,outside),b(r,inside),rail)
       }
     }
     const [a,b,c,d]=rectangle(foot,end,inside,outside).map(([x,z])=>map(x,z))
-    s.g.quad(at(a,lo-.187),at(b,hi-.187),at(c,hi-.187),at(d,lo-.187),slab)
+    const [p,r,t,k]=end>foot?[a,b,c,d]:[d,c,b,a]
+    s.g.quad(at(p,lo-.187),at(r,hi-.187),at(t,hi-.187),at(k,lo-.187),slab)
   }
   for(const [a,b,lo,hi] of railRuns){
     const width=Math.hypot(b[0]-a[0],b[1]-a[1])

@@ -159,3 +159,18 @@ test('the 21 risers from the cycleway to the upper entry remain walkable in both
   close(campus.deck(...below,undefined,14.24),11.248,.03)
   assert.ok(campus.blockedAt(...p(-3.321,5.916),plan.upperFloor,.22))
 })
+
+test('both stair soffits and landings close the underside above the lower path',()=>{
+  for(const object of [a.near,a.far]){
+    for(const [u,v,y] of [[-8.29,8.324,landing.turnLevel-.253],[-2.41,5.763,plan.upperFloor-.253]]){
+      const underside=a.cast(object,[u,11.68,v],[u,16.05,v])
+      close(underside?.point.y,y)
+    }
+    for(const f of landing.stairs){
+      const {foot,end,inside,outside,map,lo,hi}=f
+      const [x,z]=map((foot+end)*.5,(inside+outside)*.5)
+      const underside=a.cast(object,[x,10.99,z],[x,17.014,z])
+      close(underside?.point.y,.5*(lo+hi)-.187)
+    }
+  }
+})

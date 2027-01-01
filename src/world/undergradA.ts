@@ -40,11 +40,11 @@ function first(s:Section,near:boolean,text:Inscriptions|undefined){
   if(near){
     door.box(-8.263,13.733,.11,2.947,.293,.149,'#893428')
     text?.put(door.at(-8.263,13.74,.198),door.grid.angle,'Undergraduate Education A',2.728,.18,ivory)
-    door.box(-7.01,12.711,.057,.388,.21,.094,dark)
-    text?.put(door.at(-7.01,12.711,.117),door.grid.angle,'231',.279,.142,ivory)
+    door.box(-7.114,12.711,.057,.321,.21,.094,dark)
+    text?.put(door.at(-7.114,12.711,.117),door.grid.angle,'231',.247,.142,ivory)
   }
   const lowerEnd=s.turn(-12.287,0,Math.PI/2),back=s.turn(0,-8.135,Math.PI)
-  for(const z of [-3.157,-1.612,.041,1.582])windowBay(lowerEnd,z,.734,aFloor,near,.48,2.044)
+  for(const z of [-3.157,-1.612,.041,1.582])windowBay(lowerEnd,z,.734,aFloor,near,.48,z>0?1.832:2.044)
   for(let i=0;i<7;i++)windowBay(back,-6.637+1.832*i,.783,aFloor,near)
   const eastWall=s.turn(11.529,0,-Math.PI/2)
   for(let i=0;i<9;i++)windowBay(eastWall,5.037-1.836*i,.771,i>6?12.06:aFloor,near,.43,2.177)
