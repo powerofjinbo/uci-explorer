@@ -59,7 +59,8 @@ for(let i=1;i<stations.length;i++){
 }
 const ledge=(x:number,z:number):XYZ=>[x,levels[2]-.012,z]
 crossing.patch(ledge(-7.713,31.14),top.at(-top.width),top.at(top.width),ledge(-3.176,31.14),'walk')
-rails.push({a:ledge(-7.648,31.187),b:top.at(-top.width+.076)})
+// The short west wall is the level 3 MAB entrance. Start its guard at the corner.
+rails.push({a:[-7.536,-.062,33.948],b:top.at(-top.width+.076)})
 rails.push({a:ledge(-3.246,31.212),b:top.at(top.width-.076)})
 // The gallery edges face the garden below. Its end at the triangular
 // corner meets the Mesa Road sidewalk, keeping both approaches open.

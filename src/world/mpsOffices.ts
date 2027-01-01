@@ -43,15 +43,15 @@ function windows(n:Section,w:number,h:number,count:number,near:boolean,high=2.53
     n.box(w*.5,h+a,.054,w-.161,.064,.097,windowFrame)
   n.block(.046,w-.046,h+.685,h+.772,.006,.184,trim,PRECAST)
 }
-function door(n:Section,u:number,h:number,label:string,text:Inscriptions){
+function door(n:Section,u:number,h:number,label:string,text?:Inscriptions){
   n.face(u-1.19,u+1.19,h,h+2.657,.162,windowFrame)
   for(const sign of [-1,1]){
     const a=u+sign*.55
     n.face(a-.527,a+.527,h+.137,h+2.188,.183,'#354f5c',GLASS)
-    n.box(u+sign*.141,h+1.112,.219,.045,.517,.068,trim)
+    if(text)n.box(u+sign*.141,h+1.112,.219,.045,.517,.068,trim)
   }
   n.face(u-1.076,u+1.076,h+2.254,h+2.59,.184,navy)
-  text.put(n.at(u,h+2.423,.203),n.grid.angle,label,1.913,.211,white)
+  text?.put(n.at(u,h+2.423,.203),n.grid.angle,label,1.913,.211,white)
 }
 // Drainage falls on the triangular office roof. Stations are fractions
 // of the distance from each garage column line to the outer corner.
@@ -138,6 +138,11 @@ export function mesaArts(g:Batch,text?:Inscriptions){
   // raised gallery and the entry on the same level as the Mesa Road gate.
   s.edges(mabWalls[0],(n,i,w)=>{
     n.face(0,w,base-.32,3.433,0,stone,FORMED)
+    if(i===mabWalls[0].length-3){
+      // The CTSA floor directory puts Dance at the bridge landing.
+      door(n,w/2,levels[2]-.022,'DEPARTMENT OF DANCE',text)
+      n.lid(.109,w-.113,.018,.481,levels[2]-.003,trim)
+    }
     const sw=i===mabWalls[0].length-1
     const ne=i===mabWalls[0].length-2
     if(!sw&&!ne)return
@@ -152,8 +157,8 @@ export function mesaArts(g:Batch,text?:Inscriptions){
           n.box(a,y+2.867,.671,.071,.481,1.202,metal)
         }
       }
-      if(j===1&&ne&&text)door(n,w-3.778,y,'DEAN’S OFFICE',text)
-      if(!j&&ne&&text)door(n,w-2.139,y,'STUDENT AFFAIRS',text)
+      if(j===1&&ne)door(n,w-3.778,y,'DEAN’S OFFICE',text)
+      if(!j&&ne)door(n,w-2.139,y,'STUDENT AFFAIRS',text)
     }
     if(!text)return
     for(let k=0;k<(sw?22:20);k++){
@@ -188,7 +193,7 @@ export function mesaOffice(g:Batch,text?:Inscriptions){
     for(const [j,y] of [base,levels[1]].entries()){
       windows(n,w,y,i===3?17:10,!!text,2.396)
       n.block(.01,w-.01,y+2.581,y+3.185,-.042,.133,cast,PRECAST)
-      if(i===2&&text&&!j)door(n,w-2.72,y,'MESA OFFICE BUILDING',text)
+      if(i===2&&!j)door(n,w-2.72,y,'MESA OFFICE BUILDING',text)
     }
   })
   const roof=mobOutline.slice(2,6)

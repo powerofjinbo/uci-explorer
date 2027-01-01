@@ -190,6 +190,7 @@ test('MPS route graph separates both sidewalks, the gallery and the level 3 cros
   const graph=new Pathfinder(campus)
   const routes=[
     [[73.694,-13.881],[110.297,.361],0],
+    [[-9.491,37.562],[8.738,43.36],0],
     [[-80.598,42.959],[-60.662,29.685],30],
     [[8.738,43.36],[12.4,102.14],20], [[-5.4,26.35,levels[2]],[12.4,102.14],0],
     [[-11,57.95],[6,57.95],0], [[-12,73.45],[4,73.45],0], [[-16.084,44.394],[8.738,43.36],0],
@@ -259,4 +260,14 @@ test('Mesa Office upper walk follows the wall above Athletics Road then descends
   near(down.h,-7.754,.134)
   near(traverse(path.reverse(),down.h).h,-7.035)
   for(const h of [-8.52,-7.035])assert.ok(campus.blockedAt(...map(85.107,-20.853),h,.24))
+})
+
+test('MAB has three distinct approach levels beside the stairs and the bridge',()=>{
+  for(const [index,door] of [[0,[-8.331,36.414]],[1,[-9.491,37.562]],[2,[-6.788,32.512]]]){
+    const path=index===2?[[-5.454,26.658],[-5.454,32.513],door]:
+      [[-5.454,26.658],[-5.454,34.233],[-8.09,36.397],door]
+    const h=levels[index]
+    near(traverse(path,h).h,h,.061)
+    near(traverse(path.reverse(),h).h,h,.061)
+  }
 })
