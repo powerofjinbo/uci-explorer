@@ -1,10 +1,14 @@
 import {metric,plazaGrid,socialLectureGrid,type XY} from './surveySites'
-import {lectureBase} from './plazaPlan'
+import {lectureBase,rect} from './plazaPlan'
+import {alcoveBack,doorWall} from './socialLecturePlan'
 
 export const nearPlaza=(x:number,z:number)=>x>240&&x<377&&z> -175&&z< -72
 export const plazaWater=468890343
 export const underBridge=5.821,step=.1545,lowerLevel=underBridge+4*step,upperLevel=underBridge+12*step
 export const pavers=5.348
+export const southTree={x:3.426,z:42.731,w:3.07,d:2.757,soil:7.965}
+export const bikeLamp:XY=[-.548,40.522]
+export const bikeRow={x:-5.276,z:44.914,n:6,spacing:1.143}
 export const incline={u:35.991,v:35.342,angle:.269,length:10.306,r:1.297}
 export const slopeLevel=(v:number)=>6.494+.05267*v
 const cs=Math.cos(incline.angle),sn=Math.sin(incline.angle)
@@ -43,16 +47,38 @@ function patch(path:XY[],top:number,base:number,rim=0,kind=0):GradePatch{
 // also used for point/mesh comparison and ground preparation. The first
 // four risers reach the lower plaza. Eight more climb to Plaza A.
 export const course:GradePatch[]=[]
+// The western stair climbs to the Ring walk, one metre below 1100.
+// Returns across its eight treads fit a straight run and a folded end
+// against the retaining wall of the lower portal.
+export const westStep={left:-17.047,bend:-13.522,right:-9.756,first:12.18,run:.462,
+  tail:2.818,top:6.628,landing:18.968}
+const {left,bend,right,first,run,tail,top,landing}=westStep
 course.push(patch([
-  [-14.16,-7.318],[10.294,-7.318],[10.294,-.428],[17.911,-.428],
+  [-14.16,-7.318],[-6.613,-7.318],[-6.613,-14.817],[7.732,-14.817],[7.732,-7.318],
+  [10.294,-7.318],[10.294,-.428],[17.911,-.428],
   [17.911,8.703],[21.81,8.703],[21.81,11.046],
-  [11.173,11.046],[10.666,12.77],[-14.16,12.77],
+  [11.173,11.046],[10.666,12.77],[-6.591,12.77],[-6.591,17.694],
+  [-8.188,17.694],[-8.188,landing],[right,landing],[right,first+tail],
+  [bend,first],[left,first],[left,9.887],[-14.16,9.887],
 ],pavers,3.983))
+for(let i=0;i<8;i++){
+  const v=first+run*i,y=pavers+(top-pavers)*(i+1)/8
+  const path:XY[]=[[left,v],[bend,v],[right,v+tail]]
+  if(i<7)path.push([right,v+tail+run],[bend,v+run],[left,v+run])
+  else path.push([right,landing],[left,landing])
+  course.push(patch(path,y,y-.417,2))
+}
+export const westRetaining=[
+  {outline:rect(right,14.879,right+.21,landing),top:7.012},
+  {outline:rect(right+.21,17.601,-6.568,17.813),top:7.045},
+  {outline:rect(-13.211,landing,-8.188,landing+.227),top:8.029},
+  {outline:rect(-13.211,landing+.227,-12.986,26.51),top:8.029},
+]
 for(let k=0;k<3;k++){
   const a=9.113+.416*k
-  const p:XY[]=[[8.335,a+.107],[14.283,a+.107],[18.126,a-.081],[21.81,a-.081],
-    [21.81,10.776],[8.335,10.776]]
-  if(k===2)p.splice(4,2,[23.887,a-.081],[23.887,19.55],[8.332,19.55])
+  const p:XY[]=[[6.594,a+.107],[14.283,a+.107],[18.126,a-.081],[21.81,a-.081],
+    [21.81,10.776],[6.594,10.776]]
+  if(k===2)p.splice(4,2,[23.887,a-.081],[23.887,19.55],[6.594,19.55])
   course.push(patch(p,pavers+(k+1)*(underBridge-pavers)/3,
     k===2?4.117:pavers+k*(underBridge-pavers)/3-.029,3))
 }
@@ -60,13 +86,13 @@ for(let k=0;k<3;k++){
 for(let k=0;k<4;k++){
   const d=.423*k
   const p:XY[]=[
-    [8.402,12.415+d],[11.948,12.76+d],[15.352,13.922+d],
+    [6.602,12.415+d],[11.948,12.76+d],[15.352,13.922+d],
     [18.443,14.844+d],[20.772,17.391+d],[22.275+.38*k,17.391+d],
     [22.275+.38*k,10.88],[24.484,10.88],
   ]
   if(k===3)p.push([24.484,16.936],[42.59,16.936],[42.59,39.056],[35.956,44.37],
-    [21.829,44.37],[9.561,36.65],[8.402,36.65])
-  else p.push([24.484,19.332],[8.402,19.332])
+    [21.829,44.37],[9.561,36.65],[6.602,36.65])
+  else p.push([24.484,19.332],[6.602,19.332])
   course.push(patch(p,underBridge+step*(k+1),k===3?5.247:underBridge+step*k-.024,7))
 }
 
@@ -78,7 +104,7 @@ for(let k=0;k<8;k++){
   const f=1-r
   const u=14.72+4.22*f
   const path:XY[]=[
-    [8.476,14.393+3.301*r],[11.936,14.948+3.41*r],
+    [6.627,14.393+3.301*r],[11.936,14.948+3.41*r],
     [13.764,15.784+2.813*r],[14.316+2.99*f,16.676+2.072*r],
     [u,18.21+1.742*r],[15.05+4.782*f,20.573],
   ]
@@ -95,9 +121,11 @@ for(let k=0;k<8;k++){
     [28.352+1.013*f,41.699-3.584*f],rampPoint(-1.392,9.804-5.963*f),
     rampPoint(-1.392,10.134))
   const end=path.length-1
-  if(k===7)path.push([14.343,44.392],[12.53,39.13],[-13.211,39.13],
+  // Stop at the oblique north edge of the Ecology II apron.
+  if(k===7)path.push([14.343,44.392],[12.53,39.13],[7.521,39.13],[7.521,44.58],
+    [-5.786,44.578],[-5.786,39.13],[-13.211,39.13],
     [-13.211,18.968],[-8.188,18.968],[-8.188,17.694])
-  else path.push([11.419,44.392],[8.476,36.988])
+  else path.push([11.419,44.392],[6.627,36.988])
   course.push(patch(path,rise,k===7?5.474:rise-step-.036,end,k>=4?1:0))
 }
 course.push(patch([[42.59,29.11],[68.494,29.11],[68.494,39.054],[42.59,39.054]],6.519,5.66,0,1))
@@ -120,7 +148,9 @@ for(let i=6;i>=0;i--){
   if(i===3)p.push([r,7.351+x])
   if(i>=4)p.push([r,run(r)])
   const rim=p.length-1
-  p.push([r,-3.588],[-13.262-i*.072,-3.588])
+  if(i===0)p.push([r,doorWall],[8.885,doorWall],[8.885,alcoveBack],[-8.885,alcoveBack],
+    [-8.885,doorWall],[-13.262,doorWall])
+  else p.push([r,doorWall],[-13.262-i*.072,doorWall])
   lectureGrades.push(patch(p,h,i===0?3.756:h-.216,rim,2))
 }
 export function includes(poly:XY[],x:number,z:number){
@@ -139,7 +169,8 @@ export function levelAt(patches:GradePatch[],u:number,v:number){
   }
 }
 export function plazaGrade(u:number,v:number){
-  if(u< -14.17||u>68.5||v< -7.33||v>46)return
+  if(u<left||u>68.5||v< -14.82||v>45.5)return
+  if(Math.abs(u-southTree.x)<southTree.w-.191&&Math.abs(v-southTree.z)<southTree.d-.191)return southTree.soil
   if(u>29&&u<39&&v>34.83){
     const [a,b]=rampCoords(u,v)
     if(b>=0&&b<=incline.length&&Math.abs(a)<incline.r)return slopeLevel(b)
@@ -158,7 +189,7 @@ function lectureGrade(u:number,v:number){
     for(const p of lectureBeds)if(includes(p.outer,u,v))return p.soil
   }
   if(atSidewalk(u,v))return Math.max(slopeOfHall(u),levelAt(lectureGrades,u,v)??0)
-  if(u< -14.27||u>14.12||v< -5.1||v>12.56)return
+  if(u< -14.27||u>14.12||v<alcoveBack||v>12.56)return
   return levelAt(lectureGrades,u,v)
 }
 export function plazaSurface(x:number,z:number){
@@ -169,12 +200,21 @@ export function plazaGround(x:number,z:number,raw:number){
   // Separate the underlying terrain from all exposed nosings. At the
   // outer edges keep the original terrain running into the stair ends.
   const [u,v]=metric(plazaGrid,x,z)
+  // The terrain vertices are one metre apart. Continue a low floor
+  // under the first high tread or wall so its diagonal cannot cross
+  // the threshold of the service door, the passage or the alcoves.
+  if(u> -10.017&&u< -5.52&&v>11.81&&v<18.73||
+     u>5.44&&u<7.73&&v>7.92&&v<13.514||
+     u> -7.731&&u< -6.545&&v> -14.6&&v< -7.3)return Math.min(raw,pavers-.245)
+  if(u> -6.774&&u< -5.137&&v>39.13&&v<44.57)return Math.min(raw,upperLevel-.239)
   const h=plazaGrade(u,v)
   if(h!==undefined){
     if(u>13.5&&u<21.6&&v>19.294&&v<27.484)return Math.min(raw,lowerLevel-.136)
     return Math.min(raw,h-.242)
   }
   const [l,k]=metric(socialLectureGrid,x,z)
+  if(Math.abs(l)<11.995&&k>alcoveBack-1.061&&k<doorWall+.094)
+    return Math.min(raw,lectureBase-.182)
   if(atSidewalk(l,k))return Math.min(raw,slopeOfHall(l)-.185)
   const y=lectureGrade(l,k)
   if(y===undefined)return raw

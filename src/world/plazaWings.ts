@@ -1,14 +1,15 @@
 import {Section} from './construction'
 import type {Inscriptions} from './craft'
-import {ALUMINUM,BOND,GLASS,MEMBRANE,TILE_BASE,type Batch} from './mesh'
+import {ALUMINUM,BOND,GLASS,MEMBRANE,type Batch} from './mesh'
 import {plazaGrid} from './surveySites'
 import {plazaBridge} from './plazaBridge'
 import {stairs} from './plazaStairs'
 import {arcade} from './plazaArcade'
+import {plazaEntries} from './plazaEntries'
 import {curvedRoof,deckRoof} from './plazaRoofs'
 import {fourBay} from './plazaWindows'
-import {type Cross,brick,buff,coal,denim,endOpen,floors,glass,graphite,halfSide as side,
-  halfWidth as end,head,joint,lobbyFace,putty,signs,sill,soffit,soldier,southV,turn,
+import {type Cross,brick,buff,coal,endOpen,floors,glass,graphite,halfSide as side,
+  halfWidth as end,head,joint,putty,signs,sill,soffit,soldier,southV,turn,
   whiteSteel,wingA,wingB,stairsA,stairsB} from './plazaPlan'
 
 function cheek(t:Section,sign:number,w:Cross,flatArm:boolean,limit:number,detail:boolean){
@@ -44,7 +45,7 @@ function upper(s:Section,w:Cross,text?:Inscriptions){
     if(roof)deckRoof(t,w,length,detail)
     const high=w.flat-(roof?.174:.312)
     if(endOpen(w,i)){
-      const vents=w===wingA[1]||w===wingB[0]&&i===0
+      const vents=(w===wingA[1]||w===wingB[0])&&i===0
       fourBay(t,length,high,head,0,n,detail,vents)
     }else if(w===wingA[0]){
       // One extra row above the low roof between the two wings.
@@ -83,31 +84,45 @@ function corner(s:Section,w:Cross,dx:number,dz:number,detail:boolean){
 function jointA(s:Section,detail:boolean){
   const lo=side,hi=southV-side
   const level=wingA[1].flat-.178
-  s.block(-4.51,4.51,3.9,head+.034,lobbyFace,southV-lobbyFace,denim,TILE_BASE)
+  plazaEntries(s,detail)
   for(const sign of signs){
     const t=s.turn(0,southV/2,-sign*turn)
     const r=southV*.5-side
-    t.face(-r,r,head,level,joint,putty,ALUMINUM)
+    // Two ribbons per storey. The narrow lower band is separated from
+    // the main lights by an opaque spandrel. Four panels line up at each
+    // floor joint and each panel is divided into two lights.
     t.block(-r,r,head-.028,head+.25,side-.055,joint-.005,soffit)
-    const length=southV*.5-lobbyFace
-    t.face(-length,length,6.883,head,4.529,brick,BOND)
-    if(detail)t.ribbon(-1.202,1.202,sign===1?5.881:5.43,head-.173,4.574,3,glass,sill,.079,8.612)
+    const z=joint-.094,x=r-.065
+    let last=head
     for(let j=0;j<3;j++){
       const y=floors[j]+.837
-      const x=r-.162,z=joint+.018
-      if(!detail)t.face(-x,x,y,y+1.636,z,glass,GLASS,8)
-      else{
-        t.face(-r,r,y-.205,y-.188,z,'#949488')
-        t.face(-r,r,y+1.921,y+1.931,z,'#aaa699')
-        t.ribbon(-x,x,y,y+1.69,z,9,'#4a6067',whiteSteel,.062,y+.669)
-        t.box(0,y+1.214,z+.078,x*2,.061,.089,whiteSteel,ALUMINUM)
-        for(let k=-4;k<=4;k++){
-          const u=2*x*k/9
-          t.box(u,y-.634,z,.012,.823,.013,'#96938c')
-          t.box(u,y+2.078,z,.012,.606,.013,'#96938c')
+      for(const [bottom,height] of [[y-1.076,.499],[y,1.673]]){
+        t.face(-r,r,last,bottom,joint,sill,ALUMINUM)
+        const h=bottom+height
+        t.face(-x,x,bottom,h,z,height<1?'#2e454e':glass,GLASS,8)
+        for(const d of signs){
+          const a=d<0?-r:x,b=d<0?-x:r
+          t.face(a,b,bottom,h,joint,sill,ALUMINUM)
         }
+        if(detail){
+          t.lid(-x,x,z,joint+.022,bottom,sill,ALUMINUM)
+          t.lid(x,-x,z,joint,h,putty,ALUMINUM)
+          for(let k=-4;k<=4;k++){
+            const u=x*k/4
+            t.box(u,bottom+height/2,z+.054,.061,height,.119,whiteSteel,ALUMINUM)
+          }
+          if(height>1)for(const off of [.558,1.113])
+            t.box(0,bottom+off,z+.051,x*2,.061,.118,whiteSteel,ALUMINUM)
+        }
+        last=h
+      }
+      if(detail){
+        t.face(-r,r,y+2.065,y+2.082,joint+.003,'#96938c')
+        for(const u of [-x/2,0,x/2])for(const [a,b] of [[y-.577,y],[y+1.673,y+2.988]])
+          t.face(u-.007,u+.007,a,b,joint+.005,'#96938c')
       }
     }
+    t.face(-r,r,last,level,joint,sill,ALUMINUM)
     const a=sign>0?-r:lo-southV/2,b=sign>0?r:hi-southV/2
     t.box((a+b)/2,level+.111,joint-.11,b-a,.27,.22,sill,ALUMINUM)
     s.lid(sign===1?side:-joint,sign===1?joint:-side,lo,hi,level,'#908982',MEMBRANE)

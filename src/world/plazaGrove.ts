@@ -1,7 +1,8 @@
 import type {Tree} from './campus'
+import {rect} from './plazaPlan'
 import type {BankPlant} from './flowerBanks'
 import {metric,plan,plazaGrid,socialLectureGrid,type XY} from './surveySites'
-import {nearPlaza,lowerLevel,upperLevel,incline,lectureBeds,includes,rampPoint,slopeLevel} from './plazaSite'
+import {nearPlaza,lowerLevel,upperLevel,incline,lectureBeds,westRetaining,southTree,bikeLamp,bikeRow,includes,rampPoint,slopeLevel} from './plazaSite'
 
 // Roof edges, stair landings and the bridge were the source of six
 // spurious crown envelopes. Use the neighbouring surveyed planting
@@ -14,8 +15,8 @@ const registrations:[number,number,number,number,number,number,number,Tree[3],nu
   [8.53,33.60,-16.78,27.05,6.01,4.369,4.192,'oak',1,19],
   [14.17,29.33,-16.86,23.98,5.963,4.311,4.073,'oak',1,18],
   [36.39,22.93,35.58,22.53,9.064,9.679,8.28,'oak',0,37],
-  [2.1,42.66,1.69,41.75,7.524,10.76,9.52,'oak',0,27],
-  [-8.75,43.26,-9.24,42.32,10.34,4.02,3.932,'pine',9,24],
+  [2.1,42.66,3.548,43.809,7.524,8.566,9.35,'oak',0,27],
+  [-8.75,43.26,-8.67,44.113,10.34,3.429,3.279,'pine',9,24],
   [48.99,42.89,48.51,42.21,10.34,6.944,6.758,'oak',1,26],
   [54.27,42.99,53.33,42.14,9.16,6.19,5.732,'oak',1,25],
   [52.31,41.20,53.13,38.31,8.657,5.988,5.143,'oak',1,26],
@@ -45,12 +46,20 @@ export const planters:Planter[]=[
   [24.681,19.662,.618,.522,lowerLevel,.428,6.748],
   [26.65,19.662,.618,.522,lowerLevel,.428,6.748],
   [-8.418,38.168,1.741,.568,upperLevel,.387,7.941],
+  [southTree.x,southTree.z,southTree.w,southTree.d,upperLevel,.397,southTree.soil],
   [9.614,38.168,1.741,.568,upperLevel,.387,7.941],
   [47.817,36.863,.504,2.152,6.519,.392,6.756],
 ]
 export const plazaFixtures=planters.map(([x,z,w,d,y,h])=>({
   outline:[[x-w,z-d],[x-w,z+d],[x+w,z+d],[x+w,z-d]] as XY[],top:y+h
 }))
+const [poleX,poleZ]=bikeLamp
+plazaFixtures.push(...westRetaining,
+  {outline:rect(poleX-.107,poleZ-.107,poleX+.107,poleZ+.107),top:upperLevel+4.47})
+for(let i=0;i<bikeRow.n;i++){
+  const x=bikeRow.x,z=bikeRow.z+(i-(bikeRow.n-1)/2)*bikeRow.spacing
+  plazaFixtures.push({outline:rect(x-.078,z-.228,x+.078,z+.228),top:upperLevel+.948})
+}
 for(const k of [-1,1]){
   const u=k*incline.r,a=u-.235,b=u+.235,n=incline.length
   plazaFixtures.push({
@@ -85,6 +94,7 @@ export function plazaBeds(plant:BankPlant[],random:()=>number){
     [-8.418,38.223,2.512,.859,9,7.941],[9.614,37.92,2.447,.808,7,7.941],
     [34.406,23.551,.581,.457,5,6.663],[36.678,21.414,.661,.425,5,6.663],
     [47.817,36.863,.313,4.256,9,6.756],
+    [southTree.x,southTree.z,southTree.w*1.67,southTree.d*1.65,43,southTree.soil],
   ]){
     for(let i=0;i<n;i++){
       const [u,v]=plan(plazaGrid,x+(random()-.5)*w,z+(random()-.5)*d)

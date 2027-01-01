@@ -1,4 +1,5 @@
 import type {XY} from './surveySites'
+import * as hall from './socialLecturePlan'
 
 // The two wings of A are 80 feet apart. The wings of B repeat the
 // same cross-shaped plan at different offsets. All dimensions are in the
@@ -72,12 +73,31 @@ export function pierOpen(w:Cross,i:number,x:number){
   if(w===wingB[1])return !(i===2&&x>6||i===3&&x< -6)
   return true
 }
+// The classroom plan shows a crossing between the two wings. The two
+// entry vestibules of 1100 flank a small projection.
+// Keep the public faces in order for the masonry and for collision tests.
+export const seminarFace=8.636,linkV=12.192
+export const seminar:XY[]=[
+  [-seminarFace,b],[lobbyFace,b],[lobbyFace,-b],[b,-b],[b,-lobbyFace],[-b,-lobbyFace],
+  [-b,-b],[-seminarFace,-b],
+]
+export const classroom:XY[]=[
+  [-2.69,35.102],[2.69,35.102],[2.69,34.316],[b,34.316],[b,30.48],[10.562,27.807],
+  [10.562,23.274],[b,19.014],[b,linkV],[-b,linkV],[-b,19.014],[-10.562,23.274],
+  [-10.562,27.807],[-b,30.48],[-b,34.316],[-2.69,34.316],
+]
+export const classroomDoor=4.475
+export const stoneSeats=signs.map(d=>rect(d*moduleWidth/2-.903,36.489,d*moduleWidth/2+.903,37.108))
 function bases(ws:Cross[]):XY[][] {
   const walls:XY[][]=[]
   const f=lobbyFace,h=pierWidth/2
   for(const w of ws){
     const {u,v}=w
-    walls.push(rect(u-b,v-f,u+b,v+f),rect(u-f,v-b,u+f,v+b))
+    if(w===wingA[0])walls.push(seminar)
+    else if(w===wingA[1]){
+      walls.push(classroom,...stoneSeats)
+      for(const x of posts)walls.push(rect(x-h,linkV-h,x+h,linkV+h))
+    }else walls.push(rect(u-b,v-f,u+b,v+f),rect(u-f,v-b,u+f,v+b))
     for(let i=0;i<4;i++)for(const x of posts){
       if(!pierOpen(w,i,x))continue
       const t=-i*turn,cs=Math.cos(t),sn=Math.sin(t)
@@ -103,12 +123,12 @@ function shafts(list:FireStair[]){
   const r=shaftRadius
   return list.map(({x,z})=>rect(x-r,z-r,x+r,z+r))
 }
-export const wallsA=[...bases(wingA),...shafts(stairsA),rect(-4.51,lobbyFace,4.51,southV-lobbyFace)]
+export const wallsA=[...bases(wingA),...shafts(stairsA)]
 export const wallsB=[...bases(wingB),...shafts(stairsB),rect(42.277,11.144,49.147,18.292)]
 
 // The lecture hall turns 45 degrees off the Plaza A grid and opens
 // onto a polygonal landing. Its two wings have a lower membrane roof.
-export const lectureBase=5.219,lectureDesk=8.585,lectureSeat=-2.514
+export const lectureBase=hall.grade
 const flank=12.736,rearEdge=-31.607
 export const lectureOutline:XY[]=[
   [-b,0],[b,0],[b,-1.145],[10.09,-1.145],[11.466,-2.521],
@@ -117,10 +137,14 @@ export const lectureOutline:XY[]=[
   [-flank,-25.532],[-flank,-12.188],[-8.685,-8.137],[-flank,-4.086],
   [-9.795,-1.145],[-b,-1.145],
 ]
+// At ground level the alcoves continue behind the brick piers. The wall
+// between them stands two feet forward of the two sets of double doors.
+const {westReturn,doorWall,alcove,alcoveBack,stucco,eastEnd}=hall
 export const lectureLobby:XY[]=[
-  [-10.221,lectureSeat],[10.132,lectureSeat],[11.466,-4.033],...lectureOutline.slice(6,16),
-  [-11.565,-5.259],[-11.565,-3.831],
+  ...westReturn,[-alcove,doorWall],[-alcove,alcoveBack],[-stucco.half,alcoveBack],
+  [-stucco.half,stucco.z],[stucco.half,stucco.z],[stucco.half,alcoveBack],
+  [alcove,alcoveBack],[alcove,doorWall],[eastEnd,doorWall],...hall.partyChain,...hall.westChain.slice(1,-2),
 ]
 export const lectureWalls=[lectureLobby,
-  ...posts.map(x=>rect(x-pierWidth/2,-pierWidth,x+pierWidth/2,0)),
-  ...signs.map(sign=>rect(sign*9.171-pierWidth/2,-2.275,sign*9.171+pierWidth/2,-1.145))]
+  ...hall.bayLines.map(x=>rect(x-hall.pierHalf,-hall.wall,x+hall.pierHalf,0)),
+  ...signs.map(hall.cornerBase)]

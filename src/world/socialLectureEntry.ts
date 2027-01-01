@@ -3,7 +3,7 @@ import {ALUMINUM,BOND,GLAZED_TILE,HALL_PAVING,SANDED} from './mesh'
 import {signs} from './plazaPlan'
 import {channelLetters} from './studentLetters'
 import type {XY} from './surveySites'
-import {alcove,alcoveBack,bandTop,bay,bayLines,body,cap,ceiling,coping,corner,cornerPier,
+import {alcove,alcoveBack,bandTop,bay,bayLines,body,cap,ceiling,coping,corner,cornerBase,cornerPier,
   course,crownBand,door,doorWall,eastChain,eastEnd,exits,grade,lintel,party,partyChain,pierHalf,plinth,plinthFoot,plinthSoldier,
   soffit,stucco,wall,westChain,westReturn,wing} from './socialLecturePlan'
 import {buff,ceilingTint,groove,joint,ochre,pillar,plinthed,shadow,soldiers,stuccoTint,umber,under} from './socialLectureBrick'
@@ -45,12 +45,7 @@ function arcade(s:Section,detail:boolean){
 
 // The open corner bays share a five-sided pier that follows the chamfer.
 function corners(s:Section,detail:boolean){
-  const k=Math.SQRT1_2
-  for(const d of signs){
-    const a:XY=[d*(corner-cornerPier),wing],b:XY=[d*corner,wing]
-    const c:XY=[d*(corner+cornerPier*k),wing-cornerPier*k]
-    pillar(s,[a,b,c,[c[0]-d*wall*k,c[1]-wall*k],[a[0],wing-wall]],soffit,detail)
-  }
+  for(const d of signs)pillar(s,cornerBase(d),soffit,detail)
   const place=(chain:XY[],i:number)=>{
     const [x,z]=chain[i],[a,b]=chain[i+1]
     return [s.turn(x,z,Math.atan2(b-z,a-x)),Math.hypot(a-x,b-z)] as const

@@ -4,7 +4,7 @@ import {slope} from './plazaRails'
 import {Section} from './construction'
 import {ALUMINUM,EXPOSED,CONCRETE,PLAZA_PAVING,HALL_PAVING,type Batch} from './mesh'
 import {outlineAt,plazaGrid,socialLectureGrid} from './surveySites'
-import {course,lectureGrades,plazaGrade,lowerLevel,underBridge,upperLevel,type GradePatch,sidewalk,slopeOfHall,incline,slopeLevel} from './plazaSite'
+import {course,lectureGrades,plazaGrade,lowerLevel,underBridge,upperLevel,type GradePatch,sidewalk,slopeOfHall,incline,slopeLevel,westRetaining,westStep,pavers} from './plazaSite'
 
 function layer(s:Section,p:GradePatch){
   const {path,top,base,rim}=p
@@ -78,6 +78,14 @@ function flightRails(s:Section){
       t.post(x,floor-.016,0,.026,k+.933-floor,c,8)
       t.post(x,floor-.009,0,.068,.027,c,9,.063,ALUMINUM)
     }
+  }
+  const {right,first,run,tail,top}=westStep
+  const start=first+tail-.146
+  bar(right-.204,start,right-.204,start+7*run,pavers,top)
+  for(const {outline,top:y} of westRetaining){
+    const [[x,z],,[a,b]]=outline
+    s.block(x,a,4.916,y-.032,z,b,'#b3a593',EXPOSED)
+    s.block(x,a,y-.045,y,z,b,'#cabaa5',EXPOSED)
   }
   // End the sloping runs on the actual first and last stair nosings.
   bar(16.187,32.601,18.346,31.047,upperLevel,lowerLevel)

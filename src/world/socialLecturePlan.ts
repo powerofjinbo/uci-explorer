@@ -78,3 +78,10 @@ export function offset(path:XY[],d:number):XY[]{
     return [x+k*(a[0]+b[0]),z+k*(a[1]+b[1])]
   })
 }
+
+// Keep the clipped corner in both the pier masonry and its walking boundary.
+export function cornerBase(d:number):XY[]{
+  const k=Math.SQRT1_2
+  const u=d*(corner-cornerPier),x=d*(corner+cornerPier*k),v=wing-cornerPier*k
+  return [[u,wing],[d*corner,wing],[x,v],[x-d*wall*k,v-wall*k],[u,wing-wall]]
+}

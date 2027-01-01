@@ -3,9 +3,9 @@ import {type Section} from './construction'
 import {ALUMINUM,EXPOSED,LIGHT,MULCH} from './mesh'
 import {lowBeds,planters} from './plazaGrove'
 import {lectureBase,signs,sill,metal,white,turn,whiteSteel} from './plazaPlan'
-import {lowerLevel,upperLevel,lectureBeds,lectureBenches,lecturePost} from './plazaSite'
+import {lowerLevel,upperLevel,lectureBeds,lectureBenches,lecturePost,bikeLamp,bikeRow} from './plazaSite'
 import {outlineAt,plan,ecologyGrid,behaviorGrid,plazaGrid,socialLectureGrid,type XY} from './surveySites'
-import {hangingLamp,lantern,lanternNeck} from './ecologySite'
+import {ecologyGround,hangingLamp,lantern,lanternNeck} from './ecologySite'
 import type {Luminaire} from './siteField'
 
 const iron='#302e2d'
@@ -49,7 +49,7 @@ export function stands(s:Section,n:number,spacing:number,level:number|((x:number
 // The hanging bell and its two cast scrolls differ from the black
 // cylindrical campus lights on either side of the lecture hall.
 const bells=[
-  [22.05,28.844,lowerLevel,-.162],[10.586,38.844,upperLevel,turn],
+  [...bikeLamp,upperLevel,0],[22.05,28.844,lowerLevel,-.162],[10.586,38.844,upperLevel,turn],
   [21.827,10.773,5.821,Math.PI],[46.447,33.799,lowerLevel,turn],
 ]
 const lampOffset=.751
@@ -186,7 +186,8 @@ export function planting(s:Section,lecture:Section){
     }
   }
   for(const [u,v,y,a] of bells)bell(s.turn(u,v,a),y)
-  stands(s.turn(5.035,38.897),6,1.318,upperLevel)
+  const rack=s.turn(bikeRow.x,bikeRow.z,turn)
+  stands(rack,bikeRow.n,bikeRow.spacing,x=>ecologyGround(...plan(rack.grid,x,0))??upperLevel)
   stands(s.turn(40.732,24.815,turn),5,1.156,lowerLevel)
   bins(lecture.turn(-3.227,.497),lectureBase)
   bins(s.turn(38.587,19.716),lowerLevel)

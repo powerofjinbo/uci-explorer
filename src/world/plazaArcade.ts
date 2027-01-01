@@ -2,9 +2,12 @@ import {type Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,BOND,GLASS,LIGHT,TILE_BASE} from './mesh'
 import {baseY,buff,coal,denim,endOpen,glass,halfSide as side,halfWidth as radius,head,
-  lobbyFace,metal,moduleWidth as bay,pierOpen,pierWidth,posts,signs,sill,turn,
+  lobbyFace,metal,moduleWidth as bay,pierOpen,posts,signs,sill,turn,
   whiteSteel,wingA,wingB,type Cross} from './plazaPlan'
-import {brickPier,lobby} from './plazaWindows'
+import {lobby} from './plazaWindows'
+import {arcadePier} from './plazaEntries'
+import {soldiers} from './socialLectureBrick'
+import {channelLetters} from './studentLetters'
 
 // A narrow glazed camera-facing notice beside the deeper main doors.
 function directory(s:Section,x:number,level:number,v:number){
@@ -49,10 +52,10 @@ function recessed(s:Section,w:Cross,i:number,level:number,detail:boolean){
 function lamps(s:Section){
   for(const x of [-1.5,-.5,.5,1.5]){
     const u=bay*x
-    s.box(u,head-.024,radius-1.588,.454,.079,.466,'#6a5439')
-    s.box(u,head-.067,radius-1.588,.327,.031,.331,'#f6e7c8',LIGHT)
-    s.box(u+bay/2,head-.009,radius-1.536,.021,.024,3.05,'#a6987d')
+    s.post(u,head-.028,radius-1.72,.182,.034,'#887764',10)
+    s.post(u,head-.034,radius-1.72,.146,.01,'#f6e7c8',10,.146,LIGHT)
   }
+  for(const x of posts)s.box(x,head-.074,radius-1.762,.34,.158,2.798,'#c4ad90')
 }
 
 // At each end the masonry terminates on five square piers. Moving
@@ -61,16 +64,19 @@ export function arcade(s:Section,w:Cross,text?:Inscriptions) {
   const level=baseY(w)
   for(let i=0;i<4;i++){
     const t=s.turn(0,0,-i*turn)
-    recessed(t,w,i,level,!!text)
+    if(w===wingB[0]||w===wingB[1])recessed(t,w,i,level,!!text)
     if(!endOpen(w,i))continue
     for(const x of posts){
-      if(pierOpen(w,i,x))brickPier(t,x,radius,pierWidth,pierWidth,level,head)
+      if(pierOpen(w,i,x))arcadePier(t,x,radius,level,head)
     }
     if(text){
       lamps(t)
+      soldiers(t,-side,side,head,head+.19,radius+.007,buff)
+      if(w===wingA[0]&&i===3)
+        channelLetters(t.turn(6.105,0),'211',.286,head+1.681,.196,radius+.006,'#473930','#372e25','#32271f',.033)
       const a=w===wingA[1]&&(i===0||i===1)
       const b=w===wingB[0]&&(i===0||i===3)
-      if(a||b)text.put(t.at(0,head+.514,radius+.042),t.grid.angle,
+      if(a||b)text.put(t.at(0,head+.685,radius+.042),t.grid.angle,
         'SOCIAL  SCIENCE  PLAZA  '+(a?'A':'B'),3.054,.187,'#45342e')
     }
   }
