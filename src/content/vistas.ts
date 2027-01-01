@@ -39,7 +39,7 @@ export const vistas: Vista[] = [
   vista('study', 'Gateway Study Center', via(154.91, -16.678), -0.122, -0.228, 930),
   vista('park', 'Aldrich Park', [-8, 71], -0.07, 0.015, 964),
   vista('inner-ring', 'Inner Ring Road', [32, -136], 1.84, 0.03, 910),
-  vista('rowland', 'Rowland Hall', onAxis(physical, -38.2, -1.57), -2.17, -0.263, 586),
+  vista('rowland', 'Rowland Hall', [-114.972, 229.958], -0.237, -0.242, 872),
   vista('reines', 'Frederick Reines Hall', onAxis(physical, -70.12, 19.09), 1.218, -0.296, 930),
   vista('spiral', 'Spiral Ramp', via(499, 8.414), -3.035, -0.069, 693),
   vista('utc', 'University Center', via(491.32, 19.911), 2.015, -0.089, 770),

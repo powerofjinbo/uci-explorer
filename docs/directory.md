@@ -40,7 +40,7 @@ Press `X` to browse these 100 views in the game. Times are simulated campus time
 | Aldrich Hall | 10:15 | Clear | [`#view/aldrich`](https://powerofjinbo.github.io/uci-explorer/#view/aldrich) |
 | Langson Library | 14:45 | Clear | [`#view/langson`](https://powerofjinbo.github.io/uci-explorer/#view/langson) |
 | Gateway Study Center | 15:30 | Clear | [`#view/study`](https://powerofjinbo.github.io/uci-explorer/#view/study) |
-| Rowland Hall | 09:46 | Clear | [`#view/rowland`](https://powerofjinbo.github.io/uci-explorer/#view/rowland) |
+| Rowland Hall | 14:32 | Clear | [`#view/rowland`](https://powerofjinbo.github.io/uci-explorer/#view/rowland) |
 | Frederick Reines Hall | 15:30 | Clear | [`#view/reines`](https://powerofjinbo.github.io/uci-explorer/#view/reines) |
 | Science Library | 08:55 | Clear | [`#view/science`](https://powerofjinbo.github.io/uci-explorer/#view/science) |
 | Science Library courtyard | 12:55 | Clear | [`#view/rotunda`](https://powerofjinbo.github.io/uci-explorer/#view/rotunda) |
