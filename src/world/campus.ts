@@ -1,5 +1,7 @@
 import {barriers as airbBarriers,seatAirbTrees} from './airbSite'
-import {airbGrid} from './surveySites'
+import {stairBarrier as eventsBarrier,stairLevel as eventsStair} from './brenEventsAccess'
+import {eventsMargins,eventsTrees} from './brenEventsSite'
+import {airbGrid,brenEventsGrid} from './surveySites'
 import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {brandywineStems} from './brandywineStems'
 import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
@@ -214,6 +216,7 @@ export class Campus {
       }
       if(data.buildings.some(b=>b.c==='325'))calitTrees(data.trees)
       if(data.buildings.some(b=>b.c==='419'))isebTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='901'))eventsTrees(data.trees)
       if(data.buildings.some(b=>b.id===171169299))apsTrees(data.trees)
       if(data.buildings.some(b=>b.id===781126068))brandywineStems(data.trees)
       if(data.buildings.some(b=>b.id===1051403930))cafeStems(data.trees)
@@ -362,6 +365,9 @@ export class Campus {
     if(data.buildings.some(b=>b.c==='210')){
       bedOutlines.forEach((path,i)=>this.block({p:outlineAt(ecologyOneGrid,path),holes:[],top:terraceBeds[i].top}))
       this.block({p:outlineAt(ecologyOneGrid,hedge),holes:[],top:9.537})
+    }
+    if(data.buildings.some(b=>b.c==='901')){
+      for(const path of eventsMargins)this.block({p:outlineAt(brenEventsGrid,path),holes:[],top:-.97})
     }
     if(data.buildings.some(b=>b.c==='653')){
       for(const {path,top} of airbBarriers)this.block({p:outlineAt(airbGrid,path),holes:[],top})
@@ -518,9 +524,16 @@ export class Campus {
     const lastRow=Math.min(depth/spacing,Math.floor((454-top)/spacing))
     const firstCol=Math.max(0,Math.ceil((-441-left)/spacing))
     const lastCol=Math.min(width/spacing,Math.floor((566-left)/spacing))
-    for(let j=firstRow;j<=lastRow;j++)for(let i=firstCol;i<=lastCol;i++){
-      const k=j*w+i
-      h[k]=Math.round(underDeck(left+i*spacing,top+j*spacing,h[k]*.01)*100)
+    // Only the western athletics sites need the extra columns. Keep the
+    // more distant apron out of the cost of unrelated terrain queries.
+    const athleticsCol=Math.max(0,Math.ceil((-581-left)/spacing))
+    for(let j=firstRow;j<=lastRow;j++){
+      const z=top+j*spacing
+      const start=z>=-475&&z<=-145?athleticsCol:firstCol
+      for(let i=start;i<=lastCol;i++){
+        const k=j*w+i
+        h[k]=Math.round(underDeck(left+i*spacing,z,h[k]*.01)*100)
+      }
     }
     return this.surveyedRelief=h
   }
@@ -548,6 +561,7 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
+    if(eventsBarrier(x,z,y,r))return true
     if(rowlandObstacle(x,z,y,r))return true
     if(apsObstacle(x,z,y,r))return true
     if(mpaaObstacle(x,z,r))return true
@@ -559,6 +573,8 @@ export class Campus {
     return isebObstacle(x,z,y,r) || gatewayRampObstacle(x,z,r) || cartObstacle(x,z,y,r) || naturalTwoObstacle(x,z,y,r) || artsServiceObstacle(x,z,y,r) || athleticsGardenObstacle(x,z,y,r) || artsBridgeObstacle(x,z,y,r) || studioFourObstacle(x,z,y,r) || artStudioObstacle(x,z,y,r) || trevorCourtObstacle(x,z,y,r) || athleticsObstacle(x,z,y,r) || beallObstacle(x,z,y,r) || rockwellObstacle(x,z,y,r) || humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
+    const arena=eventsStair(x,z,previous,ceiling)
+    if(arena!==undefined)return arena
     const rowland=rowlandLevel(x,z,previous,ceiling)
     if(rowland!==undefined)return rowland??this.ground(x,z)
     const escapeStair=engineeringExitLevel(x,z,previous,ceiling)

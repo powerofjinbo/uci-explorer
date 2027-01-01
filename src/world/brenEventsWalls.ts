@@ -52,7 +52,7 @@ function ticketWing(s:Section,film:Film,detail:boolean){
   stucco(e,0,cliff,level.undercroft,level.wing-.1,level.band,ivory,corner,level.upperBand)
   stucco(e,cliff,at[22],ground,level.wing-.1,level.band,ivory,booths,level.upperBand)
   // Behind the retaining wall the ground still falls to the lawn.
-  e.face(cliff,front(11.5),-7.4,ground,0,ochre)
+  e.face(cliff,front(11.5),yard,ground,0,ochre)
   stucco(e,at[22],side(brenEventsEast.glass),ground,level.wing-.1,level.band,ivory,[{a:side(l.a),b:side(brenEventsEast.glass),lo:l.lo,hi:l.hi}])
   stucco(e,side(brenEventsEast.glass),length,3.4,level.wing-.1,level.band,ivory,[{a:side(brenEventsEast.glass),b:side(l.b),lo:l.lo,hi:l.hi}])
   e.chord(front(under.wing),cliff,yard,level.undercroft,0,ochre)
@@ -212,6 +212,7 @@ function dock(s:Section,detail:boolean){
   // Two sectional doors. Their recess is measured, their division is not.
   const mid=(a+b)/2
   for(const [l,r] of [[a,mid-.15],[mid+.15,b]]){
+    e.deck(l,r,-d.deep,0,-8.894,concrete,EXPOSED)
     e.face(l,r,level.yard,d.hi,-d.deep,'#b9b2a2',ALUMINUM)
     e.cheek(l,-d.deep,0,yard,d.hi,1,ochre)
     e.cheek(r,-d.deep,0,yard,d.hi,-1,ochre)

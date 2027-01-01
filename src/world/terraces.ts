@@ -2,6 +2,7 @@ import {rowlandLevel,underRowland} from './rowlandSite'
 import {phoenixLevel,underPhoenix} from './phoenixSite'
 import {bioCafeLevel,underBioCafe} from './bioCafeSite'
 import {bioStairLevel,underBioStairs} from './bioStairPlan'
+import {eventsLevel,underEvents} from './brenEventsSite'
 import {airbLevel,underAirb} from './airbSite'
 import {apronLevel,underApron} from './kuciApron'
 import {kuciLevel,underKuci} from './kuciSite'
@@ -242,8 +243,8 @@ export function paved(x: number, z: number) {
     }
   }
   const student=airbLevel(x,z)??phoenixLevel(x,z)??bioCafeLevel(x,z)??bioStairLevel(x,z)??jaoBridgeLevel(x,z)??gatewayRampLevel(x,z)??cartLevel(x,z)??artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
-  const mpaa=mpaaLevel(x,z)
-  if(mpaa!==undefined)return mpaa
+  const approach=mpaaLevel(x,z)??eventsLevel(x,z)
+  if(approach!==undefined)return approach
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
@@ -347,6 +348,7 @@ export function underDeck(x: number, z: number, raw: number) {
   if(eco!==undefined)return Math.min(raw,eco-.276)
   raw=icsTwoSubstrate(x,z,raw)
   raw=underHighBay(x,z,raw)
+  raw=underEvents(x,z,raw)
   raw=underAirb(x,z,raw)
   raw=underKuci(x,z,underApron(x,z,raw))
   raw=underArtsService(x,z,raw)

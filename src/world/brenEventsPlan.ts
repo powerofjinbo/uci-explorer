@@ -129,5 +129,8 @@ export const brenEventsGroundWalls:XY[][]=[
   ...brenEventsPiers.map(([u,v,w,d])=>box(u,v,w,d)),
   ...brenEventsColumns.map(([u,v])=>box(u,v,.42,.42)),
   box(brenEventsFence.u,(porch.a+porch.b)/2,.12,porch.a-porch.b),
-  brenEventsStairOutline,
+  // Only the spine is solid through both storeys. The piers beneath
+  // the return landing are tested at the height of the lawn.
+  box(brenEventsStair.inner,(brenEventsStair.start+brenEventsStair.turn)/2,.2,
+    brenEventsStair.turn-brenEventsStair.start),
 ]

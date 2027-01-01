@@ -146,8 +146,6 @@ const facade: Record<string, [string, number, number?]> = {
   '847': ['#a9c2cb', CLAD],
   '854': ['#bb9d88', CLAD],
   '856': ['#bec3bc', CLAD],
-  '900': ['#abb8b9', WALL],
-  '901': ['#e9d8b3', WALL],
 }
 
 function towers(g: Batch, b: Building) {
@@ -208,31 +206,6 @@ function towers(g: Batch, b: Building) {
     q(-32, 5.2, 33, 29, 0.55, 8, dark, WALL, 1, 1, 0.17)
   }
 }
-function special(g: Batch, b: Building) {
-  const y = b.base,
-    h = b.h,
-    roof = y + h
-  if (b.id === 781126068 || b.id === 781125197) towers(g, b)
-  if (b.c === '901') {
-    const t = g.frame(b.x, y, b.z, 0.544)
-    t(-4, h * 0.62, 1, 63, h * 0.94, 57, '#e5d8bb')
-    t(-4, h * 1.1, 1, 64, 0.57, 58, bone)
-    t(-4, h * 1.1 + 0.36, 1, 63, 0.2, 57, '#aaa89c')
-    t(28, 3.5, 1, 11, 7, 50, '#37546a', GLASS, 6, 3)
-    t(30, 7.2, 1, 13, 0.48, 51, bone)
-    for (let z = -21; z < 24; z += 5) t(35, 3.3, z, 0.65, 7, 0.65, limestone)
-  }
-  if (b.c === '1') {
-    const t = g.frame(183, y, -363, 0.65)
-    t(-1, h - 0.6, -3, 27, 9, 28, '#d5a47c')
-    t(-1, h + 4, -3, 27.4, 0.41, 28.4, limestone)
-    t(9, 4.64, 19, 28, 10, 12, '#376072', GLASS, 15, 4)
-    t(10, 10, 20, 34, 0.65, 17, metal)
-    t(10, 5.2, 23, 35, 0.43, 18, zinc)
-  }
-  if (b.c === '222') g.cylinder(409, y - 0.44, -108, 11.3, 11.4, '#d3a480', 26, 12.2)
-  if (b.c === '900') g.cylinder(b.x, roof, b.z, 13, 0.4, '#e8e8df', 30)
-}
 
 // These rectangular groups come from contiguous elevated laser returns or
 // blue-grey panel runs in the corresponding orthophoto.
@@ -289,8 +262,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
   const bot = b.base - 0.26,
     top = b.base + b.h
   const level = b.h / b.levels
-  const slab = detail && b.h > 10 && !res && b.style !== 'utility'
-  const ground = slab && b.c !== '900' && b.c !== '901'
+  const ground = detail && b.h > 10 && !res && b.style !== 'utility'
   g.shell(b.p, b.holes, b.base - 10, bot, shade(wall, 0.74), wall)
   g.shell(b.p, b.holes, bot, top, wall, rooftop, mat, b.levels, bay)
   const p = b.p
@@ -310,7 +282,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
     // Local -z is the outside of a positively wound footprint.
     const f = g.frame(x, b.base, z, a)
     if (w >= 1.8) f(0, b.h + 0.11, 0, w + 0.22, 0.31, 0.43, res ? '#885844' : limestone)
-    if (w < 4 || b.c === '900') continue
+    if (w < 4) continue
     if (ground && w >= 6) {
       f(
         0,
@@ -367,7 +339,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
       }
     }
   }
-  if (b.c !== '900' && b.c !== '901' && b.id !== 781126068 && b.id !== 781125197) roofscape(g, b)
+  if (b.id !== 781126068 && b.id !== 781125197) roofscape(g, b)
 }
 // Keep both levels of detail on each surveyed plan. A missing distant
 // branch used to replace a detailed roof with a generic extrusion.
@@ -449,7 +421,6 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
         '611',
         '605',
         '419',
-        '901',
         '520',
       ].includes(b.c)
     const key = separate
@@ -473,7 +444,7 @@ export function createBuildings(world: Campus, material: T.Material, labels = tr
       else if (shop(b.id)) shops(g, b, text)
       else {
         ordinary(g, b, Math.hypot(b.x, b.z) < 490 || !!b.c || b.id === 781125197)
-        special(g, b)
+        if (b.id === 781125197) towers(g, b)
       }
     }
     const m = g.mesh(material)

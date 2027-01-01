@@ -49,6 +49,13 @@ function outside(s:Section,detail:boolean){
   slab(rim,landing)
   flight(s,l,i,turn,start,landing,top,risers,detail)
   flight(s,i,e,start,turn,foot,landing,risers,detail)
+  // Close the vertical nibs between the insides of the two inclined
+  // soffits and the flat undersides of the suspended landings.
+  const endFace=(u:number,x:number,v:number,lo:number,hi:number,n:number)=>
+    sheet(s,[[u,lo,v],[u,hi,v],[x,hi,v],[x,lo,v]],[0,0,n],shade(concrete,.8),EXPOSED)
+  endFace(l,i,start,top-.36,top-.28,-1)
+  endFace(i,e,turn,landing-.36,landing-.28,1)
+  endFace(l,i,turn,landing-.28,landing-.12,-1)
   // Guards along both sides, the edge of the upper landing and the turn.
   parapet(s,west+thick/2,thick,[q.wall+.02,top],[start,top],guard,.28)
   parapet(s,east-thick/2,thick,[q.wall+.02,top],[start,top],guard,.28)
@@ -100,7 +107,38 @@ function sunken(s:Section,detail:boolean){
   }
 }
 
+// Grab rails are bracketed to the side walls. The level extensions turn
+// back into the concrete rather than ending in midair above a landing.
+function brackets(t:Section){
+  const steel='#717a80'
+  const fix=(x:number,u:number,y:number,z:number)=>{
+    t.pipe([x,y,z],[x,y-.104,z],.014,steel)
+    t.pipe([x,y-.104,z],[u,y-.104,z],.015,steel)
+    t.pipe([u,y-.104,z],[u+Math.sign(x-u)*.011,y-.104,z],.044,steel,8)
+  }
+  const {start,turn,inner,east,west,landing,top,foot}=q
+  for(const [x,u,lo] of [[west+.29,west+.2,top],[inner-.2,inner-.1,top],
+    [inner+.2,inner+.1,foot],[east-.29,east-.2,foot]]){
+    for(const a of [.036,.263,.501,.739,.969])fix(x,u,lo+.9+(landing-lo)*a,start+(turn-start)*a)
+    const z=start-.313
+    t.pipe([x,lo+.9,start],[x,lo+.9,z],.022,steel)
+    t.pipe([x,lo+.9,z],[x,lo+.701,z],.022,steel)
+    t.pipe([x,lo+.701,z],[x,lo+.69,start+.069],.022,steel)
+    t.pipe([x,landing+.9,turn],[x,landing+.9,turn+.055],.022,steel)
+    t.pipe([x,landing+.9,turn+.055],[x,landing+.755,turn+.055],.022,steel)
+  }
+  for(const u of [p.a,p.b]){
+    const x=u===p.a?u+.08:u-.08
+    for(let j=0;j<=5;j++)fix(x,u,p.floor+.95+(p.top-p.floor)*j/5,p.foot+(p.head-p.foot)*j/5)
+    for(const [z,y,k] of [[p.head,p.top,-1],[p.foot,p.floor,1]]){
+      t.pipe([x,y+.95,z],[x,y+.95,z+k*.319],.021,steel)
+      t.pipe([x,y+.95,z+k*.319],[u,y+.95,z+k*.319],.022,steel)
+    }
+  }
+}
+
 export function brenEventsStairs(s:Section,detail:boolean){
   outside(s,detail)
   sunken(s,detail)
+  if(detail)brackets(s)
 }
