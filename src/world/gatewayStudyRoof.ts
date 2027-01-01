@@ -48,7 +48,9 @@ function serviceWell(s:Section,near:boolean){
 
 export function gatewayStudyRoof(s:Section,near:boolean){
   const {g,at,box}=s
-  box(0,12.889,0,43.683,.235,25.391,'#dbceb6')
+  // Keep the deeper inner ceiling behind the glass. The cast hoods
+  // carry the exterior soffit right up to the window heads.
+  box(0,12.889,0,42.322,.235,24.046,'#dbceb6')
   const stripY=(x:number,z:number)=>sheetY(z)+Math.max(0,(Math.abs(x)-7.25)*.00357)
   for(let i=1;i<cuts.length;i++){
     const [a]=cuts[i-1],[b]=cuts[i]

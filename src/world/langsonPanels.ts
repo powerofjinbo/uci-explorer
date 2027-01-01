@@ -39,7 +39,12 @@ function slot(s:Section,film:Section|undefined,x:number,z:number,near:boolean){
   if(!near)return
   s.face(x-.33,x+.33,y0-.204,y1+.204,z-.36,'#252725')
   for(const h of [11.806,14.327]){
-    s.box(x,h,z-.183,.375,.068,.137,'#514c44')
+    // The ends and rear are buried in the slot. Keep the three visible
+    // surfaces of the bronze transom across each of the narrow lights.
+    const l=x-.1875,r=x+.1875
+    s.face(l,r,h-.034,h+.034,z-.1145,'#514c44')
+    s.lid(l,r,z-.252,z-.1145,h+.034,'#766957')
+    s.lid(r,l,z-.252,z-.1145,h-.034,'#514c44')
     s.face(x-.176,x+.176,h-.019,h+.016,z-.113,'#7f705e')
   }
 }

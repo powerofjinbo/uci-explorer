@@ -1,7 +1,7 @@
 import { Section } from './construction'
 import { axis } from './surveySites'
 import { balcony, gateway, approachGrade } from './terraces'
-import { langsonEntries, type libraryEntries, langsonSlope, slopeFaces } from './libraryPlan'
+import { entryRail, langsonEntries, type libraryEntries, langsonSlope, slopeFaces } from './libraryPlan'
 import { Batch, TILES, PRECAST, SANDED, EXPOSED, LIGHT, type XYZ, type Tint } from './mesh'
 
 const stone='#e8e1d6',clay='#bc806b',bronze='#674f43'
@@ -64,15 +64,31 @@ export function libraryStairs(p:Section,e:(typeof libraryEntries)[number],near:b
     }
     s.block(x-.109,x+.109,e.sign>0?h-.56:y-1.17,h+.58,b-.255,end,stone)
     s.block(x-.148,x+.148,h+.934,h+1.077,b-.255,end,stone)
+    if(e.sign<0)s.block(x-.107,x+.107,h+.56,h+.96,b-.255,end,stone)
+    else s.box(x,h+.752,b+.057,.188,.386,.163,stone)
     if(near){
-      // Paired rails leave both the centre and the outer aisles clear.
-      const rail=side*half*(e.sign < 0 ? .486 : .413)
-      tilt(s,rail,.067,a-.133,b-.21,y+.965,h+.965,.101,bronze)
-      s.box(rail,h+.914,b-.066,.067,.101,.288,bronze)
-      tilt(s,side*(half-.107),.052,a-.126,b-.21,y+.897,h+.897,.083,bronze)
-      for(let i=0;i<=3;i++){
-        const f=i/3
-        s.box(rail,y+.467+rise*(n*f),a+.1+f*(b-.37-a),.054,.91,.056,bronze)
+      // Both the wall rail and the free-standing rail return into their
+      // supports. Each foot sits on an actual tread, not the grade line.
+      const rail=side*entryRail(e),wall=side*(half-.107)
+      const toe=a-.133,head=b-.21,level=(z:number)=>y+(h-y)*Math.min(1,(z-toe)/(head-toe))
+      tilt(s,rail,.059,toe,head,y+.965,h+.965,.078,bronze)
+      s.box(rail,h+.926,b-.058,.059,.078,.304,bronze)
+      tilt(s,wall,.052,toe,head,y+.897,h+.897,.069,bronze)
+      s.box(wall,h+.863,b-.059,.052,.069,.302,bronze)
+      for(let i=0;i<4;i++){
+        const step=Math.round((n-1)*i/3),z=a+(step+.34)*run
+        const foot=y+(step+1)*rise,r=level(z)
+        s.block(rail-.025,rail+.025,foot-.006,r+.908,z-.026,z+.026,bronze)
+        s.box(rail,foot+.013,z,.105,.026,.107,'#867464')
+        const mount=side*(half+.058)
+        s.box((mount+wall)/2,r+.839,z,.198,.038,.036,bronze)
+        if(e.sign>0)s.box(mount,r+.931,z,.036,.202,.038,bronze)
+      }
+      for(const z of [toe+.017,b+.073]){
+        const k=level(z)
+        s.box(rail,k+.851,z,.056,.182,.049,bronze)
+        s.box((wall+x)/2,k+.862,z,.242,.053,.038,bronze)
+        if(e.sign>0)s.box(x,k+.935,z,.038,.173,.041,bronze)
       }
       if(e.sign>0)s.box(x,y+.266,a-.228,.164,.121,.017,'#6c5f4e')
     }

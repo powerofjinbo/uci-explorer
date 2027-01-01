@@ -93,7 +93,7 @@ import { calitTrees } from './calitSite'
 import { registerBuilding, outlineAt, universityClubGrid, servicesGrid, reinesGrid, pslhGrid, athleticsGrid, cohenTheatreGrid, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
 import { decodeContours } from './contours'
 import { approaches,edgeSite,smoothApproach } from './parkApproach'
-import { libraryFootprint, libraryLevel } from './libraryPlan'
+import { libraryBarrier, libraryFootprint, libraryLevel } from './libraryPlan'
 import { round, spans, onWatson, nearWatson, watsonLevel, onStructure } from './watsonSite'
 import { roseU, roseV, plantings } from './roseLayout'
 import { gateway,toAxis,barVia, barBorders, offsite, paved, underDeck, via, physical, onAxis, heightAt } from './terraces'
@@ -647,6 +647,7 @@ export class Campus {
     if(bioCafeObstacle(x,z,r))return true
     if(bioStairObstacle(x,z,r))return true
     if(jaoBridgeObstacle(x,z,y,r))return true
+    if(x>80&&x<144&&z> -182&&z< -131&&libraryBarrier(...toAxis(gateway,x,z),y,r))return true
     return isebObstacle(x,z,y,r) || gatewayRampObstacle(x,z,r) || cartObstacle(x,z,y,r) || naturalTwoObstacle(x,z,y,r) || artsServiceObstacle(x,z,y,r) || athleticsGardenObstacle(x,z,y,r) || artsBridgeObstacle(x,z,y,r) || studioFourObstacle(x,z,y,r) || artStudioObstacle(x,z,y,r) || trevorCourtObstacle(x,z,y,r) || athleticsObstacle(x,z,y,r) || beallObstacle(x,z,y,r) || rockwellObstacle(x,z,y,r) || humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {

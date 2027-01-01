@@ -33,6 +33,14 @@ export const studyHall = {
 type Point = [number,number]
 type Library = typeof langson
 export const galleryY = 5.86
+// The first four-bay opening toward the lower plaza has paired doors.
+// Their plane and centre differ from the four doors on the gallery.
+export const lowerEntry={
+  x:-12*studyHall.pitch,
+  z:studyHall.d/2-1.252,
+  half:1.171,
+  y:1.882,
+}
 
 export function libraryPlace(q:Library,x:number,z:number):Point {
   const c=Math.cos(q.angle),s=Math.sin(q.angle)
@@ -61,6 +69,10 @@ export function libraryFootprint(big:boolean):Point[] {
       const x=-side*(centre*q.pitch-half),u=-side*(centre*q.pitch+half)
       outline.push([x,side*b],[x,side*throat],[u,side*throat],[u,side*b])
     }
+    if(!big&&side>0){
+      const {x,z,half}=lowerEntry
+      outline.push([x+half,b],[x+half,z+.087],[x-half,z+.087],[x-half,b])
+    }
     outline.push([-side*a,side*b])
   }
   return outline.map(([x,z])=>libraryPlace(q,x,z))
@@ -76,6 +88,25 @@ export const studyEntries=[
   {u:192.263,sign:-1,width:6.102,start:10.16,end:14.015,landing:14.972},
 ]
 export const libraryEntries=[...langsonEntries,...studyEntries]
+export const entryRail=(e:(typeof libraryEntries)[number])=>e.width*.243
+
+// Split the upper window line from the low entrance. The rails begin
+// above the cart lane, which runs beneath both of Langson's flights.
+export function libraryBarrier(u:number,v:number,y:number,r:number){
+  if(y<4.23||y>7||u<167||u>211||v< -20||v>19)return false
+  if(v< -15&&u<175){
+    const [x,z]=libraryLocal(studyHall,u,v)
+    return Math.abs(x-lowerEntry.x)<=lowerEntry.half+r&&z>=lowerEntry.z-r&&z<studyHall.d/2+r
+  }
+  for(const e of libraryEntries){
+    const z=v*e.sign
+    if(z<e.start-.133-r||z>e.landing+r)continue
+    const x=Math.abs(u-e.u)
+    if(z<=e.end+.094+r&&Math.abs(x-entryRail(e))<r+.03)return true
+    if(x>e.width*.5-r-.133&&x<e.width*.5+.256+r)return true
+  }
+  return false
+}
 
 // Dogleg from the upper loading terrace to the garden. Each cross-section
 // gives the two inner corners of the parapet and the common walking level.

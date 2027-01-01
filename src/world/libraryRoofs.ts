@@ -66,7 +66,9 @@ export function langsonRoof(g: Batch, p: Placement, b: Frame) {
     b(s * 2.514, 20.65, 0, 1.527, 0.216, 34.816, flashing)
     b(s * 1.78, 20.576, 0, 0.109, 0.414, 34.58, '#cec6b7')
     b(s * 3.134, 20.87, 0, 0.187, 0.269, 34.67, '#e6e0d6')
-    b(0, 20.711, s * 17.335, 4.038, 0.441, 3.442, pale)
+    // The end cover overlaps both inner wing edges at ±2.30 m. Returns
+    // at ±2.1 m put the cap here at about 20.9 m, above the passage.
+    b(0, 20.711, s * 17.335, 4.614, 0.441, 3.442, pale)
     b(0, 20.69, s * 16.588, 6.131, 0.162, 2.178, flashing)
     b(0, 19.289, s * 16.153, 4.025, 2.628, 0.103, '#44433e')
   }
