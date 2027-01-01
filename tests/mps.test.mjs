@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus},{mpsGrid,plan,metric},{Walkway},parking,access,{Guide},{createBuildings},{Pathfinder},garden,road,{Batch}]=await modules(
+const [{Campus},{mpsGrid,plan,metric},{Walkway},parking,access,{Guide},{createBuildings},{Pathfinder},garden,road,{Batch,GLASS},{mesaArts}]=await modules(
   'world/campus','world/surveySites','sim/walkway','world/mpsPlan','world/mpsAccessSite','content/guide','world/buildings','sim/pathfinder',
-  'world/mpsGardenSite','world/mpsStreet','world/mesh'
+  'world/mpsGardenSite','world/mpsStreet','world/mesh','world/mpsOffices'
 )
 const {mpsId,stairs,levels,landing,atStair,arc,polar}=parking
 const campus=createCampus(Campus),building=campus.byId.get(mpsId)
@@ -270,4 +270,27 @@ test('MAB has three distinct approach levels beside the stairs and the bridge',(
     near(traverse(path,h).h,h,.061)
     near(traverse(path.reverse(),h).h,h,.061)
   }
+})
+
+test('MAB door glass is continuous at sill height and the Dance canopy has a soffit',()=>{
+  const material=new MeshBasicMaterial()
+  const ray=new Raycaster()
+  for(const text of [{put(){}},undefined]){
+    const batch=new Batch()
+    mesaArts(batch,text)
+    const mesh=batch.mesh(material)
+    const [x,z]=map(-6.812,32.448)
+    ray.set(new Vector3(x,2.88,z),new Vector3(0,1,0))
+    near(ray.intersectObject(mesh,false)[0].point.y,3.179)
+    // Aim at the middle of each door leaf, clear of the central mullion.
+    for(const offset of [-.4,.4]){
+      const [a,b]=map(-9.491+offset,37.562-offset),[c,d]=map(-10.388+offset,36.642-offset)
+      ray.set(new Vector3(a,levels[1]+.728,b),new Vector3(c-a,0,d-b).normalize())
+      const hit=ray.intersectObject(mesh,false)[0]
+      assert.ok(hit.distance<1.3)
+      assert.equal(mesh.geometry.attributes.finish.getX(hit.face.a),GLASS)
+    }
+    mesh.geometry.dispose()
+  }
+  material.dispose()
 })

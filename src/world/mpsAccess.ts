@@ -91,15 +91,21 @@ function athleticsRoad(s:Section,text?:Inscriptions){
   if(!text)return
   text.put(face.at(20.817,y,.13),face.grid.angle,'MESA PARKING STRUCTURE',5.941,.399,white)
   const stroke=paint(n,driveway)
-  for(const z of [-20.12,-19.571])stroke(3.88,z,28.223,z,.125,yellow)
-  for(let i=0;i<22;i++)stroke(4.1+i*1.11,-20.051,4.66+i*1.11,-19.622,.096,yellow)
-  for(const z of [-24.699,-22.418])stroke(9.714,-23.49,14.93,z,.113)
-  for(let i=0;i<4;i++){
-    const a=10.83+i*1.014
-    stroke(a,-23.49-.224*(a-9.71),a,-23.49+.212*(a-9.71),.179)
+  for(const z of [-19.474,-18.936])stroke(7.623,z,30.77,z,.119,yellow)
+  for(let i=0;i<20;i++)stroke(8.231+i*1.11,-19.418,8.791+i*1.11,-18.99,.096,yellow)
+  // Two tapering hatched islands protect the booth and the roadside tree.
+  for(const z of [-24.215,-22.21]){
+    stroke(7.772,-22.215,15.761,z,.11)
+    stroke(19.172,z,z< -23?27.344:29.652,z,.109)
   }
-  arrow(n,driveway,17.87,-21.263,Math.PI)
-  arrow(n,driveway,18.108,-17.825,0)
+  stroke(27.344,-24.215,29.652,-22.21,.11)
+  for(let i=0;i<5;i++){
+    const a=9.878+i*1.109
+    stroke(a,-22.216,a+.743,-22.215-.248*(a+.743-7.772),.159)
+  }
+  for(let i=0;i<7;i++)stroke(19.811+i*1.123,-22.231,20.941+i*1.123,-24.172,.112)
+  arrow(n,driveway,17.191,-20.791,Math.PI)
+  arrow(n,driveway,17.875,-17.494,0)
   for(const k of [-26.332,-16.199])n.box(.643,levels[0]-split+.588,k,.181,1.224,.182,gold)
 }
 

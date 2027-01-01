@@ -32,7 +32,7 @@ function plant(n:Section,w:number,d:number,top:number,columns:number,near:boolea
   }
 }
 
-function windows(n:Section,w:number,h:number,count:number,near:boolean,high=2.531){
+function windows(n:Section,w:number,h:number,count:number,near:boolean,high=2.531,opening?:number){
   n.face(.121,w-.121,h+.795,h+high,.014,windowPane,GLASS,count)
   if(!near)return
   for(let i=0;i<=count;i++){
@@ -41,7 +41,13 @@ function windows(n:Section,w:number,h:number,count:number,near:boolean,high=2.53
   }
   for(const a of [.782,high-.433,high])
     n.box(w*.5,h+a,.054,w-.161,.064,.097,windowFrame)
-  n.block(.046,w-.046,h+.685,h+.772,.006,.184,trim,PRECAST)
+  // The sill projects slightly beyond the door glass. Break it at the jambs.
+  const sill=(a:number,b:number)=>n.block(a,b,h+.685,h+.772,.006,.184,trim,PRECAST)
+  if(opening===undefined)sill(.046,w-.046)
+  else{
+    sill(.046,opening-1.198)
+    sill(opening+1.198,w-.046)
+  }
 }
 function door(n:Section,u:number,h:number,label:string,text?:Inscriptions){
   n.face(u-1.19,u+1.19,h,h+2.657,.162,windowFrame)
@@ -68,7 +74,10 @@ function artsRoof(s:Section){
   const [u,v]=mabOutline.at(-1)!,tip:XYZ=[u,3.712,v]
   const points=mabOutline.slice(0,-1)
   const grid=falls.map(([t,...row])=>points.map(([x,z],i):XYZ=>[x+t*(u-x),row[i],z+t*(v-z)]))
+  // Exposed underside of the canopy over the level 3 landing.
+  const soffit=s.at(-28.79,3.179,37.192)
   function edge(a:XYZ,b:XYZ){
+    s.g.tri(soffit,s.at(a[0],3.179,a[2]),s.at(b[0],3.179,b[2]),stone,FORMED)
     s.g.quad(s.at(...a),s.at(...b),s.at(b[0],3.179,b[2]),s.at(a[0],3.179,a[2]),trim,PRECAST)
   }
   for(const [i,row] of grid.entries()){
@@ -148,7 +157,8 @@ export function mesaArts(g:Batch,text?:Inscriptions){
     if(!sw&&!ne)return
     for(const [j,y] of [base,levels[1],levels[2]].entries()){
       const start=sw?6.14:.165
-      windows(n.turn(start),w-start,y,sw?21:19,!!text)
+      const entry=ne&&j!==2?w-(j?3.778:2.139):undefined
+      windows(n.turn(start),w-start,y,sw?21:19,!!text,2.531,entry===undefined?undefined:entry-start)
       n.box(w*.5,y+2.948,.043,w,.496,.097,cast,PRECAST)
       if(sw){
         n.block(start,w-.13,y+2.651,y+2.772,-.028,1.256,trim,PRECAST)
@@ -157,8 +167,7 @@ export function mesaArts(g:Batch,text?:Inscriptions){
           n.box(a,y+2.867,.671,.071,.481,1.202,metal)
         }
       }
-      if(j===1&&ne)door(n,w-3.778,y,'DEAN’S OFFICE',text)
-      if(!j&&ne)door(n,w-2.139,y,'STUDENT AFFAIRS',text)
+      if(entry!==undefined)door(n,entry,y,j?'DEAN’S OFFICE':'STUDENT AFFAIRS',text)
     }
     if(!text)return
     for(let k=0;k<(sw?22:20);k++){
@@ -191,9 +200,10 @@ export function mesaOffice(g:Batch,text?:Inscriptions){
     n.face(0,w,-8.282,-.236,0,stone,FORMED)
     if(i<2||i>4)return
     for(const [j,y] of [base,levels[1]].entries()){
-      windows(n,w,y,i===3?17:10,!!text,2.396)
+      const entry=i===2&&!j?w-2.72:undefined
+      windows(n,w,y,i===3?17:10,!!text,2.396,entry)
       n.block(.01,w-.01,y+2.581,y+3.185,-.042,.133,cast,PRECAST)
-      if(i===2&&!j)door(n,w-2.72,y,'MESA OFFICE BUILDING',text)
+      if(entry!==undefined)door(n,entry,y,'MESA OFFICE BUILDING',text)
     }
   })
   const roof=mobOutline.slice(2,6)
