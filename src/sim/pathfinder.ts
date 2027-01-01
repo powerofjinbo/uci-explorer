@@ -3,7 +3,8 @@ import {mpsBridgeId,gallery} from '../world/mpsBridgeSite'
 import {officeWalk} from '../world/mpsOfficeWalk'
 import {gardenGrid,gardenSteps} from '../world/mpsGardenSite'
 import {mesaEntry} from '../world/mpsAccessSite'
-import {mpsGrid} from '../world/surveySites'
+import {sspsId} from '../world/sspsPlan'
+import {mpsGrid,sspsGrid} from '../world/surveySites'
 import {phoenixLevel} from '../world/phoenixSite'
 import {jaoLink,jaoRoute} from '../world/jaoBridgeRoute'
 import {jaoGrid} from '../world/jaoBridgePlan'
@@ -231,6 +232,9 @@ export class Pathfinder {
       court(brenEventsGrid,-43,30,-29,49)
       court(brenEventsGrid,0,-50,12,-34)
     }
+    // The east stair from the SSPS half landing projects across the
+    // former footpath. Test the cheeks and treads between grid cells.
+    if(world.byId.has(sspsId))court(sspsGrid,70,12,84,25)
     if(world.bridges.some(b=>b.id===mpsBridgeId)){
       court(mpsGrid,68,-25,110,11,(u,v)=>officeWalk.level(u,v)!==undefined)
       court(gardenGrid,-8,-3.79,18.3,5,(u,v)=>gardenSteps.level(u,v)!==undefined)

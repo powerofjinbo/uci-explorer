@@ -52,6 +52,9 @@ test('all 42 walking legs can be followed without leaving the bridge deck or get
     for (let i = 1; i < ids.length; i++) simulate(ids[i - 1], ids[i], 'walk', 0.085)
   }
 })
+test('the return from Education to Social Science Plaza clears the SSPS east stair walls', () => {
+  simulate('education', 'social-plaza', 'walk', 0.085)
+})
 test('assisted travel works at low frame rates and manual steering disengages it', () => {
   for (const target of ['utc', 'arts-plaza', 'basic-needs', 'crawford', 'bren-hall', 'arc']) {
     simulate('park', target, 'walk', 0.21)
