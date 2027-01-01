@@ -10,6 +10,9 @@ import {parkviewCourt} from './parkviewCourt'
 import {steinhausCourt} from './steinhausCourt'
 import {bonneyCourt} from './bonneyCourt'
 import {naturalTwoCourt} from './naturalTwoCourt'
+import {naturalDropCourt} from './naturalDropCourt'
+import {naturalServiceCourt} from './naturalServiceCourt'
+import {bisonCourt} from './bisonCourt'
 import {naturalOneCourt} from './naturalOneCourt'
 import {mstbCourt} from './mstbCourt'
 import {kriegerCourt} from './kriegerCourt'
@@ -412,6 +415,9 @@ export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch(
   herklotzCourt(g)
   kriegerCourt(g)
   mstbCourt(g)
+  bisonCourt(g)
+  naturalServiceCourt(g)
+  naturalDropCourt(g,tablets)
   naturalOneCourt(g)
   naturalTwoCourt(g)
   bonneyCourt(g)

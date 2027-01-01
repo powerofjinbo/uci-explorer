@@ -15,6 +15,8 @@ import {studentServices} from './studentServices'
 import {culturalCenter} from './culturalCenter'
 import {studentCenter} from './studentCenter'
 import {studentSouth} from './studentSouth'
+import {bisonId} from './bisonPlan'
+import {bisonModular} from './bisonModular'
 import {naturalOne} from './naturalOne'
 import {mstb} from './mstb'
 import {instructional,instructionalNorth} from './instructional'
@@ -409,7 +411,7 @@ const models:Partial<Record<string,Builder>>={
   '501':schneiderman,'502':steinhaus,'503':mcgaugh,'506':qureshey,'512':bonney,'514':uciGreenhouse,
   [uciGreenhouseIds.northGlass]:uciGreenhouseNorth,[uciGreenhouseIds.southGlass]:uciGreenhouseSouth,
   [uciGreenhouseIds.northShade]:uciGreenhouseNorthShade,[uciGreenhouseIds.southShade]:uciGreenhouseSouthShade,
-  '517':naturalOne,'519':bioThree,'520':scienceLibrary,
+  [bisonId]:bisonModular,'517':naturalOne,'519':bioThree,'520':scienceLibrary,
   '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
   '610':instructional,'157979896':instructionalNorth,
   '653':airb,

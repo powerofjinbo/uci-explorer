@@ -46,6 +46,8 @@ function wall(s:Section,shape:XY[],surface:(u:number,v:number)=>number,depth:num
     strip(1,0,1,-.18,'#aa9c88')
   }
 }
+export {wall as naturalPlanterWall}
+
 function barriers(s:Section){
   for(const [u,v] of guards){
     const y=frontCourt.level(u,v)!
@@ -75,10 +77,13 @@ function pole(s:Section,x:number,z:number,a:number,sign:boolean){
     for(let i=0;i<3;i++)t.face(-.101,.101,y+2.02+i*.053,y+2.038+i*.053,.109,'#5c5147')
   }
 }
+export const labPaving={
+  red:['#967768',LAB_PAVING],step:['#c6bca7',EXPOSED],
+  earth:['#594736',MULCH],gutter:['#afaba2',SANDED],stall:['#504f51',ASPHALT],
+} satisfies NonNullable<Parameters<typeof gradedPaving>[2]>
 export function naturalOneCourt(g:Batch){
   const s=new Section(g,naturalOneGrid)
-  gradedPaving(s,frontCourt,{red:['#967768',LAB_PAVING],step:['#c6bca7',EXPOSED],
-    earth:['#594736',MULCH],gutter:['#afaba2',SANDED],stall:['#747271',ASPHALT]})
+  gradedPaving(s,frontCourt,labPaving)
   wall(s,bedsN1.right,rightGrade,1.42)
   wall(s,bedsN1.island,islandGrade,1.06)
   wall(s,bedsN1.left,bedGrade,.57)

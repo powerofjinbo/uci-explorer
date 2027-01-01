@@ -71,6 +71,12 @@ import {ecoBeds} from './ecologyWalk'
 import {oneTrees} from './ecologyOneGarden'
 import {lectureTrees,labCourtBeds} from './pslhSite'
 import {croulTrees} from './croulGarden'
+import {dropObstacle} from './naturalDropSite'
+import {drakeRoad} from './naturalDrive'
+import {dockTrees,dropTrees} from './naturalAccessTrees'
+import {serviceObstacle as scienceServiceObstacle} from './naturalServiceSite'
+import {bisonAccess,bisonObstacle} from './bisonSite'
+import {bisonId} from './bisonPlan'
 import {nixonId} from './artStudioPlan'
 import {athleticsGardenObstacle} from './athleticsGardenSite'
 import {athleticsBlocks,athleticsLevel,athleticsObstacle,nearAthletics} from './athleticsSite'
@@ -281,7 +287,15 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='600'))humanitiesTrees(data.trees)
       if(data.buildings.some(b=>b.id===158053291))engineeringCourtTrees(data.trees)
       if(data.buildings.some(b=>b.c==='415'))mstbTrees(data.trees)
-      if(data.buildings.some(b=>b.c==='517'))naturalOneTrees(data.trees)
+      if(data.buildings.some(b=>b.id===bisonId))bisonAccess(data.paths,data.trees)
+      if(data.buildings.some(b=>b.c==='402')){
+        dropTrees(data.trees)
+        drakeRoad(data.paths)
+      }
+      if(data.buildings.some(b=>b.c==='517')){
+        naturalOneTrees(data.trees)
+        dockTrees(data.trees)
+      }
       if(data.buildings.some(b=>b.c==='519'))biologyTrees(data.trees)
       if(data.buildings.some(b=>b.c==='512'))memoryTrees(data.trees)
       if(data.buildings.some(b=>b.c==='411'))lectureTrees(data.trees)
@@ -326,6 +340,11 @@ export class Campus {
         b.n='Sculpture and Ceramic Studios / Nixon Theatre'
       }
       if(b.id===vehicleId)b.style='academic'
+      // The registrar now lists the former Bio Sci Admin trailer as BIMO.
+      if(b.id===bisonId){
+        b.c='515'
+        b.n='Bison Modular'
+      }
       const survey=registerBuilding(b)
       this.byId.set(b.id, b)
       if (b.c && !this.byNumber.has(b.c)) this.byNumber.set(b.c, b)
@@ -644,6 +663,7 @@ export class Campus {
     if(dceObstacle(x,z,y,r))return true
     if(healthObstacle(x,z,r))return true
     if(phoenixObstacle(x,z,r))return true
+    if(bisonObstacle(x,z,r)||scienceServiceObstacle(x,z,r)||dropObstacle(x,z,r))return true
     if(bioCafeObstacle(x,z,r))return true
     if(bioStairObstacle(x,z,r))return true
     if(jaoBridgeObstacle(x,z,y,r))return true

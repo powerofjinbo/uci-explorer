@@ -68,6 +68,7 @@ import {studioOutline,studioWalls,nixonId,nixonOutline,nixonWalls,floor as studi
 import {studioFourMain,studioFourOutline,studioFourWalls,lowerFloor as studioFourBase} from './studioFourPlan'
 import {artTechnologyOrigin,artTechnologyOutline,artTechnologyWalls,floors as artFloors,rim as artRim,tower as artTower} from './artTechnologyPlan'
 import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEastAngle} from './bioThreePlan'
+import {bisonId,bisonOutline,bisonWalls,floor as bisonFloor} from './bisonPlan'
 import {naturalOutline,naturalWalls} from './naturalPlan'
 import {origin as rowlandOrigin,outline as rowlandOutline,walls as rowlandWalls,
   cx as rowlandX,cz as rowlandZ,parapet as rowlandRim,stackTop as rowlandTop} from './rowlandPlan'
@@ -226,6 +227,7 @@ export const artTechnologyGrid=axis(...artTechnologyOrigin)
 export const kriegerGrid=axis(-70.314,-187.726,1.1021)
 export const bioThreeGrid=axis(-311.44,63.42,bioAngle)
 export const bioThreeEastGrid=axis(-311.44,63.42,bioEastAngle)
+export const bisonGrid=axis(-334.39,241.62,-.744)
 export const naturalGrid=axis(-234.67,213.44,-.7786)
 export const croulGrid=axis(-178.68,247.15,-1.0633)
 export const quresheyGrid=axis(-280.68,-72.68,.771)
@@ -371,6 +373,10 @@ export const surveys:Record<string,Survey>={
   '605':{
     axis:pavilionGrid,base:1.913,roof:16.911,top:20.615,levels:3,label:[-1.175,-6.147],
     outline:alpOutline,groundWalls:[alpWalls],
+  },
+  [bisonId]:{
+    axis:bisonGrid,base:bisonFloor,roof:12.825,top:14.35,levels:1,label:[.43,-4.071],
+    outline:bisonOutline,groundWalls:[bisonWalls],
   },
   '517':{
     axis:naturalOneGrid,base:n1Base,roof:n1Roof,top:33.2,levels:4,label:[-17.4,5.1],

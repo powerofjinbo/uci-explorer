@@ -21,6 +21,8 @@ const stencil:Record<string,number[][]>={
   A:[[0,6,1.8,0,3.6,6],[.65,4,2.96,4]],
   R:[[0,6,0,0,2.9,0,3.5,.9,3.5,2,2.8,3,0,3],[1.8,3,3.5,6]],
 }
+export {stencil as roadStencil}
+
 export function pereiraPaint(world:Campus,g:Batch){
   const at=(x:number,z:number,y=.022):XYZ=>{
     const [u,v]=plan(grid,x,z)

@@ -4,6 +4,7 @@ import {arrival as airbDoor} from '../world/airbSite'
 import {clinicArrival,fiveArrival,sixArrival} from '../world/studentHealthSite'
 import {sspsId} from '../world/sspsPlan'
 import {sspsArrival} from '../world/sspsSite'
+import {bisonArrival} from '../world/bisonSite'
 import {clubArrival} from '../world/universityClubSite'
 import { bioCafeId } from '../world/bioCafePlan'
 import { stopsById, parking, busMap } from './transit'
@@ -301,6 +302,7 @@ export class Guide {
       // paved apron looking at the correct numbered door from the north.
       if (b.id === kuciHall) entry = { x: -389.19, z: -81.21 }
       if (b.id === kuciAnnex) entry = { x: -374.19, z: -83.31 }
+      if(b.c==='515')entry={x:bisonArrival[0],z:bisonArrival[1]}
       if(b.c==='514')entry={x:greenhouseArrival[0],z:greenhouseArrival[1]}
       if(b.c==='653')entry={x:airbDoor[0],z:airbDoor[1]}
       if(b.c==='903')entry={x:-466.998,z:-189.94}

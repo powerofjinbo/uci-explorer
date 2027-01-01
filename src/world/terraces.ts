@@ -25,6 +25,9 @@ import {parkviewLevel,underParkview} from './parkviewSite'
 import {steinhausLevel,underSteinhaus} from './steinhausSite'
 import {bonneyLevel,underBonney} from './bonneySite'
 import {naturalTwoLevel,underNaturalTwo} from './naturalTwoSite'
+import {serviceLevel as scienceService,underService as underScienceService} from './naturalServiceSite'
+import {dropLevel,underDrop} from './naturalDropSite'
+import {bisonLevel,underBison} from './bisonSite'
 import {naturalOneLevel,underNaturalOne} from './naturalOneSite'
 import {mstbLevel,underMstb} from './mstbSite'
 import {kriegerLevel,underKrieger} from './kriegerSite'
@@ -258,6 +261,8 @@ export function paved(x: number, z: number) {
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
+  const modular=bisonLevel(x,z)??scienceService(x,z)??dropLevel(x,z)
+  if(modular!==undefined)return modular
   const hall=brandywineLevel(x,z)??middleLevel(x,z)??croulLevel(x,z)??lectureLevel(x,z)??yardLevel(x,z)??highBayLevel(x,z)??parkviewLevel(x,z)??steinhausLevel(x,z)??bonneyLevel(x,z)??herklotzLevel(x,z)??naturalOneLevel(x,z)??naturalTwoLevel(x,z)??bioThreeLevel(x,z)??mstbLevel(x,z)??icsTwoDeck(x,z)??humanitiesMallLevel(x,z)??kriegerLevel(x,z)??rockwellLevel(x,z)??engineeringLabLevel(x,z)??athleticsLevel(x,z)??athleticsGardenLevel(x,z)??musicMediaLevel(x,z)??engineeringGatewayLevel(x,z)??beallLevel(x,z)??artStudioLevel(x,z)??artsServiceLevel(x,z)??studioFourDeck(x,z)??trevorCourtLevel(x,z)??cohenTheatreLevel(x,z)??engineeringAnnexLevel(x,z)??merageCampusLevel(x,z)??merageOneLevel(x,z)??humanitiesHallLevel(x,z)??kuciLevel(x,z)??apronLevel(x,z)
   if(hall!==undefined)return hall
   if(nearPlaza(x,z)){
@@ -399,6 +404,9 @@ export function underDeck(x: number, z: number, raw: number, spacing = 4) {
   raw=underMstb(x,z,raw)
   raw=underNaturalTwo(x,z,raw)
   raw=underNaturalOne(x,z,raw)
+  raw=underBison(x,z,raw)
+  raw=underScienceService(x,z,raw)
+  raw=underDrop(x,z,raw)
   raw=underBonney(x,z,raw)
   raw=underSteinhaus(x,z,raw)
   raw=underParkview(x,z,raw)

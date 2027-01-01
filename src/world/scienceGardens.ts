@@ -3,6 +3,10 @@ import {croulGrid,pslhGrid,highBayGrid,parkviewGrid,plan,type Axis,type XY} from
 import {beds} from './pslhSite'
 import {forkLevel} from './croulFork'
 import {parkviewField,parkviewHedges} from './parkviewSite'
+import {naturalGrid,naturalOneGrid} from './surveySites'
+import {delivery,dock,hedgeA,hedgeB} from './naturalServiceSite'
+import {dropField,dropGrid,vergeBed} from './naturalDropSite'
+import {fillBed} from './gardenBeds'
 import {highBayField} from './highBaySite'
 
 type Random=()=>number
@@ -98,4 +102,22 @@ export function scienceGardens(list:BankPlant[],rand:Random){
   clippedHedge(list,rand,highBayGrid,soil,{line:[[-17.419,12.139],[9.74,12.139]],width:1.04,h:1.018},
     u=>[-12.13,-4.45,3.5].some(x=>Math.abs(x-u)<.517))
   clippedHedge(list,rand,highBayGrid,soil,{line:[[-22.516,-10.75],[-22.516,10.5]],width:.728,h:1.05})
+  // Keep the lower planting below the stone cap at the corners. The
+  // larger clipped shrubs sit well to the rear of the two signposts.
+  const drop=(u:number,v:number)=>dropField.level(u,v)
+  for(const [line,width,h] of [
+    [[[24.965,-2.75],[30.737,-2.75],[30.737,-3.612]],.824,.225],
+    [[[25.391,-3.72],[25.891,-6.337],[29.839,-4.102]],1.043,.422],
+    [[[25.085,5.227],[30.94,5.227],[32.455,7.949]],.889,.271],
+    [[[25.684,6.272],[27.74,9.448],[29.76,9.448],[31.213,7.192]],1.461,.829],
+    [[[20.664,10.871],[23.782,15.785],[22.791,17.27],[19.042,17.053]],1.147,.606],
+  ] as [XY[],number,number][])clippedHedge(list,rand,dropGrid,drop,{line,width,h})
+  fillBed(list,rand,dropGrid,vergeBed,drop,{h:.389,spacing:1.068,avoid:[[18.189,-10.322]]})
+  fillBed(list,rand,naturalGrid,[[-48.881,-19.39],[-47.138,-19.31],[-47.17,10.312],[-48.714,10.094]],
+    (u,v)=>delivery.level(u,v),{h:.523,spacing:.893,skip:.096,
+      avoid:[[-47.993,-16.577],[-48.148,-6.163],[-47.732,1.41],[-47.708,9.066]]})
+  for(const line of [hedgeA,hedgeB])
+    clippedHedge(list,rand,naturalGrid,(u,v)=>delivery.level(u,v),{line,width:.921,h:.767})
+  for(const line of [[[-52.86,-8.135],[-52.892,3.43]],[[-52.46,6.91],[-52.578,15.48]]] as XY[][])
+    clippedHedge(list,rand,naturalOneGrid,(u,v)=>dock.level(u,v),{line,width:1.07,h:.701})
 }
