@@ -62,6 +62,7 @@ import {steinhaus} from './steinhaus'
 import {schneiderman} from './schneiderman'
 import {parkview} from './parkview'
 import {highBay} from './highBay'
+import {centralPlantModels} from './centralPlant'
 import {chillerTank} from './chillerTank'
 import {uciGreenhouse,uciGreenhouseNorth,uciGreenhouseNorthShade,uciGreenhouseSouth,uciGreenhouseSouthShade} from './uciGreenhouse'
 import {uciGreenhouseIds} from './uciGreenhousePlan'
@@ -410,6 +411,7 @@ const models:Partial<Record<string,Builder>>={
   [scpsId]:studentParking,
   ...kuciModels,
   ...trailerModels,
+  ...centralPlantModels,
   '900':chillerTank,
   '901':brenEvents,
   '903':(g,text,film)=>{

@@ -46,6 +46,7 @@ import {cafeStems,parkviewTrees,steinhausTrees} from './scienceTrees'
 import {rearBarriers,reinesTrees} from './reinesYard'
 import {bedLip,bedTop,serviceTrees} from './servicesSite'
 import {porchTrees,reconcilePorch} from './culturalSite'
+import {plantObstacle,plantTrees} from './centralPlantSite'
 import {greenhouseObstacle,greenhousePaths,greenhouseVerge} from './greenhouseGrade'
 import {lawObstacle,lawPaths,towerLevel} from './lawSite'
 import {lawTrees} from './lawTrees'
@@ -236,6 +237,7 @@ export class Campus {
       if(data.buildings.some(b=>b.id===171169299))apsTrees(data.trees)
       if(data.buildings.some(b=>b.id===781126068))brandywineStems(data.trees)
       if(data.buildings.some(b=>b.id===1051403930))cafeStems(data.trees)
+      if(data.buildings.some(b=>b.c==='902'))plantTrees(data.trees)
       if(data.buildings.some(b=>b.c==='520'))scienceTrees(data.trees)
       if(data.buildings.some(b=>b.c==='605'))pavilionTrees(data.trees)
       if(data.buildings.some(b=>b.c==='204')){
@@ -605,6 +607,7 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
+    if(plantObstacle(x,z,r))return true
     if(greenhouseObstacle(x,z,r))return true
     if(vehicleObstacle(x,z,y,r))return true
     if(crawfordObstacle(x,z,y,r))return true

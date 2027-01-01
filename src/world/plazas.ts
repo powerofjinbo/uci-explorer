@@ -32,6 +32,7 @@ import {artStudioCourt} from './artStudioCourt'
 import {humanitiesMallCourt} from './humanitiesMallCourt'
 import {athleticsGardenCourt} from './athleticsGardenCourt'
 import {artsServiceCourt} from './artsServiceCourt'
+import {plantCourt} from './centralPlantCourt'
 import {greenhouseCourt} from './greenhouseCourt'
 import {crawfordPavement} from './crawfordApproaches'
 import {brenEventsCourt} from './brenEventsCourt'
@@ -384,6 +385,7 @@ export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch(
   airbCourt(g)
   brenEventsCourt(g)
   crawfordPavement(g)
+  plantCourt(g)
   greenhouseCourt(g)
   artsServiceCourt(g)
   athleticsGardenCourt(g)

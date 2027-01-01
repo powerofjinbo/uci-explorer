@@ -6,6 +6,7 @@ import {underScps} from './scpsSite'
 import {educationLevel,underEducation} from './undergradSite'
 import {bioCafeLevel,underBioCafe} from './bioCafeSite'
 import {bioStairLevel,underBioStairs} from './bioStairPlan'
+import {plantLevel,underPlant} from './centralPlantSite'
 import {greenhouseLevel,underGreenhouse} from './greenhouseGrade'
 import {crawfordFoot,underCrawford} from './crawfordGrade'
 import {eventsLevel,underEvents} from './brenEventsSite'
@@ -255,7 +256,7 @@ export function paved(x: number, z: number) {
       if(platform!==undefined)return platform
     }
   }
-  const approach=greenhouseLevel(x,z)??trailerLevel(x,z)??educationLevel(x,z)??lawLevel(x,z)??mpaaLevel(x,z)??eventsLevel(x,z)??crawfordFoot(x,z)
+  const approach=plantLevel(x,z)??greenhouseLevel(x,z)??trailerLevel(x,z)??educationLevel(x,z)??lawLevel(x,z)??mpaaLevel(x,z)??eventsLevel(x,z)??crawfordFoot(x,z)
   if(approach!==undefined)return approach
   const student=barclayLevel(x,z)??airbLevel(x,z)??phoenixLevel(x,z)??bioCafeLevel(x,z)??bioStairLevel(x,z)??jaoBridgeLevel(x,z)??gatewayRampLevel(x,z)??cartLevel(x,z)??artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
   if(student!==undefined)return student
@@ -367,6 +368,7 @@ export function underDeck(x: number, z: number, raw: number, spacing = 4) {
   if(eco!==undefined)return Math.min(raw,eco-.276)
   raw=icsTwoSubstrate(x,z,raw)
   raw=underHighBay(x,z,raw)
+  raw=underPlant(x,z,raw)
   raw=underGreenhouse(x,z,raw)
   raw=underCrawford(x,z,raw)
   raw=underEvents(x,z,raw)

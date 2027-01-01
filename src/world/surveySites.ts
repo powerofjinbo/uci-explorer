@@ -76,6 +76,7 @@ import {crawfordHallOutline,crawfordHallWalls,crawfordLinkOutline,crawfordLinkWa
   crawfordSantoraWalls,lower as crawfordBase,deck as crawfordDeck,gymRoof as crawfordRoof,hallRoof as santoraRoof,
   linkRoof as crawfordLinkRoof,linkTop as crawfordLinkTop,hallAt as santoraAt,arch as crawfordArch} from './crawfordHallPlan'
 import {brenEventsAngle,brenEventsGroundWalls,brenEventsLevels,brenEventsOrigin,brenEventsOutline} from './brenEventsPlan'
+import {centralFrame,plantWings} from './centralPlantPlan'
 import {chillerTankOutline,chillerTankWalls,crown as tankCrown,eave as tankEave,kerb as tankKerb} from './chillerTankPlan'
 import {airbAngle,airbOutline,airbWalls,lift as airbLift,floor as airbFloor} from './airbPlan'
 import {trailers,trailerOutline,floor as sstrFloor} from './socialTrailerPlan'
@@ -250,6 +251,7 @@ export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
 export const labGrid=pivot(socialGrid,labU,labV)
 
+export const centralPlantGrid=axis(...centralFrame)
 export const chillerTankGrid=axis(-317.7618,-273.5698,.2840589)
 
 export const barclayGrid=axis(-1.5*Math.sin(houseAngle),1.5*Math.cos(houseAngle),houseAngle)
@@ -637,6 +639,9 @@ export const surveys:Record<string,Survey>={
     holes:[rect(-8.885,-7.655,8.885,7.655).reverse()],
     groundWalls:icsWalls,
   },
+  ...Object.fromEntries(plantWings.map(({id,...plan})=>[id,{
+    ...plan,axis:centralPlantGrid,levels:1,
+  } satisfies Survey])),
   '900':{
     axis:chillerTankGrid,base:tankKerb.grade,roof:tankEave.y,top:tankCrown+.4,levels:1,
     outline:chillerTankOutline,groundWalls:chillerTankWalls,

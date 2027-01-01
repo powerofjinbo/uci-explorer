@@ -36,7 +36,7 @@ function radius({t}:Station,turn:number):XYZ {
   return [0,1,2].map(i=>Math.cos(a)*side[i]+Math.sin(a)*up[i]) as XYZ
 }
 
-function hose(s:Section,line:Station[],r:number,sides:number,tint:Tint) {
+export function hose(s:Section,line:Station[],r:number,sides:number,tint:Tint) {
   const {c,s:q}=s.grid
   const spoke=(o:Station,k:number)=>radius(o,k/sides)
   const place=(o:Station,n:XYZ)=>s.at(o.p[0]+r*n[0],o.p[1]+r*n[1],o.p[2]+r*n[2])
