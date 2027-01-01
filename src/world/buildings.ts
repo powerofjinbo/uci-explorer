@@ -24,6 +24,7 @@ import {engineeringGateway} from './engineeringGateway'
 import {engineeringLab} from './engineeringLab'
 import {brenEvents} from './brenEvents'
 import {merageTwo} from './merageTwo'
+import {mpaa} from './mpaa'
 import {merageOne} from './merageOne'
 import {engineeringAnnex,engineeringTrailer} from './engineeringAnnex'
 import {beall} from './beall'
@@ -381,6 +382,7 @@ const models:Partial<Record<string,Builder>>={
   [audId]:rockwellAuditorium,[recId]:rockwellCenter,
   '321':engineeringGateway,'323':engineeringLab,
   '221':merageTwo,
+  '2':mpaa,
   '222':merageOne,
   '313':engineeringAnnex,'317':engineeringTrailer,
   '712':beall,

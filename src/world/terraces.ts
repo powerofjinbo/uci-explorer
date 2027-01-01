@@ -24,6 +24,7 @@ import {engineeringGatewayLevel,underEngineeringGateway} from './engineeringGate
 import {engineeringAnnexLevel,underEngineeringAnnex} from './engineeringAnnexSite'
 import {beallLevel,underBeall} from './beallSite'
 import {merageOneGround,merageOneLevel} from './merageOneGround'
+import {mpaaLevel,underMpaa} from './mpaaSite'
 import {merageCampusLevel,underMerageCampus} from './merageCampusSite'
 import {musicMediaLevel,underMusicMedia} from './musicMediaSite'
 import {cohenTheatreLevel,underCohenTheatre} from './cohenTheatreSite'
@@ -241,6 +242,8 @@ export function paved(x: number, z: number) {
     }
   }
   const student=airbLevel(x,z)??phoenixLevel(x,z)??bioCafeLevel(x,z)??bioStairLevel(x,z)??jaoBridgeLevel(x,z)??gatewayRampLevel(x,z)??cartLevel(x,z)??artsLanding(x,z)??studentGround(x,z)??culturalLevel(x,z)??serviceSurface(x,z)
+  const mpaa=mpaaLevel(x,z)
+  if(mpaa!==undefined)return mpaa
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
@@ -355,6 +358,7 @@ export function underDeck(x: number, z: number, raw: number) {
   raw=underAthleticsGarden(x,z,raw)
   raw=underCohenTheatre(x,z,raw)
   raw=underMusicMedia(x,z,raw)
+  raw=underMpaa(x,z,raw)
   raw=underMerageCampus(x,z,raw)
   raw=merageOneGround(x,z,raw)
   raw=underBeall(x,z,raw)

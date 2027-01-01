@@ -42,6 +42,7 @@ import {recId,recOutline,recWalls,floor as recBase,parapet as recCap} from './ro
 import {engineeringGatewayOutline,engineeringGatewayWalls} from './engineeringGatewayPlan'
 import {labPlan as elfOutline,labWalls as elfWalls} from './engineeringLabPlan'
 import {merageTwoOutline,merageTwoWalls} from './merageTwoPlan'
+import {mpaaOutline,mpaaWalls,mpaaAngle,floor as mpaaFloor,mainRoof as mpaaRoof,crown as mpaaCrown} from './mpaaPlan'
 import {merageOneOutline,merageOneWalls} from './merageOnePlan'
 import {annexPlan,annexShell,detachedShell,annexFloor,trailerPlan,trailerShell,trailerFloor} from './engineeringAnnexPlan'
 import {beallOutline,red as beallHost} from './beallPlan'
@@ -188,6 +189,7 @@ export const rockwellGrid=axis(206.384,224.635,.90766)
 export const engineeringLabGrid=axis(287.913,238.311,-.66176)
 export const engineeringGatewayGrid=engineeringLabGrid
 export const merageTwoGrid=axis(432.602,-81.069,-.1352)
+export const mpaaGrid=axis(534.99,-128.45,mpaaAngle)
 export const merageOneGrid=axis(434.23,-118.31,.336391)
 export const engineeringAnnexGrid=axis(216.46,197.79,-.66176)
 export const beallGrid=axis(-159.62,-437.52,-.469212)
@@ -360,6 +362,10 @@ export const surveys:Record<string,Survey>={
   '221':{
     axis:merageTwoGrid,base:6.42,roof:19.66,top:26.8,levels:4,
     outline:merageTwoOutline,groundWalls:merageTwoWalls,
+  },
+  '2':{
+    axis:mpaaGrid,base:mpaaFloor,roof:mpaaRoof,top:mpaaCrown,levels:4,
+    outline:mpaaOutline,groundWalls:mpaaWalls,
   },
   '222':{
     axis:merageOneGrid,base:6.36,roof:28.6,top:32.24,levels:5,label:[8,-4],

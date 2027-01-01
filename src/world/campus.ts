@@ -33,6 +33,7 @@ import {cafeStems,parkviewTrees,steinhausTrees} from './scienceTrees'
 import {rearBarriers,reinesTrees} from './reinesYard'
 import {bedLip,bedTop,serviceTrees} from './servicesSite'
 import {porchTrees,reconcilePorch} from './culturalSite'
+import {mpaaObstacle,mpaaTrees} from './mpaaSite'
 import {meragePlanting} from './merageTrees'
 import {mallTrees} from './mallTrees'
 import {athleticsTrees} from './athleticsTrees'
@@ -227,6 +228,7 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='215'))ecologyTrees(data.trees)
       if(data.buildings.some(b=>b.c==='214'))behaviorTrees(data.trees)
       if(data.buildings.some(b=>b.c==='210'))oneTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='2'))mpaaTrees(data.trees)
       if(data.buildings.some(b=>b.c==='222'))meragePlanting(data.trees)
       if(data.buildings.some(b=>b.c==='610'))mallTrees(data.trees)
       if(data.buildings.some(b=>b.c==='712'))artsTrees(data.trees)
@@ -510,12 +512,12 @@ export class Campus {
     const {left,top,width,depth,spacing}=this
     const w=width/spacing+1
     const h=this.relief.slice()
-    // The Merage loop east of 421 m and the studios north of -505 m
+    // MPAA east of the Merage loop and the studios north of -505 m
     // extend beyond the earlier humanities and engineering survey.
     const firstRow=Math.max(0,Math.ceil((-562-top)/spacing))
     const lastRow=Math.min(depth/spacing,Math.floor((454-top)/spacing))
     const firstCol=Math.max(0,Math.ceil((-441-left)/spacing))
-    const lastCol=Math.min(width/spacing,Math.floor((551-left)/spacing))
+    const lastCol=Math.min(width/spacing,Math.floor((566-left)/spacing))
     for(let j=firstRow;j<=lastRow;j++)for(let i=firstCol;i<=lastCol;i++){
       const k=j*w+i
       h[k]=Math.round(underDeck(left+i*spacing,top+j*spacing,h[k]*.01)*100)
@@ -548,6 +550,7 @@ export class Campus {
   blockedAt(x: number, z: number, y: number, r = 0.24) {
     if(rowlandObstacle(x,z,y,r))return true
     if(apsObstacle(x,z,y,r))return true
+    if(mpaaObstacle(x,z,r))return true
     if(brandywineObstacle(x,z,y,r))return true
     if(phoenixObstacle(x,z,r))return true
     if(bioCafeObstacle(x,z,r))return true
