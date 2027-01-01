@@ -1,3 +1,4 @@
+import {ceSurface,pereiraSurface} from './undergradApproach'
 import {CourtGrade,courtSurface} from './highBayGrade'
 import {divisions} from './studentGradeField'
 import {antGrid,educationAGrid,pivot,undergradGrid} from './surveySites'
@@ -44,8 +45,9 @@ advisingPaving.slab([[-13.369,2.444],[-5.161,2.444],[-5.161,-.271],[-1.904,-.271
   (_x,v)=>11.257-.0031*(v-2.4),'walk')
 const advising=courtSurface(advisingPaving,educationAGrid,17)
 export function educationLevel(x:number,z:number){
-  return porch.level(x,z)??passage.level(x,z)??advising.level(x,z)
+  return porch.level(x,z)??passage.level(x,z)??advising.level(x,z)??ceSurface.level(x,z)??pereiraSurface.level(x,z)
 }
 export function underEducation(x:number,z:number,raw:number){
-  return advising.under(x,z,passage.under(x,z,porch.under(x,z,raw)))
+  const under=advising.under(x,z,passage.under(x,z,porch.under(x,z,raw)))
+  return ceSurface.under(x,z,pereiraSurface.under(x,z,under))
 }

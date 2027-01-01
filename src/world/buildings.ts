@@ -1,4 +1,6 @@
 import {phoenix} from './phoenix'
+import {educationOutbuilding,educationThree} from './undergradCE3'
+import {educationFour} from './undergradCE4'
 import {educationA} from './undergradA'
 import {educationB} from './undergradB'
 import {antrepreneur} from './undergradAnt'
@@ -355,6 +357,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 // branch used to replace a detailed roof with a generic extrusion.
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
+  [educationIds.ce3]:educationThree,[educationIds.ce4]:educationFour,[educationIds.small]:educationOutbuilding,
   [educationIds.ant]:antrepreneur,[educationIds.b]:educationB,[educationIds.a]:educationA,
   [bioCafeId]:bioCafe,
   [apsId]:anteaterParking,

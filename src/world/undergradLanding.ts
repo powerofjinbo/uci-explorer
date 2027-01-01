@@ -1,3 +1,4 @@
+import {approachObstacle,railCollision} from './undergradApproach'
 import {GradeField} from './studentGradeField'
 import {metric,educationAGrid,type XY} from './surveySites'
 import {aAngle,aCentre,bPass,offset,rectangle,upperFloor,westAngle,westCentre} from './undergradPlan'
@@ -53,16 +54,9 @@ export function educationLanding(x:number,z:number,previous?:number,ceiling=Infi
   if(h!==undefined&&h<=ceiling&&(previous===undefined||previous+.46>=h))return h
 }
 export function educationObstacle(x:number,z:number,y:number,r=.24){
-  if(!near(x,z))return false
+  if(!near(x,z))return approachObstacle(x,z,y,r)
   const [u,v]=metric(educationAGrid,x,z)
   const level=field.level(u,v)
   if(level!==undefined&&level>y+.47&&level<y+2.105)return true
-  for(const [[a,b],[c,d],lo,hi] of railRuns){
-    const dx=c-a,dz=d-b
-    const t=Math.min(1,Math.max(0,((u-a)*dx+(v-b)*dz)/(dx*dx+dz*dz)))
-    const h=lo+t*(hi-lo)
-    if(y<h-1.873||y>h+1.08)continue
-    if((u-a-t*dx)**2+(v-b-t*dz)**2<(r+.036)**2)return true
-  }
-  return false
+  return railCollision(railRuns,u,v,y,r)
 }

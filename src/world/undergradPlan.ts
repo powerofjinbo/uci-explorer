@@ -72,3 +72,42 @@ export const aUpper:XY[]=[
   [-5.331,-4.063],[9.234,-4.063],[9.234,8.216],[6.272,8.216],[6.272,11.626],
   [-1.267,11.626],[-1.267,3.772],[-3.143,3.772],[-3.143,-.794],[-5.331,-.794],
 ]
+
+// 232 has two different ridge bearings. CE 3 forms a U around the lower
+// of the two wings. The gabled ends shade open porches at their junction.
+export const ce4Centre:XY=[34,13],ce4Angle=-Math.PI/4
+export const ce3Centre:XY=[45,27],ce3Angle=-34.65*Math.PI/180
+export const ceTurn=50.5*Math.PI/180
+export const ceSecondary=offset(0,0,ceTurn)
+export const ce3To4=offset(-Math.SQRT1_2*3,Math.SQRT1_2*25,ce3Angle-ce4Angle)
+export const ceFloor=13.712
+export const ce3Outline:XY[]=[
+  [-26.041,-16.196],[-11.947,-16.196],[-11.947,-1.959],[13.661,-1.959],[13.661,-13.473],[13.488,-13.473],
+  [13.488,-16.24],[22.862,-16.24],[22.862,-7.802],[29.736,-7.802],
+  [29.736,12.168],[-22.821,12.168],[-22.821,1.404],[-26.041,1.404],
+]
+export const ce3Body:XY[]=[
+  [-25.694,-15.838],[-12.756,-15.838],[-12.756,-1.513],[14.762,-1.513],
+  [14.762,-13.664],[22.437,-13.664],[22.437,-7.419],[29.316,-7.419],
+  [29.316,.048],[29.316,11.548],[-22.439,11.548],[-22.439,1.022],[-25.694,1.022],
+]
+export const ce3Piers:XY[]=[[14.104,-15.961],[22.235,-15.961]]
+export const ce4Outline:XY[]=[
+  [-10.053,-8.881],[-8.838,-8.881],[-8.838,-10.991],[.258,-10.991],[.258,-8.881],
+  [11.135,-8.881],[11.135,.026],[9.288,.026],ceSecondary(13.595,-6.971),
+  ceSecondary(13.595,7.778),ceSecondary(-2.657,7.778),[-10.053,2.897],
+]
+export const ce4Body:XY[]=[
+  [-8.804,-8.612],[9.436,-8.612],[9.436,-.619],
+  ceSecondary(6.461,-4.12),ceSecondary(13.282,-4.12),ceSecondary(13.282,7.46),
+  ceSecondary(-2.892,7.46),[-8.804,2.491],
+]
+export const ce4Piers:XY[]=[
+  [-9.76,-8.583],[-9.76,-3.08],[-9.76,2.421],[-8.508,-10.733],[-.041,-10.733],
+  [10.774,-8.476],[10.774,-.377],ceSecondary(8.049,-6.714),ceSecondary(13.106,-6.714),
+]
+export const ceBins=[5.106,5.926]
+export const ceBinWalls=ceBins.map(x=>rectangle(x-.339,x+.339,7.947,8.654).map(([u,v])=>ceSecondary(u,v)))
+export const ceWalls=(outline:XY[],piers:XY[])=>[outline,...piers.map(([x,z])=>rectangle(x-.127,x+.127,z-.127,z+.127))]
+export const smallCentre:XY=[56,-9]
+export const smallBody=rectangle(-1.093,3.212,-1.931,2.245)

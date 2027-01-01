@@ -1,6 +1,9 @@
 import {scpsId,scpsOutline,scpsWalls} from './scpsPlan'
 import {phoenixAngle,phoenixOutline,phoenixWalls,floor as phoenixFloor} from './phoenixPlan'
-import {aAngle,aCentre,aFloor,aOutline,aWalls,antAxis,antCourt,antFloor,antOutline,antWalls,bOutline,bWalls,bPass,educationAngle,educationIds} from './undergradPlan'
+import {aAngle,aCentre,aFloor,aOutline,aWalls,antAxis,antCourt,antFloor,antOutline,antWalls,
+  bOutline,bWalls,bPass,ce3Angle,ce3Body,ce3Centre,ce3Outline,ce3Piers,ce4Angle,ce4Body,ce4Centre,
+  ce4Outline,ce4Piers,ceBinWalls,ceFloor,ceWalls,educationAngle,educationIds,
+  smallBody,smallCentre} from './undergradPlan'
 import {bioCafeId,cafeOutline,cafeWalls,louverTop,towerTop} from './bioCafePlan'
 // Local frames for structures surveyed against individual 3DEP returns.
 // +u follows the building grid, +v is 90 degrees clockwise on the plan.
@@ -249,7 +252,23 @@ export const undergradGrid=axis(488.72,-36.07,educationAngle)
 export const antGrid=pivot(undergradGrid,...antAxis)
 export const educationAGrid=pivot(undergradGrid,...aCentre,aAngle)
 
+export const ce3Grid=pivot(undergradGrid,...ce3Centre,ce3Angle)
+export const ce4Grid=pivot(undergradGrid,...ce4Centre,ce4Angle)
+export const smallEducationGrid=pivot(undergradGrid,...smallCentre,ce4Angle)
+
 export const surveys:Record<string,Survey>={
+  [educationIds.ce3]:{
+    axis:ce3Grid,base:ceFloor,roof:18.21,top:21.74,levels:1,label:[-3.252,6.951],
+    outline:ce3Outline,groundWalls:ceWalls(ce3Body,ce3Piers),
+  },
+  [educationIds.ce4]:{
+    axis:ce4Grid,base:ceFloor,roof:19.14,top:21.91,levels:1,label:[.31,-4.454],
+    outline:ce4Outline,groundWalls:[...ceWalls(ce4Body,ce4Piers),...ceBinWalls],
+  },
+  [educationIds.small]:{
+    axis:smallEducationGrid,base:13.123,roof:16.81,top:16.84,levels:1,label:[.969,.132],
+    outline:smallBody,groundWalls:[smallBody],
+  },
   [educationIds.a]:{
     axis:educationAGrid,base:aFloor,roof:18.39,top:21.22,levels:2,label:[2.04,4.47],
     outline:aOutline,groundWalls:aWalls,
