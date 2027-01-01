@@ -1,4 +1,5 @@
 import {rowlandRoute} from './rowlandPath'
+import { apsRoute } from './apsPath'
 import { watsonRoute, type Footpoint } from './watsonPath'
 import { roseU, roseV, tablet } from '../world/roseLayout'
 import { barVia, barRails, barGrade, barColumns } from '../world/terraces'
@@ -171,6 +172,8 @@ export class Walkway {
     const rowland=rowlandRoute(this.world,from,point,(a,b)=>this.search(a,b))
     if(rowland)return rowland
     if (this.clear(from, point)) return [point]
+    const garage = apsRoute(from, point, (a, b) => this.clear(a, b))
+    if (garage) return garage
     const levels = watsonRoute(from, point, (a, b) => {
       const path = this.search(a, b)
       return path && [a, ...path]

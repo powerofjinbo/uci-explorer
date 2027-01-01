@@ -5,6 +5,7 @@ import {brandywineStems} from './brandywineStems'
 import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
 import {bioCafeObstacle} from './bioCafeSite'
 import {bioStairObstacle} from './bioStairPlan'
+import {apsLevel,apsObstacle} from './apsSite'
 import {brandywineLevel,brandywineObstacle} from './brandywineSite'
 import {musicMediaLevel} from './musicMediaSite'
 import {clubBarriers,reconcileClubPaths} from './universityClubSite'
@@ -512,7 +513,7 @@ export class Campus {
     const firstRow=Math.max(0,Math.ceil((-562-top)/spacing))
     const lastRow=Math.min(depth/spacing,Math.floor((454-top)/spacing))
     const firstCol=Math.max(0,Math.ceil((-441-left)/spacing))
-    const lastCol=Math.min(width/spacing,Math.floor((532-left)/spacing))
+    const lastCol=Math.min(width/spacing,Math.floor((551-left)/spacing))
     for(let j=firstRow;j<=lastRow;j++)for(let i=firstCol;i<=lastCol;i++){
       const k=j*w+i
       h[k]=Math.round(underDeck(left+i*spacing,top+j*spacing,h[k]*.01)*100)
@@ -544,6 +545,7 @@ export class Campus {
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
     if(rowlandObstacle(x,z,y,r))return true
+    if(apsObstacle(x,z,y,r))return true
     if(brandywineObstacle(x,z,y,r))return true
     if(phoenixObstacle(x,z,r))return true
     if(bioCafeObstacle(x,z,r))return true
@@ -556,6 +558,8 @@ export class Campus {
     if(rowland!==undefined)return rowland??this.ground(x,z)
     const escapeStair=engineeringExitLevel(x,z,previous,ceiling)
     if(escapeStair!==undefined)return escapeStair
+    const parking=apsLevel(x,z,previous,ceiling)
+    if(parking!==undefined)return parking
     const brandywine=brandywineLevel(x,z,previous,ceiling)
     if(brandywine!==undefined)return brandywine
     const jao=jaoBridgeLevel(x,z,previous,ceiling)

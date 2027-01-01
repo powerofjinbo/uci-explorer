@@ -65,6 +65,8 @@ import {socialLab} from './socialLab'
 import {socialHall} from './socialHall'
 import { pavilion } from './pavilion'
 import { scienceLibrary } from './scienceLibrary'
+import {apsId} from './apsPlan'
+import {anteaterParking} from './aps'
 import {brandywine} from './brandywine'
 import { iseb } from './iseb'
 import {naturalSciences} from './naturalSciences'
@@ -371,6 +373,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
   [bioCafeId]:bioCafe,
+  [apsId]:anteaterParking,
   '781126068':(g,text,film)=>{
     brandywine(g,text,film)
     middleTower(g,text,film)

@@ -71,6 +71,7 @@ import {airbAngle,airbOutline,airbWalls,lift as airbLift,floor as airbFloor} fro
 import {kuciSites} from './kuciPlan'
 import type { Building } from './campus'
 import {clubOutline,clubWalls,clubFloor,clubEave,clubPeak} from './universityClubPlan'
+import {apsId,apsOutline,apsWalls} from './apsPlan'
 import {brandywineOutline,brandywineWalls} from './brandywinePlan'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
 
@@ -169,6 +170,7 @@ function cruciform(du:number,dv:number,half:number,corner:number) {
 export const crawfordHallGrid=axis(-490.643,-235.022,.543807)
 export const scienceGrid=axis(-352.53,7.589,-.01446)
 export const bioCafeGrid=axis(-262.4,106.89,-.4397)
+export const apsGrid=axis(439.17,340.08,.2691)
 export const brandywineGrid=axis(335.18,44.62,0)
 export const isebGrid=axis(-105.98,330.49,.47801)
 // The axis passes through the centre of the Reines rotunda, parallel to the main wing.
@@ -504,6 +506,10 @@ export const surveys:Record<string,Survey>={
   [bioCafeId]:{
     axis:bioCafeGrid,base:7.245,roof:towerTop,top:louverTop,levels:1,
     outline:cafeOutline,groundWalls:cafeWalls,
+  },
+  [apsId]:{
+    axis:apsGrid,base:13.94,roof:33.39,top:41.84,levels:7,label:[17.4,-37.02],
+    outline:apsOutline,groundWalls:apsWalls,
   },
   '781126068':{
     axis:brandywineGrid,base:10.108,roof:36.33,top:40.25,levels:7,
