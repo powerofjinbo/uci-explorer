@@ -11,6 +11,8 @@ The default uses the original map outline plus six metres. The optional
 registered outlines select returns inside the corrected walls, without
 light wells or the extra margin, and use the corrected roof threshold.
 Pass one fixed outline file to both revisions. Report both sample sets.
+Use --pooled to also report quantiles over all selected returns. Each site
+contributes its own samples. Margins on adjacent sites can overlap.
 
 This checks horizontal roof coverage and vertical fit, not window detail or
 survey-grade ground truth. Mixed-age returns, canopies and small mechanical
@@ -76,7 +78,7 @@ def stable(code):
     return q, b
 
 
-def check(scene, code, outlines=None):
+def check(scene, code, outlines=None, *, pool=None):
     q, b = stable(code) if outlines is None else registered(code, outlines)
     count = len(q)
     if count == 0:
@@ -88,9 +90,16 @@ def check(scene, code, outlines=None):
     depth = scene.run(start, down, query='DISTANCE')
     model = np.maximum(b['base'], 180-depth)
     err = abs(model-y)
-    return dict(code=str(code), name=b['n'], n=count, median=round(float(np.median(err)), 3),
+    covered = model >= b['base']+.65*b['h']
+    if pool is not None:
+        pool.append((err, covered))
+    return dict(code=str(code), name=b['n'], **statistics(err, covered))
+
+
+def statistics(err, covered):
+    return dict(n=len(err), median=round(float(np.median(err)), 3),
                 within1m=round(float(np.mean(err <= 1))*100, 2),
-                coverage=round(float(np.mean(model >= b['base']+.65*b['h']))*100, 2),
+                coverage=round(float(np.mean(covered))*100, 2),
                 p90=round(float(np.quantile(err, .9)), 3))
 
 
@@ -100,16 +109,25 @@ if __name__ == '__main__':
     cli.add_argument('codes', nargs='+')
     cli.add_argument('--save', type=Path)
     cli.add_argument('--outlines', type=Path, help='Frozen output of registered_roofs.mjs')
+    cli.add_argument('--pooled', action='store_true', help='Include a final row weighted by return count')
     args = cli.parse_args()
     outlines = json.loads(args.outlines.read_text()) if args.outlines else None
     scene, meshes = architecture(args.folder)
     table = []
+    pool = [] if args.pooled else None
     for code in args.codes:
-        record = check(scene, code, outlines)
+        record = check(scene, code, outlines, pool=pool)
         if outlines is not None:
             record['selection'] = 'registered'
         table.append(record)
         print(record, flush=True)
+    if pool:
+        errors, coverage = zip(*pool)
+        summary = dict(code='total', name='All sites',
+                       **statistics(np.concatenate(errors), np.concatenate(coverage)))
+        if outlines is not None:
+            summary['selection'] = 'registered'
+        table.append(summary)
+        print(summary, flush=True)
     if args.save:
         args.save.write_text(json.dumps(table, indent=2, ensure_ascii=False)+'\n')
-
