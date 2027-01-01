@@ -1,4 +1,5 @@
 import {jaoBridgeLevel,jaoBridgeCameraHit} from '../world/jaoBridgeSite'
+import {plazaStairLevel} from '../world/plazaStairPlan'
 import {dceLower} from '../world/studentHealthBridgeRoute'
 import {dceCameraHit} from '../world/studentHealthBridgePlan'
 import * as T from 'three'
@@ -142,7 +143,8 @@ export class Motion implements Pose {
     const pos = this.flying ? p : this.world.landing(p.x, p.z, this.mode === 'walk' ? 0.53 : 1.1)
     this.x = clamp(pos.x, LIMIT.west, LIMIT.east)
     this.z = clamp(pos.z, LIMIT.north, LIMIT.south)
-    const inside = this.flying ? undefined : jaoBridgeLevel(this.x, this.z, p.y) ?? dceLower(this.world,this.x,this.z,p.y)
+    const inside = this.flying ? undefined : plazaStairLevel(this.x,this.z,p.y)
+      ?? jaoBridgeLevel(this.x, this.z, p.y) ?? dceLower(this.world,this.x,this.z,p.y)
     const ground = inside ?? this.world.deck(this.x, this.z)
     this.y = this.flying
       ? clamp(

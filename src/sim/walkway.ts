@@ -4,6 +4,7 @@ import {mesaWalk} from './mpsLinks'
 import {mpsRoute} from './mpsPath'
 import {scpsRoute} from './scpsPath'
 import {rowlandRoute} from './rowlandPath'
+import {plazaStairRoute} from './plazaStairPath'
 import { apsRoute } from './apsPath'
 import { watsonRoute, type Footpoint } from './watsonPath'
 import { roseU, roseV, tablet } from '../world/roseLayout'
@@ -182,6 +183,8 @@ export class Walkway {
     const rowland=rowlandRoute(this.world,from,point,(a,b)=>this.search(a,b))
     if(rowland)return rowland
     if (this.clear(from, point)) return [point]
+    const stairs=plazaStairRoute(from,point,(a,b)=>this.clear(a,b),(a,b)=>this.search(a,b))
+    if(stairs)return stairs
     const garage = apsRoute(from, point, (a, b) => this.clear(a, b))
       ?? scpsRoute(from, point, (a, b) => this.clear(a, b))
       ?? sspsRoute(from, point, (a, b) => this.clear(a, b))

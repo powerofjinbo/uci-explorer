@@ -108,14 +108,14 @@ function bases(ws:Cross[]):XY[][] {
   return walls
 }
 export type FireStair={x:number,z:number,theta:number,reverse:boolean,from:number,to:number}
-const offset=10.363
+export const stairOffset=10.363
 export const stairsA:FireStair[]=[
-  {x:offset,z:-offset,theta:Math.PI,reverse:true,from:-3,to:20},
-  {x:-offset,z:southV+offset,theta:0,reverse:true,from:-1,to:12},
+  {x:stairOffset,z:-stairOffset,theta:Math.PI,reverse:true,from:-3,to:20},
+  {x:-stairOffset,z:southV+stairOffset,theta:0,reverse:true,from:-1,to:12},
 ]
 export const stairsB:FireStair[]=[
-  {x:northB-offset,z:6.096+offset,theta:turn,reverse:false,from:-2,to:20},
-  {x:eastB+offset,z:southV+offset,theta:0,reverse:false,from:-2,to:16},
+  {x:northB-stairOffset,z:6.096+stairOffset,theta:turn,reverse:false,from:-2,to:20},
+  {x:eastB+stairOffset,z:southV+stairOffset,theta:0,reverse:false,from:-1,to:16},
 ]
 export const shaftRadius=.863
 export const stairRadius=2.524

@@ -3,14 +3,15 @@ import type {Inscriptions} from './craft'
 import {ALUMINUM,BOND,GLASS,MEMBRANE,type Batch} from './mesh'
 import {plazaGrid} from './surveySites'
 import {plazaBridge} from './plazaBridge'
-import {stairs} from './plazaStairs'
+import {plazaTower} from './plazaTower'
+import {plazaTowers} from './plazaStairPlan'
 import {arcade} from './plazaArcade'
 import {plazaEntries} from './plazaEntries'
 import {curvedRoof,deckRoof} from './plazaRoofs'
 import {fourBay} from './plazaWindows'
 import {type Cross,brick,buff,coal,endOpen,floors,glass,graphite,halfSide as side,
   halfWidth as end,head,joint,putty,signs,sill,soffit,soldier,southV,turn,
-  whiteSteel,wingA,wingB,stairsA,stairsB} from './plazaPlan'
+  whiteSteel,wingA,wingB,stairsA} from './plazaPlan'
 
 function cheek(t:Section,sign:number,w:Cross,flatArm:boolean,limit:number,detail:boolean){
   const s=t.turn(sign*side,0,-sign*turn)
@@ -152,7 +153,7 @@ function wings(g:Batch,wings:Cross[],text?:Inscriptions){
       corner(t,w,sign,1,!!text)
     }
   }
-  for(const cfg of wings===wingA?stairsA:stairsB)stairs(s,cfg,!!text)
+  for(const tower of plazaTowers)if(stairsA.includes(tower.cfg)===(wings===wingA))plazaTower(s,tower,!!text)
   if(wings===wingA){
     jointA(s,!!text)
     plazaBridge(s,!!text)

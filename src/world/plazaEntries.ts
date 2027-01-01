@@ -24,7 +24,7 @@ export function arcadePier(s:Section,x:number,v:number,level:number,high:number)
 // The inside edge of the arcade is unpainted render over eight-inch
 // glazed tile. In the stair recess the same tile continues twelve courses
 // higher than the skirting of the two vestibules.
-function panel(t:Section,a:number,b:number,tile:number,y=low){
+export function arcadePanel(t:Section,a:number,b:number,tile:number,y=low){
   if(y<tile){
     t.face(a,b,y,tile,0,navy,GLAZED_TILE)
     const start=32+a/.2032,end=32+b/.2032,bottom=32-(tile-y)/.2032
@@ -38,7 +38,7 @@ function plaque(t:Section,x:number,y:number){
   t.face(x-.083,x+.076,y-.009,y+.022,.036,'#ddceb2')
 }
 
-function single(t:Section,x:number,y:number,detail:boolean){
+export function arcadeLeaf(t:Section,x:number,y:number,detail:boolean){
   const a=x-.478,b=x+.478,h=y+2.593
   t.block(a,b,y-.026,h,-.175,.008,metal,ALUMINUM)
   t.face(a+.042,b-.042,y+.016,h-.026,.012,'#dbd8ce')
@@ -90,11 +90,11 @@ function lowerDoors(s:Section,detail:boolean){
   const t=s.turn(-halfSide,linkV,turn),a=pierWidth/2,b=a+1.843+.934
   const tile=pavers+2.4384,service=b+.794
   glazedPair(t,a,pavers,1.843,.934,detail)
-  panel(t,a,b,tile,pavers+3.022)
-  panel(t,b,service-.478,tile)
-  single(t,service,pavers,detail)
-  panel(t,service-.478,service+.478,tile,pavers+2.593)
-  panel(t,service+.478,19.014-linkV,tile)
+  arcadePanel(t,a,b,tile,pavers+3.022)
+  arcadePanel(t,b,service-.478,tile)
+  arcadeLeaf(t,service,pavers,detail)
+  arcadePanel(t,service-.478,service+.478,tile,pavers+2.593)
+  arcadePanel(t,service+.478,19.014-linkV,tile)
   if(detail){
     plaque(t,service+.644,pavers+1.362)
     for(const x of [service+.316,service+2.014])
@@ -106,9 +106,9 @@ function lowerDoors(s:Section,detail:boolean){
 // centre projection nor the seats between the piers contain glazing.
 function upperDoors(t:Section,width:number,x:number,detail:boolean){
   const a=x-door.half,b=x+door.half,skirt=upperLevel+.2032
-  panel(t,0,a,skirt)
-  panel(t,a,b,skirt,upperLevel+door.head-grade)
-  panel(t,b,width,skirt)
+  arcadePanel(t,0,a,skirt)
+  arcadePanel(t,a,b,skirt,upperLevel+door.head-grade)
+  arcadePanel(t,b,width,skirt)
   doorPair(t,x,upperLevel,detail)
   if(detail)plaque(t,b+.214,upperLevel+1.444)
 }
@@ -130,20 +130,20 @@ function seminarRooms(s:Section,detail:boolean){
       const centres=i===7?[1.592,7.412]:[-4.22,1.977,6.916].map(u=>u-seminar[0][0])
       let start=0
       for(const x of centres){
-        panel(t,start,x-.478,base)
-        single(t,x,pavers,detail)
-        panel(t,x-.478,x+.478,base,pavers+2.593)
+        arcadePanel(t,start,x-.478,base)
+        arcadeLeaf(t,x,pavers,detail)
+        arcadePanel(t,x-.478,x+.478,base,pavers+2.593)
         if(detail&&i===7)plaque(t,x+.716,pavers+1.465)
         start=x+.478
       }
-      panel(t,start,len,base)
+      arcadePanel(t,start,len,base)
     }else if(i===4){
       const a=len/2-.94,b=a+1.88
-      panel(t,0,a,base)
+      arcadePanel(t,0,a,base)
       glazedPair(t,a,pavers,1.88,0,detail)
-      panel(t,a,b,base,pavers+3.022)
-      panel(t,b,len,base)
-    }else panel(t,0,len,base)
+      arcadePanel(t,a,b,base,pavers+3.022)
+      arcadePanel(t,b,len,base)
+    }else arcadePanel(t,0,len,base)
     if(detail&&len>4)for(let x=2.057;x<len-.079;x+=3.048)
       t.face(x-.006,x+.006,Math.max(base,pavers+3.022),head,.006,'#9d806a')
   })
@@ -154,7 +154,7 @@ export function plazaEntries(s:Section,detail:boolean){
   s.edges(classroom,(t,i,len)=>{
     if(i===2||i===14)upperDoors(t,len,(i===2?classroomDoor:-classroomDoor)-classroom[i][0],detail)
     else if(i===9)lowerDoors(s,detail)
-    else panel(t,0,i===7?len-pierWidth/2:len,i===7||i===8?pavers+2.4384:upperLevel+.2032)
+    else arcadePanel(t,0,i===7?len-pierWidth/2:len,i===7||i===8?pavers+2.4384:upperLevel+.2032)
   })
   seats(s,detail)
   // Five piers and a dropped beam line the far side of the crosswalk.

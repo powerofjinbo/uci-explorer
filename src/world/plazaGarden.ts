@@ -3,7 +3,7 @@ import {type Section} from './construction'
 import {ALUMINUM,EXPOSED,LIGHT,MULCH} from './mesh'
 import {lowBeds,planters} from './plazaGrove'
 import {lectureBase,signs,sill,metal,white,turn,whiteSteel} from './plazaPlan'
-import {lowerLevel,upperLevel,lectureBeds,lectureBenches,lecturePost,bikeLamp,bikeRow} from './plazaSite'
+import {lowerLevel,upperLevel,lectureBeds,lectureBenches,lecturePost,bikeLamp,bikeRow,poolPots} from './plazaSite'
 import {outlineAt,plan,ecologyGrid,behaviorGrid,plazaGrid,socialLectureGrid,type XY} from './surveySites'
 import {ecologyGround,hangingLamp,lantern,lanternNeck} from './ecologySite'
 import type {Luminaire} from './siteField'
@@ -50,7 +50,7 @@ export function stands(s:Section,n:number,spacing:number,level:number|((x:number
 // cylindrical campus lights on either side of the lecture hall.
 const bells=[
   [...bikeLamp,upperLevel,0],[22.05,28.844,lowerLevel,-.162],[10.586,38.844,upperLevel,turn],
-  [21.827,10.773,5.821,Math.PI],[46.447,33.799,lowerLevel,turn],
+  [46.447,33.799,lowerLevel,turn],
 ]
 const lampOffset=.751
 export function plazaLights():Luminaire[]{
@@ -176,9 +176,28 @@ function lectureRail(s:Section){
   for(const [u,h] of [[0,6.132],[1.287,5.649],[2.65,5.16]])a.post(u,h-1.136,0,.028,1.136,c,8)
 }
 
+// Low round pots sit against the stair piers. Each leaf has a visible
+// crease and falls to a pointed tip above the aggregate rim.
+function urn(t:Section,y:number){
+  t.post(0,y-.019,0,.304,.765,aggregate,14,.337,EXPOSED)
+  t.post(0,y+.746,0,.339,.035,'#c6b6a0',14,.341,EXPOSED)
+  t.post(0,y+.781,0,.296,.004,mulch,14,.296,MULCH)
+  for(let i=0;i<16;i++){
+    const f=t.turn(0,0,i*2.4),h=i/16,c=i%2?'#345144':'#466344'
+    const left=f.at(-.073,y+.769,.056),right=f.at(.073,y+.769,.056)
+    const crease=f.at(0,y+.94+.138*h,.215-.093*h)
+    const tip=f.at(0,y+1.041+.269*h,.412-.327*h)
+    t.g.tri(left,crease,right,c)
+    t.g.tri(left,tip,crease,c)
+    t.g.tri(right,crease,tip,c)
+    t.g.tri(right,tip,left,'#2f4636')
+  }
+}
+
 export function planting(s:Section,lecture:Section){
   roadside(lecture)
   for(const p of planters)bed(s,...p)
+  for(const [u,v,y] of poolPots)urn(s.turn(u,v),y)
   for(const [x,z] of lowBeds){
     for(let j=0;j<5;j++){
       const a=j*2.4,u=Math.sin(a),v=Math.cos(a)

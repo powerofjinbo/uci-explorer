@@ -101,6 +101,7 @@ import {behaviorTrees} from './behaviorGrove'
 import {ecologyTrees} from './ecologyGrove'
 import {ecologyGround,meadow,westEdges} from './ecologySite'
 import {plazaTrees,plazaFixtures} from './plazaGrove'
+import {plazaStairLevel,plazaStairObstacle} from './plazaStairPlan'
 import {plazaWater,lectureBeds,lectureBenches,basin,nearPlaza,plazaSurface} from './plazaSite'
 import { nearSocial,socialObstacle,socialLevel,socialTrees } from './socialSite'
 import { pavilionTrees } from './pavilionSite'
@@ -700,6 +701,7 @@ export class Campus {
     if(eventsBarrier(x,z,y,r))return true
     if(lawObstacle(x,z,y,r))return true
     if(rowlandObstacle(x,z,y,r))return true
+    if(plazaStairObstacle(x,z,y,r))return true
     if(sspsObstacle(x,z,y,r))return true
     if(apsObstacle(x,z,y,r))return true
     if(trailerObstacle(x,z,r))return true
@@ -755,6 +757,8 @@ export class Campus {
     const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
     if(eco!==undefined)return eco
     if(nearPlaza(x,z)){
+      const stair=plazaStairLevel(x,z,previous,ceiling)
+      if(stair!==undefined)return stair
       const h=plazaSurface(x,z)
       if(h!==undefined)return h
     }

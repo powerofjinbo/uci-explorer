@@ -8,7 +8,7 @@ const span=a-r,mid=.5*(a+r)
 const origin=floor2-floorHeight-.029
 const rise=floorHeight/4
 
-function penthouse(s:Section,base:number,high:number,detail:boolean,shallow=false){
+export function penthouse(s:Section,base:number,high:number,detail:boolean,shallow=false){
   // The four little hipped caps are independent of the white landings.
   s.block(-r,r,base,high+1.,-r,r,buff)
   const top=high+1.024,f=r+.085

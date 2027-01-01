@@ -5,8 +5,9 @@ import {alcoveBack,doorWall} from './socialLecturePlan'
 export const nearPlaza=(x:number,z:number)=>x>240&&x<377&&z> -175&&z< -72
 export const plazaWater=468890343
 export const underBridge=5.821,step=.1545,lowerLevel=underBridge+4*step,upperLevel=underBridge+12*step
-export const pavers=5.348
+export const pavers=5.348,northFoot=4.9,eastPaving=6.519
 export const southTree={x:3.426,z:42.731,w:3.07,d:2.757,soil:7.965}
+export const northBed={x:21.474,z:4.279,w:2.354,d:4.703,soil:6.366,top:6.514}
 export const bikeLamp:XY=[-.548,40.522]
 export const bikeRow={x:-5.276,z:44.914,n:6,spacing:1.143}
 export const incline={u:35.991,v:35.342,angle:.269,length:10.306,r:1.297}
@@ -53,10 +54,18 @@ export const course:GradePatch[]=[]
 export const westStep={left:-17.047,bend:-13.522,right:-9.756,first:12.18,run:.462,
   tail:2.818,top:6.628,landing:18.968}
 const {left,bend,right,first,run,tail,top,landing}=westStep
+const start=first+tail-.146
+export const railReturn=.309
+export const courtRails=[
+  [right-.204,start,right-.204,start+7*run,pavers,top],
+  [16.187,32.601,18.346,31.047,upperLevel,lowerLevel],
+  [18.49,35.897,20.74,34.276,upperLevel,lowerLevel],
+  ...[20.941,22.102,23.414].map(u=>[u,18.66,u,17.391,lowerLevel,underBridge]),
+]
 course.push(patch([
   [-14.16,-7.318],[-6.613,-7.318],[-6.613,-14.817],[7.732,-14.817],[7.732,-7.318],
-  [10.294,-7.318],[10.294,-.428],[17.911,-.428],
-  [17.911,8.703],[21.81,8.703],[21.81,11.046],
+  [10.294,-7.318],[10.294,-.428],[19.152,-.428],
+  [19.152,8.897],[21.81,8.897],[21.81,11.046],
   [11.173,11.046],[10.666,12.77],[-6.591,12.77],[-6.591,17.694],
   [-8.188,17.694],[-8.188,landing],[right,landing],[right,first+tail],
   [bend,first],[left,first],[left,9.887],[-14.16,9.887],
@@ -74,26 +83,51 @@ export const westRetaining=[
   {outline:rect(-13.211,landing,-8.188,landing+.227),top:8.029},
   {outline:rect(-13.211,landing+.227,-12.986,26.51),top:8.029},
 ]
+// The exposed aggregate cheek walls on the west side of B retain the
+// floor of the gallery. Narrower returns flank its first three treads.
+const poolCheeks=[
+  {outline:rect(23.816,8.978,23.985,17.604),top:6.548},
+  {outline:rect(23.689,11.632,23.853,12.737),top:7.682},
+  {outline:rect(23.703,13.299,23.879,14.053),top:7.735},
+  {outline:rect(23.683,16.502,23.863,17.605),top:7.662},
+]
+export const poolObstacles=[...poolCheeks,{outline:rect(25.447,17.322,28.886,19.064),top:6.581}]
+export const poolWalls=[...poolCheeks,
+  {outline:rect(25.447,17.322,28.886,17.476),top:6.581},
+  {outline:rect(25.447,18.917,28.886,19.064),top:6.581},
+  {outline:rect(25.447,17.476,25.598,18.917),top:6.581},
+  {outline:rect(28.736,17.476,28.886,18.917),top:6.581},
+]
+export const poolPots=[
+  [23.414,12.902,underBridge],[23.351,15.568,underBridge],
+  [28.929,16.624,lowerLevel],[29.18,18.534,lowerLevel],
+]
+// Three steps hinge around the raised planting. The clear walk below
+// the bridge already reaches 5.82 m opposite the last two brick bays.
 for(let k=0;k<3;k++){
   const a=9.113+.416*k
-  const p:XY[]=[[6.594,a+.107],[14.283,a+.107],[18.126,a-.081],[21.81,a-.081],
-    [21.81,10.776],[6.594,10.776]]
-  if(k===2)p.splice(4,2,[23.887,a-.081],[23.887,19.55],[6.594,19.55])
+  const p:XY[]=[[6.594,a+.107],[14.283,a+.107],[17.581,a-.081],[18.409+.157*k,a-.081],
+    [18.721+.504*k,8.978]]
+  if(k===2)p.push([23.875,8.978],[23.875,19.55],[6.594,19.55])
+  else p.push([20.327,8.978],[20.327,10.776],[6.594,10.776])
   course.push(patch(p,pavers+(k+1)*(underBridge-pavers)/3,
-    k===2?4.117:pavers+k*(underBridge-pavers)/3-.029,3))
+    k===2?4.117:pavers+k*(underBridge-pavers)/3-.029,4))
 }
 
 for(let k=0;k<4;k++){
   const d=.423*k
   const p:XY[]=[
     [6.602,12.415+d],[11.948,12.76+d],[15.352,13.922+d],
-    [18.443,14.844+d],[20.772,17.391+d],[22.275+.38*k,17.391+d],
-    [22.275+.38*k,10.88],[24.484,10.88],
+    [18.443,14.844+d],[20.772,17.391+d],[23.824,17.391+d],
   ]
-  if(k===3)p.push([24.484,16.936],[42.59,16.936],[42.59,39.056],[35.956,44.37],
-    [21.829,44.37],[9.561,36.65],[6.602,36.65])
-  else p.push([24.484,19.332],[6.602,19.332])
-  course.push(patch(p,underBridge+step*(k+1),k===3?5.247:underBridge+step*k-.024,7))
+  // Stay on the low walk all the way to the wall beneath the stair
+  // tower. Four treads go south to the pool. The tall pier plinths
+  // mark the edge of the adjoining west arcade of Plaza B.
+  if(k===3)p.push([23.824,-.682],[29.846,-.682],[29.846,-6.868],[43.316,-6.868],
+    [43.316,-.682],[49.466,-.682],[49.466,11.52],[42.59,11.52],
+    [42.59,39.056],[35.956,44.37],[21.829,44.37],[9.561,36.65],[6.602,36.65])
+  else p.push([23.824,19.332],[6.602,19.332])
+  course.push(patch(p,underBridge+step*(k+1),k===3?5.247:underBridge+step*k-.024,5))
 }
 
 // The lip steps form a fan around the pool, narrow against the straight
@@ -128,7 +162,10 @@ for(let k=0;k<8;k++){
   else path.push([11.419,44.392],[6.627,36.988])
   course.push(patch(path,rise,k===7?5.474:rise-step-.036,end,k>=4?1:0))
 }
-course.push(patch([[42.59,29.11],[68.494,29.11],[68.494,39.054],[42.59,39.054]],6.519,5.66,0,1))
+course.push(patch([[42.59,18.24],[48.108,18.24],[48.108,11.52],[61.658,11.52],
+  [61.658,17.642],[67.842,17.642],[67.842,29.11],[68.494,29.11],[68.494,39.054],[42.59,39.054]],
+  eastPaving,5.66,0,1))
+course.push(patch(rect(11.209,-10.5,13.684,-7.697),northFoot,4.116))
 
 // Broken-line stair below the lecture hall. Its western end has more
 // risers as the path falls away towards the centre of campus.
@@ -170,6 +207,7 @@ export function levelAt(patches:GradePatch[],u:number,v:number){
 }
 export function plazaGrade(u:number,v:number){
   if(u<left||u>68.5||v< -14.82||v>45.5)return
+  if(Math.abs(u-northBed.x)<northBed.w-.191&&Math.abs(v-northBed.z)<northBed.d-.191)return northBed.soil
   if(Math.abs(u-southTree.x)<southTree.w-.191&&Math.abs(v-southTree.z)<southTree.d-.191)return southTree.soil
   if(u>29&&u<39&&v>34.83){
     const [a,b]=rampCoords(u,v)
@@ -203,6 +241,9 @@ export function plazaGround(x:number,z:number,raw:number){
   // The terrain vertices are one metre apart. Continue a low floor
   // under the first high tread or wall so its diagonal cannot cross
   // the threshold of the service door, the passage or the alcoves.
+  if(u>10.97&&u<13.997&&v> -11.384&&v< -7.649)return Math.min(raw,northFoot-.217)
+  if(u>17.994&&u<20.573&&v> -1.014&&v<10.142)return Math.min(raw,pavers-.193)
+  if(u>20.572&&u<24.932&&v>7.886&&v<18.392)return Math.min(raw,underBridge-.221)
   if(u> -10.017&&u< -5.52&&v>11.81&&v<18.73||
      u>5.44&&u<7.73&&v>7.92&&v<13.514||
      u> -7.731&&u< -6.545&&v> -14.6&&v< -7.3)return Math.min(raw,pavers-.245)

@@ -2,9 +2,10 @@ import {planting} from './plazaGarden'
 import {schonfeld} from './plazaBasin'
 import {slope} from './plazaRails'
 import {Section} from './construction'
-import {ALUMINUM,EXPOSED,CONCRETE,PLAZA_PAVING,HALL_PAVING,type Batch} from './mesh'
+import {ALUMINUM,EXPOSED,CONCRETE,AGGREGATE,PLAZA_PAVING,HALL_PAVING,type Batch} from './mesh'
 import {outlineAt,plazaGrid,socialLectureGrid} from './surveySites'
-import {course,lectureGrades,plazaGrade,lowerLevel,underBridge,upperLevel,type GradePatch,sidewalk,slopeOfHall,incline,slopeLevel,westRetaining,westStep,pavers} from './plazaSite'
+import {course,lectureGrades,plazaGrade,lowerLevel,courtRails,railReturn,type GradePatch,
+  sidewalk,slopeOfHall,incline,slopeLevel,westRetaining,poolWalls} from './plazaSite'
 
 function layer(s:Section,p:GradePatch){
   const {path,top,base,rim}=p
@@ -68,29 +69,25 @@ function flightRails(s:Section){
     const t=s.turn(a,b,angle)
     const dy=(y-h)/span
     const c='#736d66'
-    t.pipe([-.309,h+.917,0],[0,h+.917,0],.026,c,8)
+    t.pipe([-railReturn,h+.917,0],[0,h+.917,0],.026,c,8)
     t.pipe([0,h+.917,0],[span,y+.917,0],.026,c,8)
-    t.pipe([span,y+.917,0],[span+.307,y+.917,0],.026,c,8)
+    t.pipe([span,y+.917,0],[span+railReturn,y+.917,0],.026,c,8)
     for(let i=0;i<=n;i++){
-      const x=i===0?-.309:i===n?span+.307:span*i/n
+      const x=i===0?-railReturn:i===n?span+railReturn:span*i/n
       const k=h+Math.max(0,Math.min(x,span))*dy
       const floor=plazaGrade(a+x*Math.cos(angle),b+x*Math.sin(angle))??k
       t.post(x,floor-.016,0,.026,k+.933-floor,c,8)
       t.post(x,floor-.009,0,.068,.027,c,9,.063,ALUMINUM)
     }
   }
-  const {right,first,run,tail,top}=westStep
-  const start=first+tail-.146
-  bar(right-.204,start,right-.204,start+7*run,pavers,top)
-  for(const {outline,top:y} of westRetaining){
+  for(const {outline,top:y} of [...westRetaining,...poolWalls]){
     const [[x,z],,[a,b]]=outline
     s.block(x,a,4.916,y-.032,z,b,'#b3a593',EXPOSED)
     s.block(x,a,y-.045,y,z,b,'#cabaa5',EXPOSED)
   }
+  s.lid(25.59,28.744,17.471,18.925,lowerLevel+.071,'#87796b',AGGREGATE)
   // End the sloping runs on the actual first and last stair nosings.
-  bar(16.187,32.601,18.346,31.047,upperLevel,lowerLevel)
-  bar(18.49,35.897,20.74,34.276,upperLevel,lowerLevel)
-  for(const u of [20.941,22.102])bar(u,18.66,u,17.391,lowerLevel,underBridge)
+  for(const [x,z,u,v,h,y] of courtRails)bar(x,z,u,v,h,y)
 }
 export function plazaCourt(g:Batch){
   const s=new Section(g,plazaGrid),hall=new Section(g,socialLectureGrid)

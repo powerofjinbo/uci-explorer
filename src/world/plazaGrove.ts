@@ -2,12 +2,13 @@ import type {Tree} from './campus'
 import {rect} from './plazaPlan'
 import type {BankPlant} from './flowerBanks'
 import {metric,plan,plazaGrid,socialLectureGrid,type XY} from './surveySites'
-import {nearPlaza,lowerLevel,upperLevel,incline,lectureBeds,westRetaining,southTree,bikeLamp,bikeRow,includes,rampPoint,slopeLevel} from './plazaSite'
+import {nearPlaza,lowerLevel,upperLevel,incline,lectureBeds,westRetaining,poolPots,northBed,pavers,southTree,bikeLamp,bikeRow,includes,rampPoint,slopeLevel} from './plazaSite'
 
 // Roof edges, stair landings and the bridge were the source of six
 // spurious crown envelopes. Use the neighbouring surveyed planting
 // locations instead. Keep the order and count of the forest stable.
 const registrations:[number,number,number,number,number,number,number,Tree[3],number,number][]=[
+  [19.43,1.16,20.447,1.473,5.441,5.311,5.756,'oak',1,23],
   [10.60,-10.54,32.39,-15.49,10.68,6.34,5.87,'pine',6,29],
   [10.28,13.65,20.15,-6.90,10.73,6.65,5.922,'gum',2,34],
   [65.95,34.48,48.54,38.41,8.63,5.15,4.799,'oak',1,24],
@@ -42,10 +43,9 @@ export const lowBeds=[
 type Planter=[u:number,v:number,w:number,d:number,y:number,h:number,soil:number]
 export const planters:Planter[]=[
   ...lowBeds.map(([x,z]):Planter=>[x,z,1.313,1.307,lowerLevel,.449,6.784]),
+  [northBed.x,northBed.z,northBed.w,northBed.d,pavers,northBed.top-pavers,northBed.soil],
   [35.58,22.53,1.769,1.749,lowerLevel,.361,6.663],
-  [24.681,19.662,.618,.522,lowerLevel,.428,6.748],
-  [26.65,19.662,.618,.522,lowerLevel,.428,6.748],
-  [-8.418,38.168,1.741,.568,upperLevel,.387,7.941],
+  [-11.759,37.683,1.552,.516,upperLevel,.387,7.941],
   [southTree.x,southTree.z,southTree.w,southTree.d,upperLevel,.397,southTree.soil],
   [9.614,38.168,1.741,.568,upperLevel,.387,7.941],
   [47.817,36.863,.504,2.152,6.519,.392,6.756],
@@ -54,6 +54,8 @@ export const plazaFixtures=planters.map(([x,z,w,d,y,h])=>({
   outline:[[x-w,z-d],[x-w,z+d],[x+w,z+d],[x+w,z-d]] as XY[],top:y+h
 }))
 const [poleX,poleZ]=bikeLamp
+for(const [x,z,y] of poolPots)
+  plazaFixtures.push({outline:rect(x-.285,z-.285,x+.285,z+.285),top:y+.824})
 plazaFixtures.push(...westRetaining,
   {outline:rect(poleX-.107,poleZ-.107,poleX+.107,poleZ+.107),top:upperLevel+4.47})
 for(let i=0;i<bikeRow.n;i++){
@@ -78,6 +80,18 @@ export function plazaBeds(plant:BankPlant[],random:()=>number){
         top:.193+.236*random(),flower:0,yaw:random()*6.283,low:true,hedge:true,light:.566+.454*random()})
     }
   }
+  // A continuous low crown along the return hides the retaining wall.
+  // Keep the shared planting sequence stable beyond the court.
+  for(const [x,z,top] of [[21.592,2.368,10.118],[20.527,3.649,10.207],
+    [22.31,4.104,9.436],[21.472,5.66,9.646],[20.619,7.667,8.422],[22.142,7.729,9.114]]){
+    for(let i=0;i<5;i++){
+      const a=i*2.3999+z,r=Math.sqrt(i/5)
+      const [u,v]=plan(plazaGrid,x+.753*Math.cos(a)*r,z+.831*Math.sin(a)*r)
+      plant.push({x:u,z:v,w:1.971+.163*Math.sin(a),d:1.849+.156*Math.cos(a),
+        base:northBed.soil+.127,top:top-.327*r*r,flower:0,yaw:a,
+        low:false,hedge:true,light:.751+.115*Math.sin(2*a)})
+    }
+  }
   for(const [x,z,top,w,d] of lowBeds){
     const soil=6.784
     for(let i=0;i<14;i++){
@@ -90,8 +104,7 @@ export function plazaBeds(plant:BankPlant[],random:()=>number){
     }
   }
   for(const [x,z,w,d,n,base] of [
-    [24.683,19.636,.843,.711,6,6.748],[26.657,19.751,.746,.836,5,6.75],
-    [-8.418,38.223,2.512,.859,9,7.941],[9.614,37.92,2.447,.808,7,7.941],
+    [-11.759,37.691,2.633,.671,15,7.941],[9.614,37.92,2.447,.808,7,7.941],
     [34.406,23.551,.581,.457,5,6.663],[36.678,21.414,.661,.425,5,6.663],
     [47.817,36.863,.313,4.256,9,6.756],
     [southTree.x,southTree.z,southTree.w*1.67,southTree.d*1.65,43,southTree.soil],
