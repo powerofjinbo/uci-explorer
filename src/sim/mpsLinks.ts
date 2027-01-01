@@ -23,7 +23,13 @@ const office=[...entrance,at(-5.454,26.658,levels[1]),at(-5.454,34.2,levels[1]),
   at(-28.74,59.578,-3.51)]
 const road=[[-27.411,59.588],[-23.72,59.49],[-12.446,58.112],[-9.85,57.947],
   [-6.24,57.79],[-2.775,57.575],[1.546,57.559],[6.765,57.537],[8.667,56.319],[8.738,43.36]]
-const lower=[road,[[-12.175,73.51],[-9.678,73.56],[-6.13,73.589],[-2.624,73.592],[1.312,73.44],[6.628,73.30]]]
+// The raised walk narrows to 1.4 m on the curved retaining wall.
+// Keep the change of direction at its foot when the grid is coarser.
+const north=[[73.694,-13.881],[75.17,-15.023],[74.615,-18.148],[79.776,-19.73],
+  [84.279,-20.138],[87.237,-19.911],[90.247,-19.03],[92.421,-17.875],[93.89,-13.163],
+  [95.215,-8.812],[99.014,6.217],[99.716,8.492],[101.075,7.521],[106.471,3.598],
+  [109.544,1.516],[110.297,.361]]
+const lower=[road,[[-12.175,73.51],[-9.678,73.56],[-6.13,73.589],[-2.624,73.592],[1.312,73.44],[6.628,73.30]],north]
 const paths=new WeakMap<Campus,Node[][]>()
 function lines(c:Campus){
   let result=paths.get(c)
@@ -31,7 +37,7 @@ function lines(c:Campus){
   if(!c.bridges.some(b=>b.id===mpsBridgeId))return []
   const walks=lower.map(line=>line.map(([u,v])=>{
     const [x,z]=plan(mpsGrid,u,v)
-    return {x,z,y:c.deck(x,z,-3.318)}
+    return {x,z,y:c.deck(x,z,line===north?-7.035:-3.318)}
   }))
   result=[through,...walks,office]
   paths.set(c,result)
@@ -42,8 +48,8 @@ function lines(c:Campus){
 // vehicle entrance and the Arts Plaza. Expand the latter through the
 // actual stair turns and the bend, preserving the underside of the span.
 export function mpsLinks(c:Campus,index:(p:Point)=>number){
-  return lines(c).slice(0,3).map((line,i)=>{
-    const path=i?line.slice(i===1?3:1,i===1?6:4):line
+  return lines(c).slice(0,4).map((line,i)=>{
+    const path=i===1?line.slice(3,6):i===2?line.slice(1,4):line
     const a=index(path[0]),b=index(path.at(-1)!)
     const inside=path.slice(1,-1),reverse=inside.slice().reverse()
     const length=path.slice(1).reduce((sum,p,j)=>sum+distance(p,path[j]),0)
@@ -61,9 +67,9 @@ function pass(c:Campus,a:Node,b:Node){
   return Math.abs(h-b.y)<.213
 }
 function inside(p:Point){
-  if(p.x< -347||p.x> -243||p.z< -535||p.z> -439)return false
+  if(p.x< -361||p.x> -243||p.z< -622||p.z> -439)return false
   const [u,v]=metric(mpsGrid,p.x,p.z)
-  return u> -34&&u<17&&v>22&&v<106.6
+  return u> -34&&u<17&&v>22&&v<106.6||u>70&&u<113&&v> -22&&v<11
 }
 function join(line:Node[],p:Node,accept:(node:Node)=>boolean){
   let index=-1,best=8.74

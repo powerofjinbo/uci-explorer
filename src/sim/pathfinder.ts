@@ -1,5 +1,6 @@
 import {mpsLinks,mesaWalk} from './mpsLinks'
 import {mpsBridgeId,gallery} from '../world/mpsBridgeSite'
+import {officeWalk} from '../world/mpsOfficeWalk'
 import {gardenGrid,gardenSteps} from '../world/mpsGardenSite'
 import {mesaEntry} from '../world/mpsAccessSite'
 import {mpsGrid} from '../world/surveySites'
@@ -231,7 +232,8 @@ export class Pathfinder {
       court(brenEventsGrid,0,-50,12,-34)
     }
     if(world.bridges.some(b=>b.id===mpsBridgeId)){
-      court(gardenGrid,-7.3,-2.5,17.4,3.54,(u,v)=>gardenSteps.level(u,v)!==undefined)
+      court(mpsGrid,68,-25,110,11,(u,v)=>officeWalk.level(u,v)!==undefined)
+      court(gardenGrid,-8,-3.79,18.3,5,(u,v)=>gardenSteps.level(u,v)!==undefined)
       court(mpsGrid,-46,25,21,63,(u,v)=>gallery.level(u,v)!==undefined||mesaEntry.level(u,v)!==undefined)
     }
     // The switchback and both end flights lie beyond the main span's

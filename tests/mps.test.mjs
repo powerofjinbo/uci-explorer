@@ -189,6 +189,8 @@ test('MPS near and far meshes retain the eight sloping canopies, exposed slot an
 test('MPS route graph separates both sidewalks, the gallery and the level 3 crossing',()=>{
   const graph=new Pathfinder(campus)
   const routes=[
+    [[73.694,-13.881],[110.297,.361],0],
+    [[-80.598,42.959],[-60.662,29.685],30],
     [[8.738,43.36],[12.4,102.14],20], [[-5.4,26.35,levels[2]],[12.4,102.14],0],
     [[-11,57.95],[6,57.95],0], [[-12,73.45],[4,73.45],0], [[-16.084,44.394],[8.738,43.36],0],
   ]
@@ -197,7 +199,7 @@ test('MPS route graph separates both sidewalks, the gallery and the level 3 cros
     const route=graph.find(from,to)
     assert.ok(route?.length>1)
     const end=walk(route,from.y)
-    assert.equal(end.risers,n)
+    assert.equal(end.risers,n,JSON.stringify([a,b,from]))
     near(end.h,to.y,.087)
   }
 })
@@ -235,6 +237,8 @@ test('Mesa Road keeps the bridge, crossing and bike lanes on separate surfaces',
     return (field[(j*n+i)*4+channel]-128)*.01
   }
   for(const u of [-6,8.73]){
+    const lamp=road.mesaLamp(...map(u,61.813))
+    assert.ok(lamp&&distance(...metric(mpsGrid,...lamp),2)>0)
     assert.ok(distance(u,61.813,2)<0)
     assert.ok(distance(u,72.323,2)<0)
     assert.ok(distance(u,74.419,1)<0)
@@ -245,4 +249,14 @@ test('Mesa Road keeps the bridge, crossing and bike lanes on separate surfaces',
   const pos=g.pos
   assert.ok(pos.length>0&&pos.length<6600)
   for(let i=0;i<pos.length;i+=3)near(pos[i+1],campus.surface(pos[i],pos[i+2])+.022)
+})
+
+test('Mesa Office upper walk follows the wall above Athletics Road then descends to Mesa Road',()=>{
+  const path=[[73.694,-13.881],[75.17,-15.023],[74.615,-18.148],[79.776,-19.73],
+    [84.279,-20.138],[87.237,-19.911],[90.247,-19.03],[92.421,-17.875],[93.89,-13.163],
+    [95.215,-8.812],[99.014,6.217],[99.716,8.492],[101.075,7.521],[106.471,3.598],[109.544,1.516],[110.297,.361]]
+  const down=traverse(path,-7.035)
+  near(down.h,-7.754,.134)
+  near(traverse(path.reverse(),down.h).h,-7.035)
+  for(const h of [-8.52,-7.035])assert.ok(campus.blockedAt(...map(85.107,-20.853),h,.24))
 })
