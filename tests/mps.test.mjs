@@ -83,3 +83,32 @@ test('MPS return ramps connect split decks through the open top level',()=>{
     assert.equal(down.risers,0)
   }
 })
+
+test('MPS bridge climbs from the third floor, then curves down to the Arts Plaza',()=>{
+  const b=campus.bridges.find(b=>b.id===155705065)
+  assert.ok(b.len>74)
+  const points=[]
+  for(let i=0;i<b.p.length;i+=2)points.push({x:b.p[i],z:b.p[i+1]})
+  near(b.height(0),levels[2])
+  near(b.height(b.len),-.362)
+  const up=walk([at([-5.44,26.73]),...points,at([12.97,102.535])],levels[2])
+  near(up.h,-.38,.066)
+  near(walk([at([12.97,102.535]),...points.reverse(),at([-5.44,26.73])],up.h).h,levels[2])
+  for(const z of [57.82,65.39,73.657]){
+    const p=[[-12.87,z],[-5.903,z],[.416,z]]
+    const street=traverse(p,campus.ground(...map(...p[0])))
+    near(street.h,-3.238,.243)
+    near(traverse([...p].reverse(),street.h).h,-3.33,.231)
+    near(campus.deck(...map(-5.976,z),1.814),z===57.82?1.607:1.93,.104)
+  }
+})
+
+test('MPS garden and second-storey gallery stay under the level 3 bridge landing',()=>{
+  const garden=[[-5.4,26.7],[-5.4,36.6],[-9.3,38.8]]
+  const gallery=[[-5.4,26.7],[-5.4,34.2],[-8.64,36.799],[-26.96,55.91]]
+  for(const [points,y] of [[garden,levels[0]],[gallery,levels[1]]]){
+    const there=traverse(points,y)
+    near(there.h,y,.075)
+    near(traverse([...points].reverse(),there.h).h,y)
+  }
+})

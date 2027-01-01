@@ -1,4 +1,6 @@
 import { lowerOffice, officeObstacle } from './administrationGrade'
+import {mesaVerge} from './mpsAccessSite'
+import {mpsBridgeId,surveyedMps} from './mpsBridgeSite'
 import {barriers as barclayBarriers,barclayPaths} from './barclaySite'
 import {loadingLevel,vehicleObstacle} from './vehicleSite'
 import {vehicleId} from './vehiclePlan'
@@ -11,6 +13,8 @@ import {aquaticsId,outline as aquatics,water as poolY} from './aquaticsPlan'
 import {airbGrid,barclayGrid,brenEventsGrid,crawfordHallGrid} from './surveySites'
 import {scpsTrees} from './scpsTrees'
 import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
+import {mpsId} from './mpsPlan'
+import {mpsTrees} from './mpsTrees'
 import {mpsLevel,mpsObstacle,underMps} from './mpsSite'
 import {scpsLevel,scpsObstacle} from './scpsSite'
 import {educationLanding,educationObstacle} from './undergradLanding'
@@ -284,6 +288,7 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='222'))meragePlanting(data.trees)
       if(data.buildings.some(b=>b.c==='610'))mallTrees(data.trees)
       if(data.buildings.some(b=>b.c==='712'))artsTrees(data.trees)
+      if(data.buildings.some(b=>b.id===mpsId))mpsTrees(data.trees)
       if(data.buildings.some(b=>b.c==='625'))athleticsTrees(data.trees)
       if(data.buildings.some(b=>b.c==='417'))croulTrees(data.trees)
       if(data.buildings.some(b=>b.c==='653'))seatAirbTrees(data.trees)
@@ -319,6 +324,14 @@ export class Campus {
           for(let i=Math.max(0,Math.ceil((-257-this.left)/this.spacing));i<=Math.min(w-1,Math.floor((-186-this.left)/this.spacing));i++){
             const k=j*w+i
             relief[k]=Math.round(100*greenhouseVerge(this.left+i*this.spacing,this.top+j*this.spacing,relief[k]*.01))
+          }
+        }
+      }
+      if(data.buildings.some(b=>b.id===mpsId)){
+        for(let j=Math.max(0,Math.ceil((-489-this.top)/this.spacing));j<=Math.min(this.depth/this.spacing,Math.floor((-442-this.top)/this.spacing));j++){
+          for(let i=Math.max(0,Math.ceil((-327-this.left)/this.spacing));i<=Math.min(w-1,Math.floor((-299-this.left)/this.spacing));i++){
+            const k=j*w+i
+            relief[k]=Math.round(100*mesaVerge(this.left+i*this.spacing,this.top+j*this.spacing,relief[k]*.01))
           }
         }
       }
@@ -524,6 +537,10 @@ export class Campus {
     for(const o of jaoObstacles())this.block(o)
     this.bridges.push(...spans)
     for (const path of data.paths.filter((v) => v.bridge && !onWatson(v.id) && !sspsSpan(v))) {
+      if(path.id===mpsBridgeId){
+        this.bridges.push(surveyedMps(path,data.paths))
+        continue
+      }
       if(path.id===artsBridgeID){
         this.bridges.push(surveyedArts(path,data.paths))
         continue
@@ -793,7 +810,7 @@ export class Campus {
     let y = ground,
       closest = Infinity
     for (const b of this.bridges) {
-      if (onWatson(b.id)||b.id===dceBridgeID||b.id===mesaID||b.id===artsBridgeID) continue
+      if (onWatson(b.id)||b.id===dceBridgeID||b.id===mesaID||b.id===artsBridgeID||b.id===mpsBridgeId) continue
       if (Math.abs(x - b.p[0]) > b.len + 9 || Math.abs(z - b.p[1]) > b.len + 9) continue
       const loc = nearestOnLine(x, z, b.p)
       if (loc.distance > b.w * 0.5 + 0.12 || loc.distance >= closest) continue

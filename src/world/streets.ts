@@ -1,3 +1,4 @@
+import {mpsBridgeId} from './mpsBridgeSite'
 import {gatewayLanterns} from './engineeringGatewayFurnishings'
 import {engineeringGatewayGrid,sspsGrid,universityClubGrid} from './surveySites'
 import {pereiraPaint} from './studentStreet'
@@ -107,7 +108,7 @@ function roadPaint(world: Campus, group: T.Group) {
 function bridges(world: Campus, g: Batch) {
   const roads = world.data.paths.filter((p) => p.k === 'street')
   for (const b of world.bridges) {
-    if (onWatson(b.id)||b.id===dceBridgeID||b.id===mesaID||b.id===artsBridgeID) continue
+    if (onWatson(b.id)||b.id===dceBridgeID||b.id===mesaID||b.id===artsBridgeID||b.id===mpsBridgeId) continue
     const count = Math.ceil(b.len / 2.15)
     const side = (i: number) => {
       const d = (b.len * i) / count

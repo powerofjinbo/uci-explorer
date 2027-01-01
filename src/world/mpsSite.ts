@@ -1,4 +1,6 @@
+import {approach,entryBarrier,underEntry} from './mpsAccessSite'
 import {metric,mpsGrid} from './surveySites'
+import {crossing,crossingLevel,crossingObstacle} from './mpsBridgeSite'
 import {decks} from './mpsDeck'
 import {
   aisle,athleticsDoor,bren,brenDoor,clamp,drive,highWalk,landing,levels,lip,lowWalk,
@@ -9,6 +11,10 @@ const near=(x:number,z:number)=>x> -422&&x< -243&&z> -621&&z< -425
 export function mpsLevel(x:number,z:number,previous?:number,ceiling=Infinity){
   if(!near(x,z))return
   const [a,b]=metric(mpsGrid,x,z),[u,v]=polar(a,b)
+  const bridge=crossingLevel(a,b,previous,ceiling)
+  if(bridge!==undefined)return bridge
+  const entry=approach(x,z,previous,ceiling)
+  if(entry!==undefined)return entry
   const target=previous??(Number.isFinite(ceiling)?ceiling:u>throat?levels[0]-split:levels[1])
   let y:number|undefined
   const offer=(h:number|undefined)=>{
@@ -28,6 +34,8 @@ export function mpsLevel(x:number,z:number,previous?:number,ceiling=Infinity){
 export function mpsObstacle(x:number,z:number,y:number,r=.24){
   if(!near(x,z))return false
   const [a,b]=metric(mpsGrid,x,z),[u,v]=polar(a,b)
+  if(entryBarrier(x,z,a,b,y,r))return true
+  if(crossingObstacle(a,b,y,r))return true
   if(u<bren-.55-r||u>office+.55+r||v<track-r||b>37.51)return false
   if(Math.abs(v-street)<r+.335&&u>highWalk[0]-r&&u<drive[1]+r){
     if(u<highWalk[1]+r)return y>levels[2]+.38
@@ -49,6 +57,12 @@ export function mpsObstacle(x:number,z:number,y:number,r=.24){
 
 export function underMps(x:number,z:number,raw:number){
   const [a,b]=metric(mpsGrid,x,z),[u,v]=polar(a,b)
+  raw=underEntry(x,z,raw)
+  if(b>98&&b<107.53&&a>5.6&&a<13.71){
+    const y=crossing.level(a,b)
+    if(y!==undefined)return Math.min(raw,y-.104)
+  }
+  if(a> -8.83&&a< -.711&&b>29.342&&b<40.7)return Math.min(raw,levels[0]-.158)
   if(a> -4.32&&a<7.24&&b>27.25&&b<38.447)return Math.min(raw,levels[0]-.185)
   if(u<bren-.68||u>office+.68||v<track-.89||v>street+.866)return raw
   return Math.min(raw,levels[0]-.185-split*clamp((u-14.48)/34.06))

@@ -5,10 +5,14 @@ import {mpsGrid} from './surveySites'
 import {mpsFrame} from './mpsFrame'
 import {mpsStairs} from './mpsStairs'
 import {mpsSolar} from './mpsSolar'
+import {mpsBridge} from './mpsBridge'
+import {mpsAccess} from './mpsAccess'
 
 export function mesaParking(g:Batch,text?:Inscriptions){
   const s=new Section(g,mpsGrid)
   mpsFrame(s,text)
   mpsStairs(s,text)
   mpsSolar(s,!!text)
+  mpsBridge(s,!!text)
+  mpsAccess(s,text)
 }

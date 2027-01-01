@@ -1,3 +1,5 @@
+import {mpsId} from '../world/mpsPlan'
+import {mabArrival,mobArrival,mpsArrival} from '../world/mpsAccessSite'
 import { kuciAnnex, kuciHall } from '../world/kuciPlan'
 import {greenhouseArrival} from '../world/greenhouseGrade'
 import {arrival as airbDoor} from '../world/airbSite'
@@ -319,6 +321,9 @@ export class Guide {
       if(b.c==='8')entry={x:continuingArrival[0],z:continuingArrival[1]}
       if(b.c==='5')entry={x:clinicArrival[0],z:clinicArrival[1]}
       if(b.id===sspsId)entry={x:sspsArrival[0],z:sspsArrival[1]}
+      if(b.id===mpsId)entry={x:mpsArrival[0],z:mpsArrival[1]}
+      if(b.c==='58')entry={x:mabArrival[0],z:mabArrival[1]}
+      if(b.c==='59')entry={x:mobArrival[0],z:mobArrival[1]}
       if(b.c==='801')entry={x:clubArrival[0],z:clubArrival[1]}
       const name = b.n || 'Building ' + b.c
       const lot = parking[b.id]
