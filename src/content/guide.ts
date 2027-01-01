@@ -1,3 +1,4 @@
+import { kuciAnnex, kuciHall } from '../world/kuciPlan'
 import { bioCafeId } from '../world/bioCafePlan'
 import { stopsById, parking, busMap } from './transit'
 import { codes, chinese, extraTerms, nick, additionalPlaces, roomAliases } from './directory'
@@ -290,6 +291,10 @@ export class Guide {
           entry = { x: q.x, z: q.z }
         }
       }
+      // The paths closest to the trailers are behind them. Arrive on the
+      // paved apron looking at the correct numbered door from the north.
+      if (b.id === kuciHall) entry = { x: -389.19, z: -81.21 }
+      if (b.id === kuciAnnex) entry = { x: -374.19, z: -83.31 }
       const name = b.n || 'Building ' + b.c
       const lot = parking[b.id]
       this.add({
@@ -389,6 +394,9 @@ export class Guide {
     if (item.building) this.indexed.set(item.building.id, item)
   }
   get(id: string) {
+    // The first published directory used the two neighboring footprints.
+    if (id === 'b-158053285') return this.lookup.get('b-' + kuciHall)
+    if (id === 'b-158053305') return this.lookup.get('b-' + kuciAnnex)
     return this.lookup.get(id)
   }
   query(term: string, kind: Kind | 'all' | 'seen' | 'indoor' = 'all', seen?: Set<string>) {

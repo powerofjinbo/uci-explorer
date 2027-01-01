@@ -280,8 +280,8 @@ Press `U` to board the simulated loop at a nearby stop. Only numbered stops are 
 | 514 | — | Greenhouse | [`#b-158056897`](https://powerofjinbo.github.io/uci-explorer/#b-158056897) |
 | 517 | NS1 | Natural Sciences I | [`#b-158053296`](https://powerofjinbo.github.io/uci-explorer/#b-158053296) |
 | 518 | — | Starbucks at Biological Sciences | [`#b-1051403930`](https://powerofjinbo.github.io/uci-explorer/#b-1051403930) |
-| 521 | — | KUCI Radio Station | [`#b-158053285`](https://powerofjinbo.github.io/uci-explorer/#b-158053285) |
-| 522 | ARAN | Arts Annex | [`#b-158053305`](https://powerofjinbo.github.io/uci-explorer/#b-158053305) |
+| 521 | — | KUCI Radio Station | [`#b-158053279`](https://powerofjinbo.github.io/uci-explorer/#b-158053279) |
+| 522 | ARAN | Arts Annex | [`#b-158053306`](https://powerofjinbo.github.io/uci-explorer/#b-158053306) |
 | 533 | — | Infant/Toddler Center 1 | [`#b-964615366`](https://powerofjinbo.github.io/uci-explorer/#b-964615366) |
 | 535 | — | Infant/Toddler Center 2 | [`#b-964615367`](https://powerofjinbo.github.io/uci-explorer/#b-964615367) |
 | 601 | HH | Humanities Hall | [`#b-157979860`](https://powerofjinbo.github.io/uci-explorer/#b-157979860) |

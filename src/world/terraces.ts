@@ -1,5 +1,7 @@
 import {bioCafeLevel,underBioCafe} from './bioCafeSite'
 import {bioStairLevel,underBioStairs} from './bioStairPlan'
+import {apronLevel,underApron} from './kuciApron'
+import {kuciLevel,underKuci} from './kuciSite'
 import {brandywineLevel,underBrandywine} from './brandywineSite'
 import {icsTwoDeck,icsTwoSubstrate} from './icsTwoSite'
 import {parkviewLevel,underParkview} from './parkviewSite'
@@ -242,7 +244,7 @@ export function paved(x: number, z: number) {
   if(student!==undefined)return student
   const eco=ecologyGround(x,z)??oneGround(x,z)??behaviorGround(x,z)
   if(eco!==undefined)return eco
-  const hall=brandywineLevel(x,z)??croulLevel(x,z)??lectureLevel(x,z)??yardLevel(x,z)??highBayLevel(x,z)??parkviewLevel(x,z)??steinhausLevel(x,z)??bonneyLevel(x,z)??herklotzLevel(x,z)??naturalOneLevel(x,z)??naturalTwoLevel(x,z)??bioThreeLevel(x,z)??mstbLevel(x,z)??icsTwoDeck(x,z)??humanitiesMallLevel(x,z)??kriegerLevel(x,z)??rockwellLevel(x,z)??engineeringLabLevel(x,z)??athleticsLevel(x,z)??athleticsGardenLevel(x,z)??musicMediaLevel(x,z)??engineeringGatewayLevel(x,z)??beallLevel(x,z)??artStudioLevel(x,z)??artsServiceLevel(x,z)??studioFourDeck(x,z)??trevorCourtLevel(x,z)??cohenTheatreLevel(x,z)??engineeringAnnexLevel(x,z)??merageCampusLevel(x,z)??merageOneLevel(x,z)??humanitiesHallLevel(x,z)
+  const hall=brandywineLevel(x,z)??croulLevel(x,z)??lectureLevel(x,z)??yardLevel(x,z)??highBayLevel(x,z)??parkviewLevel(x,z)??steinhausLevel(x,z)??bonneyLevel(x,z)??herklotzLevel(x,z)??naturalOneLevel(x,z)??naturalTwoLevel(x,z)??bioThreeLevel(x,z)??mstbLevel(x,z)??icsTwoDeck(x,z)??humanitiesMallLevel(x,z)??kriegerLevel(x,z)??rockwellLevel(x,z)??engineeringLabLevel(x,z)??athleticsLevel(x,z)??athleticsGardenLevel(x,z)??musicMediaLevel(x,z)??engineeringGatewayLevel(x,z)??beallLevel(x,z)??artStudioLevel(x,z)??artsServiceLevel(x,z)??studioFourDeck(x,z)??trevorCourtLevel(x,z)??cohenTheatreLevel(x,z)??engineeringAnnexLevel(x,z)??merageCampusLevel(x,z)??merageOneLevel(x,z)??humanitiesHallLevel(x,z)??kuciLevel(x,z)??apronLevel(x,z)
   if(hall!==undefined)return hall
   if(nearPlaza(x,z)){
     const h=plazaSurface(x,z)
@@ -337,6 +339,7 @@ export function underDeck(x: number, z: number, raw: number) {
   if(eco!==undefined)return Math.min(raw,eco-.276)
   raw=icsTwoSubstrate(x,z,raw)
   raw=underHighBay(x,z,raw)
+  raw=underKuci(x,z,underApron(x,z,raw))
   raw=underArtsService(x,z,raw)
   raw=underHumanitiesMall(x,z,raw)
   raw=underArtStudio(x,z,raw)
