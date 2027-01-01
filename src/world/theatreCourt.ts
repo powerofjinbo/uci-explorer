@@ -1,4 +1,4 @@
-import { cornerTurn, planterSide } from './barclayApron'
+import { cornerTurn, dividers, halfWall, planterSide, spread } from './barclayApron'
 import { barclayGrid, foyerGrid } from './surveySites'
 import { Section } from './construction'
 import { barclayCourt } from './barclayCourt'
@@ -14,7 +14,7 @@ const [a, b] = barWalk
 const f = placement(theatre.x, 0, theatre.z, barAngle)
 const sand = '#d1c0aa',
   warm = '#bc9a7c',
-  metal = '#918e80',
+  metal = '#a9afac',
   bronze = '#524739',
   light = '#ffe39e'
 const at = (u: number, v: number, y = low) => f(u, y, v)
@@ -85,30 +85,45 @@ function stair(g: Batch) {
       slab(g, k - 0.392, v + 0.065, k + 0.392, v + 0.112, y + 0.008, shade(sand, 0.74), 0)
     }
   }
-  for (const u of barRails) {
-    const rail = (z: number) => f(u, heightOn([start, end, low, high, 0, 0], z) + 0.907, z)
-    for (const v of [start - 0.314, start + d * 1.619, end + 0.213]) {
-      const y = heightOn(barGrade, v)
-      g.rod(at(u, v, y), rail(v), 0.035, metal, 9)
-      g.cylinder(...f(u, y - 0.005, v), 0.079, 0.047, bronze, 9, 0.073)
+  // A capped knee wall with recessed lights separates adjacent runs.
+  // The back and front of each paired rail return towards their posts.
+  const wall = g.frame(theatre.x, 0, theatre.z, barAngle)
+  for (const u of dividers) {
+    const toe = start - .158, span = end - toe, mid = (toe + end) / 2
+    wall(u, low + .224, mid, halfWall * 2, .985, span, '#bdaa96', AGGREGATE)
+    wall(u, high + .053, mid, halfWall * 2 + .016, .049, span + .016, sand, AGGREGATE)
+    for (const k of [-1, 1]) {
+      wall(u + k * halfWall, low + .387, start + .145, .038, .208, .543, bronze)
+      wall(u + k * (halfWall + .021), low + .387, start + .145, .017, .122, .451, light, LIGHT)
     }
-    const sweep = [rail(start - 0.441), rail(start - 0.236), rail(end - 0.24), rail(end + 0.352)]
-    for (let j = 0; j < 3; j++) g.rod(sweep[j], sweep[j + 1], 0.037, sand, 9)
-    for (const j of [0, 3]) {
-      let p = sweep[j]
-      for (let k = 1; k <= 6; k++) {
-        const angle = (TAU * k) / 12,
-          r = 0.095
-        const q = sweep[j],
-          z = j ? end + 0.352 : start - 0.441
-        const w = f(u, q[1] + r * (Math.cos(angle) - 1), z + (j ? 1 : -1) * Math.sin(angle) * r)
-        g.rod(p, w, 0.033, sand, 8)
+  }
+  const rails = barRails.flatMap(x => dividers.includes(x) ? [x - spread, x + spread] : [x])
+  for (const u of rails) {
+    const toe = start - .289, head = end - .147
+    const rail = (z: number) => f(u, heightOn([toe, head, low, high, 0, 0], z) + .896, z)
+    const terminal = [start - .425, end + .314]
+    for (const v of [start - .28, end + .138]) {
+      const y = heightOn(barGrade, v)
+      g.rod(at(u, v, y), rail(v), .031, metal, 8)
+      g.cylinder(...f(u, y - .005, v), .068, .038, bronze, 8, .058)
+    }
+    const sweep = [rail(terminal[0]), rail(toe), rail(head), rail(terminal[1])]
+    for (let j = 0; j < 3; j++) g.rod(sweep[j], sweep[j + 1], .034, metal, 8)
+    for (const k of [-1, 1]) {
+      const q = sweep[k < 0 ? 0 : 3], z = terminal[k < 0 ? 0 : 1]
+      let p = q
+      for (let j = 1; j <= 7; j++) {
+        const angle = (TAU * j) / 12, r = .084
+        const w = f(u, q[1] + r * (Math.cos(angle) - 1), z + k * Math.sin(angle) * r)
+        g.rod(p, w, .031, metal, 6)
         p = w
       }
     }
-    g.cylinder(...at(u, start - 0.314, low + 0.452), 0.049, 0.154, light, 9, 0.042, LIGHT)
   }
 }
+
+const sign = { x: -15.506, z: 12.794, yaw: barAngle - .66 }
+const signAt = placement(...at(sign.x, sign.z, 0), sign.yaw)
 
 function beds(g: Batch) {
   const rand = random(667361)
@@ -135,9 +150,11 @@ function beds(g: Batch) {
         }
     }
     for (let j = 0; j < 128; j++) {
-      const u = i ? 5.031 + rand() * 9.11 : -18.51 + rand() * 7.7,
-        v = 7.331 + rand() * 7.898
+      const u = i ? 5.031 + rand() * 9.11 : -20.47 + rand() * 9.67,
+        v = 7.331 + rand() * 10.31
       if (!inside(u, v, p)) continue
+      const x = u - sign.x, z = v - sign.z
+      if (!i && Math.abs(.79 * x - .613 * z) < 1.79 && .613 * x + .79 * z > -.44) continue
       if (j < 79) {
         const r = 0.119 + 0.291 * rand()
         const hue = pick(rand, ['#968474', '#c4b8a3', '#b3a083', '#9e998c', '#a59582'])
@@ -151,21 +168,25 @@ function beds(g: Batch) {
       }
     }
   }
-  const b = g.frame(theatre.x, 0, theatre.z, barAngle)
-  b(-14.338, -0.584, 10.088, 0.771, 1.322, 0.557, '#796f5e')
-  b(-14.338, 0.086, 10.088, 4.724, 1.349, 0.43, '#998770', AGGREGATE)
-  b(-14.338, 0.061, 10.291, 4.661, 1.213, 0.049, '#7d6d57', FOYER)
-  b(-14.338, 0.763, 10.089, 4.767, 0.074, 0.473, '#c5b6a0')
+  // Diagonal nameboard on three separate pedestals. Its axis follows
+  // the edge returns above the soil, turned towards the west approach.
+  const b = g.frame(...at(sign.x, sign.z, 0), sign.yaw)
+  for (const x of [-1.058, 0, 1.058]) {
+    b(x, -.92, 0, .793, .647, .36, '#a99683', AGGREGATE)
+    b(x, -1.113, .249, .51, .064, .086, light, LIGHT)
+  }
+  b(0, -.227, 0, 3.261, .832, .291, '#987d65', AGGREGATE)
+  b(0, -.216, .151, 3.176, .76, .032, '#7a604d', FOYER)
+  b(0, .192, 0, 3.284, .038, .32, '#c5b6a0')
 }
 
 export function marqueeText(text: Inscriptions) {
   for (const [y, caption, w, h] of [
-    [0.302, 'IRVINE BARCLAY THEATRE', 4.163, 0.243],
-    [-0.109, 'CHENG HALL', 2.351, 0.217],
+    [-.064, 'IRVINE BARCLAY THEATRE', 2.947, .174],
+    [-.393, 'CHENG HALL', 1.874, .165],
   ] as const)
-    text.put(f(-14.338, y, 10.327), barAngle, caption, w, h, '#f1deb7')
+    text.put(signAt(0, y, .177), sign.yaw, caption, w, h, '#fff3cb')
 }
-
 // The five cables end in the eastern planter, clear of the entry lanes.
 const mast = { x: 4.642, y: 2.392, z: 7.982 }
 function lightStrings() {

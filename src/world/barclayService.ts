@@ -1,3 +1,4 @@
+import { returnWall, stores, storeLeft, storeRight, storeLength } from './barclayYard'
 import type { Section } from './construction'
 import { ALUMINUM, FORMED, LOUVER, MEMBRANE, SANDED, STANDING_SEAM, type Tint } from './mesh'
 import {
@@ -90,13 +91,51 @@ function pergola(s:Section,near:boolean){
   if(!near)return
   for(const [u,v,z] of [[wallNear,-74.203,-65.1],[flyWest,-87.713,-75.361]]){
     const e=s.turn(u,0,Math.PI/2)
-    e.block(v,z,-1.061,-.924,0,1.148,wall,FORMED)
-    e.block(v,z,-1.074,-.937,1.134,1.218,metal,ALUMINUM)
+    e.block(v,z,-.903,-.766,0,1.148,wall,FORMED)
+    e.block(v,z,-.916,-.779,1.134,1.218,metal,ALUMINUM)
     for(const d of [v+1.435,z-1.512]){
-      e.face(d-.667,d+.667,-3.308,-1.017,.009,shadow)
-      e.face(d-.601,d+.601,-3.282,-1.083,.024,'#70655b',ALUMINUM)
+      e.face(d-.667,d+.667,-3.308,-.859,.009,shadow)
+      e.face(d-.601,d+.601,-3.282,-.925,.024,'#70655b',ALUMINUM)
       e.block(d+.352,d+.531,-2.215,-2.172,.014,.096,rim)
     }
+  }
+}
+
+function yard(s:Section,near:boolean){
+  const y=serviceY+2.588
+  for(const [i,v] of stores.entries()){
+    const z=v+storeLength
+    s.block(storeLeft,storeRight,serviceY-.139,y,v,z,'#c9bca7',ALUMINUM)
+    s.block(storeLeft-.022,storeRight+.027,y,y+.071,v-.026,z+.026,'#efe4c6',STANDING_SEAM)
+    if(!near)continue
+    const e=s.turn(storeRight,0,-Math.PI/2)
+    for(let j=1;j<20;j++){
+      const x= -v-j*storeLength/20
+      e.face(x-.022,x+.022,serviceY+.057,y-.071,.006,'#ac9c87')
+    }
+    const front=s.turn((storeLeft+storeRight)/2,i?v:z,i?Math.PI:0)
+    for(const sign of [-1,1]){
+      front.box(sign*.556,serviceY+1.279,.029,1.094,2.442,.057,'#bfae91',ALUMINUM)
+      for(const k of [.212,.902])front.box(sign*k,serviceY+1.28,.074,.04,2.372,.047,metal,ALUMINUM)
+      front.box(sign*.398,serviceY+1.044,.115,.46,.041,.057,zinc,ALUMINUM)
+    }
+  }
+  // Refuse bay at the lower level, with a split gate to the truck court.
+  const low=-4.187,cap=-2.111
+  s.block(returnWall,returnWall+.179,low-.141,cap,dockEnd,north,wall,FORMED)
+  s.block(returnWall-.02,returnWall+.191,cap,cap+.057,dockEnd-.02,north,light)
+  const front=s.turn(0,dockEnd,Math.PI)
+  for(const x of [390.7,394.193]){
+    front.block(-x-1.728,-x+1.728,low+.089,cap-.158,-.15,-.045,'#695b50',LOUVER,1,21)
+    front.box(-x,cap-.155,-.083,3.476,.062,.159,metal)
+    front.box(-x,low+.103,-.082,3.471,.077,.161,metal)
+    for(const dir of [-1,1])
+      front.box(-x+dir*1.72,low+1,-.091,.069,1.891,.143,metal)
+  }
+  if(!near)return
+  for(const x of [389.9,392.29,394.684]){
+    s.box(x,low+.772,-111.739,1.891,1.432,1.446,'#55635a',ALUMINUM)
+    s.box(x,low+1.54,-111.747,1.976,.149,1.514,'#474b47')
   }
 }
 
@@ -208,4 +247,5 @@ export function serviceWings(s:Section,near:boolean){
   plant(s,near)
   pergola(s,near)
   dock(s,near)
+  yard(s,near)
 }

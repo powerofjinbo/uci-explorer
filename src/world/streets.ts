@@ -371,6 +371,8 @@ function lighting(world: Campus, g: Batch) {
     place(...plan(mstbGrid,u,v),false,false,true)
   place(...plan(rockwellGrid,15.93,18.98),false,false,true)
   place(...plan(quresheyGrid,23.32,9.88),false,false,true)
+  // The post by the theatre is on the west path, clear of the marquee.
+  place(...via(367.817,-59.39),false,false,true)
   for(const [u,v] of socialLamps)place(...plan(socialGrid,u,v),false,true,true)
   for (const [x,z] of parkLamps) place(x,z,true,false,true)
   for(const [u,v] of gardenLights)place(...via(u,v),false,false,true)

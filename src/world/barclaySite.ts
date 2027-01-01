@@ -1,4 +1,5 @@
-import { connectApron, cornerTurn, plaza, seam } from './barclayApron'
+import { apronGrade, connectApron, cornerTurn, dividers, halfWall, plaza, seam } from './barclayApron'
+import { returnWall, servicePaving, stores, storeLeft, storeRight, storeLength } from './barclayYard'
 import type { Path } from './campus'
 import { CourtGrade, courtSurface } from './highBayGrade'
 import { barclayGrid, metric, plan, type XY } from './surveySites'
@@ -88,7 +89,7 @@ for(const dir of [-1,1]){
 // The stage and service court share a level. The truck apron drops
 // another metre outside the steel lip of the loading dock.
 const {left,right,toe,head,n,low,high}=edgeStair
-grade.pad([left-.157,right,service,yardEnd],[toe-1.325,toe],()=>low,'road',.29)
+servicePaving(grade,left-.157)
 const step=(head-toe)/(n-1)
 for(let i=1;i<n;i++)
   grade.pad([left,right],[toe+step*(i-1),toe+step*i],()=>low+(high-low)*i/n,'step',0)
@@ -98,6 +99,9 @@ const fall=(u:number)=>serviceY-.043*Math.max(0,1-Math.abs(u-392.35)/6.4)
 grade.pad([384.306,392.35,service],[north,stageEnd],fall,'road',1.42)
 const rect=(a:number,b:number,v:number,z:number):XY[]=>[[a,v],[b,v],[b,z],[a,z]]
 export const barriers:XY[][]=[
+  ...dividers.map(x=>rect(x-halfWall,x+halfWall,apronGrade[0]-.158,apronGrade[1]).map(([u,v])=>toHouse(u,v))),
+  ...stores.map(z=>rect(storeLeft,storeRight,z,z+storeLength)),
+  rect(returnWall,left-.157,toe,north),
   rect(420.1,437.75,outer,outer+.176),
   rect(427.54,437.75,eastFront-.176,eastFront),
   [toHouse(parallel,sideEnd),toHouse(parallel+.163,sideEnd),toHouse(parallel+.163,cornerTurn),toHouse(parallel,cornerTurn)],
@@ -106,7 +110,7 @@ export const barriers:XY[][]=[
   rect(left-.157,left+.008,toe,north),rect(left,right,north-.168,north),
 ]
 const surface=courtSurface(grade,barclayGrid,452)
-const near=(x:number,z:number)=>x>129&&x<238&&z> -408&&z< -309
+const near=(x:number,z:number)=>x>129&&x<238&&z> -411&&z< -309
 export function barclayLevel(x:number,z:number){
   if(near(x,z))return surface.level(x,z)
 }
@@ -139,7 +143,10 @@ export function barclayPaths(paths:Path[]){
         break
       }
     }
-    if(diagonal)p.splice(2,0,...point(418.25),...plan(barclayGrid,...toHouse(15.989,7.988)))
+    if(diagonal){
+      const at=(x:number,z:number)=>plan(barclayGrid,...toHouse(x,z))
+      p.splice(2,2,...point(418.25),...at(15.989,7.988),...at(15.933,10.984))
+    }
   }
   if(!middle)return
   // Expose the two intermediate flights to route costs and the map.

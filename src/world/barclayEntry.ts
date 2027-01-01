@@ -174,10 +174,10 @@ function ticketWindow(s:Section,text:Inscriptions){
   }
   e.face(a+.22,a+w-.209,-.782,.413,.176,'#385760',FOYER)
   text.put(e.at(a+w*.5,-.198,.202),e.grid.angle,'Barclay',3.979,.899,'#ffeecc')
-  e.block(376.986,379.497,.213,1.262,.014,.156,dark)
-  e.face(377.038,379.428,.267,1.214,.173,'#734d3c',FOYER)
-  e.face(377.21,379.264,.39,.426,.18,gold,LIGHT)
-  text.put(e.at(378.227,.862,.192),e.grid.angle,'BOX OFFICE',1.933,.292,'#fff2d8')
+  e.block(376.986,379.497,-.168,.742,.014,.156,dark)
+  e.face(377.038,379.428,-.121,.684,.173,'#734d3c',FOYER)
+  e.face(377.21,379.264,-.023,.013,.18,gold,LIGHT)
+  text.put(e.at(378.227,.356,.192),e.grid.angle,'BOX OFFICE',1.933,.264,'#fff2d8')
   for(const x of [371.82,376.8,379.699]){
     e.box(x,-.528,.056,.286,.156,.083,ink)
     e.face(x-.106,x+.106,-.562,-.501,.103,'#ffdda3',LIGHT)

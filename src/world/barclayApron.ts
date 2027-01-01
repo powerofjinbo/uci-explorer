@@ -6,6 +6,9 @@ import { floor, toHouse } from './barclayPlan'
 
 export const cornerTurn=3.113,plaza=15.962,seam=-4.725,planterSide=14.954
 export const frontWalk=[-10.516,4.444]
+export const dividers=[-6.586,-2.892,.774]
+export const frontRails=[-10.194,...dividers,4.174]
+export const spread=.302,halfWall=.173
 export const apronGrade:Grade=[14.137,15.654,floor,-1.386,4,7.48]
 export const roseColumns=29,roseCut=16
 const lift=(x:number,z:number,y:number):XYZ=>{
@@ -67,7 +70,7 @@ export function connectApron(field:CourtGrade,parallel:number){
   const tip=lift(-25.106,9.803,-1.591),corner=lift(-18.029,9.803,-1.504)
   field.patch(west[3],tip,corner,lift(left,line,floor),'walk')
   field.side(tip,corner,.34)
-  const exits=[a,-6.194,-1.558,b],heights=[-1.357,-1.403,-1.417,-1.334]
+  const exits=[-14.548,a,-6.194,-1.558,b],heights=[-1.262,-1.357,-1.403,-1.417,-1.334]
   for(let i=1;i<exits.length;i++){
     const x=exits[i-1],u=exits[i]
     const p=lift(x,19.743,heights[i-1]),q=lift(u,19.743,heights[i])

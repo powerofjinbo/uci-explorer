@@ -46,6 +46,10 @@ test('both theatre models preserve the roof falls, eight vent hoods and two open
     near(roof(399.48, -89.20), 21.291, .012)
     for (const u of [388.75, 392.165, 395.52, 398.08, 401.56, 404.024, 407.24, 410.68])
       near(roof(u, -82.973), 21.03, .038)
+    near(roof(413.04, -87.822), 22.035)
+    near(roof(385.42, -98.18), -.427)
+    near(roof(385.42, -106.74), -.427)
+    assert.equal(roof(385.42, -102.35), undefined)
     assert.equal(roof(390, -103), undefined)
     assert.equal(roof(377.26, -85.18), undefined)
     near(roof(377.26, -83.738), .575)
@@ -75,13 +79,21 @@ function traverse(points) {
 }
 
 test('east and rear stairs, the side arcade and the lattice all work in both directions', () => {
-  const side = [at(440.67, -44.21), at(418.25, -44.21), lobby(15.989, 7.988), at(392.774, -20.033), at(391.716, -18.592)]
+  const side = [at(440.67, -44.21), at(418.25, -44.21), lobby(15.989, 7.988), lobby(15.933, 10.984), at(391.716, -18.592)]
   const dock = [at(396.831, -117.35), at(396.831, -110.998), at(399.49, -110.998), at(399.51, -102.03), at(388.833, -102.07)]
   const arcade = [lobby(1.68, 4.03), lobby(14.109, 4.24), lobby(14.074, -21.438), lobby(16.134, -22.483), at(418.1, -44.47)]
   const lattice = [at(373.64, -91.117), at(377.23, -91.003), at(377.21, -63.72), at(370.25, -63.36)]
   for (const [points, count] of [[side, 18], [dock, 7], [arcade, 0], [lattice, 0]]) {
     assert.equal(traverse(points), count)
     assert.equal(traverse(points.toReversed()), count)
+  }
+  for (const u of [-6.586, -2.892, .774]) {
+    const p = lobby(u, 14.88)
+    assert.ok(!world.free(p.x, p.z, .01), 'median at ' + u)
+    for (const k of [-1, 1]) {
+      const rail = lobby(u + k * .302, 15.41)
+      assert.ok(!access.free(rail.x, rail.z, .013), 'paired rail at ' + u)
+    }
   }
   for (const z of [-2.325, -9.626, -16.925, -24.226]) {
     const { x, z: depth } = lobby(14.975, z)

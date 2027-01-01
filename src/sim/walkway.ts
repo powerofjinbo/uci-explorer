@@ -3,6 +3,7 @@ import {rowlandRoute} from './rowlandPath'
 import { apsRoute } from './apsPath'
 import { watsonRoute, type Footpoint } from './watsonPath'
 import { roseU, roseV, tablet } from '../world/roseLayout'
+import { dividers, spread } from '../world/barclayApron'
 import { outerPost, outerSide, sideColumns } from '../world/barclayPlan'
 import { barVia, barRails, barGrade, barColumns } from '../world/terraces'
 import { centreBlocks } from '../world/centreSite'
@@ -51,8 +52,9 @@ export class Walkway {
     for (const [x, z] of flagSites) this.add(x, z, 0.178)
     this.add(...via(roseU + tablet[0], roseV + tablet[1]), 0.353)
     courtBounds((x, z, r, a, b) => this.add(x, z, r, a, b))
-    for (const u of barRails)
-      this.add(...barVia(u, barGrade[0] - 0.435), 0.066, ...barVia(u, barGrade[1] + 0.278))
+    for (const x of barRails)
+      for (const u of dividers.includes(x) ? [x - spread, x + spread] : [x])
+        this.add(...barVia(u, barGrade[0] - 0.484), 0.066, ...barVia(u, barGrade[1] + 0.388))
     for (const u of barColumns) this.add(...barVia(u, outerPost), 0.167)
     for (const z of sideColumns) this.add(...barVia(outerSide, z), 0.167)
     centreBlocks((x, z, r, a, b) => this.add(x, z, r, a, b))

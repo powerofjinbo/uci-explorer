@@ -40,14 +40,16 @@ function groundMesh(x, z) {
 }
 test('the 4 m survey grid remains below the theatre paving at all four approaches', () => {
   let samples = 0
-  for (let u = -19.42; u <= 15.9; u += 0.205)
-    for (let v = -2.9; v < 16.22; v += 0.209) {
+  // Split each old interval in two so the new knee walls can exclude
+  // their own footprints without losing coverage of the open lanes.
+  for (let u = -19.42; u <= 15.9; u += 0.205 / 2)
+    for (let v = -2.9; v < 16.22; v += 0.209 / 2) {
       const { x, y, z } = point(u, v)
       if (theatreMargin(u, v) < 0 || !w.free(x, z, 0.18)) continue
       assert.ok(groundMesh(x, z) < y - 0.002, [u, v].join(' '))
       samples++
     }
-  assert.ok(samples > 9800)
+  assert.ok(samples > 38000)
 })
 
 test('all four stair lanes lead to real treads, with clearance under the light strings and canopy', () => {

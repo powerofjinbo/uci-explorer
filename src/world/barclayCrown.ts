@@ -64,7 +64,7 @@ function panels(s:Section,high:boolean,near:boolean){
     // Two edges are visible in the scan. The return on the roof is
     // about 46 cm deep, while the metal lip projects past the face.
     const width=high?.439:.447
-    const lip=high?.157:i===1?.169:.156
+    const lip=high?(i===2?.154:.181):.188
     e.block(0,w,rim-1.313,rim,-width,-.021,lining)
     e.block(-.058,w+.058,rim-.078,rim+.009,-width-.014,lip,putty,ALUMINUM)
     if(!near)return
@@ -116,6 +116,9 @@ export function barclayCrown(s:Section,near:boolean){
     roof(shell,high)
   }
   for(const u of vents)smokeVent(s,u,near)
+  // The short exhaust clears the coping and breaks the far skyline.
+  s.post(413.023,20.283,-87.94,.363,1.513,'#b9afa4',near?10:6)
+  s.post(413.023,21.781,-87.94,.504,.254,putty,near?10:6)
   if(!near)return
   const flashing:Tint='#c2b5a6'
   for(const [u,v,y] of [[386.99,-51.369,16.926],[390.85,-88.123,20.41]]){
@@ -126,6 +129,4 @@ export function barclayCrown(s:Section,near:boolean){
     s.post(u,16.513,-72.061,.092,.648,flashing,7)
     s.post(u,17.148,-72.061,.124,.065,putty,7)
   }
-  s.post(413.284,20.283,-88.11,.359,.982,flashing,9)
-  s.post(413.284,21.255,-88.11,.482,.159,putty,10)
 }

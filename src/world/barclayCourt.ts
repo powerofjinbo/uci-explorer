@@ -1,6 +1,7 @@
 import { cornerTurn, seam } from './barclayApron'
 import type { Section } from './construction'
 import { ALUMINUM, CONCRETE, EXPOSED, SANDED, TILES, type XYZ } from './mesh'
+import { truckEnd } from './barclayYard'
 import { courtPaving } from './highBayPaving'
 import {
   canopyFace, corner, floor, glassFront, glassSide, joinEast,
@@ -95,7 +96,17 @@ function paving(s:Section){
 }
 
 export function barclayCourt(s:Section,f:Section){
-  courtPaving(s,field,()=>true)
+  const line=courtPaving(s,field,()=>true)
+  for(const u of [397.529,400.172,402.871,409.238,412.162])
+    line([u,-120.112],[u,-115.836],.078,'#ded7bd',.014)
+  for(const v of [-120.112,-115.836])
+    line([397.529,v],[412.162,v],.068,'#ded7bd',.015)
+  // Stripe the clear strip by the east curb. The dock must stay clear
+  // between the painted bays so a truck can line up with a shutter.
+  for(let i=0;i<8;i++){
+    const z=-125.84+i*1.329
+    line([truckEnd-1.531,z+1.141],[truckEnd-.141,z],.084,'#995e4e',.011)
+  }
   eastWalk(s)
   loading(s)
   paving(f)

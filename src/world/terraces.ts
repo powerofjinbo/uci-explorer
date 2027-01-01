@@ -74,7 +74,7 @@ import { inEngineering,quadTop,quadGround } from './engineeringSite'
 import { pineLevel } from './pineCourt'
 import {cartLevel,cartUnder} from './libraryCartPlan'
 import {jaoBridgeLevel,underJaoBridge} from './jaoBridgeSite'
-import {apronGrade, frontWalk} from './barclayApron'
+import {apronGrade, frontWalk, frontRails} from './barclayApron'
 import {lowColumns} from './barclayPlan'
 import {gatewayAngle as angle,gatewayRampLevel,underGatewayRamp} from './gatewayRampPlan'
 import { libraryEntries, galleryY } from './libraryPlan'
@@ -163,23 +163,23 @@ export const theatre: Terrace = {
 export const barVia = (u: number, v: number) => onAxis(theatre, u, v)
 export const barGrade: Grade = apronGrade
 export const barWalk = frontWalk
-export const barRails = [-10.194, -6.586, -2.892, 0.774, 4.174]
+export const barRails = frontRails
 export const barColumns = lowColumns
 export const barBorders = [
   [
-    [-19.537, 7.125],
-    [-17.911, 5.471],
-    [-14.328, 7.456],
+    [-21.489, 8.584],
+    [-19.136, 5.843],
+    [-15.396, 7.456],
     [-10.516, 7.486],
     [-10.516, 15.803],
-    [-13.835, 15.803],
+    [-13.442, 17.616],
   ],
   [
     [4.444, 7.683],
     [11.941, 7.683],
     [14.954, 5.618],
-    [14.954, 8.794],
-    [7.995, 15.803],
+    [14.954, 10.977],
+    [7.917, 18.328],
     [4.444, 15.803],
   ],
 ]
