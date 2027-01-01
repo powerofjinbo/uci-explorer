@@ -1,3 +1,4 @@
+import {solarObstacle} from './mpsPvPlan'
 import {approach,entryBarrier,underEntry} from './mpsAccessSite'
 import {metric,mpsGrid} from './surveySites'
 import {crossing,crossingLevel,crossingObstacle} from './mpsBridgeSite'
@@ -43,6 +44,7 @@ export function mpsObstacle(x:number,z:number,y:number,r=.24){
   }
   if(Math.abs(u-bren)<.49+r&&v>brenDoor[0]-r&&v<brenDoor[1]+r&&Math.abs(y-levels[1])>.39)return true
   if(Math.abs(u-office)<.47+r&&v>athleticsDoor[0]-r&&v<athleticsDoor[1]+r&&Math.abs(y-levels[0]+split)>.45)return true
+  if(solarObstacle(a,b,y,r))return true
   if(v>aisle-r&&v<street+r){
     if(y>6&&Math.abs(u-lip)<.139+r)return true
     if(y< -7.2&&Math.abs(u-throat)<.139+r)return true

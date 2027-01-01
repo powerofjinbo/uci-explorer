@@ -1,3 +1,7 @@
+import {mpsLinks,mesaWalk} from './mpsLinks'
+import {mpsBridgeId,gallery} from '../world/mpsBridgeSite'
+import {mesaEntry} from '../world/mpsAccessSite'
+import {mpsGrid} from '../world/surveySites'
 import {phoenixLevel} from '../world/phoenixSite'
 import {jaoLink,jaoRoute} from '../world/jaoBridgeRoute'
 import {jaoGrid} from '../world/jaoBridgePlan'
@@ -113,7 +117,7 @@ export class Pathfinder {
       this.fill([...via(a,l),...via(a,r),...via(d,r),...via(d,l)],[],255)
     }
     const east=world.bridges.some(b=>b.id===dceBridgeID)?dceLinks(world,index):[]
-    for(const link of [jaoLink(index),...east]){
+    for(const link of [jaoLink(index),...east,...mpsLinks(world,index)]){
       this.passages.set(link.a,link)
       this.passages.set(link.b,link)
     }
@@ -224,6 +228,9 @@ export class Pathfinder {
     if(world.byNumber.has('901')){
       court(brenEventsGrid,-43,30,-29,49)
       court(brenEventsGrid,0,-50,12,-34)
+    }
+    if(world.bridges.some(b=>b.id===mpsBridgeId)){
+      court(mpsGrid,-46,25,21,63,(u,v)=>gallery.level(u,v)!==undefined||mesaEntry.level(u,v)!==undefined)
     }
     // The switchback and both end flights lie beyond the main span's
     // rail buffer. Test their actual drops and clear the inflated corner
@@ -341,6 +348,8 @@ export class Pathfinder {
     const regular = (a:Point,b:Point) => jaoRoute(a,b,(p,q)=>this.search(p,q)) ?? this.search(a,b)
     const grid = (a:Point,b:Point) => dceRoute(this.world,a,b,regular) ?? regular(a,b)
     const solve = () => watsonRoute(start, end, grid) ?? grid(start,end)
+    const mesa=mesaWalk(this.world,start,end)
+    if(mesa&&!parked.some(p=>nearestOnLine(p.x,p.z,mesa.flatMap(q=>[q.x,q.z])).distance<2.3))return mesa
     if (!parked.length) return solve()
     const saved = new Map<number, number>()
     try {

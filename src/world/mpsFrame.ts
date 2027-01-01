@@ -32,7 +32,8 @@ function floor(s:Section,near:boolean){
     for(let i=1;i<5;i++)for(const v of [track,aisle,front]){
       const rear=v===track
       if(!rear&&u>lip&&u<throat&&i===4)continue
-      const d=rear?aisle:v===aisle?front:street
+      const d=rear?(u>stairs[1].u?stairs[1].v-stairs[1].width:aisle):
+        v===aisle?front:u<stairs[0].u?stairs[0].v:street
       const a=slab(i,u,v,rear,u)-.188,b=slab(i,u,d,rear,u)-.188,t=.321
       const q=n.at
       for(const r of [-.184,.184]){
@@ -45,19 +46,24 @@ function floor(s:Section,near:boolean){
       g.quad(q(-.06,h,l-.59),q(.06,h,l-.59),q(.06,h,l+.59),q(-.06,h,l+.59),white,LIGHT)
     }
   }
-  // Paint the two rows against the rails. Stop either side of the
-  // half-level ramp, the elevator approach and the open driveways.
+  // Each ninety-degree bay contains two opposing rows. Keep the
+  // crossover lanes and both sides of the stairwells clear.
   const at=(i:number,u:number,v:number):XYZ|undefined=>{
     const [x,z]=arc(u,v),h=decks[i].level(x,z)
     return h===undefined?undefined:p(x,h+.016,z)
   }
   for(let j=0;j<43;j++){
     const u=-58+j*2.74
-    for(let i=0;i<5;i++)for(const [a,b] of [[track+.588,track+5.446],[street-5.49,street-.57]]){
-      if(a>0&&u> -11&&u<17)continue
-      if(a>0&&u>lip-.19&&u<throat+.19)continue
+    for(let i=0;i<5;i++)for(const [a,b] of [
+      [track+.588,track+5.446],[aisle-5.711,aisle-.482],[aisle+.491,aisle+5.634],
+      [front-5.606,front-.484],[front+.483,front+5.636],[street-5.49,street-.57],
+    ]){
+      if(a>=front&&u> -11&&u<17)continue
+      if(a>front&&u< -54)continue
+      if(a>track+1&&b<street-1&&(u>49.64||u< -54.51||u> -7.2&&u<2.18))continue
+      if(a>aisle&&u>lip-.19&&u<throat+.19&&i===4)continue
       const A=at(i,u-.047,a),B=at(i,u-.047,b),C=at(i,u+.047,b),D=at(i,u+.047,a)
-      if(A&&B&&C&&D)g.quad(A,B,C,D,'#e8e4d9')
+      if(A&&B&&C&&D)g.quad(A,B,C,D,'#f2efe6')
     }
   }
 }

@@ -112,10 +112,10 @@ function frontage(s:Section,text?:Inscriptions){
   // The retaining wall encloses the narrow garden well next to the lift.
   s.block(6.12,7.467,-7.798,-3.627,31.189,37.489,wall,FORMED)
   s.block(6.149,7.457,-3.639,-3.479,31.185,37.486,trim)
-  s.box(14.375,.202,31.21,7.804,.745,.118,navy)
+  s.turn(14.375,31.295,-.035).box(0,.202,0,7.804,.745,.143,navy)
   s.box(1.415,6.895,37.415,6.777,.869,.147,navy)
   if(!text)return
-  text.put(s.at(14.375,.223,31.292),s.grid.angle,'MESA PARKING STRUCTURE',6.164,.433,white)
+  text.put(s.at(14.375,.223,31.388),s.grid.angle-.035,'MESA PARKING STRUCTURE',6.164,.433,white)
   text.put(s.at(1.415,6.891,37.507),s.grid.angle,'MESA PARKING STRUCTURE',6.148,.426,white)
   for(const x of [12.601,17.169]){
     s.box(x,-.421,30.572,1.249,.065,.214,metal)

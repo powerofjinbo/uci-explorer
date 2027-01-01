@@ -3,7 +3,7 @@ import {Section} from './construction'
 import {ALUMINUM,FORMED,GLASS,LOUVER,MEMBRANE,PRECAST,type Batch,type XYZ} from './mesh'
 import {cast,metal,navy,trim,white} from './mpsFrame'
 import {levels} from './mpsPlan'
-import {mabOutline,mabWalls,mobOutline,officeAngle} from './mpsOfficesPlan'
+import {mabOutline,mabWalls,mob,mobOutline,officeAngle} from './mpsOfficesPlan'
 import {mpsGrid,type XY} from './surveySites'
 
 const windowFrame='#5a676a',windowPane='#425d66',stone='#d4cab7',shade='#a9a299',panel='#e2dfd5'
@@ -54,15 +54,15 @@ function door(n:Section,u:number,h:number,label:string,text:Inscriptions){
 function artsPlant(s:Section,near:boolean){
   // Rounded screen on the triangular roof, concentric with the measured
   // returns of the lower rim. Pad heights differ across the enclosure.
-  const r=15.14,N=near?29:16
-  const corner=(i:number):XY=>[-29.22-r*Math.cos(i),30.609+r*Math.sin(i)]
+  const r=15.385,N=near?29:16
+  const corner=(i:number):XY=>[-28.865-r*Math.cos(i),30.658+r*Math.sin(i)]
   for(let i=0;i<N;i++){
     const a=-.172+3.287*i/N,b=-.172+3.287*(i+1)/N
     const [x,z]=corner(a),[u,v]=corner(b)
     const n=s.turn(x,z,Math.atan2(v-z,u-x)),w=Math.hypot(u-x,v-z)
     n.face(0,w,3.541,5.635,0,screen,LOUVER)
-    n.turn(0,0,Math.PI).face(-w,0,3.541,5.635,.071,shade,LOUVER)
-    n.lid(-.004,w+.004,-.077,.019,5.642,trim)
+    n.turn(0,0,Math.PI).face(-w,0,3.541,5.635,.381,shade,LOUVER)
+    n.lid(-.004,w+.004,-.396,.019,5.642,trim)
     if(near)n.box(0,4.598,.039,.074,2.119,.117,metal)
   }
   for(const [u,v,t,w,d,y,cols] of [
@@ -125,11 +125,13 @@ export function mesaOffice(g:Batch,text?:Inscriptions){
   membrane(s,roof,(x,z)=>.287-.01572*((x-71.49)*Math.cos(officeAngle)+(z+11.644)*Math.sin(officeAngle)), -.241)
   const inside=[...mobOutline.slice(0,3),...mobOutline.slice(5)]
   membrane(s,inside,(_x,z)=>.388+.005*z,-.255)
-  s.edges(inside,(n,i,w)=>{
-    if(i===4)return
+  const screenLine:XY[]=[inside[0],mob(-.131,-5.931),mob(-.136,.091),mob(-.398,26.944),
+    mob(-.403,29.661),inside[5]]
+  s.edges(screenLine,(n,i,w)=>{
+    if(i===5)return
     n.face(0,w,.266,3.084,0,screen,LOUVER)
-    n.turn(0,0,Math.PI).face(-w,0,.266,3.084,.106,shade,LOUVER)
-    n.lid(-.008,w+.008,-.115,.008,3.093,trim)
+    n.turn(0,0,Math.PI).face(-w,0,.266,3.084,.422,shade,LOUVER)
+    n.lid(-.008,w+.008,-.433,.008,3.093,trim)
     if(text)for(let j=0;j<w;j+=1.571)n.box(j,1.715,.021,.091,2.743,.116,metal)
   })
   for(const [x,z,w,d,y] of [[68.022,-12.878,4.159,3.848,1.463],[70.281,-5.969,2.711,2.901,2.924],

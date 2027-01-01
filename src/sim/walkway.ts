@@ -1,5 +1,6 @@
 import { lowerOffice } from '../world/administrationGrade'
 import {sspsRoute} from './sspsPath'
+import {mesaWalk} from './mpsLinks'
 import {mpsRoute} from './mpsPath'
 import {scpsRoute} from './scpsPath'
 import {rowlandRoute} from './rowlandPath'
@@ -186,6 +187,8 @@ export class Walkway {
       ?? sspsRoute(from, point, (a, b) => this.clear(a, b))
       ?? mpsRoute(from, point, (a, b) => this.clear(a, b))
     if (garage) return garage
+    const mesa=mesaWalk(this.world,from,point,(a,b)=>this.clear(a,b))
+    if(mesa)return mesa.slice(1)
     const levels = watsonRoute(from, point, (a, b) => {
       const path = this.search(a, b)
       return path && [a, ...path]

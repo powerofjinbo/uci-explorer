@@ -1,6 +1,6 @@
 import {GradeField} from './studentGradeField'
 import type {XYZ} from './mesh'
-import {aisle,arc,front,levels,lip,rows,slab,stairs,street,throat,track} from './mpsPlan'
+import {aisle,arc,front,highWalk,landing,levels,lowWalk,lip,rows,slab,stairs,street,throat,track} from './mpsPlan'
 
 // Each ruled bay uses the same triangle diagonal for walking, the top of
 // the slab and its soffit. End flights are open through all five storeys.
@@ -26,6 +26,20 @@ function parking(i:number){
       panel(front,stairs[0].v)
       panel(stairs[0].v+stairs[0].width,street)
     }else panel(front,street)
+  }
+  // A short triangular threshold fills the gap between the straight
+  // stair and the chords defining the curved edge of the garage.
+  const e=stairs[2]
+  for(let j=1;j<rows.length;j++){
+    const u=rows[j-1],v=rows[j],m=(u+v)/2
+    if(v<highWalk[1]||u>lowWalk[0])continue
+    const [a,b]=arc(u,street),[c,d]=arc(v,street)
+    const l=Math.max(a,e.u),r=Math.min(c,e.u+e.width)
+    if(l>=r)continue
+    const A=slab(i,u,street,false,m),B=slab(i,v,street,false,m)
+    const lip=(x:number):XYZ=>[x,A+(B-A)*(x-a)/(c-a),b+(d-b)*(x-a)/(c-a)]
+    const threshold=(x:number):XYZ=>[x,landing(e,i),e.v]
+    field.patch(lip(l),threshold(l),threshold(r),lip(r),'walk')
   }
   return field
 }

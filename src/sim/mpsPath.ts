@@ -24,6 +24,8 @@ const towers=stairs.map(s=>{
   return stops
 })
 
+export const bridgeFlight=towers[2].slice(4,8)
+
 function join(stops:Stop[],p:Footpoint,y:number,accept:(q:Stop)=>boolean){
   let best=16*16,index=-1
   for(const [i,q] of stops.entries()){

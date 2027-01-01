@@ -43,6 +43,10 @@ export const stations:Station[]=centers.map(([x,y,z],i)=>{
   const width=z>77.4?1.864:1.914
   return {x,z,y,width,along:length,at:(u,h=0)=>[x+dz*u,y+h,z-dx*u]}
 })
+// Under the entry the two office landings must clear the full width.
+export const piers:XYZ[]=[4,18,21,25,29].map(i=>stations[i].at(0,-.295))
+export const abutments:XYZ[]=[56.217,77.023].flatMap(z=>[-1,1].map((k):XYZ=>
+  [axis(z)+k*2.064,straightY(z),z]))
 const entrance:XYZ=[-5.47,levels[2],31.06]
 const top=stations[0],bottom=stations.at(-1)!
 export const crossing=new GradeField(),gallery=new GradeField(),court=new GradeField()
@@ -105,6 +109,10 @@ function fence(edges:Edge[],x:number,z:number,y:number,r:number){
   return false
 }
 export function crossingObstacle(x:number,z:number,y:number,r:number){
+  if(z>41.37&&z<100.52&&x> -9.43&&x<9.115){
+    for(const [u,h,v] of piers)if(y<h&&Math.hypot(x-u,z-v)<.357+r)return true
+    for(const [u,h,v] of abutments)if(y<h+1.16&&Math.abs(v-z)<.373+r&&Math.abs(x-u)<.358+r)return true
+  }
   return z>30.45&&z<103.16&&(
     (x> -9&&x<11.58&&y> -1.573&&fence(rails,x,z,y,r))||
     (z<59&&x> -28&&x< -2.27&&y< -1.72&&fence(galleryRails,x,z,y,r)))

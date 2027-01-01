@@ -1,9 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus},{mpsGrid,plan,metric},{Walkway},parking]=await modules(
-  'world/campus','world/surveySites','sim/walkway','world/mpsPlan'
+const [{Campus},{mpsGrid,plan,metric},{Walkway},parking,access,{Guide},{createBuildings},{Pathfinder}]=await modules(
+  'world/campus','world/surveySites','sim/walkway','world/mpsPlan','world/mpsAccessSite','content/guide','world/buildings','sim/pathfinder'
 )
 const {mpsId,stairs,levels,landing,atStair,arc,polar}=parking
 const campus=createCampus(Campus),building=campus.byId.get(mpsId)
@@ -110,5 +111,92 @@ test('MPS garden and second-storey gallery stay under the level 3 bridge landing
     const there=traverse(points,y)
     near(there.h,y,.075)
     near(traverse([...points].reverse(),there.h).h,y)
+  }
+})
+
+const approaches=[
+  [access.brenGrid,2.96,-16.31,19.94,levels[1],-2.401],
+  [access.athleticsGrid,-6,30.21,-21.271,-8.556,-8.806],
+  [access.athleticsGrid,-5.48,30.21,-18.821,-8.556,-8.767],
+  [mpsGrid,22.34,61.21,8.737,levels[1],-3.165],
+  [mpsGrid,22.34,61.21,12.834,levels[1],-3.113],
+  [mpsGrid,22.34,61.21,17.512,levels[1],-3.092],
+]
+test('MPS Athletics, Bren link, Mesa vehicle gates and sidewalk reach their own floors',()=>{
+  for(const [grid,l,r,v,y,h] of approaches){
+    const points=[l,r].map(u=>{
+      const [x,z]=plan(grid,...(grid===mpsGrid?[v,u]:[u,v]))
+      return {x,z}
+    })
+    near(walk(points,y).h,h,.072)
+    near(walk(points.reverse(),h).h,y)
+  }
+  const {booth,athleticsGrid}=access
+  assert.ok(campus.blockedAt(...plan(athleticsGrid,booth.u,booth.v),-8.619))
+  for(const [a,b,h] of [[parking.bren,19.94,levels[1]],[parking.office,-18.899,-8.556],
+    [10.78,parking.street,levels[1]],[6.704,parking.street,levels[1]]]){
+    for(const y of levels.map(z=>z+(a===parking.office?-parking.split:0)))
+      assert.equal(campus.blockedAt(...map(...arc(a,b)),y,.275),Math.abs(y-h)>.2)
+  }
+})
+
+test('MPS and the attached offices have separate arrivals on open ground or gallery',()=>{
+  const guide=new Guide(campus)
+  for(const [id,y] of [[mpsId,-3.46],[158056898,-3.479],[158056899,-7.04]]){
+    const {entry}=guide.get('b-'+id)
+    near(campus.deck(entry.x,entry.z),y,.074)
+    walk([entry,entry],y)
+  }
+  const path=[[-16.084,44.394],[-27.774,56.577],[-28.739,59.578],[-23.72,59.49],
+    [-12.446,58.112],[-2.757,57.575],[6.765,57.537],[8.667,56.319],[8.738,43.36]]
+  near(traverse(path,levels[1]).h,-3.46,.045)
+  near(traverse(path.reverse(),-3.46).h,levels[1])
+})
+
+test('MPS near and far meshes retain the eight sloping canopies, exposed slot and walking clearances',()=>{
+  const initial=campus.data.buildings
+  campus.data.buildings=[building]
+  const material=new MeshBasicMaterial({side:DoubleSide})
+  const group=createBuildings(campus,material,false)
+  campus.data.buildings=initial
+  const model=group.children.find(o=>o.name==='Buildings')
+  const ray=new Raycaster()
+  for(const [k,geom] of [model.geometry,model.userData.far].entries()){
+    model.geometry=geom
+    assert.ok(geom.attributes.position.count<(k?26500:59000))
+    const cast=(u,h,v,dir=-1)=>{
+      const [x,z]=map(u,v)
+      ray.set(new Vector3(x,h,z),new Vector3(0,dir,0))
+      return ray.intersectObject(model,false)[0]
+    }
+    for(const [u,v,h] of [[-56,-6,10.87],[-36,-6,11.21],[-24,-6,10.815],[-6,-6,11.04],
+      [11,-6,11.06],[29,-6,11.285],[45,-6,11.555],[61,-6,11.745],[-43,-6,6.38],[-1,35,10.89]]){
+      near(cast(u,18,v).point.y,h,.092)
+    }
+    for(const [u,v,h] of [[8.738,43.36,-3.46],[-5.434,32.815,-.051],[-5.434,32.815,-3.479],
+      [-5.434,32.815,-6.958],[-5.922,66.24,1.98],[-6.093,78.61,1.611],[.171,89.961,.738],
+      [13.326,29.86,-3.479],[12.84,18.061,-.032],[2.387,17.281,3.397]]){
+      const y=campus.deck(...map(u,v),h)
+      near(cast(u,y+.216,v).point.y,y,.063)
+      const roof=cast(u,y+.1,v,1)
+      assert.ok(!roof||roof.distance>1.841)
+    }
+  }
+  material.dispose()
+})
+
+test('MPS route graph separates both sidewalks, the gallery and the level 3 crossing',()=>{
+  const graph=new Pathfinder(campus)
+  const routes=[
+    [[8.738,43.36],[12.4,102.14],20], [[-5.4,26.35,levels[2]],[12.4,102.14],0],
+    [[-11,57.95],[6,57.95],0], [[-12,73.45],[4,73.45],0], [[-16.084,44.394],[8.738,43.36],0],
+  ]
+  const point=([u,v,h])=>at([u,v],h??campus.deck(...map(u,v)))
+  for(const [a,b,n] of routes)for(const [from,to] of [[point(a),point(b)],[point(b),point(a)]]){
+    const route=graph.find(from,to)
+    assert.ok(route?.length>1)
+    const end=walk(route,from.y)
+    assert.equal(end.risers,n)
+    near(end.h,to.y,.087)
   }
 })

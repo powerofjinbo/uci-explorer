@@ -1,12 +1,21 @@
 import type {Tree} from './campus'
-import {registerTrees} from './registeredTrees'
+import {registerTrees,type CrownFit} from './registeredTrees'
 import {mpsGrid} from './surveySites'
 
 // Inclined panels directly above the Athletics driveway and opposite
 // corner, the lift roof, and the three-storey edge over the gallery were
 // classified as tree crowns. The stems in the sunken garden are separate.
+// Refine the growth below the elevated walks separately. The measured
+// upper returns here belong to the bridge, not to the two low crowns.
+const garden:CrownFit[]=[
+  [[-323.54,-498.78],[-.52,39.7,5.34,'bloom',4.04,3.73,-2.49,5,15,2286752132,1683628897,2393016520]],
+  [[-316.87,-487.7],[-9.82,49.75,4.14,'bloom',4.38,3.51,-2.633,5,23,2287267712,3532370395,2743310714]],
+  [[-290.91,-477.36],[-10.365,78.264,10.962,'pine',9.11,8.21,.919,14,38,2506119224,3062127469,1434864293]],
+  [[-273,-480],[-1.383,94.225,10.516,'oak',11.379,8.64,2.872,1,37,2789265564,2760467793,893334456]],
+]
 export function mpsTrees(trees:Tree[]){
-  registerTrees(trees,mpsGrid,[],[
+  registerTrees(trees,mpsGrid,garden,[
+    [-322,-521],[-321,-527],
     [-359,-581],[-313,-568],[-324.42,-502.62],
     [-318,-468],[-321,-475],[-326,-486],[-323,-482],
   ])
