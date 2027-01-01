@@ -15,17 +15,19 @@ import { type Place } from '../content/guide'
 import { Batch, type XYZ } from '../world/mesh'
 import type { Input, Motion } from './motion'
 import { nearJaoBridge } from '../world/jaoBridgeSite'
+import { nearDCE } from '../world/studentHealthBridgeRoute'
 import { nearWatson } from '../world/watsonSite'
 import type { Footpoint } from './watsonPath'
 import { Pathfinder, line } from './pathfinder'
 
+const overpass=(x:number,z:number)=>nearJaoBridge(x,z)||nearDCE(x,z)
 export class Navigation {
   target?: Place
   path: number[] = []
   private elevations: number[] = []
   private locate(m: Motion) {
     const multi =
-      !m.flying && this.elevations.length > 1 && (nearWatson(m.x, m.z) || nearJaoBridge(m.x, m.z))
+      !m.flying && this.elevations.length > 1 && (nearWatson(m.x, m.z) || overpass(m.x, m.z))
     return nearestOnLine(m.x, m.z, this.path, false, multi ? this.elevations : undefined, m.y)
   }
   left = 0
@@ -77,7 +79,7 @@ export class Navigation {
     this.target = to
     this.root.visible = true
     const { x, z } = to.entry
-    const y = nearJaoBridge(x, z) ? (to.entry as Footpoint).y : undefined
+    const y = overpass(x, z) ? (to.entry as Footpoint).y : undefined
     this.marker.position.set(x, this.world.deck(x, z, y), z)
     this.plan(from)
   }
@@ -240,9 +242,11 @@ export class Navigation {
     const near = this.locate(m)
     const direct = distance(m, end)
     if (direct < 6.2) {
-      // The lower path passes directly beneath Ring Mall. A marker can
+      // The paths cross at different levels. A marker can
       // be within a few steps in plan and still be a full deck away.
-      const otherDeck = !m.flying && nearJaoBridge(end.x, end.z) && Math.abs(m.y - this.marker.position.y) > 2.7
+      const rise = Math.abs(m.y - this.marker.position.y)
+      const otherDeck = !m.flying && ((nearJaoBridge(end.x,end.z) && rise > 2.7) ||
+        (nearDCE(end.x,end.z) && (rise > .41 || direct > 2.31)))
       if (!otherDeck && (!m.flying || m.altitude < 19 || (this.following && direct < 3.7 && m.altitude < 50)))
         return this.target
     }

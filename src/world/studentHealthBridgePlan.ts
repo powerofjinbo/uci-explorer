@@ -1,4 +1,5 @@
-import type {Bridge,Path} from './campus'
+import type {Bridge,Path,Tree} from './campus'
+import {registerTrees} from './registeredTrees'
 import {CourtGrade,courtSurface,profile} from './highBayGrade'
 import {axis,metric,outlineAt,type XY} from './surveySites'
 import {flight,nearFlightRail,type Flight} from './studentHealthSite'
@@ -134,6 +135,10 @@ export function dceObstacle(x:number,z:number,y:number,r:number){
     if(y>=h-.492&&y<h+1.68&&Math.abs(d-dceRadius+.041)<r+.116)return true
     if(u>westLip+.327&&u<eastLip-.364)return false
   }
+  // Preserve the passage beneath the high turn of the switchback.
+  // Its lower leg and the solid eastern abutment have no headroom.
+  const floor=span.level(u,v)??approach.level(u,v)
+  if(floor!==undefined&&y<floor-.51&&(u>=eastLip||y+2.142>floor))return true
   if(u<2.53&&y<14.32){
     for(const [a,b] of dceBents)if(Math.hypot(a-u,b-v)<r+.217&&(span.level(a,b)??0)>y+.441)return true
     if(u>1.773-r&&u<2.31+r&&Math.abs(v-1.074)<1.753+r&&y<14.134)return true
@@ -153,6 +158,20 @@ export function dceObstacle(x:number,z:number,y:number,r:number){
     const h=low+(high-low)*k
     if(y>=h-.478&&y<h+1.091&&Math.hypot(u-a[0]-dx*k,v-a[1]-dz*k)<r+.061)return true
   }
+  return false
+}
+
+export function dceCameraHit(x:number,z:number,y:number){
+  if(x<664||x>719||z<80||z>108)return false
+  const [u,v]=metric(dceGrid,x,z)
+  // An orbiting camera on the lower sidewalk can reach back through
+  // the solid abutment, even when its height clears the road surface.
+  if((u<2.62||u>43.36)&&dceObstacle(x,z,y,.216))return true
+  if(u>westLip&&u<eastLip&&Math.abs(Math.abs(v-dceCenter(u))-dceRadius)<.19&&
+     y>dceProfile(u)-.421&&y<Math.max(chord(u),dceProfile(u)+1.114)+.153)return true
+  const floor=span.level(u,v)??approach.level(u,v)
+  if(floor!==undefined&&y<floor+.138&&(u>=eastLip||y>floor-.565))return true
+  if(u> -1.789&&u<2.048&&v> -1.074&&v<3.219&&y>17.59&&y<18.211)return true
   return false
 }
 
@@ -180,4 +199,19 @@ export function dcePaths(paths:Path[]){
   }
   if(!paths.some(p=>p.id===-23608))
     paths.push({id:-23608,k:'walk',w:1.982,p:local([44.93,.438],[44.93,7.761],[45.824,9.438])})
+}
+
+// The earlier crown fit included the two top chords. Mask their
+// returns, allow the high branches above the west end (clear to 18.51 m)
+// and trim the eastern pine to the north rail. The apparent stem on
+// the east court is a continuous flat CE1 roof at 31.03 m.
+export function dceTrees(trees:Tree[]){
+  registerTrees(trees,dceGrid,[
+    [[689,97],[17.453,9.388,7.407,'oak',8.836,8.29,1.547,0,38,2826834285,2592255633,2692450926]],
+    [[673,100.61],[4.329,7.558,15.107,'pine',6.097,5.855,-3.0372,16,27,2521144416,2458287442,1332784801]],
+    [[673.26,90.99],[4.516,-2.641,20.476,'pine',7.868,6.815,2.329,16,40,2540446618,2541112711,2309144957]],
+    [[709.24,99.51],[40.503,5.539,7.437,'oak',5.987,4.981,1.5377,0,26,2205183153,1669229434,2105637002]],
+    [[702.72,100.48],[33.251,7.114,16.105,'pine',7.082,6.318,-2.8237,9,40,3092359763,2424082778,1787322007]],
+    [[705.47,89],[35.821,-3.27,15.125,'pine',6.409,3.814,3.118,9,40,3075449723,2680009578,2370464140]],
+  ],[[717,103]])
 }

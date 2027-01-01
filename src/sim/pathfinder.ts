@@ -2,6 +2,8 @@ import {phoenixLevel} from '../world/phoenixSite'
 import {jaoLink,jaoRoute} from '../world/jaoBridgeRoute'
 import {jaoGrid} from '../world/jaoBridgePlan'
 import { bioCafeGrid, brandywineGrid, brenEventsGrid, crawfordHallGrid, kriegerGrid, mcgaughGrid, metric, phoenixGrid, plan, scienceGrid, steinhausGrid, universityClubGrid, type Axis } from '../world/surveySites'
+import {dceGrid,dceBridgeID,approach,span} from '../world/studentHealthBridgePlan'
+import {dceLinks,dceRoute} from '../world/studentHealthBridgeRoute'
 import {onClubStairs} from '../world/universityClubSite'
 import { beds } from '../world/pineCourt'
 import {parkObstacles} from '../world/parkSite'
@@ -21,7 +23,7 @@ const inverse = [2, 3, 0, 1, 6, 7, 4, 5]
 const col = (x: number) => clamp(Math.round((x - west) / step), 0, nx - 1)
 const row = (z: number) => clamp(Math.round((z - north) / step), 0, nz - 1)
 const coords = (i: number) => ({ x: west + (i % nx) * step, z: north + Math.floor(i / nx) * step })
-const tunnel=jaoLink(p=>row(p.z)*nx+col(p.x))
+const index=(p:Point)=>row(p.z)*nx+col(p.x)
 const railsBlock = (mask: number, i: number) => (mask & (1 << i)) !== 0
 const minCosts: Record<string, number> = {
   ring: 10,
@@ -78,6 +80,7 @@ export class Pathfinder {
   private rails = new Uint8Array(size)
   private g = new Float32Array(size)
   private prev = new Int32Array(size)
+  private passages = new Map<number,ReturnType<typeof jaoLink>>()
   constructor(readonly world: Campus) {
     // Rasterize paths once, using the same footprint and bridge data as the scene.
     this.cost.fill(38)
@@ -108,6 +111,11 @@ export class Pathfinder {
       const a=b.u[0],d=b.u.at(-1)!
       const l=b.v0*sign,r=b.v1*sign
       this.fill([...via(a,l),...via(a,r),...via(d,r),...via(d,l)],[],255)
+    }
+    const east=world.bridges.some(b=>b.id===dceBridgeID)?dceLinks(world,index):[]
+    for(const link of [jaoLink(index),...east]){
+      this.passages.set(link.a,link)
+      this.passages.set(link.b,link)
     }
     this.bridgeEdges()
   }
@@ -217,6 +225,14 @@ export class Pathfinder {
       court(brenEventsGrid,-43,30,-29,49)
       court(brenEventsGrid,0,-50,12,-34)
     }
+    // The switchback and both end flights lie beyond the main span's
+    // rail buffer. Test their actual drops and clear the inflated corner
+    // of CE6 only for cells that fall on the surveyed approach.
+    if(world.bridges.some(b=>b.id===dceBridgeID)){
+      const path=(x:number,z:number)=>span.level(x,z)!==undefined||approach.level(x,z)!==undefined
+      court(dceGrid,-6.7,-12.8,4.2,14.1,path)
+      court(dceGrid,41.4,-14.3,48.1,11.7,path)
+    }
     for (const k of cells) {
       const from = coords(k)
       // The map buffer closes the walk between the glass corner and
@@ -322,7 +338,8 @@ export class Pathfinder {
   find(start: Point, end: Point, parked: readonly Point[] = []): Point[] | undefined {
     // Carts can be moved between searches. Temporarily block only the occupied
     // cells, leaving the much larger campus grid untouched after the search.
-    const grid = (a:Point,b:Point) => jaoRoute(a,b,(p,q)=>this.search(p,q)) ?? this.search(a,b)
+    const regular = (a:Point,b:Point) => jaoRoute(a,b,(p,q)=>this.search(p,q)) ?? this.search(a,b)
+    const grid = (a:Point,b:Point) => dceRoute(this.world,a,b,regular) ?? regular(a,b)
     const solve = () => watsonRoute(start, end, grid) ?? grid(start,end)
     if (!parked.length) return solve()
     const saved = new Map<number, number>()
@@ -359,7 +376,8 @@ export class Pathfinder {
         const pts: (Point & {y?:number})[] = [end]
         for (let k = i; k !== src; k = prev[k]) {
           pts.push(coords(k))
-          if (k===tunnel.a&&prev[k]===tunnel.b || k===tunnel.b&&prev[k]===tunnel.a) pts.push(...tunnel.trace(k))
+          const tunnel=this.passages.get(k)
+          if(tunnel&&prev[k]===(k===tunnel.a?tunnel.b:tunnel.a))pts.push(...tunnel.trace(k))
         }
         pts.push(start)
         const simple: Point[] = []
@@ -382,7 +400,8 @@ export class Pathfinder {
       g[i] = -1
       const x = i % nx,
         z = Math.floor(i / nx)
-      if (i===tunnel.a||i===tunnel.b) {
+      const tunnel=this.passages.get(i)
+      if (tunnel) {
         const j=i===tunnel.a?tunnel.b:tunnel.a
         const next=base+tunnel.length/step*minCosts.bike
         if (cost[j]!==255 && next<g[j]-.001) {

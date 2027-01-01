@@ -159,3 +159,17 @@ test('the two classroom flights meet both landings with matching collision and m
     }
   }
 })
+
+test('both number fives sit ahead of their plates and the foyer floor hides the terrain',()=>{
+  const {ray,near}=clinic
+  for(const [a,b,v,h,size,d] of [[-25.2,-21.2,-4.981,9.388,.525,2.573],[22.6,18.7,8.481,9.608,.365,3.552]]){
+    const hit=offset=>ray(near,[a,h+offset*size,v],[b,h+offset*size,v])?.distance
+    close(hit(.423),d,.002)
+    assert.ok(hit(-.161)>d+.008)
+  }
+  for(const [u,v] of [[-20.747,.443],[-20.864,4.694],[-20.037,-2.119]]){
+    const y=ray(near,[u,8.155,v],[u,7.387,v])?.point.y
+    close(y,7.765)
+    assert.ok(world.surface(...pos(u,v))<y-.018)
+  }
+})

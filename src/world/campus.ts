@@ -16,7 +16,7 @@ import {apsTrees} from './apsTrees'
 import {apsLevel,apsObstacle} from './apsSite'
 import {brandywineLevel,brandywineObstacle} from './brandywineSite'
 import {musicMediaLevel} from './musicMediaSite'
-import {dceBridgeID,dceLevel,dceObstacle,dcePaths,surveyedDCE} from './studentHealthBridgePlan'
+import {dceBridgeID,dceLevel,dceObstacle,dcePaths,dceTrees,surveyedDCE} from './studentHealthBridgePlan'
 import {healthPaths,healthObstacle} from './studentHealthSite'
 import {clubBarriers,reconcileClubPaths} from './universityClubSite'
 import {reconcileJaoPaths} from './jaoCycleway'
@@ -407,7 +407,10 @@ export class Campus {
       for(const {path,top} of airbBarriers)this.block({p:outlineAt(airbGrid,path),holes:[],top})
     }
     if(data.buildings.some(b=>b.c==='5'))healthPaths(data.paths)
-    if(data.paths.some(p=>p.id===dceBridgeID))dcePaths(data.paths)
+    if(data.paths.some(p=>p.id===dceBridgeID)){
+      dceTrees(data.trees)
+      dcePaths(data.paths)
+    }
     if(data.buildings.some(b=>b.c==='801')){
       reconcileClubPaths(data.paths)
       for(const {path,top} of clubBarriers)this.block({p:outlineAt(universityClubGrid,path),holes:[],top})
