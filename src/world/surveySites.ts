@@ -53,6 +53,9 @@ import {engineeringGatewayOutline,engineeringGatewayWalls} from './engineeringGa
 import {labPlan as elfOutline,labWalls as elfWalls} from './engineeringLabPlan'
 import {merageTwoOutline,merageTwoWalls} from './merageTwoPlan'
 import {educationOutline,educationWalls,educationRoof,lawOutline,lawWalls,lawRoof,floor as courtFloor} from './lawPlan'
+import * as publicServices from './publicServicesPlan'
+import * as healthTwo from './healthTwoPlan'
+import * as continuing from './continuingPlan'
 import {mpaaOutline,mpaaWalls,mpaaAngle,floor as mpaaFloor,mainRoof as mpaaRoof,crown as mpaaCrown} from './mpaaPlan'
 import {merageOneOutline,merageOneWalls} from './merageOnePlan'
 import {annexPlan,annexShell,detachedShell,annexFloor,trailerPlan,trailerShell,trailerFloor} from './engineeringAnnexPlan'
@@ -211,6 +214,10 @@ export const engineeringLabGrid=axis(287.913,238.311,-.66176)
 export const engineeringGatewayGrid=engineeringLabGrid
 export const merageTwoGrid=axis(432.602,-81.069,-.1352)
 export const lawGrid=axis(631.95,-94.21,-.01545)
+export const publicServicesGrid=axis(728.2,-64.48,publicServices.axisAngle)
+export const policeGrid=pivot(publicServicesGrid,0,0,publicServices.turn)
+export const healthTwoGrid=axis(724.66,33.67,1.55526757)
+export const continuingGrid=axis(733.72,113.83,1.55526757)
 export const mpaaGrid=axis(534.99,-128.45,mpaaAngle)
 export const merageOneGrid=axis(434.23,-118.31,.336391)
 export const engineeringAnnexGrid=axis(216.46,197.79,-.66176)
@@ -433,6 +440,22 @@ export const surveys:Record<string,Survey>={
   '221':{
     axis:merageTwoGrid,base:6.42,roof:19.66,top:26.8,levels:4,
     outline:merageTwoOutline,groundWalls:merageTwoWalls,
+  },
+  '6':{
+    axis:healthTwoGrid,base:healthTwo.ground,roof:12.81,top:healthTwo.top,levels:1,
+    outline:healthTwo.outline,groundWalls:healthTwo.walls,
+  },
+  '7':{
+    axis:publicServicesGrid,base:publicServices.foyer,roof:publicServices.roof,top:11.98,levels:2,
+    outline:publicServices.hall,groundWalls:publicServices.hallWalls,
+  },
+  [publicServices.policeID]:{
+    axis:policeGrid,base:publicServices.foyer,roof:publicServices.high,top:11.98,levels:2,label:[1.427,20.472],
+    outline:publicServices.diagonal,groundWalls:publicServices.policeWalls,
+  },
+  '8':{
+    axis:continuingGrid,base:continuing.low,roof:continuing.roof,top:33.81,levels:5,label:[-3,-7],
+    outline:continuing.outline,groundWalls:continuing.walls,
   },
   '2':{
     axis:mpaaGrid,base:mpaaFloor,roof:mpaaRoof,top:mpaaCrown,levels:4,

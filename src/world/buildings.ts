@@ -43,6 +43,10 @@ import {brenEvents} from './brenEvents'
 import {merageTwo} from './merageTwo'
 import {education} from './education'
 import {law} from './law'
+import {publicServices,policeWing} from './publicServices'
+import {policeID} from './publicServicesPlan'
+import {healthTwo} from './healthTwo'
+import {continuing} from './continuing'
 import {mpaa} from './mpaa'
 import {merageOne} from './merageOne'
 import {engineeringAnnex,engineeringTrailer} from './engineeringAnnex'
@@ -384,6 +388,9 @@ const models:Partial<Record<string,Builder>>={
   [audId]:rockwellAuditorium,[recId]:rockwellCenter,
   '321':engineeringGateway,'323':engineeringLab,
   '221':merageTwo,
+  '7':publicServices,[policeID]:policeWing,
+  '6':healthTwo,
+  '8':continuing,
   '2':mpaa,
   '3':education,
   '4':law,

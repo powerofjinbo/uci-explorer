@@ -1,7 +1,7 @@
 import {steelTube} from './bridgeSteel'
 import {Section} from './construction'
 import {courtPaving} from './highBayPaving'
-import {ALUMINUM,EXPOSED,FORMED,type Batch,type XYZ} from './mesh'
+import {ALUMINUM,EXPOSED,FORMED,LIGHT,type Batch,type XYZ} from './mesh'
 import {flightMesh} from './studentHealthPaving'
 import {
   approach,dceBents,dceCenter,dceGrid,dceGuards,dcePostX,dcePostZ,dceRadius,dceSoffit,dceStations,
@@ -40,6 +40,11 @@ function bay(s:Section,a:Station,b:Station,j:number,detail:boolean){
     tube(point(a,guard,1.021),point(b,guard,1.021),.067,.068,rail)
     if(!detail)continue
     tube(point(a,guard,.129),point(b,guard,.129),.052,.058,rail)
+    // Small recessed downward lamps alternate with the unlit posts.
+    if(j%2===0){
+      s.box(a.x,a.h+.523,a.center+guard-.044*k,.106,.274,.109,rail,ALUMINUM)
+      s.box(a.x,a.h+.496,a.center+guard-.104*k,.075,.164,.014,'#fff2d7',LIGHT)
+    }
     const c=guard-.061*k
     g.rod(point(a,c,.901),point(b,c,.901),.033,zinc,6)
     for(let i=1;i<17;i++){

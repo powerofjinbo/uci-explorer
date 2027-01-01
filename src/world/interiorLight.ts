@@ -1,5 +1,6 @@
 import {pippinLight} from './pippinLight'
 import {naturalDropLight} from './naturalDropLight'
+import {continuingLight} from './continuingLight'
 import {phoenixLight} from './phoenixLight'
 import {administrationLight} from './administrationLight'
 import {clubLight} from './universityClubLight'
@@ -266,6 +267,7 @@ vec3 entranceIrradiance(vec3 pos,vec3 n) {
   ${phoenixLight}
   ${naturalDropLight}
   ${clubLight}
+  ${continuingLight}
   return rgb;
 }
 `

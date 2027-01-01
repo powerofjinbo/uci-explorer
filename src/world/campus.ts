@@ -59,6 +59,9 @@ import {greenhouseObstacle,greenhousePaths,greenhouseVerge} from './greenhouseGr
 import {lawObstacle,lawPaths,towerLevel} from './lawSite'
 import {lawTrees} from './lawTrees'
 import {trailerObstacle,trailerPaths,trailerTrees} from './socialTrailerSite'
+import {servicesPaths} from './publicServicesSite'
+import {healthTwoPaths} from './healthTwoSite'
+import {continuingDeck,continuingObstacle,continuingSite} from './continuingSite'
 import {mpaaObstacle,mpaaTrees} from './mpaaSite'
 import {meragePlanting} from './merageTrees'
 import {mallTrees} from './mallTrees'
@@ -452,6 +455,9 @@ export class Campus {
       dceTrees(data.trees)
       dcePaths(data.paths)
     }
+    if(data.buildings.some(b=>b.c==='7'))servicesPaths(data.paths,data.trees)
+    if(data.buildings.some(b=>b.c==='6'))healthTwoPaths(data.paths,data.trees)
+    if(data.buildings.some(b=>b.c==='8'))continuingSite(data.trees,data.paths)
     if(data.buildings.some(b=>b.c==='801')){
       reconcileClubPaths(data.paths)
       for(const {path,top} of clubBarriers)this.block({p:outlineAt(universityClubGrid,path),holes:[],top})
@@ -620,11 +626,13 @@ export class Campus {
     const athleticsCol=Math.max(0,Math.ceil((-581-left)/spacing))
     const eastCol=Math.min(width/spacing,Math.floor((581-left)/spacing))
     const lawCol=Math.min(width/spacing,Math.floor((685-left)/spacing))
-    const healthCol=Math.min(width/spacing,Math.floor((720-left)/spacing))
+    const healthCol=Math.min(width/spacing,Math.floor((761-left)/spacing))
     for(let j=firstRow;j<=lastRow;j++){
       const z=top+j*spacing
       const start=z>=-475&&z<=-145?athleticsCol:firstCol
-      const end=z>=21&&z<=121?healthCol:z>121&&z<=189?eastCol:z>=-166&&z<=-79?lawCol:z>=-194&&z< -166?eastCol:lastCol
+      const end = z >= -93 && z <= 159 ? healthCol
+        : z >= -166 && z < -93 ? lawCol
+        : z >= -194 && z <= 189 ? eastCol : lastCol
       for(let i=start;i<=end;i++){
         const k=j*w+i
         h[k]=Math.round(underDeck(left+i*spacing,z,h[k]*.01,spacing)*100)
@@ -667,6 +675,7 @@ export class Campus {
     if(sspsObstacle(x,z,y,r))return true
     if(apsObstacle(x,z,y,r))return true
     if(trailerObstacle(x,z,r))return true
+    if(continuingObstacle(x,z,y,r))return true
     if(mpaaObstacle(x,z,r))return true
     if(educationObstacle(x,z,y,r))return true
     if(brandywineObstacle(x,z,y,r))return true
@@ -690,6 +699,8 @@ export class Campus {
     if(gym!==undefined)return gym
     const arena=eventsStair(x,z,previous,ceiling)
     if(arena!==undefined)return arena
+    const ce=continuingDeck(x,z,previous,ceiling)
+    if(ce!==undefined)return ce
     const dce=dceLevel(x,z,previous,ceiling)
     if(dce!==undefined)return dce
     const rowland=rowlandLevel(x,z,previous,ceiling)

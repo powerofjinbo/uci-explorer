@@ -203,7 +203,9 @@ export const chinese: Record<string, string> = {
 export const extraTerms: Record<string, string> = {
   '1': 'Barclay Theater 表演',
   '5': 'clinic 校医院 看病 医疗 医务室',
-  '8': 'DCE Extension 语言班',
+  '6': 'SHC II Student Health Center 2 Central Housing Office 校医院',
+  '7': 'PSB public services 公共服务楼',
+  '8': 'DCE Extension CE1 语言班',
   '101': '图书馆 自习室',
   '102': '借书 自习室',
   '111': 'Administration 行政中心',

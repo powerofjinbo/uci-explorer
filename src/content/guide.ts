@@ -1,6 +1,10 @@
 import { kuciAnnex, kuciHall } from '../world/kuciPlan'
 import {greenhouseArrival} from '../world/greenhouseGrade'
 import {arrival as airbDoor} from '../world/airbSite'
+import {servicesEntry,policeEntry} from '../world/publicServicesSite'
+import {policeID} from '../world/publicServicesPlan'
+import {healthTwoArrival} from '../world/healthTwoSite'
+import {continuingArrival} from '../world/continuingSite'
 import {clinicArrival,fiveArrival,sixArrival} from '../world/studentHealthSite'
 import {sspsId} from '../world/sspsPlan'
 import {sspsArrival} from '../world/sspsSite'
@@ -309,6 +313,10 @@ export class Guide {
       if(b.id===171170903)entry={x:-491.914,z:-206.749}
       if(b.c==='236')entry={x:sixArrival[0],z:sixArrival[1]}
       if(b.c==='238')entry={x:fiveArrival[0],z:fiveArrival[1]}
+      if(b.c==='7')entry={x:servicesEntry[0],z:servicesEntry[1]}
+      if(b.id===policeID)entry={x:policeEntry[0],z:policeEntry[1]}
+      if(b.c==='6')entry={x:healthTwoArrival[0],z:healthTwoArrival[1]}
+      if(b.c==='8')entry={x:continuingArrival[0],z:continuingArrival[1]}
       if(b.c==='5')entry={x:clinicArrival[0],z:clinicArrival[1]}
       if(b.id===sspsId)entry={x:sspsArrival[0],z:sspsArrival[1]}
       if(b.c==='801')entry={x:clubArrival[0],z:clubArrival[1]}

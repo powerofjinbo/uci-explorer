@@ -25,6 +25,9 @@ import {engineeringGatewayCourt} from './engineeringGatewayCourt'
 import {engineeringAnnexCourt} from './engineeringAnnexCourt'
 import {beallCourt} from './beallCourt'
 import {lawCourt} from './lawCourt'
+import {servicesCourt} from './publicServices'
+import {healthTwoCourt} from './healthTwo'
+import {continuingCourt} from './continuingCourt'
 import {mpaaCourt} from './mpaaCourt'
 import {merageCampusCourt} from './merageCampusCourt'
 import {musicMediaCourt} from './musicMediaCourt'
@@ -403,6 +406,9 @@ export function plazas(world: Campus, g: Batch, seats: Seat[], film = new Batch(
   athleticsCourt(g)
   cohenTheatreCourt(g)
   musicMediaCourt(g)
+  servicesCourt(g)
+  healthTwoCourt(g)
+  continuingCourt(g)
   mpaaCourt(g)
   lawCourt(g)
   merageCampusCourt(g,film)
