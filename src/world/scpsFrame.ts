@@ -56,19 +56,19 @@ function slabs(s:Section){
 
 function retaining(s:Section){
   const edge=(a:number,b:number,c:number,d:number,h=-5.789)=>s.block(a,b,-9.08,h,c,d,cast,FORMED)
-  edge(west,west+1.32,back,front,-7.715)
-  edge(east-1.32,east,back,front)
-  for(const [a,b] of [[west,innerWest+1.32],[innerEast-1.32,east]]){
-    edge(a,b,back,back+1.32,b>0?-5.823:-7.77)
-    edge(a,b,front-1.32,front,b>0?-5.823:-7.77)
+  edge(west,west+1.93,back,front,-7.715)
+  edge(east-1.93,east,back,front)
+  for(const [a,b] of [[west,innerWest+1.93],[innerEast-1.93,east]]){
+    edge(a,b,back,back+1.93,b>0?-5.823:-7.77)
+    edge(a,b,front-1.93,front,b>0?-5.823:-7.77)
   }
-  for(const x of [innerWest,innerEast-1.32]){
-    edge(x,x+1.32,north,back,x>0?-6.27:-7.74)
-    edge(x,x+1.32,front,south,x>0?-5.81:-7.74)
+  for(const x of [innerWest,innerEast-1.93]){
+    edge(x,x+1.93,north,back,x>0?-6.27:-7.74)
+    edge(x,x+1.93,front,south,x>0?-5.81:-7.74)
   }
   for(const [a,b,h] of [[innerWest,-37.68,-7.70],[-34.77,-19,-7.59],[-19,innerEast,-5.791]]){
-    edge(a,b,south-1.32,south,h)
-    edge(a,b,north,north+1.32,-7.73)
+    edge(a,b,south-1.93,south,h)
+    edge(a,b,north,north+1.93,-7.73)
   }
   for(const v of [north,south-4.2])for(const u of [-37.76,-34.77])
     s.block(u,u+.08,-8.855,-8.02,v,v+4.2,cast)

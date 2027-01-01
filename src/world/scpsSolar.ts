@@ -50,9 +50,9 @@ function truss(s:Section,u:number,i:number,a:number,b:number,near:boolean){
 
 export function scpsSolar(s:Section,near:boolean){
   for(let i=0;i<3;i++)modules(s,i,near)
-  for(const u of solarLines){
-    const low=u<upperWest,a=low?back+.36:north+.36,b=low?front-.36:south-.36
-    const lo=low?3:4
+  for(const u of [...solarLines,54.36]){
+    const low=u<upperWest||u>54,a=low?back+.36:north+.36,b=low?front-.36:south-.36
+    const lo=u<upperWest?3:4
     for(const [i,v] of [[0,a],[1,seam],[2,8.67],[2,b]]){
       const y=flatY(lo,u,v),h=arrayY(i,v)-.296
       s.box(u,(y+h)/2,v,.228,h-y,.226,steel,ALUMINUM)

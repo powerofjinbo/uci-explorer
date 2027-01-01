@@ -1,6 +1,7 @@
+import {approach,approachLevel,island} from './scpsApron'
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
-import {ALUMINUM,ASPHALT,CONCRETE,FORMED,GLASS,SANDED} from './mesh'
+import {ALUMINUM,ASPHALT,CONCRETE,FORMED,GLASS,SANDED,SOLAR,type XYZ} from './mesh'
 import {bronze,cast,navy,peach,rail,sand,white} from './scpsFrame'
 import {
   cornice,east,eastApron,flutes,forecourt,kiosk,landing,levels,lift,lipBack,lipCount,lipDepth,
@@ -37,8 +38,10 @@ function entranceSteps(s:Section){
     const l=c+n*lipDepth,r=d+n*lipDepth
     g.quad(p(a,y-.619,l),p(b,y-.619,r),p(b,y,r),p(a,y,l),cast)
   }
-  s.block(36.26,37.03,-5.851,-4.286,38.73,40.69,cast,FORMED)
-  s.block(36.21,37.08,-4.287,-4.222,38.68,40.74,white)
+  s.block(36.26,37.66,-5.851,-4.286,38.73,40.69,cast,FORMED)
+  s.block(36.21,37.71,-4.287,-4.222,38.68,40.74,white)
+  s.block(37.66,41.17,-5.769,-4.742,39.28,39.66,cast,FORMED)
+  s.block(37.66,41.19,-4.744,-4.662,39.244,39.696,white)
   for(const u of [31.63,35.39]){
     const v=lipBack(u)-.153,d=lipEnd(u)+.117,h=lipHeight(lipCount(u))
     for(const [z,y] of [[v,ground],[d,h]])s.pipe([u,y-.098,z],[u,y+.902,z],.038,rail)
@@ -147,8 +150,52 @@ function booth(s:Section,near:boolean,text?:Inscriptions){
   }
 }
 
+function approachMesh(s:Section){
+  const p=s.at,walkEdge=(a:XYZ,h:number):XYZ=>[a[0],a[1]+h,a[2]]
+  for(const field of [approach,island])for(const {a,b,c,finish} of field.faces){
+    const road=finish==='road'
+    s.g.tri(p(...a),p(...b),p(...c),road?'#777674':'#c6aa97',road?ASPHALT:CONCRETE)
+  }
+  for(const field of [approach,island])for(const {a,b,drop} of field.edges){
+    const A=p(...a),B=p(...b),l=p(...walkEdge(a,-drop)),r=p(...walkEdge(b,-drop))
+    s.g.quad(A,l,r,B,'#b8afa3')
+    s.g.quad(A,B,r,l,'#b8afa3')
+  }
+}
+
+function crossing(s:Section){
+  const t=s.turn(25.19,37.52,.117),p=t.at,g=t.g
+  const h=-3.029,metal='#808783',ink='#2c302b'
+  t.post(0,-5.619,0,.042,3.481,metal,6)
+  const diamond=(r:number,z:number,color:string)=>{
+    g.quad(p(0,h-r,z),p(r,h,z),p(0,h+r,z),p(-r,h,z),color)
+  }
+  diamond(.574,.048,ink)
+  diamond(.546,.055,'#d9c635')
+  g.quad(p(-.574,h,.032),p(0,h+.574,.032),p(.574,h,.032),p(0,h-.574,.032),metal)
+  const line=(u:number,y:number,x:number,v:number,r:number)=>t.pipe([u,h+y,.072],[x,h+v,.072],r,ink,5)
+  line(.043,.174,-.026,-.053,.059)
+  line(-.026,-.045,-.154,-.21,.039)
+  line(-.026,-.045,.107,-.207,.039)
+  line(.021,.131,-.156,-.012,.032)
+  line(.021,.131,.146,.017,.032)
+  line(.072,.229,.078,.266,.066)
+  g.quad(p(-.215,-2.146,-.05),p(-.215,-2.334,.209),p(.215,-2.334,.209),p(.215,-2.146,-.05),'#354352',SOLAR)
+  g.quad(p(-.215,-2.146,-.05),p(.215,-2.146,-.05),p(.215,-2.334,.209),p(-.215,-2.334,.209),metal)
+  const mark=(u:number,v:number)=>s.at(u,(approachLevel(u,v)??forecourt(u,v,true))+.022,v)
+  g.quad(mark(13.066,38.176),mark(12.872,39.208),mark(13.191,39.239),mark(13.379,38.212),white)
+  g.quad(mark(12.872,39.208),mark(12.236,39.471),mark(12.358,39.801),mark(13.191,39.239),white)
+  g.tri(mark(12.294,39.107),mark(11.364,39.96),mark(12.757,40.092),white)
+  for(const [x,z] of [[15.13,38.04],[17.257,38.04]]){
+    const a=mark(x-.039,z+.037),b=mark(x+.039,z+.037)
+    g.quad(a,mark(16.085,40.274),mark(16.168,40.274),b,yellow)
+  }
+}
+
 export function scpsEntry(s:Section,text?:Inscriptions){
+  approachMesh(s)
   court(s,!!text)
   colonnade(s,!!text,text)
   booth(s,!!text,text)
+  if(text)crossing(s)
 }

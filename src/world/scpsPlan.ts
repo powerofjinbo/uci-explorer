@@ -72,8 +72,8 @@ export function forecourt(u:number,v:number,apron=false){
     return lipHeight(Math.max(lipSide(u),Math.min(lipCount(u),k)))
   }
   const t=clamp((v-south)/(36.74-south))
-  const d=u<10.26?-.126+.097*(10.26-u)/3.05:u<16.28?-.126+.046*(u-10.26)/6.02:
-    u<24.57?-.08+.051*(u-16.28)/8.29:u<27.59?-.029+.286*(u-24.57)/3.02:.257+.154*(u-27.59)/.57
+  const d=u<10.26?-.213-.067*(10.26-u)/3.05:u<16.28?-.213+.104*(u-10.26)/6.02:
+    u<24.57?-.109+.066*(u-16.28)/8.29:u<27.59?-.043+.3*(u-24.57)/3.02:.257+.154*(u-27.59)/.57
   return levels[1]+d*t
 }
 export const eastApron=(u:number)=>levels[1]-.043*(u-east)
@@ -102,7 +102,7 @@ for(const u of bays){
 }
 for(const v of [back+.36,-18.22,seam,-3.8,2.52,8.67,15.64,front-.36]){
   posts.push([west+.36,v],[innerWest+.36,v])
-  if(v<front-.36&&v>back+.36)posts.push([innerEast-.36,v])
+  if(v<front-.36&&v>back+.36&&v> -12.92)posts.push([innerEast-.36,v])
 }
 for(const v of [back+.36,front-.36])posts.push([innerEast-.36,v])
 export const entrances=[
@@ -153,7 +153,9 @@ for(const x of [innerWest,innerEast-.264]){
 }
 wall(start,end,seam-.139,seam+.139)
 wall(landing,turn,spine-.264,spine+.264)
-wall(36.26,37.03,38.73,40.69)
+wall(36.26,37.66,38.73,40.69)
+wall(37.66,41.17,39.28,39.66)
+wall(25.148,25.232,37.478,37.562)
 for(const u of [31.63,35.39])wall(u-.042,u+.042,lipBack(u)-.15,lipEnd(u)+.12)
 wall(landing,edge,stairBack,stairBack+.098)
 wall(landing,edge,stairFront-.098,stairFront)

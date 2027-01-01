@@ -4,6 +4,7 @@ import {eventsMargins,eventsTrees} from './brenEventsSite'
 import {barriers as crawfordMargins,crawfordLevel,crawfordObstacle,crawfordTrees} from './crawfordSite'
 import {aquaticsId,outline as aquatics,water as poolY} from './aquaticsPlan'
 import {airbGrid,brenEventsGrid,crawfordHallGrid} from './surveySites'
+import {scpsTrees} from './scpsTrees'
 import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {scpsLevel,scpsObstacle} from './scpsSite'
 import {brandywineStems} from './brandywineStems'
@@ -253,6 +254,7 @@ export class Campus {
       if(data.buildings.some(b=>b.c==='519'))biologyTrees(data.trees)
       if(data.buildings.some(b=>b.c==='512'))memoryTrees(data.trees)
       if(data.buildings.some(b=>b.c==='411'))lectureTrees(data.trees)
+      if(data.buildings.some(b=>b.id===171169300))scpsTrees(data.trees)
       if(data.buildings.some(b=>b.id===157979900)){
         studentTrees(data.trees)
         patioTrees(data.trees)
@@ -387,6 +389,7 @@ export class Campus {
       for(const {path,top} of rearBarriers)this.block({p:outlineAt(reinesGrid,path),holes:[],top})
     }
     if(data.buildings.some(b=>b.c==='411')){
+      if(data.buildings.some(b=>b.id===171169300))scpsTrees(data.trees)
       for(const {path,top} of labCourtBeds)this.block({p:outlineAt(pslhGrid,path),holes:[],top})
     }
     if(data.buildings.some(b=>b.c==='417')){

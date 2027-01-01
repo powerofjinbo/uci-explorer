@@ -1,3 +1,4 @@
+import {approachLevel,island} from './scpsApron'
 import {metric,scpsGrid} from './surveySites'
 import {
   approachY,east,eastApron,edge,edgeDistance,end,entrances,flatY,forecourt,front,back,innerWest,
@@ -20,14 +21,18 @@ export function scpsLevel(x:number,z:number,previous?:number,ceiling=Infinity){
       for(let i=1;i<=4;i++)offer(levels[i])
     }else if(v>=stairBack&&v<=stairFront&&u>landing&&u<=edge){
       for(let i=1;i<4;i++)offer(stairY(i,u,v<spine))
-    }else if(onPlaza(u,v))offer(forecourt(u,v))
+    }else if(onPlaza(u,v))offer(island.level(u,v)??forecourt(u,v))
+    else{
+      const apron=approachLevel(u,v)
+      if(apron!==undefined)offer(apron)
+    }
     return y
   }
   if(u>east&&u<=57.13&&v>=-24.32&&v<=-12.55){
     offer(eastApron(u))
     return y
   }
-  if(!onMain(u,v))return
+  if(!onMain(u,v))return approachLevel(u,v)
   if(onSlope(u,v)){
     for(let i=0;i<4;i++)offer(slope(i,u,v))
   }else{
@@ -44,22 +49,36 @@ export function underScps(x:number,z:number,raw:number){
   if(!near(x,z))return raw
   const [u,v]=metric(scpsGrid,x,z)
   const d=edgeDistance(u,v)
-  if(d>.02)return Math.min(raw,levels[0]-.205)
-  if(u>27.97&&u<37.17&&v>36.29&&v<40.89){
+  if(d>0){
+    if(westPortal(u,v))return Math.min(raw,d<.807?approachY(v)-.139:levels[0]-.196)
+    // Keep the final metre of terrain against the outer face. The next
+    // vertices drop through the solid retaining wall, not the sidewalk.
+    if(d<.969)return Math.min(raw,levels[1]-.112)
+    return Math.min(raw,levels[0]-.205)
+  }
+  const apron=approachLevel(u,v)
+  if(apron!==undefined){
+    const cut=u<0?.057:u>38.92&&v>37.55&&v<39.28?.196:.103
+    return Math.min(raw,apron-cut)
+  }
+  if(u>28.54&&u<36.48&&v>36.29&&v<40.89){
     const distance=v-lipBack(Math.max(29,Math.min(u,35.42)))
     return Math.min(raw,levels[1]-.116+.451*Math.max(-.54,distance))
   }
-  if(u>36.71&&u<39.12&&v>36.38&&v<39.27)return Math.min(raw,levels[1]-.142)
+  if(u>36.46&&u<38.46&&v>36.38&&v<39.31)return Math.min(raw,levels[1]-.158)
   if(u>24.9&&u<27.98&&v>37.05&&v<38.46)return Math.min(raw,forecourt(u,v)-.143)
-  if(onPlaza(u,v))return Math.min(raw,forecourt(u,v)-.136)
-  if(u>east-.05&&u<57.14&&v> -24.32&&v< -12.55)return Math.min(raw,eastApron(u)-.095)
+  if(onPlaza(u,v))return Math.min(raw,forecourt(u,v)-(u<9.16?.069:.136))
+  if(u>east-.05&&u<57.14&&v> -24.32&&v< -12.55)return Math.min(raw,eastApron(u)-.087)
   return raw
 }
 
 export function scpsObstacle(x:number,z:number,y:number,r=.24){
   if(!near(x,z))return false
   const [u,v]=metric(scpsGrid,x,z)
-  if(y< -6.55&&edgeDistance(u,v)>=0&&edgeDistance(u,v)<1.32+r&&!westPortal(u,v))return true
+  if(y< -6.55){
+    const d=edgeDistance(u,v)
+    if(d>=0&&d<1.93+r&&(!westPortal(u,v)||u< -37.68+r||u> -34.77-r))return true
+  }
   for(const {side,a,b,i} of entrances){
     const open=i<0?y>levels[1]-.39:Math.abs(y-levels[i])<(i===0?.76:.45)
     if(open)continue
@@ -70,8 +89,8 @@ export function scpsObstacle(x:number,z:number,y:number,r=.24){
     if(Math.abs(u-start)<r+.15&&y< -7)return true
     if(Math.abs(u-end)<r+.15&&y>2.65)return true
   }
-  if(y>2.8&&Math.abs(u-upperWest)<.245+r)return true
-  if(y>-.055&&y<2.75&&(
+  if(y>2.8&&Math.abs(u-upperWest)<.245+r&&v>=north-r&&v<=south+r)return true
+  if(y>-.055&&y<2.75&&v>back-r&&v<front+r&&u>=innerWest-r&&(
     Math.abs(u-innerWest)<r+.245||
     u<upperWest+r&&(Math.abs(v-back)<r+.245||Math.abs(v-front)<r+.245)
   ))return true
