@@ -16,6 +16,7 @@ import {apsTrees} from './apsTrees'
 import {apsLevel,apsObstacle} from './apsSite'
 import {brandywineLevel,brandywineObstacle} from './brandywineSite'
 import {musicMediaLevel} from './musicMediaSite'
+import {dceBridgeID,dceLevel,dceObstacle,dcePaths,surveyedDCE} from './studentHealthBridgePlan'
 import {healthPaths,healthObstacle} from './studentHealthSite'
 import {clubBarriers,reconcileClubPaths} from './universityClubSite'
 import {reconcileJaoPaths} from './jaoCycleway'
@@ -406,6 +407,7 @@ export class Campus {
       for(const {path,top} of airbBarriers)this.block({p:outlineAt(airbGrid,path),holes:[],top})
     }
     if(data.buildings.some(b=>b.c==='5'))healthPaths(data.paths)
+    if(data.paths.some(p=>p.id===dceBridgeID))dcePaths(data.paths)
     if(data.buildings.some(b=>b.c==='801')){
       reconcileClubPaths(data.paths)
       for(const {path,top} of clubBarriers)this.block({p:outlineAt(universityClubGrid,path),holes:[],top})
@@ -471,6 +473,10 @@ export class Campus {
         this.bridges.push(surveyedArts(path,data.paths))
         continue
       }
+      if(path.id===dceBridgeID){
+        this.bridges.push(surveyedDCE(path))
+        continue
+      }
       if(path.id===mesaID){
         this.bridges.push(surveyedMesa(path))
         continue
@@ -479,10 +485,7 @@ export class Campus {
         len = nearestOnLine(0, 0, p).len
       // The bare-earth survey has no deck elevations. Restore clearance
       // where footbridges cross the shuttle road, preserving each endpoint.
-      const lift: Record<number, number> = {
-        1196280279: 1.45,
-      }
-      const crown = Math.min(1.1, len * 0.019) + (lift[path.id ?? 0] ?? 0)
+      const crown = Math.min(1.1, len * 0.019)
       const start = this.ground(p[0], p[1]) + 0.08
       const end = this.ground(p[p.length - 2], p[p.length - 1]) + 0.08
       this.bridges.push({
@@ -568,7 +571,7 @@ export class Campus {
     // Law and Education, and the clinic and Continuing Education bridge.
     const athleticsCol=Math.max(0,Math.ceil((-581-left)/spacing))
     const lawCol=Math.min(width/spacing,Math.floor((685-left)/spacing))
-    const healthCol=Math.min(width/spacing,Math.floor((683-left)/spacing))
+    const healthCol=Math.min(width/spacing,Math.floor((720-left)/spacing))
     for(let j=firstRow;j<=lastRow;j++){
       const z=top+j*spacing
       const start=z>=-475&&z<=-145?athleticsCol:firstCol
@@ -615,6 +618,7 @@ export class Campus {
     if(educationObstacle(x,z,y,r))return true
     if(brandywineObstacle(x,z,y,r))return true
     if(scpsObstacle(x,z,y,r))return true
+    if(dceObstacle(x,z,y,r))return true
     if(healthObstacle(x,z,r))return true
     if(phoenixObstacle(x,z,r))return true
     if(bioCafeObstacle(x,z,r))return true
@@ -627,6 +631,8 @@ export class Campus {
     if(gym!==undefined)return gym
     const arena=eventsStair(x,z,previous,ceiling)
     if(arena!==undefined)return arena
+    const dce=dceLevel(x,z,previous,ceiling)
+    if(dce!==undefined)return dce
     const rowland=rowlandLevel(x,z,previous,ceiling)
     if(rowland!==undefined)return rowland??this.ground(x,z)
     const education=educationLanding(x,z,previous,ceiling)
@@ -701,7 +707,7 @@ export class Campus {
     let y = ground,
       closest = Infinity
     for (const b of this.bridges) {
-      if (onWatson(b.id)||b.id===mesaID||b.id===artsBridgeID) continue
+      if (onWatson(b.id)||b.id===dceBridgeID||b.id===mesaID||b.id===artsBridgeID) continue
       if (Math.abs(x - b.p[0]) > b.len + 9 || Math.abs(z - b.p[1]) > b.len + 9) continue
       const loc = nearestOnLine(x, z, b.p)
       if (loc.distance > b.w * 0.5 + 0.12 || loc.distance >= closest) continue

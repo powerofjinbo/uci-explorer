@@ -7,6 +7,7 @@ import {socialLamps} from './socialGarden'
 import {plan,rockwellGrid,naturalOneGrid,mstbGrid,quresheyGrid,parkviewGrid,socialGrid,behaviorGrid,studentGrid,metric} from './surveySites'
 import {laneMarkings} from './innerRing'
 import {artsBridgeID} from './artsBridgeSite'
+import {dceBridgeID} from './studentHealthBridgePlan'
 import { mesaID } from './mesaSite'
 import { nearWatson, onWatson, axes } from './watsonSite'
 import { gardenLights } from './pineCourt'
@@ -106,7 +107,7 @@ function roadPaint(world: Campus, group: T.Group) {
 function bridges(world: Campus, g: Batch) {
   const roads = world.data.paths.filter((p) => p.k === 'street')
   for (const b of world.bridges) {
-    if (onWatson(b.id)||b.id===mesaID||b.id===artsBridgeID) continue
+    if (onWatson(b.id)||b.id===dceBridgeID||b.id===mesaID||b.id===artsBridgeID) continue
     const count = Math.ceil(b.len / 2.15)
     const side = (i: number) => {
       const d = (b.len * i) / count

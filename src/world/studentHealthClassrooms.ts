@@ -1,3 +1,4 @@
+import {healthBridge} from './studentHealthBridge'
 import {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,CONCRETE,GLASS,LIGHT,LOUVER,PRECAST,type Batch} from './mesh'
@@ -83,6 +84,7 @@ export function continuingSix(g:Batch,text?:Inscriptions,film?:Batch){
     if(detail)for(const x of [-2.551,-1.819,0,2.587])t.face(x,x+.017,y+.055,14.943,.011,joint)
   }
   classPaving(s,detail,true)
+  healthBridge(g,detail)
 }
 
 function shade(s:Section,l:number,r:number,y:number,n:number,detail:boolean){

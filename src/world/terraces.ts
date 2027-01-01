@@ -63,6 +63,7 @@ import { isebDeck,isebGround,onIseb } from './isebSite'
 import { atCalit,courtDeck,courtGround } from './calitSite'
 import { hallLevel } from './engineeringHallSite'
 import { inHall,ehTop,ehGround } from './ehSite'
+import {underDCE} from './studentHealthBridgePlan'
 import {healthLevel,underHealth} from './studentHealthSite'
 import {clubLevel,underClub} from './universityClubSite'
 import { inBren,brenDeck,brenGround } from './brenSite'
@@ -401,7 +402,7 @@ export function underDeck(x: number, z: number, raw: number) {
   if(onIseb(x,z))raw=isebGround(x,z,raw)
   if(atCalit(x,z))raw=courtGround(x,z,raw)
   if(inHall(x,z))raw=ehGround(x,z,raw)
-  raw=underHealth(x,z,raw)
+  raw=underDCE(x,z,underHealth(x,z,raw))
   raw=underClub(x,z,raw)
   if(inBren(x,z))raw=brenGround(x,z,raw)
   if(inEngineering(x,z))raw=quadGround(x,z,raw)
