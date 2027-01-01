@@ -1,5 +1,5 @@
 import {clubHedges} from './universityClubSite'
-import { plan, airbGrid, brenEventsGrid, brenGrid, universityClubGrid } from './surveySites'
+import { plan, airbGrid, brenEventsGrid, brenGrid, crawfordHallGrid, universityClubGrid } from './surveySites'
 import * as T from 'three'
 import { type Campus, pick, random, TAU } from './campus'
 import { hedged } from './centreSite'
@@ -142,6 +142,17 @@ export class Hedges {
       [41.122,19.885,42.98,19.244,.893,.927],[42.98,19.244,43.78,17.58,.874,.98],
       [43.78,17.58,43.78,10.802,.873,.98],
     ])this.row(world,plan(brenEventsGrid,u,v),plan(brenEventsGrid,x,z),d,h,undefined,true)
+    // Clipped groundcover follows the bank behind the west curb.
+    for(const [a,b,u,v,d,h] of [
+      [-43.181,-60.723,-43.181,-28.88,1.92,.531],[-45.089,-61.269,-45.089,-28.88,2.369,.521],
+      [-47.165,-61.234,-47.165,-28.76,2.216,.68],[-43.741,-62.087,-37.797,-62.087,2.36,1.077],
+      [-40.774,-65.39,9.543,-65.39,2.486,1.098],
+    ])this.row(world,plan(crawfordHallGrid,a,b),plan(crawfordHallGrid,u,v),d,h,undefined,true,true)
+    for(const [a,b,u,v,d,h] of [
+      [-21.627,19.312,-7.572,19.312,2.414,1.486],[-19.625,21.014,-7.58,21.014,1.856,.88],
+      [-13.96,21.777,-7.584,24.124,1.506,.983],[-17.472,36.473,-7.661,33.949,1.336,1.19],
+      [-17.495,38.579,-7.639,38.579,1.475,.935],
+    ])this.row(world,plan(crawfordHallGrid,a,b),plan(crawfordHallGrid,u,v),d,h,b<30?1.429:1.378,false,true)
     // The entrance walk at Bren Hall is lined by a rising hedge.
     for(const [u,v,x,z,d,h] of [
       [11.41,-33.792,11.41,-20.86,1.048,1.195],

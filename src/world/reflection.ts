@@ -3,7 +3,8 @@ import type { Campus } from './campus'
 import { GLASS, WINDOWS, CLAD, SLITS, RIBS, READING_GLASS, COATED_GLASS, SMOKED_GLASS, DISPLAY_GLASS, HALL_GLASS, STUDY_GLASS } from './mesh'
 import { roseU, roseV, plinthFloor } from './roseLayout'
 import { via } from './terraces'
-import {plan,plazaGrid} from './surveySites'
+import {plan,plazaGrid,crawfordHallGrid} from './surveySites'
+import {poolU,poolV,water} from './aquaticsPlan'
 import {waterline,middle,poolAxis} from './plazaBasin'
 import type { Sky } from './sky'
 
@@ -57,6 +58,8 @@ export const mirrorFunctions = `
 
 const [cx, cz] = via(roseU, roseV)
 const [poolX,poolZ]=plan(plazaGrid,poolAxis,middle)
+const [aquaticsX,aquaticsZ]=plan(crawfordHallGrid,poolU,poolV)
+export const aquaticsCenter=new T.Vector3(aquaticsX,water,aquaticsZ)
 export const reflectingPool=new T.Vector3(poolX,waterline,poolZ)
 export const polishedBase = new T.Vector3(cx, plinthFloor + 0.395, cz)
 type Wall = {
@@ -444,7 +447,10 @@ export class MirrorView {
     // needs a reflection in dry weather, distinct from the lower pavement.
     const target = polishedBase.clone().sub(cam.position)
     const pool=reflectingPool.clone().sub(cam.position)
-    if(pool.lengthSq()<18.2**2&&pool.y<-.037&&pool.normalize().dot(facing)>.541){
+    if(aquaticsCenter.distanceToSquared(cam.position)<80**2&&cam.position.y>water+.096&&
+      aquaticsCenter.clone().sub(cam.position).dot(facing)>-18.7){
+      horizontal=water
+    } else if(pool.lengthSq()<18.2**2&&pool.y<-.037&&pool.normalize().dot(facing)>.541){
       horizontal=reflectingPool.y
     } else if (target.lengthSq() < 9.1 ** 2 && target.y < -0.049 && target.normalize().dot(facing) > 0.61) {
       horizontal=polishedBase.y

@@ -942,16 +942,16 @@
     "kind": "sport",
     "no": "905",
     "ref": [
-      -473.0,
-      -276.0
+      -471.43,
+      -275.254
     ],
     "entry": [
-      -435.0,
-      -255.0
+      -440.851,
+      -256.436
     ],
     "alias": "Crawford Pool",
-    "description": "Between Bren Events Center and Crawford Hall, the swim lanes run alongside the athletics fields.",
-    "source": "https://ce.uci.edu/uci/media/Documents/campus-map.pdf"
+    "description": "At the Anteater Aquatics Complex, two water polo fields share a pool beside the concrete colonnade of Crawford Hall.",
+    "source": "https://ucirvinesports.com/facilities/anteater-aquatics-complex/9"
   },
   {
     "id": "basic-needs",

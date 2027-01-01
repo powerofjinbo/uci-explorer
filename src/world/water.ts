@@ -4,6 +4,8 @@ import { skyFunctions } from './atmosphere'
 import { siteField, fieldFunctions } from './siteField'
 import { skyMaps } from './textures'
 import { random } from './campus'
+import {crawfordHallGrid,plan} from './surveySites'
+import {poolU,poolV,width as laneLength,depth as laneWidth,water} from './aquaticsPlan'
 import type { SkyUniforms } from './materials'
 
 // All profiles are in metres, with +Y up. The pool has its own depth and
@@ -70,7 +72,7 @@ vec3 waterView(vec2 local,vec3 world){
   vec3 q=refract(eye,n,.75188);
   vec3 localDir=q*poolFrame;
   bool cascade=basin>1.5;
-  float depth=basin>.5?.36:1.745;
+  float depth=basin>.5?.36:mix(2.173,3.916,smoothstep(-5.,23.,local.x));
   float underwater=depth/max(.25,-localDir.y);
   vec2 hit=local+localDir.xz*underwater;
   vec2 edge=poolBounds-abs(local);
@@ -84,9 +86,19 @@ vec3 waterView(vec2 local,vec3 world){
   float grout=smoothstep(.474,.501,max(laid.x,laid.y));
   bottom*=1.-.12*grout*(1.-smoothstep(5.,28.,dist));
   if(basin<.5){
-    float line=1.-smoothstep(.086,.126,abs(mod(hit.y+1.27,2.54)-1.27));
-    float tee=step(abs(abs(hit.x)-poolBounds.x+1.96),.139)*step(abs(mod(hit.y+1.27,2.54)-1.27),.58);
-    bottom=mix(bottom,vec3(.009,.052,.103),max(line,tee));
+    // Both orientations of the lane markings are present under the
+    // two polo fields. Long-course tees stop before the deep east end.
+    float lane=abs(mod(hit.y,2.736)-1.368);
+    float crossLane=abs(mod(hit.x+29.112,2.432)-1.216);
+    float dx=abs(hit.x+6.974);
+    float aa=clamp(fwidth(lane)+fwidth(hit.x)*.36,.008,.48);
+    float line=(1.-smoothstep(.09-aa*.5,.09+aa*.5,lane))*step(dx,23.021);
+    float tee=(1.-smoothstep(.12-aa*.5,.12+aa*.5,abs(dx-23.021)))*step(lane,.58);
+    float crossLine=(1.-smoothstep(.083-aa*.5,.083+aa*.5,crossLane))*step(abs(hit.y),9.431);
+    float end=(1.-smoothstep(.091-aa*.5,.091+aa*.5,abs(abs(hit.y)-9.431)))*step(crossLane,.522);
+    float training=max(crossLine,end)*smoothstep(-30.24,-28.85,hit.x)*(1.-smoothstep(28.94,29.28,hit.x));
+    bottom=mix(bottom,vec3(.008,.046,.088),max(max(line,tee),.81*training));
+    bottom*=mix(.66,1.,smoothstep(.061,.43,rim));
   }
   float atten=1.-smoothstep(10.,55.,dist);
   float speck=0.;
@@ -105,6 +117,11 @@ vec3 waterView(vec2 local,vec3 world){
   float spark=pow(max(0.,dot(dir,sunDir)),795.);
   float facing=clamp(-dot(n,eye),0.,1.);
   float fresnel=.036+.79*pow(1.-facing,4.32);
+  if(basin<.5){
+    scenery=planarReflection(world,vec3(.0,1.,.0),scenery,gradient*.218,.67);
+    fresnel=.07+.836*pow(1.-facing,3.48);
+    speck*=.48;
+  }
   if(cascade){
     scenery=planarReflection(world,vec3(.0,1.,.0),scenery,gradient*.116,.49);
     fresnel=.163+.764*pow(1.-facing,3.16);
@@ -112,6 +129,17 @@ vec3 waterView(vec2 local,vec3 world){
   }
   vec3 light=bottom*(.057+daylight*vec3(.96,1.025,.971)+night*vec3(.026,.093,.144));
   light+=speck*vec3(.574,.865,.95)*daylight*(1.-cloud*.89);
+  if(basin<.5){
+    // The array on each mast faces out across a half of the playing
+    // field. Carry the cooler illumination through to the tiled floor.
+    vec2 d=vec2(abs(hit.x)-18.724,hit.y-2.47);
+    float cone=1./(1.+dot(d,d)*.0046);
+    light+=night*(bottom+speck*.24)*vec3(.243,.441,.472)*cone;
+    vec3 reflectedLight=dir*poolFrame;
+    vec2 mast=vec2(abs(local.x)-18.724,local.y-21.059);
+    vec3 toLamp=normalize(vec3(-sign(local.x)*mast.x,17.611,-mast.y));
+    scenery+=vec3(2.01,2.18,2.16)*night*pow(max(.0,dot(reflectedLight,toLamp)),215.);
+  }
   float disturbed=0.;
   if(cascade){
     float r=abs(local.y);
@@ -205,6 +233,14 @@ export function waterSurface(
   const surface = new T.Mesh(geometry, m)
   surface.receiveShadow = true
   surface.name = outline?'Schonfeld basin':basin ? 'McWilliams basin' : 'Aquatics pool'
+  return surface
+}
+
+export function aquaticsWater(sky:SkyUniforms,grain:T.Texture){
+  const [x,z]=plan(crawfordHallGrid,poolU,poolV)
+  const surface=waterSurface(sky,grain,laneLength,laneWidth,crawfordHallGrid.angle,false)
+  surface.position.set(x,water,z)
+  surface.rotation.y=-crawfordHallGrid.angle
   return surface
 }
 

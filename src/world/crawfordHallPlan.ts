@@ -33,6 +33,9 @@ export const stair={v:28.66,half:2.80,wall:.34}
 export const eastStair={start:33.54,tread:.342,count:6,low:.38,top:1.25}
 export const westStair={start:33.60,tread:.367,count:9,low:-.10,top:1.29}
 export const bulge={left:-5.85,right:-.05,v:guardS+1.15}
+// Looking in from the west, these are distances along +v. The walk
+// falls another 30 cm between u = -36 and the threshold behind the pier.
+export const passage={left:7.5*bay+.4,wall:7.5*bay+4.05,right:12.5*bay-.42,floor:-2.738,depth:11}
 export const southGate={left:23.6,right:25.7}
 
 export const buff='#d3bf9b',buffShade='#bda985',aggregate='#8b7b69',bronze='#4b4037'
@@ -48,7 +51,13 @@ export const crawfordHallOutline=clipped(gymU,gymV,0)
 export const crawfordSantoraOutline=clipped(gymU,hallV,hallAt)
 export const crawfordLinkOutline=rect(-linkU,gymV+crown,linkU,hallAt-hallV-crown)
 
-export const crawfordHallWalls:XY[][]=[rect(-gymU-gymWall,-gymV-gymWall,gymU+gymWall,gymV+gymWall)]
+const x=gymU+gymWall,z=gymV+gymWall
+// Stop the collision outline at the door at the back of the passage.
+// On the storey above, the wall is continuous across this lower recess.
+export const crawfordHallWalls:XY[][]=[[
+  [-x,-z],[x,-z],[x,z],[-x,z],[-x,passage.right],[passage.depth-gymU,passage.right],
+  [passage.depth-gymU,passage.wall],[-x,passage.wall],
+]]
 export const crawfordSantoraWalls:XY[][]=[rect(-gymU+.2,hallAt-hallV+.2,gymU-.2,hallAt+hallV-.2)]
 // The arch remains a through passage between the two flights.
 export const crawfordLinkWalls:XY[][]=[

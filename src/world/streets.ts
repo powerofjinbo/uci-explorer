@@ -1,6 +1,7 @@
 import {gatewayLanterns} from './engineeringGatewayFurnishings'
 import {engineeringGatewayGrid,universityClubGrid} from './surveySites'
 import {pereiraPaint} from './studentStreet'
+import {aquaticsId} from './aquaticsPlan'
 import {plazaWater} from './plazaSite'
 import {socialLamps} from './socialGarden'
 import {plan,rockwellGrid,naturalOneGrid,mstbGrid,quresheyGrid,parkviewGrid,socialGrid,behaviorGrid,studentGrid,metric} from './surveySites'
@@ -209,7 +210,7 @@ function pool(world: Campus, g: Batch) {
           g.rod([x, y + 0.36, z], [a, y + 1.56, b], 0.048, '#bcdfed', 6, 0.027)
         }
       }
-    } else if (a.k === 'pool' && w > 22 && d > 12 && a.p.length <= 16) {
+    } else if (a.k === 'pool' && a.id!==aquaticsId && w > 22 && d > 12 && a.p.length <= 16) {
       const f = local(x, z, theta)
       for (let i = -d / 2 + 2.6; i < d / 2 - 0.8; i += 2.55) {
         const a = f(-w / 2, i),

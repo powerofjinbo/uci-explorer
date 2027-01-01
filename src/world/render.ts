@@ -20,6 +20,8 @@ import {trevorCourtLights} from './trevorCourtLights'
 import {beallLights} from './beallCourt'
 import {gatewayLights} from './engineeringGatewayCourt'
 import {croulLights} from './croulCourt'
+import {aquaticsWater} from './water'
+import {courtyardLights} from './crawfordYard'
 import {schonfeldWater} from './schonfeldWater'
 import { fountainWater } from './infinity'
 import { ContactField } from './contact'
@@ -90,6 +92,7 @@ export class Scene {
   private readonly preview: T.Material
   private readonly travelLight = new TravelLight()
   private water!: T.Group
+  private aquatics!:T.Mesh
   private cascade!:T.Group
   private lamps!: T.InstancedMesh
   private adaptive = false
@@ -190,12 +193,13 @@ export class Scene {
     const details = streets(this.world, this.material, this.guide)
     this.posts = new LampPosts(this.world, details.lamps, this.material)
     this.scene.add(this.posts.root)
-    details.lamps.push(...plazaLights(),...croulLights(),...gatewayLights(),...athleticsLights(),...humanitiesMallLights(),...trevorCourtLights(),...beallLights(),...musicMediaLights())
+    details.lamps.push(...courtyardLights(),...plazaLights(),...croulLights(),...gatewayLights(),...athleticsLights(),...humanitiesMallLights(),...trevorCourtLights(),...beallLights(),...musicMediaLights())
     bakeSite(this.world, details.lamps, this.mobile)
     this.lamps = halos(details.lamps, this.sky.uniforms)
     this.water = fountainWater(this.sky.uniforms, this.grain)
     this.cascade=schonfeldWater(this.sky.uniforms,this.grain)
-    this.scene.add(this.lamps,this.water,this.cascade)
+    this.aquatics=aquaticsWater(this.sky.uniforms,this.grain)
+    this.scene.add(this.lamps,this.water,this.cascade,this.aquatics)
     for (const obj of [
       this.motion.avatar.root,
       this.bus.body,
@@ -434,6 +438,7 @@ export class Scene {
     }
     this.lamps.visible = !adapt && this.sky.uniforms.night.value > 0.005
     this.water.visible = this.water.position.distanceToSquared(this.camera.position) < (adapt ? 42 : 435) ** 2
+    this.aquatics.visible=this.aquatics.position.distanceToSquared(this.camera.position)<(adapt?138:619)**2
     this.cascade.visible=this.cascade.position.distanceToSquared(this.camera.position)<(adapt?48:319)**2
     const toCamera = (o: T.Object3D) => o.position.distanceToSquared(this.camera.position)
     for (const c of this.motion.carts)

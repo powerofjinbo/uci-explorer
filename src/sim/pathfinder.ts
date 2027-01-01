@@ -1,7 +1,7 @@
 import {phoenixLevel} from '../world/phoenixSite'
 import {jaoLink,jaoRoute} from '../world/jaoBridgeRoute'
 import {jaoGrid} from '../world/jaoBridgePlan'
-import { bioCafeGrid, brandywineGrid, kriegerGrid, mcgaughGrid, metric, phoenixGrid, plan, scienceGrid, steinhausGrid, universityClubGrid, type Axis } from '../world/surveySites'
+import { bioCafeGrid, brandywineGrid, brenEventsGrid, crawfordHallGrid, kriegerGrid, mcgaughGrid, metric, phoenixGrid, plan, scienceGrid, steinhausGrid, universityClubGrid, type Axis } from '../world/surveySites'
 import {onClubStairs} from '../world/universityClubSite'
 import { beds } from '../world/pineCourt'
 import {parkObstacles} from '../world/parkSite'
@@ -204,6 +204,19 @@ export class Pathfinder {
     court(steinhausGrid,-38,-43,43,39)
     court(kriegerGrid,-54,-24,42,88)
     court(jaoGrid,-24,-19,31,19)
+    // The pool approach makes a right turn below the rail. The original
+    // path crosses the retaining wall halfway up the new steps. Test both
+    // ends of the promenade and the two flights at the arena in the same way.
+    if(world.byNumber.has('903')){
+      court(crawfordHallGrid,27,-66,52,35,(u,v)=>
+        (u<32.94&&u>29.28&&v>=-46&&v<=-19)||
+        (v> -20.847&&v< -18.234&&u<41&&u>29.96))
+      court(crawfordHallGrid,-41,-25,29,61)
+    }
+    if(world.byNumber.has('901')){
+      court(brenEventsGrid,-43,30,-29,49)
+      court(brenEventsGrid,0,-50,12,-34)
+    }
     for (const k of cells) {
       const from = coords(k)
       // The map buffer closes the walk between the glass corner and

@@ -1,7 +1,9 @@
 import {barriers as airbBarriers,seatAirbTrees} from './airbSite'
 import {stairBarrier as eventsBarrier,stairLevel as eventsStair} from './brenEventsAccess'
 import {eventsMargins,eventsTrees} from './brenEventsSite'
-import {airbGrid,brenEventsGrid} from './surveySites'
+import {barriers as crawfordMargins,crawfordLevel,crawfordObstacle,crawfordTrees} from './crawfordSite'
+import {aquaticsId,outline as aquatics,water as poolY} from './aquaticsPlan'
+import {airbGrid,brenEventsGrid,crawfordHallGrid} from './surveySites'
 import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {brandywineStems} from './brandywineStems'
 import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
@@ -216,6 +218,7 @@ export class Campus {
       }
       if(data.buildings.some(b=>b.c==='325'))calitTrees(data.trees)
       if(data.buildings.some(b=>b.c==='419'))isebTrees(data.trees)
+      if(data.buildings.some(b=>b.c==='903'))crawfordTrees(data.trees)
       if(data.buildings.some(b=>b.c==='901'))eventsTrees(data.trees)
       if(data.buildings.some(b=>b.id===171169299))apsTrees(data.trees)
       if(data.buildings.some(b=>b.id===781126068))brandywineStems(data.trees)
@@ -366,6 +369,9 @@ export class Campus {
       bedOutlines.forEach((path,i)=>this.block({p:outlineAt(ecologyOneGrid,path),holes:[],top:terraceBeds[i].top}))
       this.block({p:outlineAt(ecologyOneGrid,hedge),holes:[],top:9.537})
     }
+    if(data.buildings.some(b=>b.c==='903')){
+      for(const {path,top} of crawfordMargins)this.block({p:outlineAt(crawfordHallGrid,path),holes:[],top})
+    }
     if(data.buildings.some(b=>b.c==='901')){
       for(const path of eventsMargins)this.block({p:outlineAt(brenEventsGrid,path),holes:[],top:-.97})
     }
@@ -396,6 +402,11 @@ export class Campus {
       for(const edge of westEdges)this.block({p:outlineAt(ecologyGrid,edge),holes:[],top:9.977})
     }
     for (const a of data.areas) {
+      if(a.id===aquaticsId){
+        a.r=a.p=outlineAt(crawfordHallGrid,aquatics)
+        this.block({p:a.p,holes:[],top:poolY+.28})
+        continue
+      }
       if(a.id===plazaWater){
         a.p=outlineAt(plazaGrid,basin)
         this.block({p:a.p,holes:[],top:8.57})
@@ -561,6 +572,7 @@ export class Campus {
   // The two levels of the spiral access ramp share horizontal positions.
   // Headroom, side rails and the through road depend on the current floor.
   blockedAt(x: number, z: number, y: number, r = 0.24) {
+    if(crawfordObstacle(x,z,y,r))return true
     if(eventsBarrier(x,z,y,r))return true
     if(rowlandObstacle(x,z,y,r))return true
     if(apsObstacle(x,z,y,r))return true
@@ -573,6 +585,8 @@ export class Campus {
     return isebObstacle(x,z,y,r) || gatewayRampObstacle(x,z,r) || cartObstacle(x,z,y,r) || naturalTwoObstacle(x,z,y,r) || artsServiceObstacle(x,z,y,r) || athleticsGardenObstacle(x,z,y,r) || artsBridgeObstacle(x,z,y,r) || studioFourObstacle(x,z,y,r) || artStudioObstacle(x,z,y,r) || trevorCourtObstacle(x,z,y,r) || athleticsObstacle(x,z,y,r) || beallObstacle(x,z,y,r) || rockwellObstacle(x,z,y,r) || humanitiesHallObstacle(x,z,y,r) || (nearSocial(x,z)&&socialObstacle(x,z,y,r)) || onRotundaSeat(x, z, r) || (nearWatson(x, z) && onStructure(x, z, y, r))
   }
   deck(x: number, z: number, previous?: number, ceiling?: number) {
+    const gym=crawfordLevel(x,z,previous,ceiling)
+    if(gym!==undefined)return gym
     const arena=eventsStair(x,z,previous,ceiling)
     if(arena!==undefined)return arena
     const rowland=rowlandLevel(x,z,previous,ceiling)
