@@ -1,3 +1,4 @@
+import {ShapeUtils,Vector2} from 'three'
 import {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {ALUMINUM,FOYER,GLASS,LIGHT,LOUVER,PRECAST,SANDSTONE,TERRAZZO,type Batch} from './mesh'
@@ -54,6 +55,22 @@ function surrounds(s:Section,n:number,detail:boolean){
   }
 }
 
+// A single digit otherwise has to stretch across a whole inscription
+// atlas row, which softens the edges even at pedestrian distance.
+function numberFive(t:Section,y:number,v:number,size:number){
+  const path=[
+    [-.268,.5],[.299,.5],[.299,.336],[-.124,.336],[-.142,.112],
+    [-.058,.157],[.052,.166],[.158,.146],[.249,.092],[.307,.005],[.331,-.102],
+    [.318,-.237],[.264,-.351],[.175,-.434],[.057,-.486],[-.083,-.49],
+    [-.204,-.454],[-.289,-.374],[-.343,-.253],[-.165,-.222],[-.135,-.282],
+    [-.075,-.327],[.007,-.336],[.086,-.309],[.139,-.237],[.148,-.116],
+    [.119,-.043],[.056,.002],[-.038,.013],[-.108,-.008],[-.166,-.053],[-.311,-.037],
+  ]
+  const points=path.map(([x,h])=>t.at(size*x,y+size*h,v))
+  for(const [a,b,c] of ShapeUtils.triangulateShape(path.map(([x,h])=>new Vector2(x,h)),[]))
+    t.g.tri(points[a],points[b],points[c],'#fffbed')
+}
+
 function lamp(t:Section,x:number,y:number){
   t.box(x,y,.102,.27,.23,.194,bronze,ALUMINUM)
   t.box(x,y-.079,.12,.206,.108,.178,'#fff0cd',LIGHT)
@@ -72,7 +89,7 @@ function smallEntrance(t:Section,y:number,detail:boolean){
 }
 const capMetal='#a8a699'
 
-function wings(s:Section,text:Inscriptions|undefined,detail:boolean){
+function wings(s:Section,detail:boolean){
   // The main wing wraps the plant well. Its top stays below the floor
   // of the well even through the aperture in the raised central deck.
   s.block(-1.981,18.936,6.77,10.517,-23.142,29.149,sand,SANDSTONE)
@@ -98,7 +115,7 @@ function wings(s:Section,text:Inscriptions|undefined,detail:boolean){
   back.face(-.031,.031,7.536,10.087,.028,bronze,ALUMINUM)
   if(!detail)return
   side.box(-1.495,9.608,.053,.512,.625,.093,'#233e52')
-  text?.put(side.at(-1.495,9.608,.112),side.grid.angle,'5',.235,.402,'#fffbec')
+  numberFive(side.turn(-1.495),9.608,.112,.365)
   for(const x of [.771,3.481,6.207,8.931,11.665,14.359,17.113])
     s.face(x,x+.016,7.51,11.205,29.157,'#8d7f6d')
   const end=s.turn(-1.981,0,west)
@@ -112,9 +129,12 @@ function entry(t:Section,text:Inscriptions|undefined,film:Batch|undefined,detail
   if(film){
     const clear=new Section(film,t.grid)
     clear.face(-4.598,4.598,h,top,.013,'#93a4a2')
-    t.face(-4.614,4.614,h,top,-1.782,'#aa9a80',PRECAST)
+    t.face(-4.614,4.614,h,top,-1.782,'#c4b5a1')
     t.face(-1.151,1.151,h,y,-1.76,'#4d5c5e',GLASS,2)
-    t.lid(-4.62,4.62,-1.789,.016,h,'#b0a38e',TERRAZZO)
+    for(const x of [-1.153,0,1.153])t.box(x,(y+h)/2,-1.712,.061,y-h,.116,sash)
+    t.box(0,y,-1.712,2.36,.094,.116,sash)
+    for(const k of [-1,1])t.box(2.905*k,h+.133,-1.743,3.402,.248,.107,'#948b7a')
+    t.lid(-4.62,4.62,-1.789,.016,h+.012,'#b0a38e',TERRAZZO)
     t.lid(-4.62,4.62,.016,-1.789,top,'#dac9ac',FOYER)
     for(const x of [-3.08,0,3.08])t.box(x,top-.037,-1.147,.827,.052,.284,'#ffe5b1',LIGHT)
   }else t.face(-4.614,4.614,h,top,.013,pane,GLASS,8,2)
@@ -155,13 +175,13 @@ function lobby(s:Section,text:Inscriptions|undefined,film:Batch|undefined,detail
   for(const x of [-5.888,-2.284,1.114,4.758,7.62])t.box(x,12.107,.458,.198,.046,.198,'#fff2cb',LIGHT)
   const sign=t.turn(-4.981)
   sign.box(0,9.328,.077,.863,1.012,.135,'#284257',ALUMINUM)
-  text?.put(sign.at(0,9.388,.155),sign.grid.angle,'5',.364,.61,'#fffae2')
+  numberFive(sign,9.388,.155,.525)
   sign.face(-.344,.344,8.938,8.96,.155,'#d5b158')
 }
 
 export function studentHealth(g:Batch,text?:Inscriptions,film?:Batch){
   const s=new Section(g,clinicGrid),detail=!!(text||film)
-  wings(s,text,detail)
+  wings(s,detail)
   clinicRoof(s,detail)
   lobby(s,text,film,detail)
   clinicPaving(s,detail)

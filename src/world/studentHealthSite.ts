@@ -8,7 +8,7 @@ import {ceFiveFloor,ceSixFloor,sixWalls,clinicFloor,lobbyFloor} from './studentH
 export type Flight={
   x:number;z:number;angle:number;steps:number;run:number;half:number;low:number;high:number
 }
-function flight(field:CourtGrade,f:Flight){
+export function flight(field:CourtGrade,f:Flight){
   const {x,z,angle,steps,run,half,low,high}=f
   const c=Math.cos(angle),s=Math.sin(angle)
   const pos=(u:number,v:number):XY=>[x+c*u-s*v,z+s*u+c*v]
@@ -35,6 +35,9 @@ front.pad([-26.892,-23.083,-21.28],[-5.788,-3.716],courtGrade,'walk')
 for(const [b,f] of [[-9.102,-5.788],[4.294,10.883]]){
   front.pad([-23.914,-23.083,-21.28],[b,f],courtGrade,'walk')
 }
+// The screened vestibule still needs a relief cut behind the glazing.
+// Its terrazzo is part of the building, not the outdoor concrete walk.
+front.pad([-21.28,-19.414],[-3.501,5.703],()=>lobbyFloor,'step',0)
 front.pad([-21.28,-16.553],[-9.102,-6.935],()=>lobbyFloor,'walk')
 front.pad([-21.28,-18.191],[8.707,10.883],()=>lobbyFloor,'walk')
 flight(front,clinicFlight)
@@ -74,8 +77,12 @@ export function healthPaths(paths:Path[]){
       [37.783,7.126],[22.541,7.125],[-12.46,6.75],[-38.829,6.448],
     ])]
     if(x===582.88&&z===40.02)p.p=[x,z,...place([-34.062,-1.892],[-29.082,-1.892],[-27.86,-1.892])]
-    if(x===651.65&&z===46.74)p.p=[...place([19.167,6.986],[27.249,6.986]),663.68,48.33]
-    if(x===635.75&&z===70.53)p.p=[...place([1.96,29.426],[1.96,33.264]),635.64,77.3,665.42,77.26]
+    if(x===651.65&&z===46.74)p.p=place([19.167,6.986],[27.404,6.986])
+    if(x===635.75&&z===70.53)p.p=[...place([1.96,29.426],[1.96,33.264]),635.64,77.3,662.93,77.26]
+  }
+  if(!paths.some(p=>p.id===-50005)){
+    // The narrow path follows the north wall as far as the red wing.
+    paths.push({id:-50005,k:'walk',w:1.726,p:place([-27.808,-24.431],[-9.097,-24.408])})
   }
   if(!paths.some(p=>p.id===-50002)){
     const line=(...xy:XY[])=>outlineAt(ceFiveGrid,xy)

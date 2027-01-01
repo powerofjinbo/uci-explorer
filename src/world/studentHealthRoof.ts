@@ -74,17 +74,17 @@ function clinic(s:Section,detail:boolean){
   // with a separate opening for the sunken plant. No lid under the well.
   const y=(x:number)=>11.691-.0283*Math.abs(x-8.793)
   const plate=(a:number,d:number,u:number,v:number)=>roofPanel(s,a,d,u,v,11.224,y,white,sand)
-  for(const [a,d] of [[l,8.793],[8.793,r]]){
+  for(const [a,d] of [[l+.042,8.793],[8.793,r-.042]]){
     plate(a,d,-17.725,-14.956)
     plate(a,d,10.183,23.376)
-    for(const [u,v,m,n] of [[b,-17.725,11.43,0],[23.376,f,0,11.467]]){
+    for(const [u,v,m,n] of [[b+.042,-17.725,11.43,0],[23.376,f-.042,0,11.467]]){
       // A fall to the two short sides turns the ridge into a shallow hip.
       const slope=(x:number,z:number)=>Math.min(y(x),m?m+.052*(z-b):n+.044*(f-z))
       roofPanel(s,a,d,u,v,11.224,slope,white,sand)
     }
   }
-  plate(l,4.068,-14.956,10.183)
-  plate(13.802,r,-14.956,10.183)
+  plate(l+.042,4.068,-14.956,10.183)
+  plate(13.802,r-.042,-14.956,10.183)
   const deck=(_x:number,z:number)=>11.825+.00166*(z+8)
   for(const [a,d,u,v] of [[4.068,13.802,-14.956,-2.216],[4.068,4.79,-2.216,9.224],
     [13.106,13.802,-2.216,9.224],[4.068,13.802,9.224,10.183]])
@@ -92,15 +92,15 @@ function clinic(s:Section,detail:boolean){
   for(const [u,v] of [[b,b+.291],[f-.291,f]])
     s.block(l,r,11.209,11.713,u,v,coping,PRECAST)
   for(const [a,d,u,v] of [[r-.282,r,b+.291,f-.291],[l,l+.294,7.181,f-.291],
-    [l+.067,l+.301,b+.291,7.181]])s.block(a,d,11.209,11.713,u,v,coping,PRECAST)
+    [l+.017,l+.301,b+.291,7.181]])s.block(a,d,11.209,11.713,u,v,coping,PRECAST)
   lights(s,detail)
   plant(s,detail)
 }
 
 function north(s:Section,detail:boolean){
   const y=(x:number)=>11.322-Math.abs(x+9.334)*.039
-  for(const [a,d] of [[-16.84,-9.334],[-9.334,-2.085]])
-    roofPanel(s,a,d,-23.225,-6.047,10.79,y,clay,sand)
+  for(const [a,d] of [[-16.798,-9.334],[-9.334,-2.085]])
+    roofPanel(s,a,d,-23.173,-6.047,10.79,y,clay,sand)
   s.block(-16.84,-2.088,10.746,11.711,-23.225,-22.922,coping,PRECAST)
   s.block(-16.84,-16.538,10.746,11.711,-22.922,-8.958,coping,PRECAST)
   s.curb(-13.176,-5.054,-16.876,-11.277,11.018,12.794,'#ada69b',cap,.166)
@@ -111,7 +111,7 @@ function north(s:Section,detail:boolean){
     s.pipe([-11.313,12.159,-14.652],[-8.047,12.159,-14.652],.22,zinc,8)
     s.pipe([-8.065,12.159,-14.652],[-8.065,12.159,-13.677],.22,zinc,8)
   }
-  s.block(-10.539,-2.072,10.82,11.444,-6.047,7.186,clay,MEMBRANE)
+  s.block(-10.539,-2.072,10.82,11.444,-6.047,7.124,clay,MEMBRANE)
   s.block(-10.539,-2.076,10.793,11.687,6.866,7.186,coping,PRECAST)
 }
 
