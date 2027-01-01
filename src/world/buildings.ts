@@ -8,6 +8,7 @@ import {studentSouth} from './studentSouth'
 import {naturalOne} from './naturalOne'
 import {mstb} from './mstb'
 import {instructional,instructionalNorth} from './instructional'
+import {kuciModels} from './kuci'
 import {icsTwo} from './icsTwo'
 import {gatewayHumanities} from './gatewayHumanities'
 import {humanitiesHall} from './humanitiesHall'
@@ -401,6 +402,7 @@ const models:Partial<Record<string,Builder>>={
   '517':naturalOne,'519':bioThree,'520':scienceLibrary,
   '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
   '610':instructional,'157979896':instructionalNorth,
+  ...kuciModels,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()

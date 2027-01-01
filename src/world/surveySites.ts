@@ -59,6 +59,7 @@ import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEast
 import {naturalOutline,naturalWalls} from './naturalPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
+import {kuciSites} from './kuciPlan'
 import type { Building } from './campus'
 import {brandywineOutline,brandywineWalls} from './brandywinePlan'
 import {outline as isebOutline,innerCourt,groundEnvelope} from './isebPlan'
@@ -198,6 +199,7 @@ export const highBayGrid=axis(-235.37,256.92,-.77773)
 export const uciGreenhouseGrid=axis(-245.55,-153.2,uciGreenhouseAngle)
 export const pscbGrid=axis(-68.97,279.89,-1.2363)
 export const pslhGrid=pivot(croulGrid,2.1,73.1)
+export const kuciGrid=axis(-413.19,-63.01,-Math.PI/2)
 
 export const pavilionGrid=axis(-163.81,-127.50,1.10731)
 
@@ -504,6 +506,11 @@ export const surveys:Record<string,Survey>={
     outline:cruciform(22.98,20.53,11.24,13.76),
     plinth:cruciform(19.79,17.47,10.41,12.5),
   },
+  // KUCI, the Arts Annex and their neighbours each keep their own OSM id.
+  ...Object.fromEntries(kuciSites.map(t=>[t.id,{
+    axis:pivot(kuciGrid,t.u,t.v,t.turn),base:t.base,roof:t.roof,top:t.top,levels:1,
+    outline:t.outline,groundWalls:t.walls,
+  }])),
 }
 
 export const outlineAt=(a:Axis,p:XY[])=>p.flatMap(([u,v])=>plan(a,u,v))
