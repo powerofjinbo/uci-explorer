@@ -27,7 +27,7 @@ test('801 uses a stepped footprint with a clear two-pier portico',()=>{
   close(b.base,13.855)
   close(b.base+b.h,17.778,.005)
   assert.equal(b.rooftop,undefined)
-  for(const [x,z] of [[-12.58,8.3],[-12.58,12.88],[-11.47,11.4],[-18.73,-6.57],[16,-10.2]]){
+  for(const [x,z] of [[-12.58,8.3],[-12.58,12.88],[-11.47,11.4],[-22.73,-6.57],[16,-10.2]]){
     assert.ok(world.free(...pos(x,z),.22))
   }
   for(const [x,z] of [[-15.06,12.87],[-10.1,12.87],[-12.58,7.18],[-19.31,10.13],[0,-17],[27,4.68]]){

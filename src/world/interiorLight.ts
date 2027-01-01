@@ -1,4 +1,5 @@
 import {phoenixLight} from './phoenixLight'
+import {clubLight} from './universityClubLight'
 
 // Local irradiance for circulation spaces that are modelled through
 // transparent wall sections. Work in the axis of the structure, so all
@@ -258,6 +259,7 @@ vec3 entranceIrradiance(vec3 pos,vec3 n) {
     rgb+=pavilionLight(pos,n);
   }
   ${phoenixLight}
+  ${clubLight}
   return rgb;
 }
 `

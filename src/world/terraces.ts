@@ -53,6 +53,7 @@ import { isebDeck,isebGround,onIseb } from './isebSite'
 import { atCalit,courtDeck,courtGround } from './calitSite'
 import { hallLevel } from './engineeringHallSite'
 import { inHall,ehTop,ehGround } from './ehSite'
+import {clubLevel,underClub} from './universityClubSite'
 import { inBren,brenDeck,brenGround } from './brenSite'
 import { pavilionGrid,rowlandGrid,scienceGrid,isebGrid,calGrid,ehGrid,engineeringGrid,brenGrid,metric } from './surveySites'
 import { inEngineering,quadTop,quadGround } from './engineeringSite'
@@ -271,6 +272,8 @@ export function paved(x: number, z: number) {
     const h=ehTop(...metric(ehGrid,x,z))
     if(h!==undefined)return h
   }
+  const club=clubLevel(x,z)
+  if(club!==undefined)return club
   if(inBren(x,z)){
     const h=brenDeck(...metric(brenGrid,x,z))
     if(h!==undefined)return h
@@ -373,6 +376,7 @@ export function underDeck(x: number, z: number, raw: number) {
   if(onIseb(x,z))raw=isebGround(x,z,raw)
   if(atCalit(x,z))raw=courtGround(x,z,raw)
   if(inHall(x,z))raw=ehGround(x,z,raw)
+  raw=underClub(x,z,raw)
   if(inBren(x,z))raw=brenGround(x,z,raw)
   if(inEngineering(x,z))raw=quadGround(x,z,raw)
   if (x > 178 && x < 228 && z > -371 && z < -309) {

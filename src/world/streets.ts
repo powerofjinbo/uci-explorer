@@ -1,5 +1,5 @@
 import {gatewayLanterns} from './engineeringGatewayFurnishings'
-import {engineeringGatewayGrid} from './surveySites'
+import {engineeringGatewayGrid,universityClubGrid} from './surveySites'
 import {pereiraPaint} from './studentStreet'
 import {plazaWater} from './plazaSite'
 import {socialLamps} from './socialGarden'
@@ -315,6 +315,11 @@ function lighting(world: Campus, g: Batch) {
   for(const [u,v] of gatewayLanterns)occupied.insert(...plan(engineeringGatewayGrid,u,v))
   function place(x: number, z: number, small: boolean, banner: boolean, precise = false) {
     if (!precise && paved(x, z) != null) return false
+    if(!precise&&x>0&&x<23&&z>348&&z<364){
+      // Keep the walk between the two University Club sconces clear.
+      const [u,v]=metric(universityClubGrid,x,z)
+      if(Math.abs(u+12.58)<3.01&&v>12.44&&v<26.6)return false
+    }
     if(!precise&&x> -252&&x< -189&&z>121&&z<182){
       const [u,v]=metric(naturalOneGrid,x,z)
       if(u>33.77&&u<69.44&&v> -2.84&&v<32.77)return false

@@ -2,7 +2,7 @@ import type {Inscriptions} from './craft'
 import type {Section} from './construction'
 import {ALUMINUM, LIGHT, SANDED} from './mesh'
 import {
-  bistro,bronze,clubFloor,entryGlass,entryU,gardenGlass,hallHip,ivory,leftJamb,light,
+  bistro,clubFloor,entryGlass,entryU,gardenGlass,hallHip,ivory,leftJamb,light,
   linkSoffit,memorial,nameWall,pierOffset,pierV,pierWidth,plaster,rightJamb,steel,trim,
 } from './universityClubPlan'
 
@@ -10,7 +10,7 @@ function portalPier(t:Section,detail:boolean){
   const w=pierWidth,a=w*.5
   // The structural steel continues above the white jackets. Daylight
   // through this opening separates the entrance roof from the sign wall.
-  t.box(0,17.258,0,.163,.803,.163,bronze,ALUMINUM)
+  t.box(0,17.258,0,.151,.803,.151,'#72675a',ALUMINUM)
   t.block(-a,a,13.495,16.921,-a,a,trim,SANDED)
   t.box(0,16.081,a+.018,.218,.321,.124,'#332d29',ALUMINUM)
   if(!detail)return

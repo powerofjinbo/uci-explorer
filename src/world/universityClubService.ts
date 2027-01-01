@@ -28,6 +28,11 @@ export function clubService(s:Section,detail:boolean){
   s.block(-9.725,ballroom.right,16.941,17.142,-1.247,nameWall.face-.218,ivory,SANDED)
   s.block(-9.727,-7.478,16.949,17.189,-4.179,-1.246,ivory,SANDED)
   s.block(-9.736,-9.554,16.974,17.301,-5.184,-1.242,ivory,SANDED)
+  // The rectangular membrane overhangs the narrower walls. Turn its
+  // edge down to meet the garden lintel and the loading bay coping.
+  s.block(-9.78,-8.714,17.014,17.271,-5.287,-4.129,ivory,SANDED)
+  s.block(a.end-.034,28.9,17.038,17.207,a.step,17.68,ivory,SANDED)
+  s.block(20.617,a.end-.034,17.062,17.274,a.front-.01,17.68,ivory,SANDED)
   door(s.turn(a.end,9.571,-Math.PI/2),detail)
   if(!detail)return
   for(const u of [11.83,19.67])s.turn(u,a.back,Math.PI).face(-.714,.714,15.725,16.519,.013,'#b6af9e',LOUVER)

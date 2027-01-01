@@ -342,6 +342,8 @@ export function drawSurface(c: Paint, world: Campus, chart: boolean, soil = fals
   drawJaoMap(c,chart,soil)
   if (!chart) {
     for (const b of data.buildings) {
+      // The club lawn reaches the planted walls on both sides of the entry.
+      if(b.c==='801')continue
       trace(c, b.p, true)
       stroke(c, b.style === 'residence' ? '#cfbf9e' : '#d2c2ac', b.style === 'academic' ? 5 : 2.3)
     }

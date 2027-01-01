@@ -1,4 +1,5 @@
-import { plan, brenGrid } from './surveySites'
+import {clubHedges} from './universityClubSite'
+import { plan, brenGrid, universityClubGrid } from './surveySites'
 import * as T from 'three'
 import { type Campus, pick, random, TAU } from './campus'
 import { hedged } from './centreSite'
@@ -128,6 +129,8 @@ export class Hedges {
   private tier = -1
   constructor(world: Campus, sky: SkyUniforms) {
     this.group.name = 'Clipped hedges'
+    for(const [u,v,x,z,d,h] of clubHedges)
+      this.row(world,plan(universityClubGrid,u,v),plan(universityClubGrid,x,z),d,h,undefined,true,true)
     // The entrance walk at Bren Hall is lined by a rising hedge.
     for(const [u,v,x,z,d,h] of [
       [11.41,-33.792,11.41,-20.86,1.048,1.195],
@@ -217,7 +220,8 @@ export class Hedges {
     depth: number,
     height: number,
     base?: number,
-    under = false
+    under = false,
+    loose = false
   ) {
     const dx = b[0] - a[0],
       dz = b[1] - a[1]
@@ -231,6 +235,18 @@ export class Hedges {
       p.position.set(x, base ?? (under ? world.ground(x, z) - 0.053 : world.deck(x, z) - 0.08), z)
       p.rotation.y = -Math.atan2(dz, dx) + (rng() < 0.5 ? Math.PI : 0)
       p.scale.set(length / count, height * (0.987 + 0.053 * rng()), depth)
+      if(loose){
+        // Overlap the irregular crowns. The taller shrubs at the south
+        // windows have open stems below the first branches.
+        const lift=height>1.28&&height<2?height*(.233+.143*rng()):0
+        p.position.x+=(rng()-.5)*.169
+        p.position.z+=(rng()-.5)*.164
+        p.position.y+=lift-.033
+        p.rotation.y+=(rng()-.5)*1.181
+        p.scale.x*=1.119+.331*rng()
+        p.scale.y=(p.scale.y-lift)*(.881+.193*rng())
+        p.scale.z*=.842+.295*rng()
+      }
       p.updateMatrix()
       this.rows.push({
         matrix: p.matrix,

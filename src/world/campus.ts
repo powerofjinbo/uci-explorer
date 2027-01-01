@@ -5,6 +5,7 @@ import {bioCafeObstacle} from './bioCafeSite'
 import {bioStairObstacle} from './bioStairPlan'
 import {brandywineLevel,brandywineObstacle} from './brandywineSite'
 import {musicMediaLevel} from './musicMediaSite'
+import {clubBarriers,reconcileClubPaths} from './universityClubSite'
 import {reconcileJaoPaths} from './jaoCycleway'
 import {jaoObstacles} from './jaoPlan'
 import {beallObstacle} from './beallSite'
@@ -61,7 +62,7 @@ import { pavilionTrees } from './pavilionSite'
 import { onRotundaSeat, scienceTrees } from './scienceSite'
 import { isebTrees, isebExtraLevel, isebObstacle } from './isebSite'
 import { calitTrees } from './calitSite'
-import { registerBuilding, outlineAt, servicesGrid, reinesGrid, pslhGrid, athleticsGrid, cohenTheatreGrid, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
+import { registerBuilding, outlineAt, universityClubGrid, servicesGrid, reinesGrid, pslhGrid, athleticsGrid, cohenTheatreGrid, croulGrid, ecologyOneGrid, ecologyGrid, plazaGrid, socialLectureGrid } from './surveySites'
 import { decodeContours } from './contours'
 import { approaches,edgeSite,smoothApproach } from './parkApproach'
 import { libraryFootprint, libraryLevel } from './libraryPlan'
@@ -353,6 +354,10 @@ export class Campus {
     if(data.buildings.some(b=>b.c==='210')){
       bedOutlines.forEach((path,i)=>this.block({p:outlineAt(ecologyOneGrid,path),holes:[],top:terraceBeds[i].top}))
       this.block({p:outlineAt(ecologyOneGrid,hedge),holes:[],top:9.537})
+    }
+    if(data.buildings.some(b=>b.c==='801')){
+      reconcileClubPaths(data.paths)
+      for(const {path,top} of clubBarriers)this.block({p:outlineAt(universityClubGrid,path),holes:[],top})
     }
     if(data.buildings.some(b=>b.c==='401')){
       for(const {path,top} of rearBarriers)this.block({p:outlineAt(reinesGrid,path),holes:[],top})

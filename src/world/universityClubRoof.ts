@@ -60,6 +60,7 @@ function lantern(s:Section,r:Hip,detail:boolean){
     g.quad(p(-a,h,a),p(a,h,a),p(b,y-.137,b),p(-b,y-.137,b),ivory,SANDED)
     t.face(-b,b,y-.141,y-.092,b,trim)
     t.face(-cap,cap,y-.092,y,cap,steel,ALUMINUM)
+    t.lid(-cap,cap,cap,b,y-.092,steel,ALUMINUM)
     g.tri(p(-cap,y,cap),p(cap,y,cap),p(0,r.peak,0),'#34363b',ALUMINUM)
     t.pipe([cap,y+.009,cap],[0,r.peak+.011,0],.036,'#c2bfb6',detail?6:4)
     if(!detail)continue
@@ -82,8 +83,12 @@ function lantern(s:Section,r:Hip,detail:boolean){
 
 export function downlight(s:Section,x:number,z:number,y:number,r=.086){
   const {g,at:p}=s
-  const at=(k:number)=>p(x+r*Math.cos(k*Math.PI/4),y-.009,z+r*Math.sin(k*Math.PI/4))
-  for(let j=1;j<7;j++)g.tri(at(0),at(j),at(j+1),light,LIGHT)
+  // A dark bezel separates the warm lens from the illuminated soffit.
+  for(const k of [0,1]){
+    const a=k?r*1.08:r*1.429,h=k?y-.019:y-.009
+    const at=(i:number)=>p(x+a*Math.cos(i*Math.PI/4),h,z+a*Math.sin(i*Math.PI/4))
+    for(let j=1;j<7;j++)g.tri(at(0),at(j),at(j+1),k?light:'#776c5d',k?LIGHT:ALUMINUM)
+  }
 }
 
 function roomRoof(s:Section,r:Hip,detail:boolean){
@@ -134,7 +139,7 @@ function entranceRoof(s:Section,detail:boolean){
       if(!end)continue
       e.face(-x,x,y,k===2?linkEave:18.152,z,trim,SANDED)
       e.face(-x,x,linkEave-.092,linkEave+.007,z+.011,steel,ALUMINUM)
-      e.block(-x,x,y,y+.057,z-.84,z-.018,ivory,SANDED)
+      e.block(-x,x,y,y+.057,z-.84,z+.006,ivory,SANDED)
       if(detail){
         e.box(0,linkEave-.015,z+.026,2*x+.053,.047,.064,gutter,ALUMINUM)
         if(j===0||j===2)for(const l of [-1.71,1.71])downlight(e,l,z-.42,y)
