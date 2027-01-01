@@ -59,6 +59,7 @@ import {bioThreeOutline,bioThreeWalls,mainAngle as bioAngle,eastAngle as bioEast
 import {naturalOutline,naturalWalls} from './naturalPlan'
 import {reinesOutline,reinesWalls,mainRoof as reinesRoof,screenTop as reinesTop} from './reinesPlan'
 import {croulOutline} from './croulPlan'
+import {chillerTankOutline,chillerTankWalls,crown as tankCrown,eave as tankEave,kerb as tankKerb} from './chillerTankPlan'
 import {kuciSites} from './kuciPlan'
 import type { Building } from './campus'
 import {brandywineOutline,brandywineWalls} from './brandywinePlan'
@@ -211,6 +212,8 @@ export const plazaGrid=axis(294.9431,-123.1082,-.137581)
 export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
 export const labGrid=pivot(socialGrid,labU,labV)
+
+export const chillerTankGrid=axis(-317.7618,-273.5698,.2840589)
 
 export const cultureGrid=axis(57,-216,cultureAngle)
 export const servicesGrid=pivot(cultureGrid,0,0,servicesTurn)
@@ -500,6 +503,10 @@ export const surveys:Record<string,Survey>={
     outline:rect(-23.666,-19.056,23.666,19.056),
     holes:[rect(-8.885,-7.655,8.885,7.655).reverse()],
     groundWalls:icsWalls,
+  },
+  '900':{
+    axis:chillerTankGrid,base:tankKerb.grade,roof:tankEave.y,top:tankCrown+.4,levels:1,
+    outline:chillerTankOutline,groundWalls:chillerTankWalls,
   },
   '303':{
     axis:engineeringGrid, base:7.23,roof:44.58,top:48.43,levels:9,

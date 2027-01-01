@@ -43,6 +43,7 @@ import {steinhaus} from './steinhaus'
 import {schneiderman} from './schneiderman'
 import {parkview} from './parkview'
 import {highBay} from './highBay'
+import {chillerTank} from './chillerTank'
 import {uciGreenhouse,uciGreenhouseNorth,uciGreenhouseNorthShade,uciGreenhouseSouth,uciGreenhouseSouthShade} from './uciGreenhouse'
 import {uciGreenhouseIds} from './uciGreenhousePlan'
 import {pscb} from './pscb'
@@ -403,6 +404,7 @@ const models:Partial<Record<string,Builder>>={
   '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
   '610':instructional,'157979896':instructionalNorth,
   ...kuciModels,
+  '900':chillerTank,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()
