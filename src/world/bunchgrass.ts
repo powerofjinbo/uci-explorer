@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {pippinGrid} from './surveySites'
+import {pippinField} from './pippinSite'
 import {jaoGrasses} from './jaoPlanting'
 import {plazaGrasses} from './humanitiesGarden'
 import {mstbGrasses} from './mstbGarden'
@@ -185,6 +187,21 @@ function scatter(world:Campus){
     const matrix=new T.Matrix4().makeRotationY(angle).scale(new T.Vector3(width,height,width)).setPosition(center)
     // These low sedges only need individual leaf ridges at walking distance.
     list.push({center,matrix,tint:new T.Color(...tint),detailRadius:3.8})
+  }
+  // Low bronze plantings visible beside Pippin's west porch. Keep
+  // the wider gaps at the bench, side door and paved court corner.
+  const leaf=random(479), copper=new T.Color(1.28,.665,.517)
+  for(const [x,z,n,dx,dz] of [[-11.862,6.674,8,0,.611],[-16.43,12.694,12,0,.635],
+    [-16.576,28.275,4,0,.606],[-14.762,31.567,20,1.143,0]]) {
+    for(let j=0;j<n;j++){
+      const u=x+dx*j+.214*(leaf()-.5),v=z+dz*j+.264*(leaf()-.5)
+      const y=pippinField.level(u,v)
+      if(y===undefined)continue
+      place(pippinGrid,u,v,.361+leaf()*.246,y-.016)
+      const clump=list[list.length-1]
+      clump.detailRadius=5.2
+      if(z<13||j%3===2)clump.tint.multiply(copper)
+    }
   }
   return list
 }

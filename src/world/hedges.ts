@@ -1,7 +1,7 @@
 import {shrubs} from './gardenSites'
 import {arcade,westBorder} from './rowlandPlan'
 import {clubHedges} from './universityClubSite'
-import { plan, rowlandGrid, airbGrid, brenEventsGrid, brenGrid, crawfordHallGrid, uciGreenhouseGrid, universityClubGrid } from './surveySites'
+import { plan, pippinGrid, rowlandGrid, airbGrid, brenEventsGrid, brenGrid, crawfordHallGrid, uciGreenhouseGrid, universityClubGrid } from './surveySites'
 import * as T from 'three'
 import { type Campus, pick, random, TAU } from './campus'
 import { hedged } from './centreSite'
@@ -171,6 +171,9 @@ export class Hedges {
       this.section(x,z,arcade+.37,a,2.061,h-.369,2.14,new T.Color(1.581,1.473,.806),true)
       this.section(x,z,arcade+.035,a+.27,3.019,.712,2.985,new T.Color(2.813,1.001,1.497),true)
     }
+    // Pippin. The hedge follows the rising bicycle path, with the
+    // lower bleacher end open to the four transverse steps.
+    this.row(world,plan(pippinGrid,19.267,40.823),plan(pippinGrid,18.707,50.448),1.327,.938,undefined,true)
     for(const [u,v,x,z,d,h] of clubHedges)
       this.row(world,plan(universityClubGrid,u,v),plan(universityClubGrid,x,z),d,h,undefined,true,true)
     this.row(world,plan(airbGrid,-50.396,-3.818),plan(airbGrid,-50.396,-.051),.831,1.652,16.706)

@@ -1,6 +1,7 @@
 import {vehicleId,vehicleOutline,vehicleWalls,sill as vehicleFloor,high as vehicleRoof} from './vehiclePlan'
 import {engineeringTowerGroundWalls} from './engineeringTowerPlan'
 import {lectureHallOutline,lectureHallWalls} from './lectureHallPlan'
+import {pippinOrigin,pippinId,pippinFloor,pippinOutline,pippinWalls} from './pippinPlan'
 import * as middle from './middlePlan'
 import {scpsId,scpsOutline,scpsWalls} from './scpsPlan'
 import {phoenixAngle,phoenixOutline,phoenixWalls,floor as phoenixFloor} from './phoenixPlan'
@@ -256,6 +257,7 @@ export const socialGrid=axis(229.689,-58.718,-.135534)
 export const socialHallGrid=pivot(socialGrid,hallU,hallV)
 export const labGrid=pivot(socialGrid,labU,labV)
 
+export const pippinGrid=axis(...pippinOrigin)
 export const centralPlantGrid=axis(...centralFrame)
 export const chillerTankGrid=axis(-317.7618,-273.5698,.2840589)
 
@@ -671,6 +673,10 @@ export const surveys:Record<string,Survey>={
     axis:trailerGrid,base:sstrFloor,roof:t.peak,top:t.top,
     levels:1,label:[.905,(t.a+t.b)/2],outline:trailerOutline(t),
   } satisfies Survey])),
+  [pippinId]:{
+    axis:pippinGrid,base:pippinFloor,roof:24.081,top:24.25,levels:1,
+    outline:pippinOutline,groundWalls:[pippinWalls],label:[1,1],
+  },
   ...Object.fromEntries(middle.middleHalls.map(h=>[h.id,{
     axis:axis(h.x,h.z,h.angle),base:middle.hallBase(h),roof:middle.hallRoof(h),top:middle.middleCrown(h),levels:h===middle.southCape?1:2,
     outline:middle.hallOutline(h),groundWalls:middle.hallWalls(h),label:h===middle.southCape?[-19.3,-9.75]:[0,0],

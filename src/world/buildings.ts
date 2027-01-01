@@ -1,5 +1,7 @@
 import {vehicleId} from './vehiclePlan'
 import {vehicleLab} from './vehicleLab'
+import {pippin} from './pippin'
+import {pippinId} from './pippinPlan'
 import {middleModels} from './middleHalls'
 import {phoenix} from './phoenix'
 import {educationOutbuilding,educationThree} from './undergradCE3'
@@ -369,6 +371,7 @@ function ordinary(g: Batch, b: Building, detail: boolean) {
 type Builder=(g:Batch,text?:Inscriptions,film?:Batch)=>void
 const models:Partial<Record<string,Builder>>={
   ...middleModels,
+  [pippinId]:pippin,
   [educationIds.ce3]:educationThree,[educationIds.ce4]:educationFour,[educationIds.small]:educationOutbuilding,
   [educationIds.ant]:antrepreneur,[educationIds.b]:educationB,[educationIds.a]:educationA,
   [bioCafeId]:bioCafe,

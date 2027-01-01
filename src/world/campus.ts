@@ -14,6 +14,9 @@ import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {scpsLevel,scpsObstacle} from './scpsSite'
 import {educationLanding,educationObstacle} from './undergradLanding'
 import {brandywineStems} from './brandywineStems'
+import {pippinId,pippinCourtId} from './pippinPlan'
+import {pippinBarriers,pippinPaths,strip as pippinStrip} from './pippinSite'
+import {pippinGrid} from './surveySites'
 import {middleBarriers,mirkwoodPaths,mirkwoodTrees} from './middleSite'
 import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
 import {bioCafeObstacle} from './bioCafeSite'
@@ -418,6 +421,10 @@ export class Campus {
       holes: [],
       top: 0.465,
     })
+    if(data.buildings.some(b=>b.id===pippinId)){
+      pippinPaths(data.paths)
+      for(const obstacle of pippinBarriers)this.block(obstacle)
+    }
     if(data.buildings.some(b=>b.id===624107480)){
       mirkwoodPaths(data.paths)
       mirkwoodTrees(data.trees)
@@ -470,6 +477,10 @@ export class Campus {
       for(const edge of westEdges)this.block({p:outlineAt(ecologyGrid,edge),holes:[],top:9.977})
     }
     for (const a of data.areas) {
+      if(a.id===pippinCourtId){
+        a.r=a.p=outlineAt(pippinGrid,pippinStrip)
+        continue
+      }
       if(a.id===aquaticsId){
         a.r=a.p=outlineAt(crawfordHallGrid,aquatics)
         this.block({p:a.p,holes:[],top:poolY+.28})
@@ -607,13 +618,13 @@ export class Campus {
     // Keep the extended survey limited to the rows around Athletics,
     // Law and Education, and the clinic and Continuing Education bridge.
     const athleticsCol=Math.max(0,Math.ceil((-581-left)/spacing))
-    const sspsCol=Math.min(width/spacing,Math.floor((578-left)/spacing))
+    const eastCol=Math.min(width/spacing,Math.floor((581-left)/spacing))
     const lawCol=Math.min(width/spacing,Math.floor((685-left)/spacing))
     const healthCol=Math.min(width/spacing,Math.floor((720-left)/spacing))
     for(let j=firstRow;j<=lastRow;j++){
       const z=top+j*spacing
       const start=z>=-475&&z<=-145?athleticsCol:firstCol
-      const end=z>=21&&z<=121?healthCol:z>=-166&&z<=-79?lawCol:z>=-194&&z< -166?sspsCol:lastCol
+      const end=z>=21&&z<=121?healthCol:z>121&&z<=189?eastCol:z>=-166&&z<=-79?lawCol:z>=-194&&z< -166?eastCol:lastCol
       for(let i=start;i<=end;i++){
         const k=j*w+i
         h[k]=Math.round(underDeck(left+i*spacing,z,h[k]*.01,spacing)*100)

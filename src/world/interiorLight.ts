@@ -1,3 +1,4 @@
+import {pippinLight} from './pippinLight'
 import {naturalDropLight} from './naturalDropLight'
 import {phoenixLight} from './phoenixLight'
 import {administrationLight} from './administrationLight'
@@ -260,6 +261,7 @@ vec3 entranceIrradiance(vec3 pos,vec3 n) {
   if(pos.x> -211.&&pos.x< -114.&&pos.z> -163.&&pos.z< -78.&&pos.y<16.515){
     rgb+=pavilionLight(pos,n);
   }
+  ${pippinLight}
   ${administrationLight}
   ${phoenixLight}
   ${naturalDropLight}
