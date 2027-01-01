@@ -13,7 +13,7 @@ import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
 import {scpsLevel,scpsObstacle} from './scpsSite'
 import {educationLanding,educationObstacle} from './undergradLanding'
 import {brandywineStems} from './brandywineStems'
-import {middleBarriers,mirkwoodPaths} from './middleSite'
+import {middleBarriers,mirkwoodPaths,mirkwoodTrees} from './middleSite'
 import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
 import {bioCafeObstacle} from './bioCafeSite'
 import {bioStairObstacle} from './bioStairPlan'
@@ -389,6 +389,7 @@ export class Campus {
     })
     if(data.buildings.some(b=>b.id===624107480)){
       mirkwoodPaths(data.paths)
+      mirkwoodTrees(data.trees)
       for(const obstacle of middleBarriers)this.block(obstacle)
     }
     if(data.buildings.some(b=>b.c==='210')){

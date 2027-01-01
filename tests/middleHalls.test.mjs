@@ -4,7 +4,7 @@ import { MeshBasicMaterial, Raycaster, Vector3 } from 'three'
 import { modules, createCampus } from './load.mjs'
 
 const [
-  { Campus }, { Walkway }, { Batch }, { surveys, plan, outlineAt, metric }, { middleModels }, site, p,
+  { Campus }, { Walkway }, { Batch, MULCH }, { surveys, plan, outlineAt, metric }, { middleModels }, site, p,
   { brandywineLevel },
 ] = await modules('world/campus', 'sim/walkway', 'world/mesh', 'world/surveySites',
   'world/middleHalls', 'world/middleSite', 'world/middlePlan', 'world/brandywineSite')
@@ -22,10 +22,11 @@ const models = new Map(middleHalls.map(h => [h.id, [true, false].map(near => {
   middleModels[h.id](batch, near ? { put() {} } : undefined)
   return batch.mesh(material)
 })]))
-function cast(h, mesh, u, v, y = 50, direction = -1) {
+function hit(h, mesh, u, v, y = 50, direction = -1) {
   const [x, z] = at(h, u, v)
-  return new Raycaster(new Vector3(x, y, z), new Vector3(0, direction, 0)).intersectObject(mesh)[0]?.point.y
+  return new Raycaster(new Vector3(x, y, z), new Vector3(0, direction, 0)).intersectObject(mesh)[0]
 }
+const cast = (...args) => hit(...args)?.point.y
 
 test('the original Middle Earth halls retain their OSM ids and match the UC housing directory and roof datums', () => {
   const records = [
@@ -136,7 +137,17 @@ test('Mirkwood joins Brandywine at five risers and a continuous west walk to Sou
     }
     assert.ok(Number.isFinite(brandywineLevel(...at(h, u, -20.11))))
   }
-  for (const u of [stair.left, stair.right]) assert.ok(!world.free(...at(h, u, -18.81), .21))
+  for (const u of [stair.left, stair.right]) {
+    assert.ok(!world.free(...at(h, u, -18.81), .21))
+    for (let i = 1; i < stair.n; i++) {
+      const v = site.nosing(i) - .031
+      const x = u + (u === stair.left ? .071 : -.071)
+      for (const mesh of models.get(h.id)) {
+        const step = site.stepY(i)
+        assert.ok(cast(h, mesh, x, v, step + .3) > step + .06)
+      }
+    }
+  }
   const side = [[-11.1, -24.2], [-11.1, -18.76], [.06, -18.76], [.08, -16.74], [1.23, -15.6], [1.23, -11.07]]
   assert.ok(traverse(h, side).change < .062)
   assert.ok(traverse(h, side.reverse()).change < .062)
@@ -188,5 +199,28 @@ test('the three connected navigation paths follow the measured stairs between lo
     assert.ok(!world.free(...xy, .2))
     assert.equal(world.obstacle(...xy, .05, bed.top + .13), undefined)
     for (const mesh of models.get(h.id)) close(cast(h, mesh, u, v), bed.top, .16)
+  }
+})
+
+test('both trees on the Brandywine walk stand in mulch and retain their surveyed crowns', () => {
+  const field = site.courts.get(mirkwood.id).field
+  const crown = ([x, z, , , w, d, a, , , packed]) => {
+    const u = ((packed & 255) - 128) * w / 512, v = (((packed >> 8) & 255) - 128) * d / 512
+    return [x + u * Math.cos(a) - v * Math.sin(a), z + u * Math.sin(a) + v * Math.cos(a)]
+  }
+  for (const [u, v, x, z, packed] of [[-12.42, -19.34, 343.8, 86.8, 3075019247], [5.74, -18.9, 361.91, 86.94, 3108835769]]) {
+    const xy = at(mirkwood, u, v), t = world.data.trees.find(([a, b]) => Math.hypot(a - xy[0], b - xy[1]) < .001)
+    assert.ok(t)
+    const previous = [x, z, ...t.slice(2, 9), packed]
+    for (const j of [0, 1]) close(crown(t)[j], crown(previous)[j], .013)
+    const y = world.deck(...xy)
+    close(y, field.level(u, v))
+    for (const mesh of models.get(mirkwood.id)) {
+      const h = hit(mirkwood, mesh, u, v)
+      close(h.point.y, y)
+      assert.equal(mesh.geometry.attributes.finish.getX(h.face.a), MULCH)
+    }
+    assert.ok(!walker.free(...xy, .25))
+    assert.ok(walker.free(x, z, .31))
   }
 })

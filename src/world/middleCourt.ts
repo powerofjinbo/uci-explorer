@@ -7,12 +7,14 @@ import {courts,nosing,screens,stepY,wallCap,wallEdge} from './middleSite'
 const rail='#464845',stone='#c5b6a4',edge='#aba08e'
 function approach(s:Section,near:boolean){
   const {left,right,start,end,n,hi,lo}=stair
+  const l=left+.08,r=right-.08
+  const upper=hi+.072,lower=stepY(n-1)+.072
   for(let i=0;i<n;i++){
     const v=nosing(i),y=stepY(i+1)
-    s.face(left,right,y,stepY(i),v,edge,FORMED)
+    s.face(l,r,y,stepY(i),v,edge,FORMED)
     if(i===n-1)continue
-    s.lid(left,right,v,nosing(i+1),y,stone,EXPOSED)
-    if(near)s.lid(left,right,nosing(i+1)-.044,nosing(i+1),y+.004,'#847968')
+    s.lid(l,r,v,nosing(i+1),y,stone,EXPOSED)
+    if(near)s.lid(l+.017,r-.017,nosing(i+1)-.044,nosing(i+1),y+.004,'#847968')
   }
   for(const u of [left,right]){
     const foot=start-.314,toe=end+.39
@@ -23,14 +25,14 @@ function approach(s:Section,near:boolean){
     for(const [v,y] of [[foot,hi],[start,hi],[end,lo],[toe,lo]]){
       const inner=v===start||v===end
       s.post(u,y-.153,v,inner?.027:.036,inner?1.095:1.12,rail,6)
-      if(near&&inner)s.post(u,y-.017,v,.062,.122,'#605f58',7)
+      if(near&&inner)s.post(u,(v===start?upper:lower)-.089,v,.062,.122,'#605f58',7)
     }
     const p=s.at,a=u-.08,b=u+.08
-    s.g.quad(p(a,hi+.072,start),p(a,lo+.072,end),p(b,lo+.072,end),p(b,hi+.072,start),stone)
-    s.face(a,b,lo-.39,lo+.072,end,edge)
-    s.face(b,a,lo-.39,hi+.072,start,edge)
+    s.g.quad(p(a,upper,start),p(a,lower,end),p(b,lower,end),p(b,upper,start),stone)
+    s.face(a,b,lo-.39,lower,end,edge)
+    s.face(b,a,lo-.39,upper,start,edge)
     for(const x of [a,b]){
-      const q=p(x,hi+.072,start),r=p(x,lo+.072,end),c=p(x,lo-.39,end),d=p(x,lo-.39,start)
+      const q=p(x,upper,start),r=p(x,lower,end),c=p(x,lo-.39,end),d=p(x,lo-.39,start)
       if(x===b)s.g.quad(q,r,c,d,edge)
       else s.g.quad(r,q,d,c,edge)
     }

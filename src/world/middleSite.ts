@@ -1,5 +1,6 @@
 import {CourtGrade,courtSurface,profile} from './highBayGrade'
-import type {Path} from './campus'
+import type {Path,Tree} from './campus'
+import {setTrunk} from './trunkSurvey'
 import {outlineAt,plan,surveys} from './surveySites'
 import {entryBack,hallBase,middleHalls,mirkwood,rearBack,southCape,stair,type Hall} from './middlePlan'
 
@@ -13,9 +14,19 @@ export const wallEdge={back:-19.416,front:-19.244}
 export const screens=[
   {a:-20.21,b:-15.08,back:-19.62,front:-18.21,top:13.236,rim:.072},
   {a:-15.14,b:-11.89,back:-18.466,front:-17.455,top:13.21,rim:.072},
-  {a:4.035,b:6.53,back:-18.92,front:-16.36,top:12.794,rim:0},
+  {a:4.035,b:6.53,back:-18.265,front:-16.36,top:12.794,rim:0},
 ]
 const axis=surveys[mirkwood.id].axis
+
+// Keep the crowns recorded by the survey. Both stems fell on the
+// through walk when the apron was brought to its measured width.
+export function mirkwoodTrees(trees:Tree[]){
+  for(const t of trees){
+    if(t[0]===343.8&&t[1]===86.8)setTrunk(t,...plan(axis,-12.42,-19.34))
+    if(t[0]===361.91&&t[1]===86.94)setTrunk(t,...plan(axis,5.74,-18.90))
+  }
+}
+
 function barrier(a:number,b:number,back:number,front:number,top:number){
   return {p:outlineAt(axis,[[a,back],[b,back],[b,front],[a,front]]),holes:[],top}
 }
@@ -61,7 +72,9 @@ function northCourt(field:CourtGrade){
   // The one-storey South Cape opens onto a side court. The level return
   // in front of the west rooms links it to the bottom landing.
   field.run([-20.48,-18.23,-16.319913,-15.02],seam,()=>-17.72,approach,'earth',false,.37)
-  field.run(a,seam,()=>-17.72,approach,'walk',false,.41)
+  const bed=screens[1].b+screens[1].rim
+  field.run([a[0],a[1],bed],seam,()=>-17.72,approach,'earth',false,.41)
+  field.run([bed,a[2]],seam,()=>-17.72,approach,'walk',false,.41)
   field.pad(a,[-17.72,-16.10,-11.77],courtWest,'red',.34)
   field.pad([-20.48,-18.23,-15.02],[-17.72,-16.10],courtWest,'red',.39)
   field.run(anchors.slice(2,8),seam,()=>wallEdge.back,(u)=>elevation(u),'earth',false,.61)
