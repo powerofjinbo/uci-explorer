@@ -19,6 +19,7 @@ import {rockwellCenter} from './rockwell'
 import {recId} from './rockwellPlan'
 import {engineeringGateway} from './engineeringGateway'
 import {engineeringLab} from './engineeringLab'
+import {brenEvents} from './brenEvents'
 import {merageTwo} from './merageTwo'
 import {merageOne} from './merageOne'
 import {engineeringAnnex,engineeringTrailer} from './engineeringAnnex'
@@ -405,6 +406,7 @@ const models:Partial<Record<string,Builder>>={
   '610':instructional,'157979896':instructionalNorth,
   ...kuciModels,
   '900':chillerTank,
+  '901':brenEvents,
 }
 export function createBuildings(world: Campus, material: T.Material, labels = true, sky?: SkyUniforms) {
   const group = new T.Group()
