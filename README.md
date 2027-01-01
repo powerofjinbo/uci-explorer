@@ -10,7 +10,7 @@ Walk down Ring Road, ride through Aldrich Park or fly over the UC Irvine campus.
 
 - **New to UCI?** Start at [Watson Bridge](https://powerofjinbo.github.io/uci-explorer/#view/watson). Walk past the rose garden to the flagpoles, then head toward Gateway Plaza. Press `J` for five guided tours. Each tour pauses at its stops so you can read about the campus or explore on your own.
 - **Looking for a class?** Press `M` and search by name, abbreviation or building number. Try `DBH` or `314` to find Donald Bren Hall. Select **Route** to follow a simulated path, or open the [sample computer lab](https://powerofjinbo.github.io/uci-explorer/#inside/bren-hall).
-- **Have a favorite spot?** Press `X` to choose from 82 starting views. Press `T` to change the light and weather, or `Y` to open [UCI Admissions panoramas](https://tour.admissions.uci.edu/uci/home/) online. Use **Copy place link** on a location card to share it.
+- **Have a favorite spot?** Press `X` to choose from 100 starting views. Press `T` to change the light and weather, or `Y` to open [UCI Admissions panoramas](https://tour.admissions.uci.edu/uci/home/) online. Use **Copy place link** on a location card to share it.
 
 | [Beneath Ring Mall](https://powerofjinbo.github.io/uci-explorer/#view/jao-vault) | [Jao Family Sculpture Garden](https://powerofjinbo.github.io/uci-explorer/#view/jao) |
 | --- | --- |
@@ -75,6 +75,7 @@ Building footprints, elevation data and reference photos inform the campus geome
 <details>
 <summary>Architectural studies, reference photos and measurements</summary>
 
+- [Aldrich Hall, Social Science Plaza, AIRB, Pippin, athletics and the Mesa Road bridge](docs/campus-structures.md) · [Roof comparisons](docs/campus-structures.md#measuring-roof-fit)
 - [Ring Mall, the Jao sculptures, Biological Sciences and Brandywine](docs/ring-mall.md)
 - [Croul Hall, the Cross-Cultural Center and Student Services](docs/campus-entrances.md) · [Croul Hall reference checks](docs/417/READY.md) · [Glass stairs](docs/croul-lobby.jpg) · [Main entrance](docs/ccc.jpg) · [Lower entrance](docs/ccc-studio.jpg) · [Student Services II](docs/ss2.jpg) · [Counseling Center](docs/counseling.jpg) · [Career Center](docs/career.jpg)
 - [Student Center courtyards and roof](docs/student-center.md) · [Terrace entrance](docs/student.jpg) · [West courtyard](docs/west-court.jpg) · [Ma Garden](docs/ma-garden.jpg) · [Bookstore steps](docs/hill-stairs.jpg) · [Café garden](docs/cafe.jpg)
