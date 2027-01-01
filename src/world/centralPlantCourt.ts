@@ -107,7 +107,7 @@ function housings(s:Section){
       q.face(-w*.367,w*.367,y+.389,top-.456,.026,'#666964',LOUVER)
       for(let j=0;j<=2;j++){
         q.box(w*.383*(j-1),(y+top)*.5,.06,.086,top-y,.153,zinc,ALUMINUM)
-        q.box(w*.383*(j-1),top+.113,0,.127,.129,d+.176,steel,ALUMINUM)
+        q.box(w*.383*(j-1),top+.113,-d*.5,.127,.129,d+.176,steel,ALUMINUM)
       }
       if(sign>0){
         const t=s.turn(x+w*.5,v,-Math.PI*.5)
@@ -154,6 +154,14 @@ export function plantCourt(g:Batch){
     mark([u,48.175],[u,52.91],.085,'#e2dcca')
   for(const v of [42.104,43.363,44.622,45.881])mark([-27.618,v],[-23.6,v],.056,'#e1c695')
   for(const u of [17.118,19.845,22.572,25.299,28.026,30.753])mark([u,32.639],[u,37.683],.072,'#d2c6a5')
+  // The paved cut is edged by a straight cast kerb. The one-metre
+  // hillside mesh is deliberately buried below its inner arris.
+  for(let j=0;j<10;j++){
+    const l=-31.246+j*4.07,r=l+4.07
+    const y=(plantGrade.level((l+r)*.5,60.176)??-5.76)+.088
+    s.box((l+r)*.5,y-.36,60.218,4.067,.718,.295,base,FORMED)
+    s.box((l+r)*.5,y+.034,60.213,4.063,.084,.359,'#d2cdc1',FORMED)
+  }
   gallery(s)
   housings(s)
   canopies(s)

@@ -88,7 +88,7 @@ function addition(s:Section,detail:boolean){
   s.block(-26.233,-21.29,-.32,4.938,46.862,51.743,'#aaa99f',ALUMINUM)
   s.block(-21.29,-18.325,-.32,2.353,47.965,51.127,'#b7b5ae',ALUMINUM)
   s.box(-23.754,5.014,49.261,5.121,.161,5.113,white,ALUMINUM)
-  s.block(-27.245,-25.43,-4.116,2.26,47.536,50.787,'#bbb9b4',STANDING_SEAM,5.036,6.376)
+  s.block(-27.245,-25.43,-5.726,-3.92,49.286,50.787,'#bbb9b4',STANDING_SEAM,5.036,6.376)
   for(const x of [-26.201,-23.782,-21.367]){
     s.box(x,.529,51.779,.101,9.39,.175,silver,ALUMINUM)
     s.box(x,.529,46.833,.101,9.39,.175,silver,ALUMINUM)
@@ -110,9 +110,23 @@ function addition(s:Section,detail:boolean){
   }
   const west=s.turn(-26.274,49.27,Math.PI/2)
   for(let i=0;i<4;i++){
-    west.face(-2.213,-.248,i*1.126+.262,i*1.126+1.231,.012,mask,LOUVER)
+    for(const k of [-1,1]){
+      const x=k*1.596
+      west.face(x-.618,x+.618,i*1.126+.262,i*1.126+1.231,.012,'#4e4e49',LOUVER)
+    }
     west.box(0,.175+i*1.126,.102,4.816,.092,.141,iron)
   }
+  for(const x of [-2.314,-.913,.913,2.314])west.box(x,2.49,.068,.119,4.739,.149,silver,ALUMINUM)
+  const lower=s.turn(-26.69,49.41,Math.PI/2)
+  lower.face(-1.557,.686,-3.632,-.851,.023,mask,LOUVER)
+  lower.box(-.425,-.846,.031,2.436,.125,.282,silver,ALUMINUM)
+  for(const z of [-1.681,.768])lower.box(z,-2.323,.031,.138,2.886,.232,white,ALUMINUM)
+  for(const v of [46.152,52.621]){
+    s.box(-26.913,-2.964,v,.164,5.719,.164,iron,ALUMINUM)
+    s.box(-26.927,-5.568,v,.402,.588,.427,concrete,FORMED)
+  }
+  s.box(-26.914,-.162,49.384,.356,.393,6.758,silver,ALUMINUM)
+  for(const v of [46.152,49.384,52.621])s.box(-25.743,-.215,v,2.74,.247,.156,white,ALUMINUM)
   s.box(-18.72,-.152,51.647,10.242,.282,.337,white)
   for(let i=0;i<11;i++)s.box(-24.728+i*1.041,-2.81,51.591,.06,4.883,.133,silver)
   s.box(-26.949,-4.546,49.364,1.244,.188,6.938,'#887f72',FORMED)
