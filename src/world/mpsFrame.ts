@@ -138,6 +138,28 @@ function sides(s:Section,near:boolean){
   }
 }
 
+// A short stroke on these small level tabs used less than one texel
+// of the shared sign atlas. Use solid bars on the lift and stair faces.
+export function levelTab(s:Section,i:number,u:number,h:number,v:number,w:number){
+  const bar=(a:number,b:number,y:number,t:number)=>s.face(u+a*w,u+b*w,h+y*w,h+t*w,v,white)
+  if(!i){
+    bar(-.09,.173,-.614,.774)
+    bar(-.321,-.09,.342,.576)
+    bar(-.36,.421,-.794,-.614)
+    return
+  }
+  if(i!==3){
+    bar(-.45,.45,.547,.774)
+    bar(-.45,.45,-.774,-.547)
+  }
+  bar(-.45,.45,-.113,.113)
+  const high=i===4||i===3?-.45:.221
+  const low=i===1?-.45:.221
+  bar(high,high+.229,.113,i===3?.744:.547)
+  bar(low,low+.229,i===3?-.774:-.547,-.113)
+  if(i===3)bar(low,low+.229,.113,.774)
+}
+
 function liftCore(s:Section,text?:Inscriptions){
   const [a,b,c,d]=lift
   s.block(1.306,b,-7.167,10.839,c,d,cast,FORMED)
@@ -156,7 +178,7 @@ function liftCore(s:Section,text?:Inscriptions){
       n.face(u-.174,u+.174,h+2.29,h+2.37,-c+.023,'#eedab9',LIGHT)
     }
     n.face(-4.015,-3.454,h+1.11,h+1.917,-c+.02,navy)
-    text.put(n.at(-3.735,h+1.529,-c+.035),n.grid.angle,String(i+1),.345,.472,white)
+    levelTab(n,i,-3.735,h+1.529,-c+.035,.343)
   }
 }
 export function mpsFrame(s:Section,text?:Inscriptions){

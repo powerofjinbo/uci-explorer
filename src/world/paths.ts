@@ -1,3 +1,4 @@
+import {drawMesaDistances} from './mpsStreet'
 import { bladeStrength } from './soilLayers'
 import * as T from 'three'
 import {drawDriveDistances} from './studentPereiraSite'
@@ -116,6 +117,7 @@ export class PathCover {
     drawCourtDistances(array, left, top, scale, n)
     drawCentreDistances(array, left, top, scale, n)
     drawDriveDistances(array,left,top,scale,n)
+    drawMesaDistances(array,left,top,scale,n)
     this.tex.needsUpdate = true
   }
   distance(x: number, z: number) {

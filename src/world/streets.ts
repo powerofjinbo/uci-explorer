@@ -1,3 +1,4 @@
+import {mesaRoadPaint} from './mpsStreet'
 import {mpsBridgeId} from './mpsBridgeSite'
 import {gatewayLanterns} from './engineeringGatewayFurnishings'
 import {engineeringGatewayGrid,sspsGrid,universityClubGrid} from './surveySites'
@@ -97,6 +98,7 @@ function roadPaint(world: Campus, group: T.Group) {
     }
   }
   pereiraPaint(world,g)
+  if(world.bridges.some(b=>b.id===mpsBridgeId))mesaRoadPaint(world,g)
   chunks(
     g,
     new T.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 }),

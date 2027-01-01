@@ -660,7 +660,7 @@ export class Campus {
     // general terrain pass. Restrict their trim to the garage and walks.
     const mpsStart=Math.max(0,Math.ceil((-422-left)/spacing))
     const mpsEnd=Math.min(width/spacing,Math.floor((-243-left)/spacing))
-    for(let j=Math.max(0,Math.ceil((-621-top)/spacing));j<=Math.min(depth/spacing,Math.floor((-425-top)/spacing));j++){
+    for(let j=Math.max(0,Math.ceil((-621-top)/spacing));j<=Math.min(depth/spacing,Math.floor((-416-top)/spacing));j++){
       for(let i=mpsStart;i<=mpsEnd;i++){
         const k=j*w+i
         h[k]=Math.round(underMps(left+i*spacing,top+j*spacing,h[k]*.01)*100)

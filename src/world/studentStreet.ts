@@ -23,11 +23,7 @@ const stencil:Record<string,number[][]>={
 }
 export {stencil as roadStencil}
 
-export function pereiraPaint(world:Campus,g:Batch){
-  const at=(x:number,z:number,y=.022):XYZ=>{
-    const [u,v]=plan(grid,x,z)
-    return [u,(bookstoreSurface(x,z)??world.surface(u,v))+y,v]
-  }
+export function streetPaint(g:Batch,at:(x:number,z:number,y?:number)=>XYZ){
   function stroke(a:XY,b:XY,width=.135,paint=chalk){
     const [x,z]=a,[u,v]=b,L=Math.hypot(u-x,v-z)
     if(L<.0001)return
@@ -44,9 +40,6 @@ export function pereiraPaint(world:Campus,g:Batch){
       p=s;q=r
     }
   }
-  function run(a:number,b:number,l:number,w=.136,paint=chalk){
-    stroke([a,center(a)+l*lane],[b,center(b)+l*lane],w,paint)
-  }
   const local=(x:number,z:number,theta:number)=>{
     const c=Math.cos(theta),s=Math.sin(theta)
     return (a:number,b:number):XY=>[x+c*a-s*b,z+c*b+s*a]
@@ -61,9 +54,7 @@ export function pereiraPaint(world:Campus,g:Batch){
       }
     }
   }
-  function arrow(x:number,k:number,turn:number){
-    const side=k>0?-1:1
-    const a=local(x,center(x)+k*lane,(side===1?0:Math.PI)-.0613)
+  function direction(a:(u:number,v:number)=>XY,turn:number){
     const tip=(x:number,z:number,dir:number)=>{
       const ends=[[x+.341*Math.cos(dir),z+.341*Math.sin(dir)],
                   [x-.893*Math.cos(dir)+.604*Math.sin(dir),z-.893*Math.sin(dir)-.604*Math.cos(dir)],
@@ -85,6 +76,23 @@ export function pereiraPaint(world:Campus,g:Batch){
       p=q
     }
     tip(.679,.913*turn,turn*Math.PI/2)
+  }
+  return {stroke,local,word,direction}
+}
+
+export function pereiraPaint(world:Campus,g:Batch){
+  const at=(x:number,z:number,y=.022):XYZ=>{
+    const [u,v]=plan(grid,x,z)
+    return [u,(bookstoreSurface(x,z)??world.surface(u,v))+y,v]
+  }
+  const {stroke,local,word,direction}=streetPaint(g,at)
+  function run(a:number,b:number,l:number,w=.136,paint=chalk){
+    stroke([a,center(a)+l*lane],[b,center(b)+l*lane],w,paint)
+  }
+  function arrow(x:number,k:number,turn:number){
+    const side=k>0?-1:1
+    const a=local(x,center(x)+k*lane,(side===1?0:Math.PI)-.0613)
+    direction(a,turn)
   }
   function bike(x:number,k:number,q=local(x,center(x)+k*lane,k>0?Math.PI-.061:-.061)){
     for(const c of [-.731,.739]){

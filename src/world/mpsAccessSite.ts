@@ -63,7 +63,8 @@ mesaEntry.skirt(driveStations.map(z=>[7.459,z]),mainWalk,4.27,'stone')
 
 const link=courtSurface(brenApproach,brenGrid,23),drive=courtSurface(athletics,athleticsGrid,39)
 const front=courtSurface(mesaEntry,mpsGrid,68)
-export const underEntry=(x:number,z:number,h:number)=>link.under(x,z,drive.under(x,z,front.under(x,z,h)))
+export const underEntry=(x:number,z:number,h:number)=>Math.min(h,
+  link.under(x,z,drive.under(x,z,front.under(x,z,Infinity)))-.105)
 export function approach(x:number,z:number,previous:number|undefined,ceiling:number){
   const h=link.level(x,z)??drive.level(x,z)??front.level(x,z)
   if(h===undefined||h>ceiling||previous!==undefined&&Math.abs(h-previous)>.49)return

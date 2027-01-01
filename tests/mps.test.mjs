@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {createCampus,modules} from './load.mjs'
 
-const [{Campus},{mpsGrid,plan,metric},{Walkway},parking,access,{Guide},{createBuildings},{Pathfinder}]=await modules(
-  'world/campus','world/surveySites','sim/walkway','world/mpsPlan','world/mpsAccessSite','content/guide','world/buildings','sim/pathfinder'
+const [{Campus},{mpsGrid,plan,metric},{Walkway},parking,access,{Guide},{createBuildings},{Pathfinder},garden,road,{Batch}]=await modules(
+  'world/campus','world/surveySites','sim/walkway','world/mpsPlan','world/mpsAccessSite','content/guide','world/buildings','sim/pathfinder',
+  'world/mpsGardenSite','world/mpsStreet','world/mesh'
 )
 const {mpsId,stairs,levels,landing,atStair,arc,polar}=parking
 const campus=createCampus(Campus),building=campus.byId.get(mpsId)
@@ -199,4 +200,49 @@ test('MPS route graph separates both sidewalks, the gallery and the level 3 cros
     assert.equal(end.risers,n)
     near(end.h,to.y,.087)
   }
+})
+
+test('MPS garden steps descend in five short flights outside the arena apron',()=>{
+  const {gardenGrid,gardenPoint,gardenDatum,gardenLip}=garden
+  const at=(t,v=0)=>{
+    const [x,z]=plan(gardenGrid,...gardenPoint(t,v))
+    return {x,z}
+  }
+  for(const v of [-.135,.488,1.058]){
+    const path=[at(-7.3,v),at(16.884,v),at(16.82,4.728)]
+    const down=walk(path,-2.57)
+    near(down.h,-7,.114)
+    assert.equal(down.risers,30)
+    const up=walk(path.reverse(),down.h)
+    near(up.h,-2.57,.084)
+    assert.equal(up.risers,30)
+  }
+  for(const [i,s] of gardenLip.entries()){
+    const p=at(s-.552,.2)
+    near(campus.deck(p.x,p.z),gardenDatum[i])
+    const q=at(s,1.812)
+    assert.ok(campus.blockedAt(q.x,q.z,gardenDatum[i],.222))
+  }
+})
+
+test('Mesa Road keeps the bridge, crossing and bike lanes on separate surfaces',()=>{
+  const n=512,scale=4,left=-373,top=-550
+  const field=new Uint8Array(n*n*4).fill(255)
+  road.drawMesaDistances(field,left,top,scale,n)
+  function distance(u,v,channel){
+    const [x,z]=map(u,v)
+    const i=Math.floor((x-left)*scale),j=Math.floor((z-top)*scale)
+    return (field[(j*n+i)*4+channel]-128)*.01
+  }
+  for(const u of [-6,8.73]){
+    assert.ok(distance(u,61.813,2)<0)
+    assert.ok(distance(u,72.323,2)<0)
+    assert.ok(distance(u,74.419,1)<0)
+    assert.ok(distance(u,74.419,2)>0)
+  }
+  const g=new Batch()
+  road.mesaRoadPaint(campus,g)
+  const pos=g.pos
+  assert.ok(pos.length>0&&pos.length<6600)
+  for(let i=0;i<pos.length;i+=3)near(pos[i+1],campus.surface(pos[i],pos[i+2])+.022)
 })

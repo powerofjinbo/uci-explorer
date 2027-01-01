@@ -1,7 +1,7 @@
 import type {Section} from './construction'
 import type {Inscriptions} from './craft'
 import {CONCRETE,FORMED,type XYZ} from './mesh'
-import {cast,concrete,metal,navy,trim,white} from './mpsFrame'
+import {cast,concrete,levelTab,metal,navy,trim} from './mpsFrame'
 import {atStair,halfTurn,landing,radius,stairs,type Stair} from './mpsPlan'
 
 function stair(s:Section,e:Stair,text?:Inscriptions){
@@ -74,7 +74,7 @@ function stair(s:Section,e:Stair,text?:Inscriptions){
   for(let i=0;i<5;i++){
     const y=landing(e,i)
     n.face(-.207,.09,y+1.136,y+1.663,.128,navy,FORMED)
-    text.put(n.at(-.058,y+1.392,.141),n.grid.angle,String(i+1),.192,.325,white)
+    levelTab(n,i,-.058,y+1.392,.141,.201)
     n.lid(-e.width+.177,-.175,.167,.208,y+.012,trim)
   }
 }

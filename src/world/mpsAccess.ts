@@ -38,7 +38,7 @@ function guard(s:Section,line:XY[],grade:Grade,near:boolean){
       s.pipe([x,h+a,z],[u,y+a,v],a>1?.051:.028,barrier,4)
     if(!near)continue
     const n=Math.max(1,Math.round(Math.hypot(u-x,v-z)/1.596))
-    for(let j=0;j<n;j++){
+    for(let j=0;j<n||j===n&&i===line.length-1;j++){
       const t=j/n
       s.box(x+(u-x)*t,h+(y-h)*t+.554,z+(v-z)*t,.074,1.144,.077,barrier)
     }
