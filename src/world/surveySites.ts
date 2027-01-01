@@ -1,3 +1,4 @@
+import {scpsId,scpsOutline,scpsWalls} from './scpsPlan'
 import {phoenixAngle,phoenixOutline,phoenixWalls,floor as phoenixFloor} from './phoenixPlan'
 import {bioCafeId,cafeOutline,cafeWalls,louverTop,towerTop} from './bioCafePlan'
 // Local frames for structures surveyed against individual 3DEP returns.
@@ -237,6 +238,7 @@ export const chillerTankGrid=axis(-317.7618,-273.5698,.2840589)
 
 export const cultureGrid=axis(57,-216,cultureAngle)
 export const servicesGrid=pivot(cultureGrid,0,0,servicesTurn)
+export const scpsGrid=axis(80.71,-461.93,.82983)
 export const studentGrid=axis(25.6316,-354.4192,1.43347)
 export const studentMainGrid=axis(53.25,-342.13,studentGrid.angle-Math.PI/4)
 
@@ -261,6 +263,8 @@ export const surveys:Record<string,Survey>={
     axis:cultureGrid,base:lowFloor,roof:9.69,top:screenTop,levels:2,
     outline:culturalOutline,groundWalls:culturalWalls,label:[25.661,-4.055],
   },
+  [scpsId]:{axis:scpsGrid,base:-8.664,roof:9.17,top:9.89,levels:5,
+    outline:scpsOutline,groundWalls:scpsWalls,label:[0,0]},
   '157979894':{
     axis:studentMainGrid,base:westFloor,roof:7.623,top:14.13,levels:3,
     outline:studentMainOutline,groundWalls:studentMainWalls,label:[-28.2,-8.474],holes:[skylight],

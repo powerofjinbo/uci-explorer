@@ -10,6 +10,8 @@ import {naturalOne} from './naturalOne'
 import {mstb} from './mstb'
 import {instructional,instructionalNorth} from './instructional'
 import {airb} from './airb'
+import {studentParking} from './scps'
+import {scpsId} from './scpsPlan'
 import {kuciModels} from './kuci'
 import {icsTwo} from './icsTwo'
 import {gatewayHumanities} from './gatewayHumanities'
@@ -387,6 +389,7 @@ const models:Partial<Record<string,Builder>>={
   '600':krieger,'601':humanitiesHall,'605':pavilion,'611':gatewayHumanities,
   '610':instructional,'157979896':instructionalNorth,
   '653':airb,
+  [scpsId]:studentParking,
   ...kuciModels,
   '900':chillerTank,
   '901':brenEvents,

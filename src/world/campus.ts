@@ -5,6 +5,7 @@ import {barriers as crawfordMargins,crawfordLevel,crawfordObstacle,crawfordTrees
 import {aquaticsId,outline as aquatics,water as poolY} from './aquaticsPlan'
 import {airbGrid,brenEventsGrid,crawfordHallGrid} from './surveySites'
 import {rowlandLevel,rowlandObstacle,rowlandTrees} from './rowlandSite'
+import {scpsLevel,scpsObstacle} from './scpsSite'
 import {brandywineStems} from './brandywineStems'
 import {phoenixLevel,phoenixObstacle,phoenixPaths,phoenixTrees} from './phoenixSite'
 import {bioCafeObstacle} from './bioCafeSite'
@@ -578,6 +579,7 @@ export class Campus {
     if(apsObstacle(x,z,y,r))return true
     if(mpaaObstacle(x,z,r))return true
     if(brandywineObstacle(x,z,y,r))return true
+    if(scpsObstacle(x,z,y,r))return true
     if(phoenixObstacle(x,z,r))return true
     if(bioCafeObstacle(x,z,r))return true
     if(bioStairObstacle(x,z,r))return true
@@ -597,6 +599,8 @@ export class Campus {
     if(parking!==undefined)return parking
     const brandywine=brandywineLevel(x,z,previous,ceiling)
     if(brandywine!==undefined)return brandywine
+    const scps=scpsLevel(x,z,previous,ceiling)
+    if(scps!==undefined)return scps
     const jao=jaoBridgeLevel(x,z,previous,ceiling)
     if(jao!==undefined)return jao
     const gallery=isebExtraLevel(x,z,previous,ceiling)

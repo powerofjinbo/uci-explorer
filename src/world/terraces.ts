@@ -1,5 +1,6 @@
 import {rowlandLevel,underRowland} from './rowlandSite'
 import {phoenixLevel,underPhoenix} from './phoenixSite'
+import {underScps} from './scpsSite'
 import {bioCafeLevel,underBioCafe} from './bioCafeSite'
 import {bioStairLevel,underBioStairs} from './bioStairPlan'
 import {crawfordFoot,underCrawford} from './crawfordGrade'
@@ -339,6 +340,7 @@ export function underDeck(x: number, z: number, raw: number) {
   raw=underJaoBridge(x,z,raw)
   raw=underAps(x,z,raw)
   raw=underBrandywine(x,z,raw)
+  raw=underScps(x,z,raw)
   raw=underPhoenix(x,z,raw)
   raw=underBioCafe(x,z,raw)
   raw=underBioStairs(x,z,raw)
